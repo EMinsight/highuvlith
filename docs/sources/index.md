@@ -126,7 +126,7 @@ The clusters are the navigation's: fifteen pages for fourteen families (the DUV/
 
     ---
 
-    <span class="huv-swatch huv-swatch--euv"></span>✅ Implemented (🔶 intensities) · 800 nm / q · Exact comb positions and cutoff; harmonic power from an assumed driver, checked against measured records.
+    <span class="huv-swatch huv-swatch--euv"></span>✅ Implemented (🔶 harmonic intensities) · 800 nm / q · Exact comb positions and cutoff; harmonic power from an assumed driver, checked against measured records.
 
     [High-harmonic generation →](hhg.md)
 
@@ -134,7 +134,7 @@ The clusters are the navigation's: fifteen pages for fourteen families (the DUV/
 
     ---
 
-    <span class="huv-swatch huv-swatch--euv"></span>✅ Implemented (🔶 output parameters) · fixed lines · Plasma lasers on fixed atomic lines (46.9, 18.9, 13.9, 13.2 nm) reproducing reported average powers.
+    <span class="huv-swatch huv-swatch--euv"></span>✅ Implemented (🔶 assumed splits, no gain) · fixed lines · Plasma lasers on fixed atomic lines (46.9, 18.9, 13.9, 13.2 nm) reproducing reported average powers.
 
     [Soft X-ray laser →](soft-xray-laser.md)
 
@@ -193,8 +193,8 @@ Entangled *electron–photon* pairs are not a fifteenth family, because they are
 | Synchrotron | `synchrotron` | derived: 13.51 (compact undulator); 0.2 selected on a white beam | storage-ring undulator / bending magnet | ✅ Implemented (🔶 coherence bound) | [synchrotron](synchrotron.md) |
 | XFEL | `xfel` | 13.5 set-point | linac-driven FEL, SASE or seeded | ✅ Implemented (🧪 CW-SC and ERL presets) | [xfel](xfel.md) |
 | LPA-FEL | `lpa_fel` | 25 set-point (420 demonstrated) | laser-plasma accelerator + undulator | 🔶 Simplified | [lpa-fel](lpa-fel.md) |
-| High-harmonic generation | `hhg` | 29.6 (Ar, q 27); 13.56 (Ne, q 59) | table-top harmonic comb | ✅ Implemented (🔶 intensities) | [hhg](hhg.md) |
-| Soft X-ray laser | `sxrl` | 46.9 / 18.9 / 13.9 / 13.2 fixed lines | capillary-discharge / collisional plasma laser | ✅ Implemented (🔶 output parameters) | [soft-xray-laser](soft-xray-laser.md) |
+| High-harmonic generation | `hhg` | 29.6 (Ar, q 27); 13.56 (Ne, q 59) | table-top harmonic comb | ✅ Implemented (🔶 harmonic intensities) | [hhg](hhg.md) |
+| Soft X-ray laser | `sxrl` | 46.9 / 18.9 / 13.9 / 13.2 fixed lines | capillary-discharge / collisional plasma laser | ✅ Implemented (🔶 assumed splits, no gain) | [soft-xray-laser](soft-xray-laser.md) |
 | Inverse Compton | `ics` | derived (13.5 needs ≈ 1.73 MeV electrons) | laser–electron backscatter | 🧪 Theoretical | [inverse-compton](inverse-compton.md) |
 | SSMB | `ssmb` | 13.5 = 1053 / 78 | steady-state-microbunching ring | 🧪 Theoretical | [ssmb](ssmb.md) |
 | Smith–Purcell | `smith_purcell` | derived from grating, β and angle | free-electron grating | 🧪 Theoretical | [smith-purcell](smith-purcell.md) |
@@ -286,6 +286,10 @@ At 13.5 nm and 30 mJ/cm² a (16 nm)² pixel receives about 5,200 photons — 1.4
 <figcaption><strong>Dose-limited throughput of every preset.</strong> Each preset's <code>average_power_w</code> through <code>SourceConfig.wafer_throughput</code> at 30 mJ/cm² on 300 mm wafers (84 fields of 26 × 33 mm, 0.1 s per field and 10 s per wafer overhead, which caps the model near 196 wph). Columns: EUV 10 mirrors × 0.70 and mask 0.65 (1.8 % IF→wafer); BEUV 11 × 0.641 (record La/B); refractive transmission 0.3, mask 0.9. X-ray tubes, betatron and the NOON source are not projection-scanner sources and are omitted. <em>Model: Dose-limited wafer throughput 🔶 (illustrative overheads; no stage-acceleration or vendor calibration).</em></figcaption>
 </figure>
 
+**Explore it:** the playground's [dose and throughput explorer](../playground/throughput.md?calc=throughput&scenario=double-dose)
+is a browser teaching toy that runs this lumped model with the same illustrative scanner numbers;
+its *Double the dose* scenario shows why twice the dose costs far less than half the wafers.
+
 ## The `LithographySource` trait contract
 
 From here on the page is about the code: what every source must hand the engine, and what the engine does with it. The trait is defined in [`source.rs`](../../crates/highuvlith-core/src/source.rs). The trait is `Send + Sync` and the core pipeline takes `impl LithographySource`, so there is no dynamic dispatch inside the imaging code.
@@ -353,7 +357,7 @@ A beam with coherence fraction ζ carries roughly M ≈ 1/ζ transverse modes, a
 ![The coherence-to-sigma bridge curve with six coherent presets on it, five pupil-fill maps from a wide excimer disk to the near-coherent FEL core, and contrast versus pitch at 13.5 nm and NA 0.33, where the sigma 0.05 core stops at lambda over NA and the sigma 0.9 disk images down to 21.5 nm.](../assets/images/sim/sources-coherence-to-pupil-light.png#gh-light-mode-only)
 ![The coherence-to-sigma bridge curve with six coherent presets on it, five pupil-fill maps from a wide excimer disk to the near-coherent FEL core, and contrast versus pitch at 13.5 nm and NA 0.33, where the sigma 0.05 core stops at lambda over NA and the sigma 0.9 disk images down to 21.5 nm.](../assets/images/sim/sources-coherence-to-pupil-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Coherent sources get small pupil fills, and their contrast cuts off at λ/NA.</strong> (a) The Gaussian–Schell heuristic σ = σ_core/√ζ, a bookkeeping bridge rather than a mode decomposition, at every preset's ζ; (b) the fills the engine receives; (c) their imaging at 13.5 nm, NA 0.33, where the disks cut off at λ/(NA(1+σ)). <em>Model: Illumination pupil fills ✅ · Synchrotron (bending magnet / undulator) ✅ (🔶 coherence bound) · High-harmonic generation ✅ (🔶 intensities) · XFEL (SASE / seeded) ✅ (🧪 CW-SC and ERL presets) · Inverse Compton scattering 🧪 · SSMB storage ring 🧪 · Hopkins imaging (factorized TCC/SOCS) ✅.</em></figcaption>
+<figcaption><strong>Coherent sources get small pupil fills, and their contrast cuts off at λ/NA.</strong> (a) The Gaussian–Schell heuristic σ = σ_core/√ζ, a bookkeeping bridge rather than a mode decomposition, at every preset's ζ; (b) the fills the engine receives; (c) their imaging at 13.5 nm, NA 0.33, where the disks cut off at λ/(NA(1+σ)). <em>Model: Illumination pupil fills ✅ · Synchrotron (bending magnet / undulator) ✅ (🔶 coherence bound) · High-harmonic generation ✅ (🔶 harmonic intensities) · XFEL (SASE / seeded) ✅ (🧪 CW-SC and ERL presets) · Inverse Compton scattering 🧪 · SSMB storage ring 🧪 · Hopkins imaging (factorized TCC/SOCS) ✅.</em></figcaption>
 </figure>
 
 What six presets actually hand the engine — the sampled spectrum above the pupil fill — is drawn from their own `spectrum()` and `pupil_fill()`:

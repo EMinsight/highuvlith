@@ -166,7 +166,7 @@ print(d["num_kernels"], round(d["captured_energy_fraction"], 4), round(engine.cl
 
 ## Runtime behaviour: GIL, arrays, honesty fields
 
-**GIL.** Every compute call runs inside `py.allow_threads`, so other Python threads keep running and thread pools run in parallel. That covers engine construction, all `SimulationEngine` image methods, `BatchSimulator` sweeps and process windows, volumetric/LIGA/Talbot/interference, level set and PEB, ILT/OPC/SRAF/LELE/DSA, stochastic LER, multilayer scans, N00N images, and the ghost images and counted electron exposures of the heralded-writer module. Inside, the Rust core parallelizes with Rayon, and the images are bit-reproducible whatever the thread count.
+**GIL.** Every compute call runs inside `py.allow_threads`, so other Python threads keep running and thread pools run in parallel. That covers engine construction, all `SimulationEngine` image methods, `BatchSimulator` sweeps and process windows, volumetric/LIGA/Talbot/interference, level set and PEB, ILT/OPC/SRAF/LELE/DSA, stochastic LER, multilayer scans, NOON images, and the ghost images and counted electron exposures of the heralded-writer module. Inside, the Rust core parallelizes with Rayon, and the images are bit-reproducible whatever the thread count.
 
 **Arrays.**
 
@@ -382,7 +382,7 @@ The engine builds the factorized Hopkins TCC and its SOCS kernels once, then eva
 | `compute_multiwavelength(focus_nm=0.0, mask=None)` | `AerialImageResult` | ✅ Implemented exact: the TCC is rebuilt at every spectral sample. |
 | `compute_polychromatic(focus_nm=0.0, mask=None)` | `AerialImageResult` | 🔶 Simplified narrow band: centre-λ kernels with a chromatic focus shift; valid for Δλ/λ ≪ 1. |
 | `compute_from_transmittance(…)` | `AerialImageResult` | Complex `(n, n)` array on the engine grid, e.g. an ILT mask. |
-| `compute_noon_ideal_image(…)` | `NoonImageResult` | 🧪 Theoretical ideal N00N limit; see [quantum](python-api-modules.md#quantum-n-photon-research-module). |
+| `compute_noon_ideal_image(…)` | `NoonImageResult` | 🧪 Theoretical ideal NOON limit; see [quantum](python-api-modules.md#quantum-n-photon-research-module). |
 | `clear_field_intensity(focus_nm=0.0)` | float | Absolute TCC(0,0); multiply a normalized image by it to recover absolute intensity. |
 | `measure_cd(…)` | float (nm) | With `dose_to_clear_mj_cm2`, the threshold is E_th / dose. |
 | `image_contrast(focus_nm=0, mask=None)` | float | (I_max − I_min)/(I_max + I_min). |
@@ -487,7 +487,7 @@ Defined in `highuvlith.api` and re-exported at top level. The line/space helpers
 | `compare_illumination(cd_nm, pitch_nm, illuminations=None, **kw)` | conventional, annular, x-dipole and x/y quadrupole side by side | ✅ Implemented | list of `IlluminationComparison` (`name`, `illumination`, `contrast`, `cd_nm`, `nils`, `focuses_nm`, `contrast_through_focus`, `status`) |
 | `process_window(cd_nm, pitch_nm, **kw)` | the dose × focus window; without E_th it is set so the line prints at `cd_nm` in focus at 30 mJ/cm² | 🔶 Simplified | `ProcessWindowResult` |
 | `source_landscape()`, `wafer_throughput(source, **kw)` | every preset; dose-limited wafers per hour | see [below](python-api-modules.md#sources-landscape-and-throughput) | |
-| `simulate_quantum_line_space(cd_nm, pitch_nm, **kw)` | the N-photon / N00N research model | 🧪 Theoretical | `QuantumResult` ([quantum](python-api-modules.md#quantum-n-photon-research-module)) |
+| `simulate_quantum_line_space(cd_nm, pitch_nm, **kw)` | the N-photon / NOON research model | 🧪 Theoretical | `QuantumResult` ([quantum](python-api-modules.md#quantum-n-photon-research-module)) |
 | `simulate_ghost_lithography(cd_nm=16, pitch_nm=32, **kw)` | ghost image and Poisson-against-counted electron exposure by a heralded writer (no such writer exists) | 🧪 Theoretical | `GhostLithographyResult` ([ghost lithography](python-api-modules.md#heralded-ghost-lithography)) |
 
 <details markdown="1">
@@ -569,7 +569,7 @@ See [Optimization & research](./research-modules.md).
 
 | Function | Grade | Returns |
 |---|---|---|
-| `optimize_ilt(source, optics, grid, target, **kw)`; `contact_target(size_nm, pitch_nm, count, grid, *, shape="round")`, `ilt_contact_target(…)` | ✅ Implemented adjoint (🔶 proxy gradient) | `IltResult`: `mask`, `aerial_image`, `binary_mask`, `cost_history`, `termination`, `pattern_error`, `snapshots`, … |
+| `optimize_ilt(source, optics, grid, target, **kw)`; `contact_target(size_nm, pitch_nm, count, grid, *, shape="round")`, `ilt_contact_target(…)` | ✅ Implemented | `gradient="proxy"` is the legacy local approximation; `IltResult`: `mask`, `aerial_image`, `binary_mask`, `cost_history`, `termination`, `pattern_error`, `snapshots`, … |
 | `fragment_opc(source, optics, mask, grid, threshold, **kw)` | ✅ Implemented | `OpcResult`: `mask`, `polygons`, `final_epe_rms_nm`, `final_epe_max_nm`, `epe_rms_history`, `fragment_*`, … |
 | `insert_srafs(source, optics, mask, grid, *, line_cd_nm, sigma_center, threshold, **kw)`; `compare_sraf_dof(…)`; `isolated_line_sraf_study(cd_nm=80, **kw)` → `SrafStudy`; `dose_to_size_threshold(…)` | 🔶 Simplified | `SrafResult` (`assists`, `placed`, `removed`, `worst_margin`); `DofComparison` (`dof_without_nm`, `dof_with_nm`, `gain`, `focus_nm`, `cd_without_nm`, `cd_with_nm`); `SrafStudy` (`threshold`, `sraf`, `dof`, `status`, `notes`) |
 | `simulate_lele(source, optics, grid, cd_nm, pitch_nm, **kw)` | 🔶 Simplified | `LeleResult`: `aerial1`, `aerial2`, `aerial2_overlay`, `printed_pattern(threshold_mj_cm2)`, `lines(threshold_mj_cm2)`, … |

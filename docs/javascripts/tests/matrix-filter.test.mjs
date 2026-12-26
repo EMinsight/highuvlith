@@ -93,6 +93,24 @@ test("?grade= in the URL is applied on activation and round-trips", () => {
   assert.deepEqual(M.parseGrades(win.history.entries.at(-1).split("?")[1] ? "?" + win.history.entries.at(-1).split("?")[1] : ""), ["theoretical", "planned", "simplified"]);
 });
 
+test("same-page links Material made absolute follow the new ?grade= (a permalink click must not reload the old filter)", () => {
+  const { win, doc, body } = createWindow({ search: "?grade=planned", pathname: "/highuvlith/capability-matrix/" });
+  const f = matrixFixture(doc, body);
+  const stale = "/highuvlith/capability-matrix/?grade=planned#research-modules";  // as rewritten by Material at load
+  const permalink = h(doc, "a", { class: "headerlink", href: stale });
+  const relative = h(doc, "a", { href: "#core-imaging" });
+  const other = h(doc, "a", { href: "/highuvlith/roadmap/?grade=planned#x" });
+  [permalink, relative, other].forEach((a) => f.page.appendChild(a));
+  M.activate(doc, win);
+  f.page.querySelector('.huv-matrix-filter__chip[data-huv-grade="implemented"]').click();
+  assert.equal(win.location.search, "?grade=planned,implemented");
+  assert.equal(permalink.getAttribute("href"), "/highuvlith/capability-matrix/?grade=planned,implemented#research-modules");
+  f.page.querySelector(".huv-matrix-filter__all").click();
+  assert.equal(permalink.getAttribute("href"), "/highuvlith/capability-matrix/#research-modules", "Show all drops the query");
+  assert.equal(relative.getAttribute("href"), "#core-imaging", "a relative fragment already follows the page");
+  assert.equal(other.getAttribute("href"), "/highuvlith/roadmap/?grade=planned#x", "links to other pages are untouched");
+});
+
 test("install() activates on load and on document$", () => {
   const { win, doc, body } = createWindow();
   matrixFixture(doc, body);

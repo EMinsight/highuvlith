@@ -199,7 +199,7 @@ _register(FigureSpec(
             "cutoff.</strong> Full-comb mode of the two HHG presets (<code>hhg(full_comb=True).spectrum()</code>, "
             "summed per harmonic) for the 800 nm driver, from the ionization potential to <i>I</i><sub>p</sub> + 3.17 "
             "<i>U</i><sub>p</sub>. The band is the page's 25–35 nm passband; the selected harmonics are the "
-            "monochromatized presets. <em>Model: High-harmonic generation ✅ (🔶 intensities: line positions and the "
+            "monochromatized presets. <em>Model: High-harmonic generation ✅ (🔶 harmonic intensities: line positions and the "
             "cutoff are exact, the relative intensities are an empirical envelope).</em>",
     pages=("sources/hhg.md",),
 ))
@@ -330,7 +330,7 @@ _register(FigureSpec(
             "<code>measured_power_record</code> rests on three cited records, log-interpolated, without measurements, between 30 and 92 eV "
             "and blank above 92 eV, where a derived power is unanchored. The Ar and Ne presets (assumed 3 W and 20 W "
             "drivers × an order-of-magnitude efficiency) reach 0.54 and 0.86 of the record; a 50 W Ar driver would be "
-            "9× above it, labelled a projection. <em>Model: High-harmonic generation ✅ (🔶 intensities: the conversion "
+            "9× above it, labelled a projection. <em>Model: High-harmonic generation ✅ (🔶 harmonic intensities: the conversion "
             "efficiency is an order-of-magnitude estimate).</em>",
     pages=("sources/hhg.md",),
 ))
@@ -819,7 +819,7 @@ _register(FigureSpec(
             "(<code>sxrl(scheme).wavelength_nm</code>), the stems the reported average powers, the band a 40-bilayer "
             "Mo/Si mirror's computed reflectance FWHM: Cd 13.2 nm falls inside, Ag 13.9 nm just outside. (b) "
             "<code>coherence_length_um</code> = λ²/Δλ, with the presets' assumed 10⁻⁴ linewidth open and the λ/4 "
-            "two-beam limit exact. <em>Model: Plasma soft-X-ray laser ✅ (🔶 output parameters: powers reproduce "
+            "two-beam limit exact. <em>Model: Plasma soft-X-ray laser ✅ (🔶 assumed splits, no gain: powers reproduce "
             "reports, linewidth and durations assumed) · EUV/BEUV multilayer mirrors ✅.</em>",
     pages=("sources/soft-xray-laser.md",),
     extra={"model_rows": {"Plasma soft-X-ray laser": "Plasma soft-X-ray laser (Ne-like Ar 46.9, Ni-like Ag 13.9 / Cd 13.2 / Mo 18.9 nm)"}},

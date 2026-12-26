@@ -7,10 +7,11 @@ a Chrome binary (`$CHROME`, the usual install paths, or `google-chrome` / `chrom
 | File | What it is |
 |---|---|
 | `driver.mjs` | A minimal Chrome DevTools Protocol session: `launch()` → `navigate`, `settle` (load + MathJax + mermaid + images), `evaluate`, `setMedia` (dark / reduced-motion / print emulation), `setViewport`, `screenshot` (full page), `close`. Console errors, uncaught exceptions and failed requests are collected in `page.log`. |
-| `cdp.mjs` | The script-driven CLI from the UNDERSTAND-phase baseline, vendored: `node scripts/cdp/cdp.mjs script.json` with `goto / wait / settle / eval / shot / scroll / media / mouse / click / key` steps (the header documents the syntax). Use it for ad-hoc screenshots of your pages. |
-| `qa_lib.mjs` | Pure helpers: the 13-page sample, the budgets of DESIGN §10.2, the in-page probe (`probeInPage`), the finding rules (`findingsFromProbe`, `pairFindings`), and the github.com preview (`githubPreview`, markdown-it GFM). No Chrome needed; covered by `qa_site.test.mjs`. |
+| `cdp.mjs` | The script-driven CLI from the UNDERSTAND-phase baseline, vendored: `node scripts/cdp/cdp.mjs script.json` with `goto / wait / settle / eval / shot / scroll / media / mouse / click / key` steps (the header documents the syntax). Use it for ad-hoc screenshots of your pages. A `{"key": "Enter", "mods": 8}` step is a real key press (see `page.key` below). |
+| `qa_lib.mjs` | Pure helpers: the 16-page sample, the budgets of DESIGN §10.2, the in-page probe (`probeInPage`), the finding rules (`findingsFromProbe`, `pairFindings`), the accessibility pass (`axeExpression`, `axeFindings`, `AXE_TAGS`, `A11Y_SCOPED`, `A11Y_ALLOW`) and the github.com preview (`githubPreview`, markdown-it GFM). No Chrome needed; covered by `qa_site.test.mjs`. |
 | `qa_site.test.mjs` | `node --test scripts/cdp/qa_site.test.mjs` — the pure helpers on fixtures (gate 4 runs it). |
 | `vendor/markdown-it.min.js`, `vendor/LICENSE` | markdown-it 14.1.0 (MIT), the renderer behind `--github-preview`. |
+| `vendor/axe.min.js`, `vendor/LICENSE-axe-core`, `vendor/LICENSE-axe-core-3RD-PARTY.txt` | axe-core 4.14.1 (MPL-2.0; its bundled MIT parts listed in the third-party file), the engine behind `--a11y`. Fetched from the npm registry tarball `axe-core-4.14.1.tgz`, integrity `sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==`, unmodified. To upgrade, replace the three files from a newer tarball and re-run `--self-test` and the full scan. |
 
 ## `scripts/qa_site.mjs`
 
@@ -19,6 +20,8 @@ node scripts/qa_site.mjs --site http://127.0.0.1:8793/highuvlith --modes light,d
 node scripts/qa_site.mjs --site <url> --all --github-preview --out <dir>       # nightly / INT: every sitemap page, screenshots per page × mode
 node scripts/qa_site.mjs --github-preview README.md CONTRIBUTING.md             # no server: markdown-it GFM render + structure checks
 node scripts/qa_site.mjs --github-preview docs/future/index.md                  # any docs page (P4's details-table check)
+node scripts/qa_site.mjs --site <url> --sample --a11y --modes light,dark,print,print-dark,phone,phone-dark --out <dir>   # docs_gates.sh --qa
+node scripts/qa_site.mjs --site <url> --all --a11y-only --modes dark,light,phone-dark,phone --out <dir>             # every page, axe only
 node scripts/qa_site.mjs --self-test                                            # fixture pages prove every assert fires
 ```
 
@@ -26,8 +29,63 @@ node scripts/qa_site.mjs --self-test                                            
 the site root is `…/highuvlith`; CI serves `site/` itself, so the root is `http://127.0.0.1:8793`).
 `--pages /a/,/b/` restricts the walk; `--shots` saves screenshots even when a page passes;
 `--strict` / `--tolerant` override `HUV_QA_STRICT`; `--settle <ms>` adds to the settle wait.
+
+**Serving and connection flakes.** `scripts/docs_gates.sh --qa` and the CI QA step serve the built site with
+`scripts/serve_site.py`. It is the stdlib `http.server` handler, threaded, with a listen backlog of 128
+(`python3 -m http.server` listens with 5). On a loaded machine, Chrome's burst of parallel requests overflowed
+that backlog: requests failed with `net::ERR_CONNECTION_RESET` / `ERR_SOCKET_NOT_CONNECTED`, a page could lose
+`layout.js` or Material's bundle, and the cascade became findings. As a second line of defence, `qa_site.mjs`
+reloads a page **once** when its console log holds a connection-level failure (`CONNECTION_ERRORS` in
+`qa_lib.mjs`: reset, closed, aborted, refused, failed, socket not connected, empty response). It then judges the
+page by the reload alone: the first load's log, including any console error caused by the failed request, is
+dropped. The row's info and the report header count the reloads. An HTTP status (`the server responded with a
+status of 404/500`), a DNS failure and a page exception are never a reason to reload. A connection failure that
+repeats on the reload stays a finding. `--self-test` proves the classification against Chrome's real messages:
+a fixture script drops its socket on the first load only, and a 404 stays a 404.
 Exit 1 on any error, 2 on a usage or driver problem. The report is `<out>/qa-report.md` (+ `.json`):
-a page × mode table, the errors, the warnings, and a per-rule count.
+a page × mode table, the errors, the warnings, and a per-rule count (plus, with `--a11y`, an axe table by
+rule × impact and the raw results in `<out>/a11y-raw.json`). `--a11y-only` skips every other probe and
+takes no screenshots unless `--shots` is given.
+
+### Key presses (`page.key(name, mods)`)
+
+`page.key()` behaves like a physical key: `rawKeyDown` with `code` and `windowsVirtualKeyCode`, then a `char`
+event carrying the text for printable keys, Enter (`"\r"`) and Space (`" "`), then `keyUp`. Enter and Space
+therefore activate a focused button, Tab and Shift+Tab move focus, and characters type into fields. Names:
+`Enter`, `" "` or `Space`, `Tab`, `Escape`, `Backspace`, `Delete`, the four arrows, `Home`, `End`, `PageUp`,
+`PageDown`, letters, digits and `/ . , - = ;`. `mods` are CDP modifier bits (1 Alt, 2 Ctrl, 4 Meta, 8 Shift); with
+Alt, Ctrl or Meta no text is typed. The old form (`keyDown` with only `key`) produced no text and no key code, so
+Enter never activated a button; a builder took that for a kit defect. `keyInfo()` holds the mapping (unit-tested),
+and `--self-test` proves Enter and Space activation, Tab, Shift+Tab and typing on a fixture page.
+
+**Headless frames.** Headless Chrome driven over CDP produces no animation frame after a key press that types a
+character (Enter, Space, letters; Tab and the arrows are not affected) until something forces one. A click handler
+that defers its work to `requestAnimationFrame`, as the explorer kit's `touch()` did, therefore seemed never to
+run, and a keyboard check reported a false defect. The tools builder reproduced this on a plain page with no site
+code (`work/explore/notes/e10.md`). Scheduling a `requestAnimationFrame` from `Runtime.evaluate` does not unstick
+it; a screenshot does. So `page.key()` ends every press with a 1×1-pixel `Page.captureScreenshot`, which forces
+the frame (a few milliseconds). `page.key(name, mods, { frame: false })` skips it, for example to reproduce the
+stall. The self-test fixture has a button whose click updates only inside an animation frame; Enter and Space
+must both run it.
+
+### Accessibility (`--a11y`, `--a11y-only`)
+
+axe-core runs in every screen mode (`light`, `dark`, `phone`, `phone-dark`; never under print emulation)
+after the page settles and the mode's colour scheme is set. It runs the `AXE_TAGS` rules: WCAG 2.0, 2.1
+and 2.2 at levels A and AA, plus `best-practice`. Animations and transitions are frozen while it runs, so
+the scroll-in effect on hero figures and the scheme-switch transitions are not sampled half-faded.
+
+| finding | class |
+|---|---|
+| `axe/<rule>` with impact critical or serious | **error** in every mode |
+| `axe/<rule>` with impact moderate or minor | advisory warning (carries `advisory: true`, which `--strict` never promotes) |
+| `axe-scoped/<rule>` (every node inside an `A11Y_SCOPED` region; the list is empty since the explorer kit landed, so `.huv-calc` findings block) | advisory warning |
+| a node an `A11Y_ALLOW` entry matches (rule id + regular expression over axe's target) | info line only; every entry carries its reason |
+| `axe` (axe did not load or run) | error |
+
+`--self-test` serves two more fixtures: a clean page that axe must pass, and a page with one defect per
+class (a missing alt, low contrast, an unnamed button inside and outside a region the fixture scopes out, an
+empty link, a skipped heading). It proves the classes above, the allow-list and the strict rule.
 
 ### Two classes of findings (DESIGN §10.4, m2)
 

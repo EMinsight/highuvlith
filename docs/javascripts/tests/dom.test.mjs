@@ -187,7 +187,7 @@ class Element extends Node {
   click() { this.dispatchEvent(new EventShim("click")); }
   scrollIntoView() { this.ownerDocument._scrolledTo = this; }
   scrollTo() {}
-  getContext() { return canvasContext(); }
+  getContext() { return this._ctx || (this._ctx = canvasContext()); }
   matches(selector, scope) { return parseSelectorList(selector).some((sel) => matchSelector(this, sel, scope)); }
   closest(selector) { for (let n = this; n && n.nodeType === 1; n = n.parentNode) if (n.matches(selector)) return n; return null; }
   querySelectorAll(selector) {
@@ -231,9 +231,13 @@ function canvasContext() {
   const calls = [];
   const ctx = { calls, fillStyle: "", strokeStyle: "", lineWidth: 1, font: "", textAlign: "", textBaseline: "", globalAlpha: 1 };
   ["setTransform", "clearRect", "beginPath", "moveTo", "lineTo", "stroke", "fill", "fillRect", "fillText", "save", "restore",
-    "translate", "rotate", "setLineDash", "arc", "closePath", "strokeRect", "rect", "clip", "measureText", "scale"].forEach((m) => {
+    "translate", "rotate", "setLineDash", "arc", "closePath", "strokeRect", "rect", "clip", "measureText", "scale", "strokeText"].forEach((m) => {
     ctx[m] = (...a) => { calls.push([m, ...a]); return m === "measureText" ? { width: 7 * String(a[0]).length } : undefined; };
   });
+  // Heat maps paint one ImageData into an offscreen canvas and scale it with drawImage.
+  ctx.createImageData = (w, h) => { calls.push(["createImageData", w, h]); return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; };
+  ctx.putImageData = (img, x, y) => { calls.push(["putImageData", img, x, y]); ctx.image = img; };
+  ctx.drawImage = (...a) => { calls.push(["drawImage", ...a]); };
   return ctx;
 }
 

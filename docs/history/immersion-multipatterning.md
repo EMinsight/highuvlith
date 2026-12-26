@@ -187,6 +187,10 @@ designs into forms the decomposition could handle, and overlay budgets of a few 
 That cost is what finally made the economic case for EUV: when Samsung started EUV production of
 its 7LPP process in 2018, it cited about 20 % fewer masks [21]. See [the road to EUV](euv.md).
 
+**Explore it:** the playground's [multipatterning explorer](../playground/multipatterning.md?calc=multipatterning&scenario=mandrel-wide),
+a browser teaching toy, shows which schemes reach a pitch, the masks each costs, and how a
+mandrel 2 nm too wide makes the pitch walk.
+
 **What highuvlith models here: LELE runs two engine exposures, thresholds each one and takes
 the union with a sub-pixel overlay shift; SADP and SAQP are purely geometric, with no
 deposition or etch physics.**

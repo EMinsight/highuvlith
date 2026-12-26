@@ -103,6 +103,10 @@ Sweeping resist thickness through `reflectance` traces the swing curve; the quar
 
 — about 47.6 nm for `n = 1.65` at 157 nm — pinned by `test_intensity_profile_standing_wave_period` and visible as the spacing of the minima in panel (a). The 60 nm ARC of panel (a) uses the interface-continuity test's constants (1.8 + 0.3i), not a product BARC; it suppresses the swing but does not remove the absorption gradient.
 
+**Explore it:** the playground's [standing-wave explorer](../playground/thin-film.md?calc=thinfilm&scenario=barc)
+is a browser teaching toy at normal incidence, not the engine; its *Add a BARC* scenario flattens
+the standing wave and the swing curve.
+
 ### The two field methods
 
 The module deliberately ships **two** in-film intensity calculators:

@@ -110,8 +110,8 @@ Immersion itself had been tried at 157 nm: in 2001 Switkes and Rothschild at MIT
 Laboratory showed 157 nm immersion lithography with perfluoropolyether fluids [11]. The
 simpler 193 nm water version won. Its story continues on
 [the immersion page](immersion-multipatterning.md); the
-[playground](../playground/index.md?calc=rayleigh) has both the F₂ and the ArF-immersion presets in its
-Rayleigh calculator.
+playground has both the F₂ and the ArF-immersion presets in its
+[Rayleigh calculator](../playground/resolution.md).
 
 ### Try it in highuvlith
 

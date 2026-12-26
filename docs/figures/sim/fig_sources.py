@@ -688,7 +688,7 @@ _PANEL_PAGES = {
             "<strong>An assumed driver, an order-of-magnitude efficiency, a measured record beside it.</strong> The harmonic power is "
             "driver power × conversion efficiency (±1 decade); the diamond is the best measured single-harmonic power at that photon "
             "energy, which both presets stay below; the band marks the 250 W a production source delivers at IF, nine decades up. "
-            "<em>Model: High-harmonic generation ✅ (🔶 intensities).</em>"),
+            "<em>Model: High-harmonic generation ✅ (🔶 harmonic intensities).</em>"),
     "ics": ("sources/inverse-compton.md",
             "Log-power waterfall of the inverse-Compton design point: 17 kW of electron-beam power and 1 MW of circulating laser power "
             "produce 71 µW in the 2 % band, 3.5 million times short of the 250 W to 1 kW band drawn behind it.",
@@ -735,7 +735,7 @@ _PANEL_PAGES = {
              "<strong>Peak power is not average power.</strong> Pulse energy ÷ duration gives the kW–MW peaks; pulse energy × repetition "
              "rate the averages, which reproduce the reported orders of magnitude (the Ar and Mo pulse–rate splits are published; the Ag "
              "and Cd splits and all durations are assumptions). "
-             "<em>Model: Plasma soft-X-ray laser ✅ (🔶 pulse splits, linewidth, no gain model).</em>"),
+             "<em>Model: Plasma soft-X-ray laser ✅ (🔶 assumed splits, no gain).</em>"),
     "noon": ("sources/entangled-photon.md",
              "Log-power bars for the entangled NOON source: 2.5 picowatts of photon power at a million pairs per second, the "
              "25 kW-equivalent pair rate a one-second exposure would need at the cross-section bound, and a 40 W F₂ laser for scale.",
@@ -1163,7 +1163,7 @@ register(FigureSpec(
             "Gaussian–Schell heuristic σ = σ_core/√ζ, a bookkeeping bridge rather than a mode decomposition, at every "
             "preset's ζ; (b) the fills the engine receives; (c) their imaging at 13.5 nm, NA 0.33, where the disks "
             "cut off at λ/(NA(1+σ)). <em>Model: Illumination pupil fills ✅ · Synchrotron (bending magnet / undulator) "
-            "✅ (🔶 coherence bound) · High-harmonic generation ✅ (🔶 intensities) · XFEL (SASE / seeded) ✅ (🧪 CW-SC and "
+            "✅ (🔶 coherence bound) · High-harmonic generation ✅ (🔶 harmonic intensities) · XFEL (SASE / seeded) ✅ (🧪 CW-SC and "
             "ERL presets) · Inverse Compton scattering 🧪 · SSMB storage ring 🧪 · Hopkins imaging (factorized "
             "TCC/SOCS) ✅.</em>",
     pages=("sources/index.md",),

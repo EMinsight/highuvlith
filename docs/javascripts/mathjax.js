@@ -1,7 +1,9 @@
-/* MathJax configuration for pymdownx.arithmatex (generic mode), following the
-   Material for MkDocs recipe. arithmatex wraps math in .arithmatex spans/divs using
-   \( \) and \[ \] delimiters; only those elements are typeset. MathJax itself is
-   loaded right after this file (see extra_javascript in mkdocs.yml). */
+/* MathJax configuration and on-demand loader for pymdownx.arithmatex (generic mode),
+   following the Material for MkDocs recipe. arithmatex wraps math in .arithmatex spans/divs
+   using \( \) and \[ \] delimiters; only those elements are typeset. MathJax itself (pinned
+   below, about 1 MB) is not in extra_javascript: this file requests it only when the page,
+   or a page reached by instant navigation, contains .arithmatex. */
+var HUV_MATHJAX_SRC = "https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js";
 
 /* MathJax does not line-break inline formulas, and Material hides page-level horizontal
    overflow, so an inline formula wider than its text block (a long expression on a phone)
@@ -46,24 +48,35 @@ window.MathJax = {
   }
 };
 
-/* Instant navigation swaps the page content without reloading scripts, so typeset
-   again on every page change. The first emission is the initial page, which MathJax
-   typesets on startup; typesetting it a second time would re-render MathJax's own
-   hidden assistive MathML and make screen readers announce each equation twice. */
-if (typeof document$ !== "undefined") {
-  var huvFirstPage = true;
-  document$.subscribe(function () {
-    if (huvFirstPage) {
-      huvFirstPage = false;
-      return;
-    }
-    var mj = window.MathJax;
-    if (!mj || !mj.startup || !mj.startup.output || !mj.typesetPromise) return;
+/* One pass per page: the initial page and every instant-navigation swap. MathJax's startup
+   typesets whatever page is current when it finishes loading, so a page is typeset exactly
+   once: by startup (first page with math) or by typesetPromise (every later one). Typesetting
+   a page twice would re-render MathJax's hidden assistive MathML and make screen readers
+   announce each equation twice. */
+var huvMathRequested = false;
+function huvMathPage() {
+  if (!document.querySelector(".arithmatex")) return;
+  var mj = window.MathJax;
+  if (mj && mj.startup && mj.startup.output && mj.typesetPromise) {
     mj.startup.output.clearCache();
     mj.typesetClear();
     mj.texReset();
     mj.typesetPromise().then(huvAfterTypeset);
-  });
+  } else if (!huvMathRequested) {
+    huvMathRequested = true;
+    var script = document.createElement("script");
+    script.src = HUV_MATHJAX_SRC;
+    script.async = true;
+    document.head.appendChild(script);
+  }
+}
+
+if (typeof document$ !== "undefined") {
+  document$.subscribe(huvMathPage);
+} else if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", huvMathPage);
+} else {
+  huvMathPage();
 }
 
 (function () {

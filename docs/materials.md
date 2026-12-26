@@ -26,6 +26,8 @@ description: "The materials database: CXRO/Henke optical constants, NIST X-ray a
 <figcaption><strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> Parratt recursion with CXRO/Henke constants: (a) Mo/Si, 40 × 6.9 nm, against the best reported measured reflectance; (b) La/B<sub>4</sub>C and La/B tuned to 6.7 / 6.65 nm, well above the 64.1 % La/B record (Opt. Lett. 40, 3778, 2015) with interdiffusion and roughness off; (c) Mo/Si at 13.5 nm against the angle of incidence, s and p. <em>Model: EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; no interdiffusion layers by default).</em></figcaption>
 </figure>
 
+<!-- huv-table: stack -->
+
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
 | X-ray/EUV/BEUV optical constants (CXRO/Henke) | ✅ Implemented | independent atoms, bulk default densities | [Optical constants](#x-ray-euv-and-beuv-optical-constants) |
@@ -38,6 +40,8 @@ description: "The materials database: CXRO/Henke optical constants, NIST X-ray a
 </div>
 
 ## The five layers
+
+<!-- huv-table: stack -->
 
 | Layer | Code | What it holds | Consumed by |
 |---|---|---|---|
@@ -248,11 +252,16 @@ Without roughness the recursion equals the independent characteristic-matrix sol
 | La/B4C, Γ(La) = 0.4, tuned to 6.7 nm | N = 100: d = 3.372 nm, 57.5 %; **N = 200: d = 3.370 nm, 68.9 %, FWHM 0.061 nm (0.9 %)**; N = 300: 69.6 %; with 0.3 nm roughness (N = 200): 63.9 % |
 | La/B (pure boron, 2.34 g/cm³), Γ(La) = 0.4, N = 200 | tuned to 6.65 nm: d = 3.329 nm, **80.3 %**, FWHM 0.067 nm (1.0 %); tuned to 6.7 nm: 75.3 %; 2 % at 6.5 nm (above the boron K edge in energy) |
 
+**Explore it:** the playground's [EUV mirror explorer](playground/euv-mirrors.md?calc=multilayer&scenario=ten)
+is a browser teaching toy that uses this module's Mo/Si constants and is checked against it on its
+page: vary the number of bilayers, the roughness and the tilt, and see what a train of mirrors
+passes.
+
 ### Ideal versus measured
 
 **These are ideal sharp-interface values at bulk densities; real mirrors fall below them, La/B4C far more than Mo/Si.** Add `with_roughness(σ)` or explicit interlayers to approach real mirrors.
 
-| | This module (ideal) | Measured | Why they differ |
+| Case | This module (ideal) | Measured | Why they differ |
 |---|---|---|---|
 | Mo/Si at 13.5 nm | 73.0 % for 40 ideal bilayers; FWHM 0.63 nm | ~70 % — "~70 percent reflective" with over 100 layers (~50 bilayers) [11]; records rose from 67.5 % (1998) to 70.15 % (2007); the first Mo/Si reduction imaging at 14 nm used ~40 % mirrors [10]; bandwidth ≈ 0.55 nm (~4 %) | interdiffusion and roughness at the interfaces, oxidized caps |
 | La/B at 6.65 nm | 80.3 % (La/B), 68.9 % (La/B4C at 6.7 nm); FWHM 0.067 nm | 64.1 % at 6.65 nm [14] (La/B4C/C and LaN/B variants 57–61 %); published ideal estimates ~70–80 % depending on the optical constants; bandwidth ≈ 0.06 nm (~0.9 %) | interdiffusion and roughness at the ~0.3–0.5 nm scale matter far more for a 3.4 nm period |

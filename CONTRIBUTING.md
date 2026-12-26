@@ -116,7 +116,7 @@ the figure checks import the figure modules, so they run with the project venv a
 | docs-site · hooks | `python -m pytest docs/hooks -q` | the MkDocs hooks (status badges, page kit, repo links, pending nav) and `test_tokens.py` (the CSS token block equals `docs/figures/tokens.py --css`) |
 | docs-site · JavaScript | `node --test docs/javascripts/tests/*.test.mjs` | the playground physics and the layout helpers |
 | docs-site · strict build | `HUV_DOCS_STRICT_NAV=1 NO_MKDOCS_2_WARNING=true mkdocs build --strict` | any warning fails: a nav entry without a page, a missing image, an unresolved anchor |
-| docs-site · visual QA | `python3 -m http.server 8793 --bind 127.0.0.1 --directory site &` then `node scripts/qa_site.mjs --site http://127.0.0.1:8793 --modes light,dark,print,phone --sample` | no horizontal scroll, no MathJax error, no broken image, one visible variant per light/dark pair, every clipped block has its overflow cue, every python fence has its marker (page-form findings warn until `HUV_QA_STRICT=1`) |
+| docs-site · visual QA | `python3 scripts/serve_site.py 8793 --bind 127.0.0.1 --directory site &` then `node scripts/qa_site.mjs --site http://127.0.0.1:8793 --modes light,dark,print,phone --sample` | no horizontal scroll, no MathJax error, no broken image, one visible variant per light/dark pair, every clipped block has its overflow cue, every python fence has its marker (page-form findings warn until `HUV_QA_STRICT=1`) |
 | docs-examples · verified examples | `maturin develop --release && cargo build --release -p highuvlith-cli && pytest tests/docs/test_site_examples.py -q` | every `<!-- verify-example -->` block in `docs/` and `README.md` runs and prints its recorded output |
 | docs-examples · figure registry | `python docs/figures/sim/make_all.py --check` | both variants of every simulator figure exist within their size caps, every listed page embeds the canonical block, every caption's `Model:` label resolves to a matrix row with the matrix's glyph, the legend blocks and the matrix tile map match the matrix, the readiness CSV matches the matrix |
 | docs-examples · assets | `python docs/figures/check_figures.py --check` | the same for the narrative, schematic and animated assets (`AssetSpec`): light/dark pairs, animated files with a still, pinned hashes of the GUI captures |
@@ -339,6 +339,35 @@ The site opens in dark mode, so most readers see the dark variant of every figur
   `node scripts/qa_site.mjs --site <url> --modes light,dark,print,phone --sample --out <dir>`
   takes headless screenshots per page and mode and asserts the rendered pages.
 
+### Accessibility
+
+The site targets WCAG 2.2 level AA. [docs/reference/accessibility.md](docs/reference/accessibility.md) is
+the public statement of what was tested and what is known not to conform; update it in the pull request
+that changes something it describes. The gate is axe-core 4.14.1, vendored under `scripts/cdp/vendor/`,
+run by `scripts/qa_site.mjs`. `scripts/docs_gates.sh . --qa` and CI run it on the 16-page sample in
+every screen mode:
+
+```bash
+node scripts/qa_site.mjs --site http://127.0.0.1:8000/highuvlith --sample --a11y        # against mkdocs serve
+node scripts/qa_site.mjs --site <url> --all --a11y-only --modes dark,light,phone-dark,phone --out <dir>   # every page
+node scripts/qa_site.mjs --self-test                                                    # the asserts fire on fixtures
+```
+
+Critical and serious findings fail the build. Moderate and minor findings are warnings, even under
+`--strict`. The raw results are in `<out>/a11y-raw.json`. `A11Y_ALLOW` in `scripts/cdp/qa_lib.mjs` is
+only for upstream defects the site cannot fix, one commented entry each. Findings inside the explorer
+widgets (`.huv-calc`) block like any other. A page author's part:
+
+- **Alt text says what the figure shows**, in the figure spec, never "image of". No figure is decorative.
+- **One H1, no skipped heading level, text in every table header cell** (an empty first header fails).
+- **Link text names its destination** ("the capability matrix", not "here"). A bare "link" belongs only
+  in a reference entry, where the citation around it gives the context.
+- **Colour is never the only cue.** Grades are glyph plus word, and the stylesheet underlines text links;
+  do not switch the underline off for a new component unless it is a button, card or pill.
+- **Motion:** animated figures rest on a still and loop at most three times. `page_kit.py` adds the pause
+  button next to each one, so do not add your own.
+- **Controls are real `<button type="button">` elements with visible text**, at least 24 × 24 CSS px.
+
 ## GitHub-safe math
 
 GitHub applies Markdown backslash-escape processing inside `$…$` and `$$…$$` before the
@@ -396,6 +425,22 @@ Open documentation work lives here, not on the public [roadmap](docs/roadmap.md)
 simulator capabilities only. None of these items changes a capability claim; pick one up and
 delete it in the pull request that fixes it.
 
+**Left open by the accessibility pass (December 2026)**
+
+- No screen reader has been tried (NVDA, JAWS, VoiceOver, TalkBack), and neither have Firefox, Safari or
+  real Windows High Contrast. The pass used axe-core and emulation in headless Chrome only.
+- Material defects: the nested sidebar navs are named by icon-only labels (`landmark-unique`,
+  allow-listed in `A11Y_ALLOW`); `Esc` in search sends focus to the top of the page.
+- Under reduced motion (no crossfade), switching from dark to light moves the reading position: 208 px on
+  history/euv at 1280 px, the same with `Enter` or a click. It does not happen with the crossfade, or from
+  light to dark.
+- Abbreviation tooltips open on hover or tap, never from the keyboard.
+- Re-render the figures with a light palette whose eight series all reach 3:1 on white (`docs/figures/tokens.py`
+  `SERIES`; slots 3–5 are 2.82, 2.17 and 2.69:1 today). The explorers already use darker values in
+  `explore.css`, and the two should converge on one palette.
+- Under the 1.4.12 text-spacing override at 320 px, an inline equation in a list item on
+  processes/volumetric-exposure makes the page scroll sideways.
+
 **Left open by the dark-mode pass (December 2026)**
 
 - Size warning, accepted for now: photon-to-pattern-anim is 99 KB (warn line 96 KB, cap 120 KB; down
@@ -406,9 +451,7 @@ delete it in the pull request that fixes it.
   diagrams land at 10.0 px; 16 legacy-width PNGs at 9.0–9.9 px). Reach 11 px with svg_small ≥ 15.5 or
   a 720 viewBox, and re-author the PNGs with `page_figsize`.
 - Leads of six to eight lines remain on the history index, quantum-and-exotic, gui, architecture and
-  resist-models; the history-index hero animation opens on empty axes for about a second.
-- The light/dark scheme toggle is an instant cut (the optional crossfade was not built), and the
-  light theme's edit and view icons stay at Material's 2.23:1.
+  resist-models.
 - Figure polish from the dark-mode visuals audit: the ghost-counted-buildup legend's "closed forms"
   swatch is grey while the lines are tinted, and its yellow edge contour is faint in light mode; the
   Talbot carpet draws 128 x-rows nearest-neighbour (stair-steps at 1:1); thinfilm-layer-stack and the
@@ -416,8 +459,6 @@ delete it in the pull request that fixes it.
   notation (I^N, e^(iNφ)); the svgkit label halo is painted in the page colour, which shows on
   GitHub's dark theme; 26 captions run over 90 words.
 - No ghost figure in the notebooks and no ghost panel in the CLI output gallery.
-- No glossary page: build reference/glossary.md from docs/includes/abbreviations.md so GitHub and phone
-  readers (who get no hover abbreviations) have one.
 - The README is 518 lines against a planned 380 (it was 539), and it embeds two looping GIFs
   (photon-to-pattern and level-set development).
 
@@ -440,13 +481,9 @@ the last round left open, ordered by how much a reader notices them. None of the
 
 **Phone layout**
 
-- Stack the remaining wide tables: the capability-matrix audit log and the pipeline validation table
-  (add the `huv-table: stack` hint); the playground and litho-math calculator preset tables still overflow
-  their 646 px column.
+- The playground and litho-math calculator preset tables still overflow their 646 px column.
 - Draw narrow twins for the figures that are unreadable at 358 px: the home "five generations" strip, the
   nodes-section hero strip and the capability-matrix tile map.
-- Shorten the breadcrumb on the ten source pages nested four levels deep; it truncates on phones.
-- Make the motion toggle a 44 px touch target, or move it out of the copyright line.
 - The pipeline flowchart inside its collapsed block and the nodes decision tree still need sideways
   scrolling on a phone; redraw them top-down.
 - Display equations still wider than the 688 px desktop column: one on pipeline (the resist rate) and one
@@ -465,14 +502,6 @@ the last round left open, ordered by how much a reader notices them. None of the
 
 - The capability matrix should log the LIGA headline grade change and the one readiness-ladder row that
   moved against the documented mapping (Hyper-NA on nodes/angstrom-era).
-
-**Accessibility**
-
-- Raise the contrast of the readiness-rung pill outline, the "Show all" button border and the
-  Physics-Strip table header.
-- The reduced-motion rule for the lightbox fades loads before the lightbox stylesheet and has no effect;
-  raise its specificity or load order.
-- Lightbox slides show an empty alt text; pass the figure's alt to the slide.
 
 </details>
 

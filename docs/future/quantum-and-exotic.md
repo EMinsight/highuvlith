@@ -37,8 +37,8 @@ description: "Quantum (NOON-state) lithography, the entangled two-photon absorpt
 | Heralded (counted) electron-beam writing † | **Proposed** (model analysis, 2025; no experiment) | 🧪 [heralded ghost lithography](../processes/ghost-lithography.md): the counting statistics of a gated quota |
 | Ghost writing with electron–photon pairs † | **Speculative** (this project's extrapolation; no published proposal found) | 🧪 [heralded ghost lithography](../processes/ghost-lithography.md): the ghost image and the current it costs |
 | Free-electron nanophotonic sources (Smith–Purcell, van der Waals X-rays) | **Demonstrated** as emitters (Smith–Purcell down to 230 nm; keV X-rays); nothing at 13.5 nm with useful power | 🧪 [Smith–Purcell source](../sources/smith-purcell.md) |
-| Table-top soft-X-ray lasers (46.9 nm down to 6.85 nm) | **Demonstrated**, including interference and Talbot printing | ✅ [soft-X-ray laser source](../sources/soft-xray-laser.md) (🔶 pulse, linewidth, coherence) |
-| High-harmonic generation (HHG) at 13.5 nm | **Demonstrated** as an exposure source; table-top systems in actinic metrology | ✅ [HHG source](../sources/hhg.md) (🔶 conversion efficiency) |
+| Table-top soft-X-ray lasers (46.9 nm down to 6.85 nm) | **Demonstrated**, including interference and Talbot printing | ✅ [soft-X-ray laser source](../sources/soft-xray-laser.md) (🔶 assumed splits, no gain) |
+| High-harmonic generation (HHG) at 13.5 nm | **Demonstrated** as an interference-exposure source in the laboratory; table-top systems in actinic metrology | ✅ [HHG source](../sources/hhg.md) (🔶 harmonic intensities) |
 
 Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). They grade the *simulator's model*, not the technology.
 
@@ -491,8 +491,8 @@ tiny. A KMLabs/JILA system reported about 2.9 × 10¹⁰ photons per second at 9
 (47 nm) [49]. At 13.5 nm, HHG's
 lithographic role is actinic metrology and coherent imaging, such as subwavelength
 coherent diffractive imaging of periodic samples [50]. highuvlith's
-[HHG source](../sources/hhg.md) (✅, with a simplified conversion efficiency) computes the cutoff law and comb exactly. Its
-neon 13.5 nm preset stores about 1 µW, the upper end of what has been measured.
+[HHG source](../sources/hhg.md) (✅ Implemented (🔶 harmonic intensities)) computes the cutoff law and comb exactly. Its
+neon 13.5 nm preset derives 0.90 µW from an assumed driver power, against about 1 µW measured.
 
 | Source (best reported) | λ (nm) | Average power | Below 250 W by | Reference |
 |---|---|---|---|---|

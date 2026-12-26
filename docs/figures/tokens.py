@@ -194,7 +194,15 @@ SITE = {
     "zebra": (None, "var(--huv-surface-raised)"),
     "th-tint": (None, "7%"),
     "node-tint": (None, "10%"),
+    # outlines that identify a control or a pill (WCAG 1.4.11, 3:1): light #000 at .45 -> #8c8c8c 3.36:1 on
+    # white, 3.30:1 on #f5f5f5; dark ink at .45 -> 3.68:1 on #201e29, 3.56:1 raised, 3.28:1 overlay (--contrast)
+    "line": ("#00000073", "hsla(250,15%,90%,0.45)"),
 }
+
+#: Material's light muted ink (#0000008a) composites to #717171 on the code surface #f5f5f5, 4.47:1, and it
+#: colours light-theme code comments, operators and punctuation. At .60 it is #626262 there (5.6:1) and
+#: #666666 on white (5.74:1). Scoped to the attribute because Material declares it on the body as well.
+LIGHT_MATERIAL = {"default-fg-color--light": "#00000099"}
 
 #: Material's primary/accent variables in dark (the header stays #2a1766, 14.86:1 under white text;
 #: links violet-300 7.43:1; accent cyan-300 9.08:1, its hover text #0b1a22 9.81:1).
@@ -425,6 +433,7 @@ def css() -> str:
         f"  --huv-chip-tint:{int(CHIP['tint'] * 100)}%; --huv-chip-border:{int(CHIP['border'] * 100)}%;\n"
         "  " + " ".join(f"--huv-{k}:{v[0]};" for k, v in SITE.items() if v[0]) + "\n"
         "}\n"
+        '[data-md-color-scheme="default"] { ' + " ".join(f"--md-{k}:{v};" for k, v in LIGHT_MATERIAL.items()) + " }\n"
         '@media screen { [data-md-color-scheme="slate"] {   /* screen only, like Material\'s slate: print stays light */\n'
         "  --md-hue:250;\n"
         f"  --huv-implemented:{gd['implemented']}; --huv-simplified:{gd['simplified']}; --huv-theoretical:{gd['theoretical']}; --huv-planned:{gd['planned']};\n"
@@ -458,6 +467,15 @@ def main(argv: list[str] | None = None) -> int:
         for role, (_lt, dk) in SITE.items():
             if dk.startswith("#"):
                 print(f"site {role:16s} dark {dk} on {page} {contrast_ratio(dk, page):5.2f}:1")
+        def over(hex_a: str, bg: str) -> str:  # a #rrggbbaa colour composited onto an opaque background
+            al = int(hex_a[7:9], 16) / 255
+            return "#" + "".join(f"{round(al * int(hex_a[i:i + 2], 16) + (1 - al) * int(bg[i:i + 2], 16)):02x}" for i in (1, 3, 5))
+        for name, value in (("line", SITE["line"][0]), ("muted ink", LIGHT_MATERIAL["default-fg-color--light"])):
+            print(f"light {name:10s} {value} -> " + "   ".join(f"{over(value, bg)} {contrast_ratio(over(value, bg), bg):4.2f}:1 on {bg}" for bg in ("#ffffff", "#f5f5f5")))
+        import colorsys  # the dark line is hsla(250,15%,90%,.45): the slate ink at the line alpha
+        ink = "#" + "".join(f"{round(c * 255):02x}" for c in colorsys.hls_to_rgb(250 / 360, 0.90, 0.15))
+        dark = ink + f"{round(float(SITE['line'][1].rstrip(')').split(',')[-1]) * 255):02x}"
+        print(f"dark  line       {SITE['line'][1]} -> " + "   ".join(f"{over(dark, bg)} {contrast_ratio(over(dark, bg), bg):4.2f}:1 on {bg}" for bg in (page, SITE["surface-raised"][1], SITE["surface-overlay"][1])))
         code = "#292735"
         for tok, c in SYNTAX_DARK.items():
             print(f"syntax {tok:12s} {c} on code {code} {contrast_ratio(c, code):4.2f}:1")

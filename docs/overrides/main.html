@@ -37,3 +37,27 @@
   <span class="huv-section" data-huv-section="{{ huv_map.get(huv_root, 'simulator') }}" hidden></span>
   {{ super() }}
 {% endblock %}
+
+{#- Colour-scheme crossfade (polish pass c2). Material switches the palette on the radio's change
+    event; this replays that event inside a view transition, so the two schemes crossfade (opacity of
+    two snapshots, never layout; duration in extra.css §10). Skipped under prefers-reduced-motion,
+    while the site's motion toggle is paused, and where the browser has no view transitions: an
+    instant cut, as before. Inline, so it costs no request; it is not in layout.js (size ceiling). -#}
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+      }, true);
+    })();
+  </script>
+{% endblock %}

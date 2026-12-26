@@ -84,6 +84,7 @@ exclude_docs: |
   overrides/
   figures/
   javascripts/tests/
+  javascripts/explore/README.md
   __pycache__/
   /requirements-docs.txt
 
@@ -100,6 +101,8 @@ hooks:
   # chips, matrix row ids and tints, data-preview on capability-matrix links; raw <img>/
   # <source> paths resolved like Markdown images.
   - docs/hooks/page_kit.py
+  # Publishes the single-source datasets under docs/figures/ that explorers read (no committed copy).
+  - docs/hooks/data_assets.py
 
 plugins:
   - search:
@@ -194,11 +197,13 @@ markdown_extensions:
 
 extra_css:
   - stylesheets/extra.css
+  # Explorer (playground) widgets: controls, readouts, plots.
+  - stylesheets/explore.css
 
 extra_javascript:
-  # MathJax for pymdownx.arithmatex (Material for MkDocs recipe), pinned to v3.2.2.
+  # MathJax for pymdownx.arithmatex (Material for MkDocs recipe): the configuration and an
+  # on-demand loader that requests the pinned MathJax 3.2.2 only on pages with math.
   - javascripts/mathjax.js
-  - https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js
   # Wide mermaid diagrams scroll instead of shrinking on narrow screens (the cue is
   # drawn by layout.js).
   - javascripts/diagrams.js
@@ -206,9 +211,11 @@ extra_javascript:
   - javascripts/layout.js
   # Grade filter chips; self-activates on the capability matrix only.
   - javascripts/matrix-filter.js
-  # Playground calculators (self-activate only on pages that contain them).
-  - javascripts/huv-physics.js
-  - javascripts/playground.js
+  # Type-to-filter for the glossary; self-activates on the glossary page only.
+  - javascripts/glossary.js
+  # Explorers: a 5 KB loader fetches huv-physics.js, playground.js and explore/*.js only on pages that
+  # contain a [data-huv-calc] placeholder (explorer kit v2).
+  - javascripts/explore-loader.js
 
 extra:
   social:
@@ -312,8 +319,28 @@ nav:
       - GUI: gui.md
       - Python API: python-api.md
       - Python API modules: python-api-modules.md
+      - Glossary: reference/glossary.md
+      - Accessibility: reference/accessibility.md
   - Develop:
       - Extending highuvlith: extending.md
       - Roadmap: roadmap.md
       - Contributing: https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md
-  - Playground: playground/index.md
+  # Playground: the hub, then one page per explorer, grouped by what the reader is exploring.
+  - Playground:
+      - playground/index.md
+      - Imaging:
+          - Resolution and depth of focus: playground/resolution.md
+          - Aerial image (1-D): playground/aerial-image.md
+          - Phase-shift masks: playground/phase-shift-masks.md
+          - Process window: playground/process-window.md
+          - Talbot carpet: playground/talbot-carpet.md
+      - Light and dose:
+          - Photon shot noise: playground/shot-noise.md
+          - Stochastic failures: playground/stochastic-failures.md
+          - Dose and throughput: playground/throughput.md
+          - EUV mirrors: playground/euv-mirrors.md
+      - Films and resist:
+          - Standing waves: playground/thin-film.md
+          - Resist blur: playground/resist-blur.md
+      - Patterning:
+          - Multipatterning: playground/multipatterning.md

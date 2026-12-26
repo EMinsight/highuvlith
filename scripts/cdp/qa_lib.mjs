@@ -7,11 +7,13 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-/** The 13-page PR-CI sample (DESIGN §10.4), as site paths. */
+/** The 16-page PR-CI sample (DESIGN §10.4), as site paths. The explorer kit added /playground/aerial-image/ (line plot),
+ *  /playground/talbot-carpet/ (heat map, lazily loaded kit-plots.js) and /history/tool-data/ (scatter, fetched CSV). */
 export const SAMPLE_PAGES = [
   "/", "/getting-started/", "/pipeline/", "/optics/", "/sources/", "/sources/lpp/",
   "/processes/volumetric-exposure/", "/capability-matrix/", "/history/", "/history/euv/",
-  "/nodes/litho-math/", "/future/", "/playground/",
+  "/nodes/litho-math/", "/future/", "/playground/", "/playground/aerial-image/", "/playground/talbot-carpet/",
+  "/history/tool-data/",
 ];
 
 /** The five docs pages the GitHub preview renders by default (DESIGN §10.1-8). */
@@ -36,6 +38,7 @@ export const MODES = {
   dark: { width: 1280, height: 900, dark: true, mobile: false, media: "" },
   print: { width: 1280, height: 900, dark: false, mobile: false, media: "print" },
   phone: { width: 390, height: 844, dark: false, mobile: true, media: "" },
+  "phone-dark": { width: 390, height: 844, dark: true, mobile: true, media: "" },
   // the dark scheme printed: Material's slate is screen-only and layout.js swaps to light on beforeprint;
   // emulation fires no beforeprint, so this mode proves the CSS fallback alone (extra.css, tokens.py).
   "print-dark": { width: 1280, height: 900, dark: true, mobile: false, media: "print" },
@@ -60,6 +63,15 @@ export function sitemapPaths(xml) {
   }
   return out;
 }
+
+/**
+ * Chrome's connection-level network failures: the local server dropped or refused the socket (a load flake, not a
+ * site defect). qa_site.mjs reloads a page once when its log holds one and judges the page by the reload alone.
+ * An HTTP status (a 404 or 500 is logged as "the server responded with a status of N") is never one of them.
+ */
+export const CONNECTION_ERRORS = /net::ERR_(?:CONNECTION_(?:RESET|CLOSED|ABORTED|REFUSED|FAILED)|SOCKET_NOT_CONNECTED|EMPTY_RESPONSE)\b/;
+export function connectionFailure(line) { return CONNECTION_ERRORS.test(String(line)) && !/status of \d{3}/.test(String(line)); }
+export function needsRetry(log) { return (log || []).some(connectionFailure); }
 
 /** "/history/euv/" -> "history-euv", "/" -> "home". */
 export function pageSlug(path) {
@@ -414,6 +426,103 @@ export function lightboxBgFindings(state, label, href) {
   return transparent ? [] : [{ rule: "lightbox-bg", msg: `${label}: the lightbox image ${href || ""} has background ${state.bg} (must be transparent: the figures carry their own surface)` }];
 }
 
+// ------------------------------------------------------------------------------------------
+// Accessibility pass (--a11y): axe-core 4.14.1 (MPL-2.0, vendored as vendor/axe.min.js).
+// ------------------------------------------------------------------------------------------
+
+/** The axe rule tags the gate runs: WCAG 2.0 / 2.1 / 2.2 levels A and AA, plus axe's best practices. */
+export const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+
+/** The axe impacts that fail the gate; "moderate" and "minor" are advisory warnings (never promoted by --strict). */
+export const AXE_BLOCKING = ["critical", "serious"];
+
+/**
+ * Regions whose findings are reported as advisory warnings, not errors: code that another owner is rewriting.
+ * Nodes inside the selector are matched with Element.closest() in the page.
+ */
+export const A11Y_SCOPED = [
+  // Empty since the explorer kit landed (2026-12-25, lead ruling): findings inside .huv-calc now block like any other.
+  // An entry is { selector, owner }, for code another owner is rewriting.
+];
+
+/**
+ * Upstream defects the site cannot fix without forking a third-party component. Each entry drops the matching
+ * nodes (rule id + a regular expression over axe's CSS target, optionally one over axe's failure summary) to an
+ * info line; keep it short and say why.
+ */
+export const A11Y_ALLOW = [
+  // Material 9.7.7 labels each nested sidebar <nav> by the id of an icon-only <label> (partials/nav-item.html), so
+  // the primary nav and the section navs share or lack names; each code block's copy-button bar is an unnamed
+  // <nav class="md-code__nav"> too. Moderate (advisory anyway); fixing it means forking Material's nav partial and
+  // its code-block script. Listed on docs/reference/accessibility.md under known limitations.
+  { rule: "landmark-unique", target: /^(\.md-nav--primary|nav\[aria-labelledby="__nav_[\d_]+_label"\]|(#__code_\d+ > )?\.md-code__nav)$/, why: "Material's sidebar navs and code-block button bars are unnamed or share names (upstream)" },
+  // Material scrolls the sidebar to the current page, so the link just above it can sit half under the sticky
+  // section heading of the lifted nav; axe then measures the uncovered strip. Every sidebar link is 24 px tall
+  // (extra.css §10), so only that "partially obscured" form is listed, never "insufficient size" alone.
+  { rule: "target-size", target: /^nav\[aria-labelledby="__nav_[\d_]+_label"\] > \.md-nav__list > \.md-nav__item(:nth-child\(\d+\))? > \.md-nav__link$/, summary: /partially obscured/, why: "sidebar link under Material's sticky section heading at the scrolled position (upstream)" },
+];
+
+/**
+ * The expression that injects axe (if absent) and runs it; returns a compact JSON result. The scan measures the
+ * settled page: animations and transitions are frozen at their end state while axe runs (the scroll-driven reveal
+ * of hero figures and the scheme-switch transitions would otherwise be sampled half-faded), then restored.
+ */
+export function axeExpression(source, opts = {}) {
+  const runOptions = { runOnly: { type: "tag", values: AXE_TAGS }, resultTypes: ["violations", "incomplete"], elementRef: true };
+  const scoped = (opts.scoped || A11Y_SCOPED).map((s) => s.selector);
+  return `(async () => {
+    if (typeof window.axe === "undefined") { ${source ? `(0, eval)(${JSON.stringify(source)});` : ""} }
+    if (typeof window.axe === "undefined") return { error: "axe-core is not loaded" };
+    const scoped = ${JSON.stringify(scoped)};
+    const freeze = document.createElement("style");
+    freeze.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}";
+    document.head.appendChild(freeze);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let r;
+    try { r = await window.axe.run(document, ${JSON.stringify(runOptions)}); } finally { freeze.remove(); }
+    const node = (n) => {
+      const el = n.element, inScope = el && el.closest ? scoped.filter((s) => el.closest(s)) : [];
+      const c = (n.any || []).concat(n.all || []).find((x) => x.data && x.data.contrastRatio !== undefined);
+      return { target: (n.target || []).map(String).join(" "), html: String(n.html || "").slice(0, 240), summary: String(n.failureSummary || "").slice(0, 400),
+        scoped: inScope[0] || null, contrast: c ? { fg: c.data.fgColor, bg: c.data.bgColor, ratio: c.data.contrastRatio, expected: c.data.expectedContrastRatio, size: c.data.fontSize, weight: c.data.fontWeight } : null };
+    };
+    return {
+      axe: r.testEngine && r.testEngine.version, url: location.pathname,
+      violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, tags: v.tags.filter((t) => /^wcag|^best/.test(t)), nodes: v.nodes.map(node) })),
+      incomplete: r.incomplete.map((v) => ({ id: v.id, impact: v.impact, count: v.nodes.length })),
+    };
+  })()`;
+}
+
+/**
+ * Turn one axe result into findings. ctx: { mode }. Every violation node is (1) dropped to info when an A11Y_ALLOW
+ * entry matches, (2) an advisory warning when it sits inside an A11Y_SCOPED region, else (3) an error when its
+ * impact is critical or serious and an advisory warning otherwise. One finding per rule and class; the rule name
+ * is "axe/<id>". Advisory warnings carry advisory: true, which --strict never promotes.
+ */
+export function axeFindings(result, ctx = {}, allow = A11Y_ALLOW) {
+  const errors = [], warnings = [], info = [];
+  if (!result || result.error) { errors.push({ rule: "axe", msg: `axe did not run: ${(result && result.error) || "no result"}` }); return { errors, warnings, info }; }
+  const allowed = (id, n) => allow.find((a) => a.rule === id && a.target.test(n.target) && (!a.summary || a.summary.test(n.summary || "")));
+  const list = (nodes) => nodes.slice(0, 3).map((n) => n.target + (n.contrast ? ` (${n.contrast.ratio}:1 ${n.contrast.fg} on ${n.contrast.bg}, needs ${n.contrast.expected})` : "")).join("; ") + (nodes.length > 3 ? `; … (+${nodes.length - 3})` : "");
+  for (const v of result.violations || []) {
+    const keep = [], scoped = [];
+    for (const n of v.nodes) {
+      const a = allowed(v.id, n);
+      if (a) info.push(`axe/${v.id} allow-listed: ${n.target} — ${a.why}`);
+      else if (n.scoped) scoped.push(n);
+      else keep.push(n);
+    }
+    const head = `${v.impact} · ${v.help}`;
+    if (keep.length) {
+      const f = { rule: `axe/${v.id}`, msg: `${ctx.mode ? ctx.mode + ": " : ""}${head} — ${keep.length} node(s): ${list(keep)}`, impact: v.impact };
+      if (AXE_BLOCKING.includes(v.impact)) errors.push(f); else warnings.push({ ...f, advisory: true });
+    }
+    if (scoped.length) warnings.push({ rule: `axe-scoped/${v.id}`, msg: `${ctx.mode ? ctx.mode + ": " : ""}${head} — ${scoped.length} node(s) in ${scoped[0].scoped} (owned elsewhere; advisory): ${list(scoped)}`, impact: v.impact, advisory: true });
+  }
+  return { errors, warnings, info };
+}
+
 /**
  * Turn one probe result into findings. ctx: { path, mode, strict }.
  * Returns { errors: [{rule,msg}], warnings: [{rule,msg}], info: [...] }; in strict mode the
@@ -424,7 +533,7 @@ export function findingsFromProbe(p, ctx) {
   const err = (rule, msg) => errors.push({ rule, msg });
   const form = (rule, msg) => warnings.push({ rule, msg });
   const mode = ctx.mode || "light";
-  const phone = mode === "phone";
+  const phone = mode === "phone" || mode === "phone-dark";
 
   // STRUCTURAL (errors in every mode) ------------------------------------------------------
   if (p.ox > 0) err("overflow-x", `html.scrollWidth exceeds clientWidth by ${p.ox}px (horizontal page scroll)`);

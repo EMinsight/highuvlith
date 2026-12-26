@@ -36,7 +36,7 @@ The tin source against the four accelerator families, demonstrated beside projec
 <!-- huv-table: stack -->
 | Technology | Readiness (Sep 2026) | highuvlith model |
 |---|---|---|
-| Tin laser-produced plasma, 250–600 W (the benchmark) | **In production** | ✅ [`lpp`](../sources/lpp.md) (🔶 CE defaults, étendue): drive power × CE × collection → power at IF |
+| Tin laser-produced plasma, 250–600 W (the benchmark) | **In production** | ✅ [`lpp`](../sources/lpp.md) (🔶 CE defaults, étendue; 🧪 Gd/Tb power): drive power × CE × collection → power at IF |
 | Tin LPP at 1 kW | **Demonstrated** (proof of concept, April 2025) | ✅ the same model; the power is a parameter, not a prediction |
 | Linac SASE FELs at EUV wavelengths (FLASH, FERMI) | **Demonstrated** (user facilities, sub-watt average) | ✅ [`xfel`](../sources/xfel.md) FLASH-like and FERMI-like presets |
 | Kilowatt FELs for lithography: superconducting linac, ERL | **Proposed** (design studies; ERL lasing shown in the infrared) | 🧪 `xfel_cw_sc_13nm5()` and `xfel_erl_13nm5()` projection presets ([XFEL](../sources/xfel.md)) |

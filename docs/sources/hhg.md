@@ -4,7 +4,7 @@ description: "The high-harmonic-generation source: exact comb spacing, cutoff la
 
 # High-harmonic generation
 
-**Status:** ✅ Implemented (🔶 intensities) — the harmonic comb, cutoff law and ionization physics are exact; harmonic power is an assumed driver times an order-of-magnitude efficiency: the neon preset derives 0.90 µW at 13.5 nm at the source, against about 1 µW measured · [matrix](../capability-matrix.md#light-sources)
+**Status:** ✅ Implemented (🔶 harmonic intensities) — the harmonic comb, cutoff law and ionization physics are exact; harmonic power is an assumed driver times an order-of-magnitude efficiency: the neon preset derives 0.90 µW at 13.5 nm at the source, against about 1 µW measured · [matrix](../capability-matrix.md#light-sources)
 
 <p class="huv-lead">High-harmonic generation is the leading table-top route to coherent EUV: a femtosecond laser focused into a noble-gas jet emits odd harmonics of its frequency. The neon preset derives 0.90 µW in the harmonic at the source at 13.5 nm. Its comb is far wider than the narrow-band shortcut can handle; the per-wavelength path images every harmonic exactly. Use it for actinic-metrology budgets, not for wafer exposure: the flux is nJ–µJ per pulse.</p>
 
@@ -18,9 +18,11 @@ description: "The high-harmonic-generation source: exact comb spacing, cutoff la
 <figcaption><strong>A harmonic comb and a lasing ion line: two table-top routes to coherent light.</strong> HHG: a femtosecond driver at ~10¹⁴ W/cm² tunnel-ionises the gas near each field crest and the returning electron emits an odd-harmonic comb with spacing 2ħω and cutoff I_p + 3.17 U_p; soft-X-ray laser: a capillary discharge or picosecond pump makes a hot column of closed-shell-like ions, collisions invert a J = 0 level, and amplified spontaneous emission yields a fixed atomic line. Both reach the engine as coherent-core pupils. <em>Schematic, not to scale; no model badge.</em></figcaption>
 </figure>
 
+<!-- huv-table: stack -->
+
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
-| High-harmonic generation | ✅ Implemented (🔶 intensities) | positions, cutoff, Keldysh and η_cr exact; power = assumed driver × an order-of-magnitude efficiency (λ⁻⁵·⁵ scaling, ±1 decade) | [Key equations](#key-equations) |
+| High-harmonic generation | ✅ Implemented (🔶 harmonic intensities) | positions, cutoff, Keldysh and η_cr exact; power = assumed driver × an order-of-magnitude efficiency (λ⁻⁵·⁵ scaling, ±1 decade) | [Key equations](#key-equations) |
 | Illumination pupil fills | ✅ Implemented | the graded `CoherentGaussian` fill from the σ_core/√ζ bridge | [What the model does](#what-the-model-does) |
 | Dose-limited wafer throughput | 🔶 Simplified | 0.90 µW through the EUV-like optics train: ≈ 2.6×10⁻⁶ wafers per hour | [Use it](#use-it) |
 
@@ -117,7 +119,7 @@ The driver is an intense femtosecond laser (800 nm Ti:Sapphire or 1030 nm Yb), a
 ![Log-scale HHG average power versus photon energy: the engine's record curve steps from 12.9 mW below 26.5 eV to 0.14 mW at 30 eV and is interpolated down to 1 microwatt at 92 eV, with six cited measurements, the two presets below the curve and a 50 W-driver projection nine times above it.](../assets/images/sim/sources-hhg-record-curve-light.png#gh-light-mode-only)
 ![Log-scale HHG average power versus photon energy: the engine's record curve steps from 12.9 mW below 26.5 eV to 0.14 mW at 30 eV and is interpolated down to 1 microwatt at 92 eV, with six cited measurements, the two presets below the curve and a 50 W-driver projection nine times above it.](../assets/images/sim/sources-hhg-record-curve-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Both presets sit below what HHG has delivered.</strong> The engine's <code>measured_power_record</code> rests on three cited records, log-interpolated, without measurements, between 30 and 92 eV and blank above 92 eV, where a derived power is unanchored. The Ar and Ne presets (assumed 3 W and 20 W drivers × an order-of-magnitude efficiency) reach 0.54 and 0.86 of the record; a 50 W Ar driver would be 9× above it, labelled a projection. <em>Model: High-harmonic generation ✅ (🔶 intensities: the conversion efficiency is an order-of-magnitude estimate).</em></figcaption>
+<figcaption><strong>Both presets sit below what HHG has delivered.</strong> The engine's <code>measured_power_record</code> rests on three cited records, log-interpolated, without measurements, between 30 and 92 eV and blank above 92 eV, where a derived power is unanchored. The Ar and Ne presets (assumed 3 W and 20 W drivers × an order-of-magnitude efficiency) reach 0.54 and 0.86 of the record; a 50 W Ar driver would be 9× above it, labelled a projection. <em>Model: High-harmonic generation ✅ (🔶 harmonic intensities: the conversion efficiency is an order-of-magnitude estimate).</em></figcaption>
 </figure>
 
 <figure markdown="span">
@@ -125,7 +127,7 @@ The driver is an intense femtosecond laser (800 nm Ti:Sapphire or 1030 nm Yb), a
 ![Log-power waterfall for the neon 13.56 nm and argon 29.6 nm HHG presets: an assumed driver power times an order-of-magnitude conversion efficiency gives 0.90 µW and 30 µW, each below the measured record at its photon energy and far below the 250 W band.](../assets/images/sim/sources-power-chain-hhg-light.png#gh-light-mode-only)
 ![Log-power waterfall for the neon 13.56 nm and argon 29.6 nm HHG presets: an assumed driver power times an order-of-magnitude conversion efficiency gives 0.90 µW and 30 µW, each below the measured record at its photon energy and far below the 250 W band.](../assets/images/sim/sources-power-chain-hhg-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>An assumed driver, an order-of-magnitude efficiency, a measured record beside it.</strong> The harmonic power is driver power × conversion efficiency (±1 decade); the diamond is the best measured single-harmonic power at that photon energy, which both presets stay below; the band marks the 250 W a production source delivers at IF, nine decades up. <em>Model: High-harmonic generation ✅ (🔶 intensities).</em></figcaption>
+<figcaption><strong>An assumed driver, an order-of-magnitude efficiency, a measured record beside it.</strong> The harmonic power is driver power × conversion efficiency (±1 decade); the diamond is the best measured single-harmonic power at that photon energy, which both presets stay below; the band marks the 250 W a production source delivers at IF, nine decades up. <em>Model: High-harmonic generation ✅ (🔶 harmonic intensities).</em></figcaption>
 </figure>
 
 ## What the model does
@@ -135,7 +137,7 @@ The driver is an intense femtosecond laser (800 nm Ti:Sapphire or 1030 nm Yb), a
 ![Two odd-harmonic combs on a photon-energy axis: argon from an 800 nm driver spans harmonics 11 to 33 (cutoff 53.6 eV) and neon spans 15 to 63 (cutoff 97.3 eV); each comb sits on a flat plateau that rolls off below the cutoff, with the 25 to 35 nm passband and the selected harmonics 27 and 59 marked.](../assets/images/sim/sources-hhg-comb-spectrum-light.png#gh-light-mode-only)
 ![Two odd-harmonic combs on a photon-energy axis: argon from an 800 nm driver spans harmonics 11 to 33 (cutoff 53.6 eV) and neon spans 15 to 63 (cutoff 97.3 eV); each comb sits on a flat plateau that rolls off below the cutoff, with the 25 to 35 nm passband and the selected harmonics 27 and 59 marked.](../assets/images/sim/sources-hhg-comb-spectrum-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The comb the engine samples: odd harmonics flat on the plateau, rolling off near the cutoff.</strong> Full-comb mode of the two HHG presets (<code>hhg(full_comb=True).spectrum()</code>, summed per harmonic) for the 800 nm driver, from the ionization potential to <i>I</i><sub>p</sub> + 3.17 <i>U</i><sub>p</sub>. The band is the page's 25–35 nm passband; the selected harmonics are the monochromatized presets. <em>Model: High-harmonic generation ✅ (🔶 intensities: line positions and the cutoff are exact, the relative intensities are an empirical envelope).</em></figcaption>
+<figcaption><strong>The comb the engine samples: odd harmonics flat on the plateau, rolling off near the cutoff.</strong> Full-comb mode of the two HHG presets (<code>hhg(full_comb=True).spectrum()</code>, summed per harmonic) for the 800 nm driver, from the ionization potential to <i>I</i><sub>p</sub> + 3.17 <i>U</i><sub>p</sub>. The band is the page's 25–35 nm passband; the selected harmonics are the monochromatized presets. <em>Model: High-harmonic generation ✅ (🔶 harmonic intensities: line positions and the cutoff are exact, the relative intensities are an empirical envelope).</em></figcaption>
 </figure>
 
 [`HhgSource`](../../crates/highuvlith-core/src/source_models/hhg.rs) stores the driver wavelength, gas, peak intensity, an optional `HarmonicSelection { harmonic, bandwidth_pm }` monochromator, pulse metadata, a pupil and three machine fields (`driver_average_power_w`, `conversion_efficiency`, `comb_passband_nm`):

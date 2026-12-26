@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createServer } from "node:http";
 import {
-  MODES, PRINT_IMPLEMENTED, checkUrls, SAMPLE_PAGES, expectedSection, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
+  CONNECTION_ERRORS, connectionFailure, needsRetry, A11Y_ALLOW, A11Y_SCOPED, AXE_BLOCKING, AXE_TAGS, axeExpression, axeFindings, MODES, PRINT_IMPLEMENTED, checkUrls, SAMPLE_PAGES, expectedSection, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
   lightboxOpenExpression, lightboxStateExpression, pageSlug, pairFindings, pairKey, pairsExpression, printDarkFindings,
   probeExpression, renderGfm, sitemapPaths, stripFrontMatter,
 } from "./qa_lib.mjs";
@@ -29,7 +29,8 @@ test("pageSlug and expectedSection", () => {
   assert.equal(expectedSection("/roadmap/"), "reference");
   assert.equal(expectedSection("/python-api-modules/"), "reference");
   assert.equal(expectedSection("/_kit/"), null);
-  assert.equal(SAMPLE_PAGES.length, 13);
+  assert.equal(SAMPLE_PAGES.length, 16);
+  for (const p of ["/playground/", "/playground/aerial-image/", "/playground/talbot-carpet/", "/history/tool-data/"]) assert.ok(SAMPLE_PAGES.includes(p), p);
 });
 
 test("pairKey groups light/dark variants, both fragment conventions, stills and cache-busts", () => {
@@ -261,4 +262,94 @@ test("githubPreview: the README rules", () => {
   assert.ok(rules.has("admonition-leak"), "??? in the README");
   const leadIn = githubPreview("# R\n\n<!-- verify-example -->\n```python\nprint(1)\n```\n\nOutput:\n\n```text\n1\n```\n", { path: "README.md", kind: "readme" });
   assert.equal(leadIn.warnings[0].rule, "output-leadin");
+});
+
+// ------------------------------------------------------------------------------------------ --a11y (axe-core)
+
+const axeResult = (violations) => ({ axe: "4.14.1", url: "/x/", violations, incomplete: [] });
+const node = (target, extra = {}) => ({ target, html: "<x>", summary: "Fix it", scoped: null, contrast: null, ...extra });
+
+test("axeFindings: critical and serious are errors, moderate and minor advisory warnings", () => {
+  const f = axeFindings(axeResult([
+    { id: "image-alt", impact: "critical", help: "Images must have alternate text", nodes: [node("img")] },
+    { id: "color-contrast", impact: "serious", help: "Contrast", nodes: [node("p", { contrast: { fg: "#999", bg: "#fff", ratio: 2.85, expected: "4.5:1" } })] },
+    { id: "heading-order", impact: "moderate", help: "Heading levels", nodes: [node("h4")] },
+    { id: "empty-table-header", impact: "minor", help: "Header text", nodes: [node("th")] },
+  ]), { mode: "dark" });
+  assert.deepEqual(f.errors.map((e) => e.rule), ["axe/image-alt", "axe/color-contrast"]);
+  assert.match(f.errors[1].msg, /^dark: serious · Contrast — 1 node\(s\): p \(2\.85:1 #999 on #fff, needs 4\.5:1\)/);
+  assert.deepEqual(f.warnings.map((w) => [w.rule, w.advisory]), [["axe/heading-order", true], ["axe/empty-table-header", true]]);
+  assert.deepEqual(AXE_BLOCKING, ["critical", "serious"]);
+  assert.ok(AXE_TAGS.includes("wcag22aa") && AXE_TAGS.includes("wcag2a") && AXE_TAGS.includes("best-practice"));
+});
+
+test("axeFindings: scoped nodes are advisory, allow-listed nodes are info, a failed run is an error", () => {
+  const f = axeFindings(axeResult([
+    { id: "button-name", impact: "critical", help: "Buttons must have discernible text", nodes: [node("#a"), node(".huv-calc button", { scoped: ".huv-calc" })] },
+  ]), {});
+  assert.equal(f.errors.length, 1);
+  assert.match(f.errors[0].msg, /1 node\(s\): #a$/);
+  assert.equal(f.warnings[0].rule, "axe-scoped/button-name");
+  assert.ok(f.warnings[0].advisory && /in \.huv-calc/.test(f.warnings[0].msg));
+  assert.equal(A11Y_SCOPED.length, 0, "explorer findings block since the kit landed");
+  const allow = [{ rule: "button-name", target: /^#a$/, why: "fixture" }];
+  const g = axeFindings(axeResult([{ id: "button-name", impact: "critical", help: "x", nodes: [node("#a"), node("#b")] }]), {}, allow);
+  assert.equal(g.errors.length, 1);
+  assert.match(g.errors[0].msg, /1 node\(s\): #b$/);
+  assert.match(g.info[0], /allow-listed: #a — fixture/);
+  assert.equal(axeFindings({ error: "axe-core is not loaded" }, {}).errors[0].rule, "axe");
+  assert.equal(axeFindings(null, {}).errors[0].rule, "axe");
+});
+
+test("the allow-list matches Material's sidebar navs only, and every entry says why", () => {
+  const lm = A11Y_ALLOW.find((a) => a.rule === "landmark-unique");
+  assert.ok(lm.target.test(".md-nav--primary") && lm.target.test('nav[aria-labelledby="__nav_5_9_label"]') && lm.target.test("#__code_0 > .md-code__nav"));
+  assert.ok(!lm.target.test("nav.huv-own") && !lm.target.test(".md-nav--secondary"));
+  const ts = 'nav[aria-labelledby="__nav_5_label"] > .md-nav__list > .md-nav__item:nth-child(5) > .md-nav__link';
+  const run = (summary) => axeFindings(axeResult([{ id: "target-size", impact: "serious", help: "Touch targets", nodes: [node(ts, { summary })] }]), {});
+  assert.equal(run("Target has insufficient size because it is partially obscured (smallest space is 210px by 4.8px)").errors.length, 0, "the sticky-heading form is listed");
+  assert.equal(run("Target has insufficient size (210px by 18.2px, should be at least 24px by 24px)").errors.length, 1, "a genuinely small sidebar link still fails");
+  for (const a of A11Y_ALLOW) assert.ok(a.rule && a.target instanceof RegExp && a.why.length > 20 && (!a.summary || a.summary instanceof RegExp), a.rule);
+});
+
+test("axeExpression injects axe once, freezes motion while it runs and keeps the element refs in the page", () => {
+  const e = axeExpression("/* axe source */");
+  assert.ok(e.includes('typeof window.axe === "undefined"') && e.includes(JSON.stringify("/* axe source */")));
+  assert.ok(e.includes("animation:none!important;transition:none!important") && e.includes("freeze.remove()"));
+  assert.ok(e.includes('"elementRef":true') && e.includes('"wcag22aa"') && !e.includes(".huv-calc"));
+  assert.ok(axeExpression("", { scoped: [{ selector: ".x-owned" }] }).includes(".x-owned"), "a scope can still be passed");
+  assert.ok(!axeExpression("").includes("eval"), "no source: no injection");
+  assert.deepEqual(MODES["phone-dark"], { width: 390, height: 844, dark: true, mobile: true, media: "" });
+});
+
+// ------------------------------------------------------------------------------------------ connection flakes
+
+test("connection-level failures are retried once; HTTP statuses and page errors never are", () => {
+  const net = (e, url = "http://127.0.0.1:8793/highuvlith/javascripts/layout.js") => `log.error: Failed to load resource: net::${e} ${url}`;
+  for (const e of ["ERR_CONNECTION_RESET", "ERR_SOCKET_NOT_CONNECTED", "ERR_EMPTY_RESPONSE", "ERR_CONNECTION_CLOSED", "ERR_CONNECTION_REFUSED", "ERR_CONNECTION_ABORTED"]) {
+    assert.ok(connectionFailure(net(e)), e);
+  }
+  for (const line of [
+    "log.error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:8793/x.png",
+    "log.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) http://x/y",
+    "EXCEPTION: ReferenceError: document$ is not defined (http://x/mathjax.js:3)",
+    "console.error: something broke",
+    net("ERR_NAME_NOT_RESOLVED", "https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js"),
+    net("ERR_FILE_NOT_FOUND"),
+  ]) assert.equal(connectionFailure(line), false, line);
+  assert.equal(needsRetry([]), false);
+  assert.equal(needsRetry(["EXCEPTION: x", net("ERR_SOCKET_NOT_CONNECTED")]), true);
+  assert.equal(needsRetry(["log.error: Failed to load resource: the server responded with a status of 404 (Not Found) x"]), false);
+  assert.ok(CONNECTION_ERRORS instanceof RegExp);
+});
+
+test("driver.key maps names to real key events (Enter and Space carry text, so they activate a focused button)", async () => {
+  const { keyInfo } = await import("./driver.mjs");
+  assert.deepEqual(keyInfo("Enter"), { key: "Enter", code: "Enter", vk: 13, text: "\r" });
+  assert.deepEqual(keyInfo(" "), { key: " ", code: "Space", vk: 32, text: " " });
+  assert.deepEqual(keyInfo("Space"), { key: " ", code: "Space", vk: 32, text: " " });
+  assert.deepEqual(keyInfo("ArrowRight"), { key: "ArrowRight", code: "ArrowRight", vk: 39, text: undefined });
+  assert.deepEqual(keyInfo("s"), { key: "s", code: "KeyS", vk: 83, text: "s" });
+  assert.deepEqual(keyInfo("/"), { key: "/", code: "Slash", vk: 191, text: "/" });
+  assert.deepEqual(keyInfo("4"), { key: "4", code: "Digit4", vk: 52, text: "4" });
 });

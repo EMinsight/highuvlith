@@ -360,6 +360,8 @@ The physics helpers are public in Rust, which is useful for pupil maps and figur
 <details markdown="1">
 <summary>Validation — 16 claims pinned by the Rust and Python suites and a mutation check</summary>
 
+<!-- huv-table: stack -->
+
 | Claim | Test | Tolerance |
 |---|---|---|
 | The matrix $M$ matches the explicit $(\theta, \varphi)$ unit-vector form; $M^\mathsf TM = I_2$ and $MM^\mathsf T = I_3 - \hat k\hat k^\mathsf T$ | pure-module tests in `optics/vector.rs` | exact |

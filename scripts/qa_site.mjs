@@ -5,8 +5,11 @@
 //   node scripts/qa_site.mjs --site <url> --all --github-preview --out <dir>        # nightly / INT
 //   node scripts/qa_site.mjs --github-preview README.md CONTRIBUTING.md docs/future/index.md   # no server
 //   node scripts/qa_site.mjs --self-test                                            # fixtures prove the asserts fire
-// Modes: light, dark, print, phone, print-dark (slate + print emulation: the CSS fallback alone). The print mode
-// also runs the print-dark checks, and the dark mode opens one lightbox per page.
+// Modes: light, dark, print, phone, phone-dark, print-dark (slate + print emulation: the CSS fallback alone). The
+// print mode also runs the print-dark checks, and the dark mode opens one lightbox per page.
+//   --a11y        also run axe-core (WCAG 2.2 A/AA + best practice) in every screen mode: critical/serious = error,
+//                 moderate/minor = advisory warning (--strict never promotes it); raw results in <out>/a11y-raw.json
+//   --a11y-only   run only the axe pass (no structural or page-form probe): the full-site accessibility scan
 //
 // Two classes of assert (DESIGN §10.4, m2):
 //   STRUCTURAL — errors in every mode: html.scrollWidth <= clientWidth; mjx-merror = 0; no broken image;
@@ -39,7 +42,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch } from "./cdp/driver.mjs";
 import {
-  BUDGETS, GITHUB_PREVIEW_SAMPLE, MODES, SAMPLE_PAGES, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
+  A11Y_ALLOW, A11Y_SCOPED, AXE_TAGS, BUDGETS, connectionFailure, needsRetry, GITHUB_PREVIEW_SAMPLE, MODES, axeExpression, axeFindings, SAMPLE_PAGES, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
   lightboxOpenExpression, lightboxStateExpression, pageSlug, pairFindings, pairsExpression, printDarkFindings, probeExpression,
   sitemapPaths, wrapPreviewHtml,
 } from "./cdp/qa_lib.mjs";
@@ -48,13 +51,13 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function usage(code = 0) {
-  const text = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").filter((l) => l.startsWith("//")).slice(0, 32).map((l) => l.slice(3)).join("\n");
+  const text = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").filter((l) => l.startsWith("//")).slice(0, 36).map((l) => l.slice(3)).join("\n");
   (code ? console.error : console.log)(text);
   process.exit(code);
 }
 
 function parseArgs(args) {
-  const o = { modes: ["light", "dark", "print", "phone"], pages: [], files: [], sample: false, all: false, preview: false, shots: false, strict: null, settle: 300, out: null, site: null, root: process.cwd(), chrome: null, selfTest: false, quiet: false };
+  const o = { modes: ["light", "dark", "print", "phone"], pages: [], files: [], sample: false, all: false, preview: false, shots: false, strict: null, settle: 300, out: null, site: null, root: process.cwd(), chrome: null, selfTest: false, quiet: false, a11y: false, a11yOnly: false };
   for (let i = 0; i < args.length; i++) {
     const a = args[i], next = () => { if (i + 1 >= args.length) usage(2); return args[++i]; };
     if (a === "--site") o.site = next().replace(/\/+$/, "");
@@ -71,6 +74,8 @@ function parseArgs(args) {
     else if (a === "--settle") o.settle = Number(next()) || 0;
     else if (a === "--chrome") o.chrome = next();
     else if (a === "--self-test") o.selfTest = true;
+    else if (a === "--a11y") o.a11y = true;
+    else if (a === "--a11y-only") { o.a11y = true; o.a11yOnly = true; }
     else if (a === "--quiet" || a === "-q") o.quiet = true;
     else if (a === "-h" || a === "--help") usage(0);
     else if (a.startsWith("--")) { console.error(`unknown option ${a}`); usage(2); }
@@ -112,21 +117,32 @@ async function runSite(o, report) {
       for (const path of selected) {
         const url = `${o.site}${path}`;
         const row = { page: path, mode, errors: [], warnings: [], info: [], screenshot: null };
-        page.resetLog();
         const t0 = Date.now();
         try {
-          await page.navigate(url);
-          await page.settle({ extra: o.settle });
-          // The site is dark by default and its palette ignores the OS preference, so the
-          // emulated prefers-color-scheme no longer picks the scheme: set Material's scheme
-          // attribute for the mode explicitly (light/print/phone = default, dark = slate).
-          await page.evaluate(`document.body.setAttribute("data-md-color-scheme", ${m.dark ? '"slate"' : '"default"'}); true`);
-          await page.settle({ extra: 150 });
-          const probe = await page.evaluate(probeExpression({ path, mode }));
-          const f = findingsFromProbe(probe, { path, mode, strict: o.strict });
-          row.errors.push(...f.errors); row.warnings.push(...f.warnings); row.info.push(...f.info);
-          if (mode === "light") await extraPasses(page, row, o);
-          if (mode === "print" || mode === "print-dark") await printDarkPass(page, row, mode);
+          // A connection-level failure (the local server dropped a socket under load) reloads the page once and the
+          // page is judged by the reload alone; HTTP 4xx/5xx are never retried, and a failure that repeats stays.
+          for (let attempt = 0; attempt < 2; attempt++) {
+            page.resetLog();
+            await page.navigate(url);
+            await page.settle({ extra: o.settle });
+            // The site is dark by default and its palette ignores the OS preference, so the
+            // emulated prefers-color-scheme no longer picks the scheme: set Material's scheme
+            // attribute for the mode explicitly (light/print/phone = default, dark = slate).
+            await page.evaluate(`document.body.setAttribute("data-md-color-scheme", ${m.dark ? '"slate"' : '"default"'}); true`);
+            await page.settle({ extra: 150 });
+            if (attempt > 0 || !needsRetry(page.log)) break;
+            const n = page.log.filter(connectionFailure).length;
+            row.info.push(`reloaded once after ${n} connection-level failure(s)`);
+            report.retries = (report.retries || 0) + 1;
+          }
+          if (!o.a11yOnly) {
+            const probe = await page.evaluate(probeExpression({ path, mode }));
+            const f = findingsFromProbe(probe, { path, mode, strict: o.strict });
+            row.errors.push(...f.errors); row.warnings.push(...f.warnings); row.info.push(...f.info);
+          }
+          if (o.a11y && !m.media) await a11yPass(page, row, report, { path, mode });
+          if (!o.a11yOnly && mode === "light") await extraPasses(page, row, o);
+          if (!o.a11yOnly && (mode === "print" || mode === "print-dark")) await printDarkPass(page, row, mode);
         } catch (e) {
           row.errors.push({ rule: "driver", msg: `probe failed: ${e.message.slice(0, 200)}` });
         }
@@ -135,12 +151,12 @@ async function runSite(o, report) {
           if (/^EXCEPTION/.test(line)) row.warnings.push({ rule: "console", msg: line.slice(0, 200) });
           else if (/^log\.error/.test(line)) row.warnings.push({ rule: "console", msg: line.slice(0, 200) });
         }
-        if (o.strict && row.warnings.length) { row.errors.push(...row.warnings.map((w) => ({ ...w, promoted: true }))); row.warnings = []; }
-        if (o.all || o.shots || row.errors.length) {
+        promote(o, row);
+        if (o.shots || (!o.a11yOnly && (o.all || row.errors.length))) {
           const file = join(o.out, `${pageSlug(path)}-${mode}.png`);
           try { await page.screenshot(file, { full: true }); row.screenshot = file; } catch (e) { row.warnings.push({ rule: "screenshot", msg: e.message.slice(0, 120) }); }
         }
-        if (mode === "dark") await lightboxPass(page, row);
+        if (!o.a11yOnly && mode === "dark") await lightboxPass(page, row);
         row.ms = Date.now() - t0;
         report.rows.push(row);
         if (!o.quiet) console.log(`${(row.errors.length ? "FAIL" : row.warnings.length ? "warn" : "ok  ")} ${mode.padEnd(5)} ${path.padEnd(34)} e=${row.errors.length} w=${row.warnings.length} ${row.info[0] || ""} (${row.ms} ms)`);
@@ -149,6 +165,25 @@ async function runSite(o, report) {
   } finally {
     await page.close();
   }
+}
+
+/** --strict promotes page-form warnings to errors; the advisory axe findings (moderate/minor) stay warnings. */
+function promote(o, row) {
+  if (!o.strict) return;
+  const keep = row.warnings.filter((w) => w.advisory);
+  row.errors.push(...row.warnings.filter((w) => !w.advisory).map((w) => ({ ...w, promoted: true })));
+  row.warnings = keep;
+}
+
+let AXE_SOURCE = null;
+/** axe-core in the current page (injected once per navigation), its findings on the row and its raw result in the report. */
+async function a11yPass(page, row, report, ctx) {
+  if (AXE_SOURCE === null) AXE_SOURCE = readFileSync(join(HERE, "cdp", "vendor", "axe.min.js"), "utf8");
+  let r;
+  try { r = await page.evaluate(axeExpression(AXE_SOURCE)); } catch (e) { r = { error: e.message.slice(0, 200) }; }
+  const f = axeFindings(r, { mode: ctx.mode });
+  row.errors.push(...f.errors); row.warnings.push(...f.warnings); row.info.push(...f.info);
+  report.a11y.push({ page: ctx.path, mode: ctx.mode, ...(r || {}) });
 }
 
 /** Light mode only: the pair rule under reduced-motion emulation, with the motion toggle pressed, and in print emulation. */
@@ -246,7 +281,7 @@ function runPreview(o, report) {
     writeFileSync(html, wrapPreviewHtml(rel, r.html));
     row.screenshot = html;
     row.info.push(`kind=${kind} rendered=${html}`);
-    if (o.strict && row.warnings.length) { row.errors.push(...row.warnings.map((w) => ({ ...w, promoted: true }))); row.warnings = []; }
+    promote(o, row);
     report.rows.push(row);
     if (!o.quiet) console.log(`${(row.errors.length ? "FAIL" : row.warnings.length ? "warn" : "ok  ")} gh    ${rel.padEnd(34)} e=${row.errors.length} w=${row.warnings.length}`);
   }
@@ -264,6 +299,7 @@ function writeReport(o, report) {
   if (o.preview) lines.push(`- github preview: ${report.rows.filter((r) => r.mode === "github").length} file(s)`);
   lines.push(`- mode: ${o.strict ? "STRICT (page-form findings are errors)" : "tolerant (page-form findings are warnings)"}`);
   lines.push(`- result: **${errors} error(s), ${warnings} warning(s)**`, "");
+  if (report.retries) lines.push(`- reloads after a connection-level failure: ${report.retries} (the page was judged by the reload)`);
   for (const n of report.notes) lines.push(`- note: ${n}`);
   if (report.notes.length) lines.push("");
   lines.push("| page | mode | errors | warnings | info | artefact |", "|---|---|---|---|---|---|");
@@ -276,20 +312,40 @@ function writeReport(o, report) {
   for (const r of report.rows) for (const f of [...r.errors, ...r.warnings]) byRule[f.rule] = (byRule[f.rule] || 0) + 1;
   lines.push("", "## Findings by rule", "", "| rule | count |", "|---|---|");
   for (const [k, v] of Object.entries(byRule).sort((a, b) => b[1] - a[1])) lines.push(`| \`${k}\` | ${v} |`);
+  if (report.a11y.length) lines.push("", ...a11ySummary(report.a11y));
   lines.push("");
   mkdirSync(o.out, { recursive: true });
+  if (report.a11y.length) writeFileSync(join(o.out, "a11y-raw.json"), JSON.stringify({ axeTags: AXE_TAGS, scoped: A11Y_SCOPED, allow: A11Y_ALLOW.map((a) => ({ rule: a.rule, target: String(a.target), summary: a.summary ? String(a.summary) : undefined, why: a.why })), results: report.a11y }, null, 1));
   writeFileSync(join(o.out, "qa-report.md"), lines.join("\n"));
   writeFileSync(join(o.out, "qa-report.json"), JSON.stringify({ ...report, strict: o.strict, errors, warnings }, null, 1));
   return { errors, warnings, byRule };
+}
+
+/** The accessibility section of the report: axe violations by rule × impact (nodes and page × mode runs). */
+function a11ySummary(results) {
+  const by = {};
+  for (const r of results) for (const v of r.violations || []) {
+    const k = `${v.id}|${v.impact}`;
+    const b = (by[k] = by[k] || { id: v.id, impact: v.impact, nodes: 0, scoped: 0, runs: 0, help: v.help });
+    b.runs++;
+    for (const n of v.nodes) { if (n.scoped) b.scoped++; else b.nodes++; }
+  }
+  const rank = { critical: 0, serious: 1, moderate: 2, minor: 3 };
+  const rows = Object.values(by).sort((a, b) => (rank[a.impact] - rank[b.impact]) || (b.nodes - a.nodes));
+  const out = [`## Accessibility (axe-core ${results.find((r) => r.axe)?.axe || "?"}, ${results.length} page × mode runs)`, "", "| rule | impact | nodes | nodes in scoped regions | runs | help |", "|---|---|---|---|---|---|"];
+  for (const b of rows) out.push(`| \`${b.id}\` | ${b.impact} | ${b.nodes} | ${b.scoped} | ${b.runs} | ${b.help.replace(/\|/g, "/")} |`);
+  if (!rows.length) out.push("| (none) | | 0 | 0 | 0 | |");
+  return out;
 }
 
 // ------------------------------------------------------------------------------------------ self-test
 
 const PNG_1x1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
-function serveDir(dir) {
+function serveDir(dir, hook) {
   const types = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".xml": "application/xml", ".js": "text/javascript", ".css": "text/css" };
   const server = createServer((req, res) => {
+    if (hook && hook(req, res)) return;
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (p.endsWith("/")) p += "index.html";
     const file = join(dir, p);
@@ -308,6 +364,9 @@ async function selfTest(o) {
   const tail = `</div></div></body></html>`;
   mkdirSync(join(dir, "good"), { recursive: true });
   mkdirSync(join(dir, "bad"), { recursive: true });
+  mkdirSync(join(dir, "a11y-good"), { recursive: true });
+  mkdirSync(join(dir, "a11y-bad"), { recursive: true });
+  mkdirSync(join(dir, "keys"), { recursive: true });
   writeFileSync(join(dir, "good", "index.html"), head() + `
 <p class="huv-status huv-status--implemented"><strong>Status:</strong> <span class="huv-chip huv-chip--implemented">✅ Implemented</span></p>
 <span class="huv-section" data-huv-section="simulator" hidden></span>
@@ -345,7 +404,16 @@ async function selfTest(o) {
 <div class="huv-calc" data-huv-calc="rayleigh"></div>
 ` + tail);
   writeFileSync(join(dir, "sitemap.xml"), `<urlset><url><loc>http://x/</loc></url><url><loc>http://x/good/</loc></url><url><loc>http://x/bad/</loc></url></urlset>`);
-  const { server, port } = await serveDir(dir);
+  // the connection-flake fixture: /flaky.js drops its socket while `dropping` is set (Chrome retries a reset once on
+  // its own, so one drop is not enough); /gone.js is always a 404
+  let dropping = true;
+  const { server, port } = await serveDir(dir, (req) => {
+    if (req.url.startsWith("/flaky.js") && dropping) { req.socket.destroy(); return true; }
+    return false;
+  });
+  writeFileSync(join(dir, "flaky.js"), "window.__flaky = true;");
+  mkdirSync(join(dir, "flake"), { recursive: true });
+  writeFileSync(join(dir, "flake", "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>flake</title><script src="../flaky.js"></script><script src="../gone.js"></script></head><body><main><h1>flake</h1></main></body></html>`);
   const page = await launch({ ...MODES.light, chrome: o.chrome });
   let failed = 0;
   const expect = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
@@ -374,6 +442,65 @@ async function selfTest(o) {
         expect(strict.warnings.length === 0 && strict.errors.some((e) => e.rule === "status-chip"), "strict mode promotes page-form findings to errors");
       }
     }
+    // --a11y: axe on two fixtures — a clean page, and one with a defect per class of finding
+    const a11yHead = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>a11y fixture</title></head><body><header><a href="#m">Skip</a></header><main id="m"><h1>Fixture</h1>`;
+    writeFileSync(join(dir, "a11y-good", "index.html"), a11yHead + `<p>Text with <a href="../good/">a link that is underlined</a>.</p><figure><img src="../n.png" alt="a dot" width="10" height="10"><figcaption>A caption.</figcaption></figure><button type="button">Pause animations</button></main></body></html>`);
+    writeFileSync(join(dir, "a11y-bad", "index.html"), a11yHead + `
+<img src="../n.png" width="10" height="10">
+<p style="color:#999;background:#fff">Grey text at 2.8:1.</p>
+<button type="button" style="width:40px;height:40px"></button>
+<p><a href="../good/" style="display:inline-block;width:30px;height:30px"><img src="../n.png" alt=""></a></p>
+<h4>Skipped from h1 to h4</h4>
+<div class="huv-calc"><button type="button" style="width:40px;height:40px"></button></div>
+</main></body></html>`);
+    const AXE = readFileSync(join(HERE, "cdp", "vendor", "axe.min.js"), "utf8");
+    for (const which of ["a11y-good", "a11y-bad"]) {
+      await page.navigate(`http://127.0.0.1:${port}/${which}/`);
+      await page.settle({ extra: 50 });
+      const r = await page.evaluate(axeExpression(AXE, { scoped: [{ selector: ".huv-calc" }] }));  // proves the scoping mechanism (A11Y_SCOPED is empty today)
+      const f = axeFindings(r, { mode: "light" });
+      if (which === "a11y-good") {
+        expect(f.errors.length === 0 && f.warnings.length === 0, `a11y-good: axe ${r.axe} finds nothing (${[...f.errors, ...f.warnings].map((x) => x.rule).join(",") || "none"})`);
+      } else {
+        const rules = new Set(f.errors.map((e) => e.rule));
+        for (const rule of ["axe/image-alt", "axe/color-contrast", "axe/button-name", "axe/link-name"]) expect(rules.has(rule), `a11y-bad: ${rule} is an error (critical/serious)`);
+        expect(f.warnings.some((w) => w.rule === "axe/heading-order" && w.advisory), "a11y-bad: a moderate finding (heading-order) is an advisory warning");
+        expect(f.warnings.some((w) => w.rule === "axe-scoped/button-name" && w.advisory) && f.errors.find((e) => e.rule === "axe/button-name").msg.includes("1 node(s)"), "a11y-bad: the unnamed button inside .huv-calc is scoped out (advisory), the one outside stays an error");
+        const strictRow = { errors: [], warnings: [...f.warnings] };
+        promote({ strict: true }, strictRow);
+        expect(strictRow.warnings.length === f.warnings.length && strictRow.errors.length === 0, "a11y-bad: --strict never promotes the advisory axe warnings");
+        const allowed = axeFindings(r, { mode: "light" }, [{ rule: "image-alt", target: /img/, why: "fixture" }]);
+        expect(!allowed.errors.some((e) => e.rule === "axe/image-alt") && allowed.info.some((i) => /allow-listed/.test(i)), "a11y-bad: an allow-list entry drops its nodes to info");
+      }
+    }
+    // driver.key(): real key presses — Enter and Space activate a focused button, Tab moves focus, characters type
+    writeFileSync(join(dir, "keys", "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>keys</title></head><body><main><button id="b" type="button">Go</button><input id="t" type="text"><button id="c" type="button">Next</button></main><button id="r" type="button">Later</button><script>window.__clicks = 0; window.__raf = 0; document.getElementById("b").addEventListener("click", () => window.__clicks++); document.getElementById("r").addEventListener("click", () => requestAnimationFrame(() => window.__raf++));</script></body></html>`);
+    await page.navigate(`http://127.0.0.1:${port}/keys/`); await page.settle({ extra: 50 });
+    await page.evaluate(`document.getElementById("b").focus()`);
+    await page.key("Enter"); await sleep(50);
+    expect(await page.evaluate("window.__clicks") === 1, "driver.key: Enter activates a focused button");
+    await page.key(" "); await sleep(50);
+    expect(await page.evaluate("window.__clicks") === 2, "driver.key: Space activates a focused button");
+    await page.key("Tab"); await page.key("s"); await page.key("/"); await page.key("4"); await page.key("Tab"); await sleep(50);
+    expect(await page.evaluate(`document.getElementById("t").value === "s/4" && document.activeElement.id === "c"`), "driver.key: Tab moves focus and printable characters type into a field");
+    await page.key("Tab", 8); await sleep(50);
+    expect(await page.evaluate(`document.activeElement.id === "t"`), "driver.key: Shift+Tab moves focus back");
+    await page.evaluate(`document.getElementById("r").focus()`);
+    await page.key("Enter"); await sleep(50);
+    await page.key(" "); await sleep(50);
+    expect(await page.evaluate("window.__raf") === 2, "driver.key: a handler that updates inside requestAnimationFrame runs after Enter and after Space (the key step forces a frame)");
+    // connection-level failure: reloaded once and judged by the reload; an HTTP 404 is never a reason to retry
+    await page.navigate(`http://127.0.0.1:${port}/flake/`); await page.settle({ extra: 100 });
+    const first = page.log.slice(), firstRan = await page.evaluate("!!window.__flaky");
+    page.resetLog();
+    dropping = false;
+    await page.navigate(`http://127.0.0.1:${port}/flake/`); await page.settle({ extra: 100 });
+    const second = page.log.slice(), secondRan = await page.evaluate("!!window.__flaky");
+    page.resetLog();
+    expect(needsRetry(first) && !firstRan, `flake: the dropped socket is a connection-level failure (${first.filter(connectionFailure).map((l) => (l.match(/net::ERR_\w+/) || [l])[0]).join(", ") || "none seen"})`);
+    expect(!needsRetry(second) && secondRan, "flake: the reload is clean and the script ran");
+    const gone = [...first, ...second].filter((l) => /gone\.js/.test(l));
+    expect(gone.length >= 2 && gone.every((l) => !connectionFailure(l)), `flake: the 404 is logged on both loads and never classified as a connection failure (${(gone[0] || "not logged").slice(0, 90)})`);
   } finally {
     await page.close();
     server.close();
@@ -404,7 +531,7 @@ const o = parseArgs(process.argv.slice(2));
 if (o.selfTest) await selfTest(o);
 if (!o.out) o.out = mkdtempSync(join(tmpdir(), "huv-qa-"));
 mkdirSync(o.out, { recursive: true });
-const report = { rows: [], notes: [], pages: 0 };
+const report = { rows: [], notes: [], pages: 0, a11y: [] };
 if (o.site) await runSite(o, report);
 if (o.preview) runPreview(o, report);
 const { errors, warnings, byRule } = writeReport(o, report);

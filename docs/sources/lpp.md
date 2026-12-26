@@ -240,7 +240,7 @@ Examples: [`sim_lpp_sn.toml`](../../examples/sim_lpp_sn.toml), [`sim_lpp_gd.toml
 
 ## See also
 
-[Discharge-produced plasma](dpp.md) (the same power-chain conventions, the HVM runner-up) · [XFEL](xfel.md) and [SSMB](ssmb.md) (the kilowatt-class accelerator alternatives) · [Materials](../materials.md) (multilayer mirrors) · history: [The road to EUV](../history/euv.md) · future: [Beyond EUV](../future/beyond-euv.md), [Accelerator light sources](../future/accelerator-light-sources.md#the-bar-to-clear-power-at-intermediate-focus), [The stochastic frontier](../future/stochastic-frontier.md) · [Throughput, stated once](index.md#dose-limited-throughput) · [configuration](../configuration.md) · [`examples/sim_lpp_sn.toml`](../../examples/sim_lpp_sn.toml)
+[Discharge-produced plasma](dpp.md) (the same power-chain conventions, the HVM runner-up) · [XFEL](xfel.md) and [SSMB](ssmb.md) (the kilowatt-class accelerator alternatives) · [Materials](../materials.md) (multilayer mirrors) · playground: [EUV mirrors](../playground/euv-mirrors.md?calc=multilayer&scenario=ten) and [dose and throughput](../playground/throughput.md?calc=throughput&scenario=kilowatt) (browser teaching toys) · history: [The road to EUV](../history/euv.md) · future: [Beyond EUV](../future/beyond-euv.md), [Accelerator light sources](../future/accelerator-light-sources.md#the-bar-to-clear-power-at-intermediate-focus), [The stochastic frontier](../future/stochastic-frontier.md) · [Throughput, stated once](index.md#dose-limited-throughput) · [configuration](../configuration.md) · [`examples/sim_lpp_sn.toml`](../../examples/sim_lpp_sn.toml)
 
 ## References
 

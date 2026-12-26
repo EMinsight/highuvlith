@@ -6,6 +6,12 @@ description: "The tool data behind the history section: the 86-tool sample, how 
 
 <p class="huv-lead">Every chart in the history section is drawn from one file, <code>litho_tools.csv</code>: 86 exposure-tool models from the 1973 Perkin-Elmer Micralign to ASML's 2025 EXE:5200B, each with its year, wavelength, numerical aperture and vendor-stated resolution, and every value tied to a numbered source. This page is the data itself, how it was assembled, and what it is not: a sample of the tool models that mark the turning points, not a catalogue of everything that shipped.</p>
 
+The explorer below reads the same file, published with the site: plot each tool's resolution, NA, wavelength, λ/NA or implied k₁ against its year, filter by wavelength class and maker, read a tool by pointer, touch or keyboard, and sort the tools in a table. It carries the caveats of the [methodology](#methodology): a year is the first year of a tool model, not of volume production; R is the vendor's stated resolution, not a measured half-pitch, so k₁ indicates a trend; blank cells are not plotted. It is a data chart, not a model. Without JavaScript, and in print, the [table under Sources](#sources) is its fallback and holds the same data.
+
+<div class="huv-calc" data-huv-calc="tools">
+<noscript>This explorer needs JavaScript. The table under Sources below holds the same data.</noscript>
+</div>
+
 ## The sample
 
 The 86 rows cover Nikon, Canon, ASML, GCA, Perkin-Elmer and SVG Lithography models from

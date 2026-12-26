@@ -175,7 +175,7 @@ The **Source** tab repeats the badges and derived quantities at full width and p
 
 - **Mask**: lines/spaces or a contact array; pitch and CD (or hole size); reverse field tone; 6 % / 180° attenuated PSM. Thin (Kirchhoff) mask with the exact Fourier-series spectrum; no mask-3D ([Masks](masks.md)).
 - **Grid**: grid size (power of two) with an automatic commensurate grid — the field holds a whole number of pitches and the pixel is small enough to represent the full band (1+σ)·NA/λ that reaches the pupil. The chosen field, pixel and Nyquist-safe pixel are shown; a manual target pixel is available.
-- **Focus & threshold**: focus slider scaled to the Rayleigh DOF nλ/(2NA²) and the constant-threshold print level used for printed CD and NILS.
+- **Focus & threshold**: focus slider scaled to the Rayleigh DOF nλ/(2NA²) (a ± half-range) and the constant-threshold print level used for printed CD and NILS.
 
 ## Views
 

@@ -47,6 +47,8 @@ Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are t
 <details markdown="1">
 <summary>Why these rungs</summary>
 
+<!-- huv-table: stack -->
+
 | Technology | Evidence for the rung | What the model leaves out |
 |---|---|---|
 | 6.x nm projection scanner | assessed by IRDS 2023 [1]; no exposure tool announced by any scanner maker | no BEUV lens design exists; the pupil is the generic, unobscured `euv_projection` |

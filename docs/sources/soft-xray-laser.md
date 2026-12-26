@@ -4,7 +4,7 @@ description: "Plasma soft-X-ray lasers (capillary Ne-like Ar 46.9 nm; transient 
 
 # Soft X-ray laser
 
-**Status:** ✅ Implemented (🔶 output parameters) — fixed atomic lasing lines with exact photon number and coherence length; the presets reproduce reported average laser output at the source, but pulse durations, linewidth and coherent fraction are order-of-magnitude assumptions and gain is not modelled · [matrix](../capability-matrix.md#light-sources)
+**Status:** ✅ Implemented (🔶 assumed splits, no gain) — fixed atomic lasing lines with exact photon number and coherence length; the presets reproduce reported average laser output at the source, but pulse durations, linewidth and coherent fraction are order-of-magnitude assumptions and gain is not modelled · [matrix](../capability-matrix.md#light-sources)
 
 <p class="huv-lead">Plasma soft-X-ray lasers are the table-top route to narrow-line, partially coherent EUV and soft-X-ray light, at wavelengths fixed by the lasing ion. Their reported average powers, ≈ 1 µW to a few mW of laser output at the source, are five to eight orders of magnitude below the 250 W HVM class. <code>SxrlSource</code> keeps the line physics exact and labels the output numbers as inputs. Use it for interference-lithography and metrology studies, not production exposure.</p>
 
@@ -22,7 +22,7 @@ description: "Plasma soft-X-ray lasers (capillary Ne-like Ar 46.9 nm; transient 
 
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
-| Plasma soft-X-ray laser (Ne-like Ar 46.9, Ni-like Ag 13.9 / Cd 13.2 / Mo 18.9 nm) | ✅ Implemented (🔶 output parameters) | fixed lines, exact photon bookkeeping; pulse energy, duration, linewidth and ζ are inputs, no gain or saturation model | [Key equations](#key-equations) |
+| Plasma soft-X-ray laser (Ne-like Ar 46.9, Ni-like Ag 13.9 / Cd 13.2 / Mo 18.9 nm) | ✅ Implemented (🔶 assumed splits, no gain) | fixed lines, exact photon bookkeeping; pulse energy, duration, linewidth and ζ are inputs, no gain or saturation model | [Key equations](#key-equations) |
 | EUV/BEUV multilayer mirrors | ✅ Implemented | the Mo/Si band in the engine figure is Parratt reflectance of an ideal 40-bilayer stack | [Materials](../materials.md) |
 | Illumination pupil fills | ✅ Implemented | the graded `CoherentGaussian` fill from the σ_core/√ζ bridge (a bookkeeping heuristic) | [What the model does](#what-the-model-does) |
 | Dose-limited wafer throughput | 🔶 Simplified | the Ag preset through the EUV-like optics train: ≈ 3×10⁻⁴ wafers per hour; the CLI refuses the 46.9 and 18.9 nm lines outside every mirror band | [Use it](#use-it) |
@@ -100,7 +100,7 @@ Other device parameters are order of magnitude: capillary pulses ~1 ns, transien
 ![Log-power waterfall for four plasma soft-X-ray-laser presets from peak power to average power: megawatt-class pulses become 1 µW to 0.16 mW averages at 10 to 100 Hz.](../assets/images/sim/sources-power-chain-sxrl-light.png#gh-light-mode-only)
 ![Log-power waterfall for four plasma soft-X-ray-laser presets from peak power to average power: megawatt-class pulses become 1 µW to 0.16 mW averages at 10 to 100 Hz.](../assets/images/sim/sources-power-chain-sxrl-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Peak power is not average power.</strong> Pulse energy ÷ duration gives the kW–MW peaks; pulse energy × repetition rate the averages, which reproduce the reported orders of magnitude (the Ar and Mo pulse–rate splits are published; the Ag and Cd splits and all durations are assumptions). <em>Model: Plasma soft-X-ray laser ✅ (🔶 pulse splits, linewidth, no gain model).</em></figcaption>
+<figcaption><strong>Peak power is not average power.</strong> Pulse energy ÷ duration gives the kW–MW peaks; pulse energy × repetition rate the averages, which reproduce the reported orders of magnitude (the Ar and Mo pulse–rate splits are published; the Ag and Cd splits and all durations are assumptions). <em>Model: Plasma soft-X-ray laser ✅ (🔶 assumed splits, no gain).</em></figcaption>
 </figure>
 
 ## What the model does
@@ -110,7 +110,7 @@ Other device parameters are order of magnitude: capillary pulses ~1 ns, transien
 ![Left, the four soft-X-ray laser presets as stems at 46.9, 18.9, 13.9 and 13.2 nm with reported powers from 1 µW to 0.16 mW and the computed Mo/Si reflectance band near 13.48 nm; right, coherence length against relative linewidth with the assumed 10⁻⁴ marked and the λ/4 limit.](../assets/images/sim/sources-sxrl-lines-light.png#gh-light-mode-only)
 ![Left, the four soft-X-ray laser presets as stems at 46.9, 18.9, 13.9 and 13.2 nm with reported powers from 1 µW to 0.16 mW and the computed Mo/Si reflectance band near 13.48 nm; right, coherence length against relative linewidth with the assumed 10⁻⁴ marked and the λ/4 limit.](../assets/images/sim/sources-sxrl-lines-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Fixed lines, assumed widths.</strong> (a) The lasing wavelengths are atomic transitions (<code>sxrl(scheme).wavelength_nm</code>), the stems the reported average powers, the band a 40-bilayer Mo/Si mirror's computed reflectance FWHM: Cd 13.2 nm falls inside, Ag 13.9 nm just outside. (b) <code>coherence_length_um</code> = λ²/Δλ, with the presets' assumed 10⁻⁴ linewidth open and the λ/4 two-beam limit exact. <em>Model: Plasma soft-X-ray laser ✅ (🔶 output parameters: powers reproduce reports, linewidth and durations assumed) · EUV/BEUV multilayer mirrors ✅.</em></figcaption>
+<figcaption><strong>Fixed lines, assumed widths.</strong> (a) The lasing wavelengths are atomic transitions (<code>sxrl(scheme).wavelength_nm</code>), the stems the reported average powers, the band a 40-bilayer Mo/Si mirror's computed reflectance FWHM: Cd 13.2 nm falls inside, Ag 13.9 nm just outside. (b) <code>coherence_length_um</code> = λ²/Δλ, with the presets' assumed 10⁻⁴ linewidth open and the λ/4 two-beam limit exact. <em>Model: Plasma soft-X-ray laser ✅ (🔶 assumed splits, no gain: powers reproduce reports, linewidth and durations assumed) · EUV/BEUV multilayer mirrors ✅.</em></figcaption>
 </figure>
 
 `SxrlSource` ([`source_models/sxrl.rs`](../../crates/highuvlith-core/src/source_models/sxrl.rs)) implements `LithographySource`; the scheme is selected by `SxrlScheme`:

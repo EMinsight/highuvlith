@@ -118,7 +118,7 @@ y &= E/E_c
 
 ## Real machines
 
-Synchrotron radiation spans VUV to hard X-ray with high average power and sub-percent stability. The bending-magnet white beam is the canonical exposure source for LIGA deep X-ray lithography (millimetre-thick PMMA, aspect ratios above 50), and undulator beamlines provide the quasi-monochromatic, partially coherent EUV used for actinic mask metrology and resist studies at PTB's BESSY II beamlines or PSI's XIL-II.
+Synchrotron radiation spans VUV to hard X-ray with high average power and sub-percent stability. The bending-magnet white beam is the canonical exposure source for LIGA deep X-ray lithography (millimetre-thick PMMA, aspect ratios above 50; the [LIGA page](../processes/liga-deep-xray.md#process-regime) cites > 100:1), and undulator beamlines provide the quasi-monochromatic, partially coherent EUV used for actinic mask metrology and resist studies at PTB's BESSY II beamlines or PSI's XIL-II.
 
 <!-- huv-table: stack -->
 

@@ -124,7 +124,7 @@ def aerial_model(wavelength: float, na: float, pitch: float, cd: float, *, sigma
             if abs(f) > fc + tol:
                 continue
             c = mask_coefficient(m, cd, pitch)
-            phase = 0.0 if defocus == 0 else 2 * math.pi * defocus * (math.sqrt(k_medium * k_medium - f * f) - k_medium)
+            phase = 0.0 if defocus == 0 else 2 * math.pi * defocus * (k_medium - math.sqrt(k_medium * k_medium - f * f))
             orders.append((m, c * cmath.exp(1j * phase)))
         fields.append(orders)
 
@@ -433,17 +433,17 @@ gen_aerial = _gen("playground-aerial", draw_aerial)
 
 registry.register(registry.AssetSpec(
     name="playground-rayleigh", kind="schematic", group="playground", subdir="playground", fmt="svg",
-    alt=RAY_ALT, caption=RAY_CAPTION, pages=("playground/index.md", "nodes/litho-math.md"),
+    alt=RAY_ALT, caption=RAY_CAPTION, pages=("playground/resolution.md", "nodes/litho-math.md"),
     generator=gen_rayleigh, platform_independent=True,
 ), module="make_playground_figures.py")
 registry.register(registry.AssetSpec(
     name="playground-shotnoise", kind="schematic", group="playground", subdir="playground", fmt="svg",
-    alt=SN_ALT, caption=SN_CAPTION, pages=("playground/index.md", "nodes/litho-math.md", "nodes/7-and-5nm.md"),
+    alt=SN_ALT, caption=SN_CAPTION, pages=("playground/shot-noise.md", "nodes/litho-math.md", "nodes/7-and-5nm.md"),
     generator=gen_shotnoise, platform_independent=True,
 ), module="make_playground_figures.py")
 registry.register(registry.AssetSpec(
     name="playground-aerial", kind="schematic", group="playground", subdir="playground", fmt="svg",
-    alt=AERIAL_ALT, caption=AERIAL_CAPTION, pages=("playground/index.md",),
+    alt=AERIAL_ALT, caption=AERIAL_CAPTION, pages=("playground/aerial-image.md",),
     generator=gen_aerial, platform_independent=True,
 ), module="make_playground_figures.py")
 

@@ -760,7 +760,7 @@ registry.register(registry.AssetSpec(
 registry.register(registry.AssetSpec(
     name="pupil-orders-still", kind="schematic", group="diagrams", subdir="diagrams", fmt="svg",
     alt=PUPIL_STILL_ALT, caption=PUPIL_STILL_CAPTION,
-    pages=("playground/index.md", "masks.md"),
+    pages=("playground/aerial-image.md", "masks.md"),
     generator=gen_pupil_orders, platform_independent=True,
 ), module="make_physics_schematics.py")
 

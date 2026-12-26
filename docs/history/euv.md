@@ -63,6 +63,10 @@ and its reflectance falls with the angle of incidence, faster for p-polarized li
 <figcaption><strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> Parratt recursion with CXRO/Henke constants: (a) Mo/Si, 40 × 6.9 nm, against the best reported measured reflectance; (b) La/B<sub>4</sub>C and La/B tuned to 6.7 / 6.65 nm, well above the 64.1 % La/B record (Opt. Lett. 40, 3778, 2015) with interdiffusion and roughness off; (c) Mo/Si at 13.5 nm against the angle of incidence, s and p. <em>Model: EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; no interdiffusion layers by default).</em></figcaption>
 </figure>
 
+**Explore it:** the playground's [EUV mirror explorer](../playground/euv-mirrors.md?calc=multilayer),
+a browser teaching toy, shows forty weak reflections adding up, and what a train of mirrors
+passes.
+
 **What highuvlith models here: multilayer mirrors are computed by Parratt recursion from
 CXRO/Henke optical constants, with ideal interfaces by default, so the 73 % peak is the ideal
 value and measured Mo/Si mirrors reach about 70 %.**
@@ -273,7 +277,7 @@ Photons in a 10 × 10 nm square at 30 mJ/cm², computed from E = hc/λ with CODA
 from Poisson counts at the source's photon energy, while the EUV projection pupils are
 simplified — a circular pupil with optional central obscuration, no anamorphic magnification,
 no mask-3D (thick-absorber) effects and no mask-side oblique incidence.** The
-[playground](../playground/index.md) has a shot-noise calculator for the numbers above.
+playground has a [shot-noise calculator](../playground/shot-noise.md) for the numbers above.
 
 <!-- huv-table: stack -->
 

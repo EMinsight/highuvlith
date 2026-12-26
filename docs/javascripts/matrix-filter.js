@@ -3,7 +3,8 @@
  * Before the first table's wrapper: div.huv-matrix-filter[role=group] > 4 × button.huv-matrix-filter__chip
  * .huv-chip.huv-chip--<grade>[aria-pressed][data-huv-grade] (+ span.huv-matrix-filter__count) + button
  * .huv-matrix-filter__all. Pressed chips = OR filter (other rows hidden); an all-hidden table, its wrapper and h2
- * get data-huv-empty="true"; ?grade=a,b read on load, written with replaceState.
+ * get data-huv-empty="true"; ?grade=a,b read on load, written with replaceState; Material's absolute same-page
+ * links follow the new query (else a permalink click reloads the old filter).
  * Exports: GRADES, install(win), activate(doc, win), parseGrades(search), formatQuery(search, grades).
  */
 (function (root, factory) {
@@ -68,7 +69,13 @@
         [t, wrap, h2].forEach(function (n) { if (n) { if (empty) n.setAttribute("data-huv-empty", "true"); else n.removeAttribute("data-huv-empty"); } });
       });
       var loc = win && win.location;
-      if (write && loc) win.history.replaceState(null, "", loc.pathname + formatQuery(loc.search, active) + (loc.hash || ""));
+      if (!write || !loc) return;
+      win.history.replaceState(null, "", loc.pathname + formatQuery(loc.search, active) + (loc.hash || ""));
+      var here = (loc.origin || "") + loc.pathname;
+      list(doc.querySelectorAll('a[href*="#"]')).forEach(function (a) {
+        var h = a.getAttribute("href"), i = h.indexOf("#");
+        if (h.slice(0, i).replace(/\?.*$/, "") === here) a.setAttribute("href", here + loc.search + h.slice(i));
+      });
     }
 
     bar.addEventListener("click", function (e) {

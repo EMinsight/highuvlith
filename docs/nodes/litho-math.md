@@ -7,7 +7,7 @@ description: "Worked lithography arithmetic for every generation: k₁ = HP·NA/
 <p class="huv-lead">Why could one metal layer of a "7 nm"-class chip take four litho-etch passes on an immersion scanner but only one on an EUV scanner? Four short formulas answer that: resolution, k₁, depth of focus and photon counting, run here for every generation.</p>
 
 The calculator is a 🔶 teaching toy on the closed form (the Rayleigh and depth-of-focus
-formulas of this page, the same ones as the [playground](../playground/index.md)); the engine
+formulas of this page, the same ones as the playground's [resolution explorer](../playground/resolution.md)); the engine
 examples at the end of the page image real gratings. Pick a wavelength preset, then vary NA
 and the process factors.
 
@@ -223,6 +223,9 @@ Splitting a grating across exposures relaxes the pitch each exposure has to prin
 | SADP (one mandrel mask + spacer) | twice the final pitch (mandrels) | 0.25 |
 | SAQP (one mandrel mask + two spacers) | four times the final pitch (mandrels) | 0.50 |
 
+**Explore it:** the playground's [multipatterning explorer](../playground/multipatterning.md?calc=multipatterning&scenario=immersion-36),
+a browser teaching toy, computes this table for any scanner and pitch.
+
 Spacer schemes make the lithography easy again but hand the problem to deposition and etch
 (spacer thickness and mandrel CD now set line positions), and they print only regular
 gratings: the actual circuit is carved out afterwards by extra "cut" or "block" masks, which
@@ -309,7 +312,7 @@ same way, and a regression test pins the 13.5 nm value to the 0.68 photons/nm² 
 used in the EUV literature ([research modules](../research-modules.md)).
 
 The calculator below is a 🔶 teaching toy on the closed form (Poisson statistics of incident
-photons, the same formulas as the [playground](../playground/index.md)); the engine example at
+photons, the same formulas as the playground's [shot-noise explorer](../playground/shot-noise.md)); the engine example at
 the end of the page samples the counts from a source preset. Pick a wavelength, a dose and a
 feature size and read off the count and its 1σ spread.
 

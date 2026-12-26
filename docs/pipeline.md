@@ -263,7 +263,7 @@ I_{\text{clear}} &= \mathrm{TCC}(0,0) \\
 \end{aligned}
 ```
 
-computed from the DC row of $A$ (so it is exact even when the SOCS sum is truncated). A clear mask therefore images to 1 before flare for every pupil — apodized, obscured (Schwarzschild, High-NA EUV), zone-plate efficiency $\eta$, or vector with the radiometric factor on (where the raw clear field is ≈ 1.29 for a dipole at NA 0.9). For unapodized, unobscured scalar pupils with every source point inside the pupil, $I_{\text{clear}} = 1$ and nothing changes. Absolute radiometry stays available: `clear_field_intensity(z)` returns $I_{\text{clear}}$ and `ImageNormalization::Absolute` skips the division. Spectral sums normalize by $\sum_i w_i I_{\text{clear},i}$ (brighter-transmitting wavelengths weigh more). Dark-field configurations — the pupil blocks the zero order for essentially the whole source, $I_{\text{clear}} < 1$ % of the pupil's peak $|P|^2$ (e.g. near-coherent on-axis light through an obscured pupil) — have no meaningful relative intensity; they stay absolute, `kernel_diagnostics(…).normalized` is `false`, and the CLI prints a warning. The [playground's aerial toy](playground/index.md) uses the same clear-field convention.
+computed from the DC row of $A$ (so it is exact even when the SOCS sum is truncated). A clear mask therefore images to 1 before flare for every pupil — apodized, obscured (Schwarzschild, High-NA EUV), zone-plate efficiency $\eta$, or vector with the radiometric factor on (where the raw clear field is ≈ 1.29 for a dipole at NA 0.9). For unapodized, unobscured scalar pupils with every source point inside the pupil, $I_{\text{clear}} = 1$ and nothing changes. Absolute radiometry stays available: `clear_field_intensity(z)` returns $I_{\text{clear}}$ and `ImageNormalization::Absolute` skips the division. Spectral sums normalize by $\sum_i w_i I_{\text{clear},i}$ (brighter-transmitting wavelengths weigh more). Dark-field configurations — the pupil blocks the zero order for essentially the whole source, $I_{\text{clear}} < 1$ % of the pupil's peak $|P|^2$ (e.g. near-coherent on-axis light through an obscured pupil) — have no meaningful relative intensity; they stay absolute, `kernel_diagnostics(…).normalized` is `false`, and the CLI prints a warning. The [playground's aerial toy](playground/aerial-image.md) uses the same clear-field convention.
 
 ### Flare
 
@@ -331,7 +331,7 @@ a &= \frac{n+1}{n-1}(1-m_{th})^n
 \end{aligned}
 ```
 
-(with an explicit n → 1 singularity guard falling back to linear interpolation). The **volumetric path** ([volumetric exposure](processes/volumetric-exposure.md)) builds the full (x, y, z) latent image under a separable approximation, $I(x,y,z) = I_{\mathrm{aer}}(x,y; d_0 + z/n_r) \times S(z)$, where the lateral aerial image is refocused paraxially into the resist and $S(z)$ is the exact transfer-matrix `intensity_profile` — so standing waves are counted once, exactly; bleaching is split-step Dill with the laterally averaged PAC, and development is a per-column threshold, a 3-D fast-marching etch front or a level-set moving boundary, each with a frozen rate field during develop.
+(with an explicit n → 1 singularity guard falling back to linear interpolation). The **volumetric path** ([volumetric exposure](processes/volumetric-exposure.md)) builds the full (x, y, z) latent image under a separable approximation, $I(x,y,z) = I_{\mathrm{aer}}(x,y; d_0 + z/n_r) \times S(z)$, where the lateral aerial image is refocused paraxially into the resist and $S(z)$ is the exact transfer-matrix `intensity_profile` — so standing waves are counted once, exactly; bleaching is split-step Dill with the laterally averaged PAC, and development is a per-column threshold, a 3-D fast-marching etch front (both with a frozen rate field during develop) or a level-set moving boundary, which re-evaluates the rate at the front every step (phenomenological developer ageing and loading).
 
 ## Stage 7 — Metrics
 
@@ -390,10 +390,12 @@ print(f"{d['num_kernels']} kernels capture {d['captured_energy_fraction']:.4f} o
 - **Scalar imaging is 🔶 at NA ≳ 0.8** — switch to [vector mode](vector-imaging.md), which is exact for the thin mask and an ideal lens.
 - **The field is periodic.** A mask is imaged as one period of an infinite array; incommensurate pitches alias.
 - **Focus inside the resist** uses the volumetric path's paraxial z/n mapping, not the pupil's medium index.
-- **Resist chemistry is simplified** on both paths: no z-resolved dose on the 2-D path, a separable latent image on the volumetric one, frozen rate fields during development.
+- **Resist chemistry is simplified** on both paths: no z-resolved dose on the 2-D path, a separable latent image on the volumetric one, a frozen rate field during development except for the level set's phenomenological ageing and loading factors.
 
 <details markdown="1">
 <summary>Validation — 29 tests pin the claims on this page</summary>
+
+<!-- huv-table: stack -->
 
 | Claim | Test | Tolerance |
 |---|---|---|

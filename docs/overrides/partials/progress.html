@@ -1,0 +1,5 @@
+{#- Material 9.7.7's partial, copied for one accessibility fix (WCAG 2.2 AA, docs/reference/accessibility.md):
+    the instant-navigation progress bar is a purely visual cue (no aria-valuenow is ever set): it is
+    hidden from assistive technology and named, so it is neither a nameless progressbar nor content outside a landmark.
+    Re-copy from material/templates/partials/ when the pinned Material version changes. -#}
+<div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>

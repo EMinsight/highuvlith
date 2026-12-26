@@ -30,7 +30,7 @@ description: "Optimization and research: nine modules beyond the core pipeline �
 | Shot-to-shot dose jitter | ✅ Implemented | Gamma-distributed dose factor from the source's rms | [Stochastics](#stochastic-shot-noise-dose-jitter-lerlwr) |
 | LER/LWR Monte Carlo | 🔶 Simplified | one noisy image row; no resist chemistry in the loop | [Stochastics](#stochastic-shot-noise-dose-jitter-lerlwr) |
 | Ptychography (ePIE) | 🔶 Simplified | far-field, coherent, noise-free; integer scan positions | [Ptychography](#ptychography-epie) |
-| Quantum lithography (N-photon / N00N) | 🧪 Theoretical | ideal N00N limit; classical Iᴺ kept apart | [Quantum](#quantum-lithography-n-photon-and-n00n-states) |
+| Quantum lithography (N-photon / N00N) | 🧪 Theoretical | ideal NOON limit; classical Iᴺ kept apart | [Quantum](#quantum-lithography-n-photon-and-noon-states) |
 | MNSL (moiré nanosphere emission) | 🧪 Theoretical | static-polarizability heuristic, not Maxwell | [MNSL](#mnsl-moiré-nanosphere-emission) |
 
 **Same thing elsewhere:** Python `api.optimize_ilt`, `api.fragment_opc`, `api.insert_srafs`, `api.sadp` · CLI `highuvlith optimize --config <file>` · TOML `[optimize] method = "ilt"` · GUI not exposed · physics → [Simulation pipeline](pipeline.md)
@@ -204,6 +204,10 @@ The same split as a process sequence: each exposure is engine output printed by 
 <figcaption><strong>Pitch walk from the SADP/SAQP example.</strong> <code>api.sadp(128, W, 32)</code> gives walk = |2W + 2t − P| (zero at W = 32 nm) and <code>api.saqp(128, W, 16, 16)</code> the SAQP spaces, uniform 16 nm at W = 48 nm; (c) the line positions over one mandrel period. <em>Model: multiple patterning 🔶 (SADP/SAQP purely geometric: ideal conformal spacers, no deposition or etch physics).</em></figcaption>
 </figure>
 
+**Explore it:** the playground's [multipatterning explorer](playground/multipatterning.md?calc=multipatterning&scenario=saqp-errors)
+is a browser teaching toy on this geometric spacer model; its *SAQP errors* scenario reproduces
+the pitch walk of the SAQP test.
+
 **Honesty:** LELE uses the engine's aerial images and a constant energy threshold per exposure — no inter-exposure resist interaction, freeze step, or etch bias. SADP/SAQP is purely geometric: ideal conformal deposition with vertical sidewalls, spacer width equal to the deposited thickness, perfect mandrel pull and transfer; deposition and etch physics (sidewall angle, footing, faceting, loading, etch bias) are **not** modeled, and the mandrel CD is an input (for example a CD measured on a printed image).
 
 <details markdown="1">
@@ -300,16 +304,16 @@ with complex object **and** probe refined jointly (the probe update uses the fre
 
 </details>
 
-### Quantum lithography: N-photon and N00N states
+### Quantum lithography: N-photon and NOON states
 
-Read it as a research projection: it keeps classical N-photon sharpening apart from the ideal N00N limit and prices the N00N limit in exposure time.
+Read it as a research projection: it keeps classical N-photon sharpening apart from the ideal NOON limit and prices the NOON limit in exposure time.
 
 **Quantum lithography (N-photon / N00N) — 🧪 Theoretical.** Code [quantum.rs](../crates/highuvlith-core/src/quantum.rs) · Python `n_photon_absorption_image`, `quantum_flux_budget`, `SimulationEngine.compute_noon_ideal_image` · CLI none.
 
 **Entirely theoretical**: these are research projections, not engineering predictions. The module keeps two physically different N-photon exposures apart.
 
 - **Classical N-photon absorption** (`n_photon_absorption_image`). An N-th-order absorber records $E = I^N$ of the classical aerial image. This sharpens lines and raises contrast, but it keeps the classical period: it cannot print a pitch the optics does not transmit.
-- **Entangled N00N absorption** (Boto et al., *Phys. Rev. Lett.* **85**, 2733 (2000)). N photons in a path-entangled N00N state pick up the two-path phase N times. N-photon absorption of a two-beam interference therefore writes fringes N times finer. `TwoBeamNPhoton` gives both patterns in closed form:
+- **Entangled NOON absorption** (Boto et al., *Phys. Rev. Lett.* **85**, 2733 (2000)). N photons in a path-entangled NOON state pick up the two-path phase N times. N-photon absorption of a two-beam interference therefore writes fringes N times finer. `TwoBeamNPhoton` gives both patterns in closed form:
 
 ```math
 E_\mathrm{NOON}(x) = 1 + \cos\big(N(Kx + \phi)\big), \qquad
@@ -317,7 +321,7 @@ E_\mathrm{cl}(x) = \frac{\big(1 + \cos(Kx + \phi)\big)^N}{m_N}, \qquad
 K = \frac{4\pi \sin\theta}{\lambda}, \quad m_N = \frac{1}{2^N}\binom{2N}{N}
 ```
 
-The N00N fringe has period $\lambda/(2N\sin\theta)$. The classical N-photon fringe keeps $\lambda/(2\sin\theta)$ and only adds harmonics.
+The NOON fringe has period $\lambda/(2N\sin\theta)$. The classical N-photon fringe keeps $\lambda/(2\sin\theta)$ and only adds harmonics.
 
 <figure markdown="span">
 
@@ -329,7 +333,7 @@ The N00N fringe has period $\lambda/(2N\sin\theta)$. The classical N-photon frin
 
 For general masks, `noon_ideal_image` implements Boto et al.'s ideal limit as a clearly labelled idealization. The same source, optics, mask and grid are imaged at $\lambda/N$ with the same NA and pupil fill. This presumes the required entangled states can be prepared for the pattern.
 
-Decoherence is a fidelity F: the fraction of the exposure from the ideal N00N component. The remainder is classical N-photon absorption, not linear absorption:
+Decoherence is a fidelity F: the fraction of the exposure from the ideal NOON component. The remainder is classical N-photon absorption, not linear absorption:
 
 ```math
 E = F\,E_\mathrm{NOON} + (1 - F)\,E_\mathrm{cl} \quad \text{(two beams)}, \qquad
@@ -349,7 +353,7 @@ No entangled sub-Rayleigh pattern has been recorded in a material. The two-photo
 <details markdown="1">
 <summary>Validation — 9 tests</summary>
 
-- `test_two_beam_noon_peaks_at_n_k_classical_keeps_k`: the N00N spectrum peaks at N·K; classical N-photon absorption keeps its fundamental at K, with amplitude 2N/(N+1).
+- `test_two_beam_noon_peaks_at_n_k_classical_keeps_k`: the NOON spectrum peaks at N·K; classical N-photon absorption keeps its fundamental at K, with amplitude 2N/(N+1).
 - `test_two_beam_mixture_harmonics_fixture`: exact harmonic amplitudes 2·C(2N, N−j)/C(2N, N).
 - `test_two_beam_limits`: F = 0 is exactly classical N-photon absorption; N = 1 is the classical fringe.
 - `test_noon_ideal_image_n1_reproduces_classical_exactly`.
@@ -399,7 +403,7 @@ the period of the difference of the two reciprocal vectors. `test_moire_period_f
 - ILT returns a continuous pixel mask with no mask-rule check or polygon extraction; fragment OPC corrects rectangles and rectilinear polygons only; SRAF places assists for parallel lines and isolated contacts only.
 - SADP/SAQP is geometry without deposition or etch physics; DSA is analytic, not SCFT, and its defect index is an uncalibrated heuristic.
 - The stochastic LER is the photon-noise floor on one image row; acid-diffusion noise exists but is not in the loop. Electron counting statistics (a Poisson or a counted, sub-Poissonian electron dose) are not here: they belong to the theoretical [heralded ghost lithography](processes/ghost-lithography.md) process.
-- Ptychography is fully coherent and noise-free with no position refinement; the quantum module's N00N limit presumes undemonstrated state preparation; MNSL's emission map is a heuristic, not a solution of Maxwell's equations.
+- Ptychography is fully coherent and noise-free with no position refinement; the quantum module's NOON limit presumes undemonstrated state preparation; MNSL's emission map is a heuristic, not a solution of Maxwell's equations.
 - None of the nine modules is exposed in the desktop GUI; use the Python API and, where a `method` exists, the CLI `optimize` command.
 
 ## References

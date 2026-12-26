@@ -90,7 +90,7 @@ Every technology in this section sits on one rung of a seven-rung ladder, with t
 | Spin-on metal-oxide resists | **In production** (IRDS 2024: "started to be used in production") | 🔶 generic resist parameters ([resist models](../processes/resist-models.md)) | [stochastics](stochastic-frontier.md#readiness-at-a-glance) |
 | Multi-beam e-beam mask writing | **In production** | not modelled | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
 | Displacement Talbot lithography | **In production** (photonics, per the vendor) | 🔶 [Talbot](../processes/talbot.md) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
-| Two-photon polymerization | **In production** (micro-3D printers) | ✅ [two-photon voxels](../processes/interference-volumetric.md) (🔶 absorption, interfaces) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
+| Two-photon polymerization | **In production** (micro-3D printers) | ✅ [two-photon voxels](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
 | 6 × 12-inch masks for full-field High-NA | **Announced** | not modelled | [High-NA](high-na-and-hyper-na.md#readiness-at-a-glance) |
 | 11.2 nm lithography (Xe plasma, Ru/Be mirrors) | **Announced** (national roadmap) | not modelled | [beyond EUV](beyond-euv.md#readiness-at-a-glance) |
 | Tin LPP beyond 1 kW | **Announced** (1 kW shown 2025; 1.5–2 kW roadmap) | ✅ [LPP power chain](../sources/lpp.md) | [accelerators](accelerator-light-sources.md#readiness-at-a-glance) |
@@ -100,10 +100,10 @@ Every technology in this section sits on one rung of a seven-rung ladder, with t
 | La/B multilayer mirrors | **Demonstrated** | ✅ [multilayer model](../materials.md) | [beyond EUV](beyond-euv.md#readiness-at-a-glance) |
 | Laser-plasma-accelerator FEL | **Demonstrated** | 🔶 [LPA-FEL](../sources/lpa-fel.md) | [accelerators](accelerator-light-sources.md#readiness-at-a-glance) |
 | Steady-state microbunching (mechanism) | **Demonstrated** (1064 nm, one turn) | 🧪 [SSMB](../sources/ssmb.md) | [accelerators](accelerator-light-sources.md#readiness-at-a-glance) |
-| EUV interference and Talbot lithography | **Demonstrated** | ✅ [interference](../processes/interference-volumetric.md) (🔶 absorption, interfaces), 🔶 [Talbot](../processes/talbot.md) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
+| EUV interference and Talbot lithography | **Demonstrated** | ✅ [interference](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption), 🔶 [Talbot](../processes/talbot.md) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
 | Directed self-assembly | **Demonstrated** (pilot lines) | 🔶 [DSA](../research-modules.md) | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
 | Area-selective deposition, STM lithography, volumetric printing | **Demonstrated** | not modelled | [alternatives](alternative-patterning.md#readiness-at-a-glance) |
-| HHG and soft-X-ray lasers at EUV wavelengths | **Demonstrated** | ✅ [HHG](../sources/hhg.md) (🔶 conversion efficiency), ✅ [soft-X-ray laser](../sources/soft-xray-laser.md) (🔶 pulse, linewidth, coherence) | [quantum and exotic](quantum-and-exotic.md#readiness-at-a-glance) |
+| HHG and soft-X-ray lasers at EUV wavelengths | **Demonstrated** | ✅ [HHG](../sources/hhg.md) (🔶 harmonic intensities), ✅ [soft-X-ray laser](../sources/soft-xray-laser.md) (🔶 assumed splits, no gain) | [quantum and exotic](quantum-and-exotic.md#readiness-at-a-glance) |
 | Smith–Purcell and van der Waals X-ray emitters | **Demonstrated** (not at useful EUV power) | 🧪 [Smith–Purcell](../sources/smith-purcell.md) | [quantum and exotic](quantum-and-exotic.md#readiness-at-a-glance) |
 | Entangled electron–photon pairs and ghost imaging in an electron microscope | **Demonstrated** (as imaging; nothing written) | 🧪 [heralded ghost lithography](../processes/ghost-lithography.md) | [quantum and exotic](quantum-and-exotic.md#readiness-at-a-glance) |
 | Hyper-NA (NA ≈ 0.75) | **Proposed** (feasibility studies) | 🔶 ideal pupil, ✅ [vector pupil](../vector-imaging.md) | [High-NA](high-na-and-hyper-na.md#readiness-at-a-glance) |
@@ -171,7 +171,7 @@ k_1 \ge 0.25 \ \text{(single exposure, dense lines)}.
 ```
 
 Production lives above the floor. ASML's resolution specifications imply $k_1 \approx 0.27$
-for ArF immersion and $k_1 \approx 0.32$ for both EUV generations [4, 5, 6]:
+for ArF immersion and $k_1 \approx 0.32$–0.33 for the two EUV generations [4, 5, 6]:
 
 <!-- huv-table: stack -->
 | System | λ (nm) | NA | Half-pitch at k₁ = 0.25 | Vendor half-pitch spec | Implied k₁ |
@@ -250,7 +250,7 @@ highuvlith is a physics simulator, not a technology forecast. Used on the future
 | count photons with Poisson shot noise and source dose jitter | ✅ Implemented |
 | derive source physics from machine parameters: FEL gain, SSMB coherent power, inverse-Compton yield, plasma power chains | ✅ Implemented (🔶 LPA-FEL; 🧪 SSMB, ICS, ERL presets) |
 | turn source power into dose-limited throughput | 🔶 Simplified |
-| model interference and two-photon exposure | ✅ Implemented (🔶 absorption, interfaces) |
+| model interference and two-photon exposure | ✅ Implemented (🔶 two-photon, scalar absorption) |
 | model Talbot, DTL and ATL exposure | 🔶 Simplified |
 | compute N-photon sharpening and the ideal NOON (λ/N) limit | 🧪 Theoretical |
 | compute the ghost image and the counted (sub-Poissonian) dose of an assumed electron-beam writer gated by heralding photons | 🧪 Theoretical |

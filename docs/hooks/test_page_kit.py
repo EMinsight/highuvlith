@@ -19,12 +19,15 @@ from page_kit import (
     export_scale,
     image_size,
     kit_images,
+    kit_motion,
     kit_paragraphs,
     kit_paths,
     kit_previews,
     kit_rungs,
+    kit_shortcuts,
     kit_strips,
     kit_tables,
+    kit_tasks,
     relative_url,
     resolve_path,
     resolve_srcset,
@@ -52,8 +55,8 @@ def test_table_hint_adds_class_and_material_wrapper() -> None:
 
 def test_stack_cells_get_data_label_from_the_header() -> None:
     out = kit_tables("<!-- huv-table: stack -->\n\n" + TABLE)
-    assert '<td data-label="Process">Intel 90 nm</td>' in out
-    assert '<td data-label="Volume production">2011</td>' in out
+    assert '<td data-label="Process" role="cell">Intel 90 nm</td>' in out
+    assert '<td data-label="Volume production" role="cell">2011</td>' in out
     assert out.count("data-label=") == 4
 
 
@@ -62,7 +65,7 @@ def test_stack_label_keeps_a_space_after_a_chip_glyph() -> None:
             "Implemented</span> · 44")
     table = f"<table><thead><tr><th>{chip}</th></tr></thead><tbody><tr><td>Computed by code</td></tr></tbody></table>"
     out = kit_tables("<!-- huv-table: stack -->\n" + table)
-    assert '<td data-label="✅ Implemented · 44">Computed by code</td>' in out
+    assert '<td data-label="✅ Implemented · 44" role="cell">Computed by code</td>' in out
 
 
 def test_key_table_is_labelled_and_hint_inside_paragraph_is_accepted() -> None:
@@ -87,13 +90,54 @@ def test_grid_rows_get_grade_from_the_status_cell() -> None:
         "<tr><td>No grade</td><td>—</td><td>z</td></tr></tbody></table>"
     )
     out = kit_tables(table, matrix=True)
-    assert '<tr class="huv-row--implemented" data-huv-grade="implemented" id="cm-hopkins-imaging-factorized-tcc-socs">' in out
-    assert '<tr class="huv-row--simplified" data-huv-grade="simplified" id="cm-process-window-ed-analysis">' in out
-    assert '<tr class="huv-row--planned" data-huv-grade="planned" id="cm-planned-thing">' in out
-    assert '<tr><td data-label="Capability">No grade</td>' in out
-    assert '<td data-label="Code"><code>aerial.rs</code></td>' in out  # grid tables stack on phones too
+    assert '<tr class="huv-row--implemented" data-huv-grade="implemented" id="cm-hopkins-imaging-factorized-tcc-socs" role="row">' in out
+    assert '<tr class="huv-row--simplified" data-huv-grade="simplified" id="cm-process-window-ed-analysis" role="row">' in out
+    assert '<tr class="huv-row--planned" data-huv-grade="planned" id="cm-planned-thing" role="row">' in out
+    assert '<tr role="row"><td data-label="Capability" role="cell">No grade</td>' in out
+    assert '<td data-label="Code" role="cell"><code>aerial.rs</code></td>' in out  # grid tables stack on phones too
     elsewhere = kit_tables(table, matrix=False)
     assert 'data-huv-grade="implemented"' in elsewhere and "id=\"cm-" not in elsewhere
+
+
+def test_stack_and_grid_tables_carry_explicit_aria_roles() -> None:
+    # the phone card layout sets display:block on table parts, which drops native table semantics in some browsers
+    out = kit_tables("<!-- huv-table: stack -->\n" + TABLE)
+    assert '<table class="huv-stack" role="table">' in out
+    assert out.count('role="rowgroup"') == 2 and out.count('role="row"') == 3 and out.count('role="cell"') == 4
+    assert '<th role="columnheader">Process</th>' in out
+    rowhead = kit_tables("<!-- huv-table: grid -->\n<table><thead><tr><th>A</th></tr></thead><tbody><tr><th>x</th><td role=\"cell\">1</td></tr></tbody></table>")
+    assert '<th role="rowheader">x</th>' in rowhead and rowhead.count('role="cell"') == 1  # an existing role is kept
+    for kind in ("key", "compact"):  # these stay tables at every width
+        assert "role=" not in kit_tables(f"<!-- huv-table: {kind} -->\n" + TABLE)
+
+
+def test_animated_figures_get_a_pause_button_before_the_caption() -> None:
+    fig = ('<figure><a class="glightbox" href="x-anim-light.svg"><img class="huv-anim" src="x-anim-light.svg#gh-light-mode-only" alt="a"></a>'
+           "<figcaption>Cap</figcaption></figure>")
+    out = kit_motion(fig + "<figure><img src=\"still-light.svg\" alt=\"b\"><figcaption>Still</figcaption></figure>")
+    assert out.count('<button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>') == 1
+    assert '</a><button class="huv-motion"' in out and "</button><figcaption>Cap" in out
+    assert kit_motion(out) == out  # idempotent
+    bare = kit_motion('<figure><img class="x huv-anim" src="y-anim-dark.svg" alt="y"></figure>')
+    assert bare.endswith('Pause animations</button></figure>')
+    # through apply(): kit_images adds the class from the -anim- file name, then the button follows
+    assert 'class="huv-motion"' in apply('<figure><img src="../a/z-anim-light.svg#gh-light-mode-only" alt="z"><figcaption>c</figcaption></figure>')
+
+
+def test_task_list_checkboxes_are_named_by_their_state() -> None:
+    li = '<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled=""><span class="task-list-indicator"></span></label> todo</li>'
+    done = li.replace('disabled=""', 'disabled="" checked=""')
+    assert '<input type="checkbox" disabled="" aria-label="Not done">' in kit_tasks(li)
+    assert '<input type="checkbox" disabled="" checked="" aria-label="Done">' in kit_tasks(done)
+    assert kit_tasks(kit_tasks(li)) == kit_tasks(li)
+
+
+def test_shortcut_switch_replaces_its_comment() -> None:
+    for src in ("<!-- huv-shortcuts -->", "<p><!-- huv-shortcuts --></p>"):
+        out = kit_shortcuts(f"<p>a</p>\n{src}\n<p>b</p>")
+        assert '<p><button class="huv-shortcuts" type="button" aria-pressed="true">Single-key shortcuts<span aria-hidden="true">: on</span></button></p>' in out
+        assert "huv-shortcuts -->" not in out and "<p><p>" not in out
+    assert kit_shortcuts("<p>no switch</p>") == "<p>no switch</p>"
 
 
 def test_grid_duplicate_row_names_get_distinct_ids() -> None:

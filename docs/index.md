@@ -65,11 +65,11 @@ the model behind the answer, copied from the [capability matrix](capability-matr
 <!-- huv-table: stack -->
 | Question | Where it is answered | Grade of the model used |
 |---|---|---|
-| What is the smallest pitch one exposure prints at my wavelength and NA? | [Lithography arithmetic](nodes/litho-math.md#why-single-exposure-193i-stops-near-7680-nm-pitch) · [Rayleigh calculator](playground/index.md#resolution-and-depth-of-focus) | Closed form; not the engine |
+| What is the smallest pitch one exposure prints at my wavelength and NA? | [Lithography arithmetic](nodes/litho-math.md#why-single-exposure-193i-stops-near-7680-nm-pitch) · [resolution explorer](playground/resolution.md) | Closed form; not the engine |
 | What does water immersion buy over dry optics at 193 nm? | [Optical systems: immersion](optics.md#immersion) · [The 157 nm detour](history/157nm-detour.md#how-it-ended-20032004) | ✅ Implemented (immersion lithography) |
-| How much image contrast survives defocus? | [Getting started, example 4](getting-started.md#4-through-focus) · [Process window](metrics-and-process-window.md#process-window-and-ed-analysis) | ✅ Implemented (🔶 process window) |
-| SAQP or EUV for a 36 nm metal pitch? | [7 nm and 5 nm: the trade in numbers](nodes/7-and-5nm.md#immersion-multipatterning-versus-euv-in-numbers) | Arithmetic on vendor data; the engine's SAQP is 🔶 Simplified (geometric spacers) |
-| What dose, and how many wafers per hour? | [Sources: dose-limited throughput](sources/index.md#dose-limited-throughput) | 🔶 Simplified (lumped scanner model) |
+| How much image contrast survives defocus? | [Getting started, example 4](getting-started.md#4-through-focus) · [Process window](metrics-and-process-window.md#process-window-and-ed-analysis) · explorers: [aerial image](playground/aerial-image.md?calc=aerial&scenario=defocus), [process window](playground/process-window.md?calc=window&scenario=tight) | ✅ Implemented (🔶 process window); the explorers are closed form, not the engine |
+| SAQP or EUV for a 36 nm metal pitch? | [7 nm and 5 nm: the trade in numbers](nodes/7-and-5nm.md#immersion-multipatterning-versus-euv-in-numbers) · [multipatterning explorer](playground/multipatterning.md?calc=multipatterning&scenario=immersion-36) | Arithmetic on vendor data; the engine's SAQP is 🔶 Simplified (geometric spacers); the explorer is closed form, not the engine |
+| What dose, and how many wafers per hour? | [Sources: dose-limited throughput](sources/index.md#dose-limited-throughput) · [throughput explorer](playground/throughput.md?calc=throughput&scenario=double-dose) | 🔶 Simplified (lumped scanner model); the explorer runs the same model in the browser, not the engine |
 | How rough is an edge at this dose? | [The stochastic frontier](future/stochastic-frontier.md#counting-photons) · [Stochastics](research-modules.md#stochastic-shot-noise-dose-jitter-lerlwr) | 🔶 Simplified (✅ photon shot noise) |
 | ILT or OPC for a contact array? | [ILT](research-modules.md#ilt-inverse-lithography) · [OPC](research-modules.md#opc-optical-proximity-correction) | ✅ Implemented — both judge the aerial image with a constant-threshold resist |
 
@@ -77,7 +77,8 @@ For a first run, start with [getting started](getting-started.md). The
 [simulator index](simulator/index.md) maps every page of the engine, from the
 [pipeline](pipeline.md) to [masks](masks.md), [sources](sources/index.md) and
 [processes](processes/index.md); the [reference](reference/index.md) holds the [CLI](cli.md),
-[TOML configuration](configuration.md), [GUI](gui.md) and [Python API](python-api.md), and the
+[TOML configuration](configuration.md), [GUI](gui.md), [Python API](python-api.md) and the
+[glossary](reference/glossary.md), and the
 [notebooks](../examples/notebooks/01_quickstart_aerial.ipynb) run the same engine with plots.
 
 ## Choose your path
@@ -96,7 +97,7 @@ For a first run, start with [getting started](getting-started.md). The
 
     ---
 
-    <span class="huv-swatch huv-swatch--euv"></span>Three closed-form calculators in your browser: resolution and depth of focus, photon statistics, a 1-D aerial toy.
+    <span class="huv-swatch huv-swatch--euv"></span>Explorers in your browser, one textbook formula each: imaging, photons and dose, films and resist, multiple patterning. Teaching toys, each set beside the engine.
 
     [Open the playground →](playground/index.md)
 
@@ -115,6 +116,49 @@ For a first run, start with [getting started](getting-started.md). The
     <span class="huv-swatch huv-swatch--xray"></span>Every capability graded in one table; nothing on the site claims more than it.
 
     [Capability matrix →](capability-matrix.md)
+
+</div>
+
+## Try it in your browser
+
+The [playground](playground/index.md) puts one textbook formula at a time under your controls:
+move a slider and the plot, the readouts and a table follow, and named scenarios walk you
+through what to notice. Each explorer is a 🔶 teaching toy, not the engine; its page checks it
+against published values and runs the engine on the same question.
+
+<div class="grid cards huv-cards" markdown>
+
+-   **Imaging**
+
+    ---
+
+    What a lens can print, and what focus does to it.
+
+    [Resolution and depth of focus](playground/resolution.md) · [Aerial image](playground/aerial-image.md) · [Process window](playground/process-window.md)
+
+-   **Light and dose**
+
+    ---
+
+    How many photons a dose delivers, how often too few arrive, and what dose costs in wafers.
+
+    [Photon shot noise](playground/shot-noise.md) · [Stochastic failures](playground/stochastic-failures.md) · [Dose and throughput](playground/throughput.md)
+
+-   **Films and resist**
+
+    ---
+
+    What the film stack and the resist do to the image the optics delivered.
+
+    [Standing waves](playground/thin-film.md) · [Resist blur](playground/resist-blur.md)
+
+-   **Patterning**
+
+    ---
+
+    Which scheme reaches a pitch, at how many masks.
+
+    [Multipatterning](playground/multipatterning.md) · [All explorers →](playground/index.md)
 
 </div>
 
@@ -188,7 +232,7 @@ the same k₁:
 NA and resolution are the manufacturer's published figures ([references](#references)); the
 implied k₁ = R · NA / λ treats the quoted resolution as a half-pitch, as
 [lithography arithmetic](nodes/litho-math.md) explains. Recompute any row, or try your own
-numbers, in the [Rayleigh calculator](playground/index.md?calc=rayleigh).
+numbers, in the [resolution explorer](playground/resolution.md).
 
 The engine's [optics presets](optics.md) take the same two NA steps; the charts below sweep
 pitch with conventional σ 0.9 illumination, while the single-pitch results in the

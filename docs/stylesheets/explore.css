@@ -1,0 +1,192 @@
+/* explore.css — the explorers built by playground.js (explorer kit v2; owner p0a; class list in work/explore/KIT.md).
+   Section 9 of extra.css moved here in December 2026. Site tokens only (--huv-*, --md-*); the only colours of its
+   own are the series palette (docs/figures/tokens.py SERIES) and the heat-map scale (drawn by kit-plots.js). */
+
+/* 1. Card: one accent rule, hairlines, no shadow; a size container for the two-column layout */
+/* Light slots 3–5 deliberately differ from tokens.py SERIES (#1baf7a #eda100 #e87ba4, below 3:1 on white): darkened
+   in OKLCH to ≥ 3.06:1 on the tile grey and ≥ 3.30:1 on white; worst CAM02-UCS ΔE' among slots 3–6 under simulated
+   protan/deutan/tritan vision 8.2 (tokens.py: 8.0). Computation: work/explore/notes/p0a.md. Figures keep tokens.py. */
+.md-typeset .huv-calc {
+  --huv-series-1: #2a78d6; --huv-series-2: #eb6834; --huv-series-3: #0c9e93; --huv-series-4: #a58c07;
+  --huv-series-5: #d56a93; --huv-series-6: #008300; --huv-series-7: #4a3aa7; --huv-series-8: #e34948;
+  --huv-grid: color-mix(in srgb, var(--md-default-fg-color) 12%, transparent);
+  --huv-axis: color-mix(in srgb, var(--md-default-fg-color) 35%, transparent);
+  container: huv-calc / inline-size;
+  margin: var(--huv-s3) 0 var(--huv-s6);
+  padding: 1rem 1rem 0.6rem;
+  border: var(--huv-hairline) solid var(--md-default-fg-color--lightest);
+  border-top: var(--huv-rule) solid var(--huv-section);
+  border-radius: var(--huv-radius);
+  background-color: var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .huv-calc {
+  --huv-series-1: #4690ea; --huv-series-2: #e5642e; --huv-series-3: #1fab78; --huv-series-4: #c98f00;
+  --huv-series-5: #df5f8d; --huv-series-6: #2e952e; --huv-series-7: #9a8ff0; --huv-series-8: #ec6f6f;
+}
+
+.md-typeset .huv-calc :is(noscript, .huv-calc__loading) { display: block; color: var(--md-default-fg-color--light); }
+.md-typeset .huv-calc fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.md-typeset .huv-calc legend.huv-calc__title { padding: 0; margin-bottom: var(--huv-s1); font-size: var(--huv-fs-lead); font-weight: 600; }
+@media screen { .md-typeset figure[data-huv-fallback="hidden"] { display: none; } }
+
+/* 2. Toolbar: guided scenarios on the left, Reset and Copy link on the right; the scenario note under it */
+.md-typeset .huv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin: 0 0 var(--huv-s2); }
+.md-typeset .huv-toolbar__scenarios { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.md-typeset .huv-toolbar__label { margin-right: 0.15rem; font-size: var(--huv-fs-micro); font-weight: 700; color: var(--md-default-fg-color--light); }
+.md-typeset .huv-toolbar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-left: auto; }
+.md-typeset .huv-toolbar__status { font-size: var(--huv-fs-micro); color: var(--md-default-fg-color--light); }
+.md-typeset .huv-toolbar__url { flex: 1 1 100%; padding: 0.3rem 0.5rem; border: var(--huv-hairline) solid var(--md-default-fg-color--lighter); border-radius: var(--huv-radius); background: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit; font-size: var(--huv-fs-small); }
+.md-typeset .huv-toolbar__url[hidden] { display: none; }
+
+.md-typeset .huv-btn, .md-typeset .huv-legend__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.6rem;
+  padding: 0 0.7rem;
+  border: var(--huv-hairline) solid var(--md-default-fg-color--lighter);
+  border-radius: var(--huv-radius-pill);
+  background: none;
+  color: var(--md-default-fg-color);
+  font: inherit;
+  font-size: var(--huv-fs-small);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.md-typeset :is(.huv-btn, .huv-legend__toggle):hover { border-color: var(--md-accent-fg-color); }
+.md-typeset .huv-btn[aria-current="true"] { border-color: var(--huv-section); background-color: color-mix(in srgb, var(--huv-section) 16%, transparent); font-weight: 700; }
+
+.md-typeset .huv-scenario-note {
+  margin: 0 0 var(--huv-s2);
+  padding: 0.45rem 0.75rem;
+  border-left: var(--huv-rule) solid var(--huv-section);
+  background-color: color-mix(in srgb, var(--huv-section) 7%, transparent);
+  font-size: var(--huv-fs-small);
+}
+
+.md-typeset .huv-scenario-note[hidden] { display: none; }
+
+/* 3. Layout: outputs, then controls. From 52em of widget width (an explorer page) the controls sit beside the
+   outputs; narrower (the 688 px column of nodes/, phones) they stack after them, so the readouts and the plot
+   come first in both reading and focus order. Tables and data details span the card. */
+.md-typeset .huv-calc__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem 1.6rem; margin-bottom: 0.6rem; }
+.md-typeset :is(.huv-calc__main, .huv-calc__side) { min-width: 0; }
+.md-typeset .huv-calc__side { padding-top: 0.8rem; border-top: var(--huv-hairline) solid var(--md-default-fg-color--lightest); }
+.md-typeset .huv-calc__side .huv-calc__controls > .huv-group:first-child { padding-top: 0; border-top: 0; }
+
+@container huv-calc (min-width: 52em) {
+  .md-typeset .huv-calc__body { grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr); align-items: start; }
+  .md-typeset .huv-calc__side { padding: 0 0 0 1.2rem; border-top: 0; border-left: var(--huv-hairline) solid var(--md-default-fg-color--lightest); }
+  .md-typeset .huv-calc__side .huv-calc__controls, .md-typeset .huv-calc__side .huv-group { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 4. Controls: quiet labels, generous targets (24 px; 44 px on touch) */
+.md-typeset .huv-calc__controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem 1.2rem; margin-bottom: 1rem; }
+.md-typeset .huv-calc__controls:has(> .huv-group) { display: block; }
+.md-typeset .huv-calc fieldset.huv-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.7rem 1.2rem; margin: 0 0 0.9rem; padding-top: 0.5rem; border-top: var(--huv-hairline) solid var(--md-default-fg-color--lightest); }
+.md-typeset .huv-calc .huv-group__title { float: left; grid-column: 1 / -1; width: 100%; margin: 0 0 0.1rem; padding: 0; font-size: var(--huv-fs-micro); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-default-fg-color--light); }
+.md-typeset :is(.huv-field, .huv-check, .huv-group, .huv-plot, .huv-tiles > li)[hidden] { display: none !important; }
+.md-typeset .huv-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.md-typeset .huv-field > :is(label, .huv-field__label) { font-size: var(--huv-fs-micro); font-weight: 700; color: var(--md-default-fg-color--light); }
+.md-typeset .huv-field__row { display: flex; align-items: center; gap: 0.5rem; }
+.md-typeset .huv-field input[type="range"] { flex: 1 1 auto; min-width: 0; height: 1.5rem; margin: 0; accent-color: var(--md-accent-fg-color); }
+
+.md-typeset .huv-field input[type="number"], .md-typeset .huv-field select { flex: 0 0 auto; width: 6.2rem; min-height: 1.6rem; padding: 0.25rem 0.4rem; border: var(--huv-hairline) solid var(--md-default-fg-color--lighter); border-radius: var(--huv-radius); background-color: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit; font-size: var(--huv-fs-small); font-variant-numeric: tabular-nums; }
+
+.md-typeset .huv-field select { width: 100%; }
+.md-typeset .huv-field input[aria-invalid="true"] { border: var(--huv-rule) solid var(--huv-simplified); }
+.md-typeset .huv-field__error { font-size: 0.62rem; font-weight: 700; color: var(--md-default-fg-color); }
+.md-typeset .huv-field__error:empty { display: none; }
+.md-typeset .huv-field__error::before { content: "⚠ "; color: var(--huv-simplified); }
+.md-typeset .huv-field__hint { margin: 0; font-size: 0.62rem; color: var(--md-default-fg-color--light); }
+.md-typeset .huv-field__output { min-width: 4ch; font-size: var(--huv-fs-small); font-variant-numeric: tabular-nums; }
+.md-typeset .huv-check { display: flex; align-items: center; gap: 0.5rem; font-size: var(--huv-fs-micro); }
+.md-typeset .huv-check input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--md-accent-fg-color); }
+
+/* 5. Readouts: the tiles are the headline */
+.md-typeset .huv-calc ul.huv-tiles:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr)); gap: 0.5rem; margin-bottom: var(--huv-s3); }
+.md-typeset .huv-calc ul.huv-tiles > li { padding: 0.5rem 0.6rem; }
+.md-typeset .huv-calc .huv-tile__value { font-size: 1.15rem; overflow-wrap: anywhere; }
+
+.md-typeset .huv-calc__message {
+  margin: 0 0 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-left: var(--huv-rule) solid var(--huv-simplified);
+  background-color: color-mix(in srgb, var(--huv-simplified) 9%, transparent);
+  font-size: var(--huv-fs-micro);
+}
+
+.md-typeset .huv-calc__message[hidden] { display: none; }
+
+/* 6. Plots: the largest element; the focus ring of the hidden readout input is drawn on the canvas */
+.md-typeset .huv-plot { position: relative; margin: 0 0 0.6rem; }
+.md-typeset .huv-plot canvas { display: block; width: 100%; height: 17rem; touch-action: pan-y; border-radius: var(--huv-radius); }
+.md-typeset .huv-plot--heat canvas { height: 20rem; }
+.md-typeset .huv-plot:has(.huv-plot__probe:focus-visible) canvas { outline: 0.1rem solid var(--md-accent-fg-color); outline-offset: 0.15rem; }
+.md-typeset .huv-calc__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4rem 1rem; }
+.md-typeset .huv-calc__row > .huv-plot { flex: 1 1 18rem; min-width: 0; }
+.md-typeset .huv-calc__row > .huv-pupil { flex: 0 1 16rem; margin: 0 auto; }
+.md-typeset .huv-pupil svg { display: block; max-width: 100%; height: auto; }
+
+.md-typeset ul.huv-legend:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0 0 0.4rem; padding: 0; list-style: none; font-size: var(--huv-fs-micro); color: var(--md-default-fg-color--light); }
+
+.md-typeset ul.huv-legend > li { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+.md-typeset ul.huv-legend--toggle:not([hidden]) { gap: 0.35rem; }
+.md-typeset .huv-legend__toggle { font-size: var(--huv-fs-micro); color: var(--md-default-fg-color--light); }
+.md-typeset .huv-legend__toggle[aria-pressed="false"] > span:last-child { text-decoration: line-through; }
+.md-typeset .huv-legend__toggle[aria-pressed="false"] > .huv-legend__key { opacity: 0.35; }
+.md-typeset .huv-legend__key { display: inline-block; flex: none; width: 1.1rem; height: 0; border-top: 2px solid var(--huv-key-color, currentcolor); }
+.md-typeset .huv-legend__key--dashed { border-top-style: dashed; }
+.md-typeset .huv-legend__key--dotted { border-top-style: dotted; }
+.md-typeset .huv-legend__key--mask { height: 0.5rem; border: 0; border-radius: 0.1rem; background-color: var(--md-default-fg-color--light); }
+.md-typeset :is(.huv-legend__key--dot, .huv-legend__key--circle, .huv-legend__key--square, .huv-legend__key--triangle, .huv-legend__key--triangle-down, .huv-legend__key--diamond, .huv-legend__key--plus, .huv-legend__key--hexagon, .huv-legend__key--star) { width: 0.6rem; height: 0.6rem; border: 0; border-radius: 50%; background-color: var(--huv-key-color, currentcolor); }
+.md-typeset :is(.huv-legend__key--square, .huv-legend__key--triangle, .huv-legend__key--triangle-down, .huv-legend__key--diamond, .huv-legend__key--plus, .huv-legend__key--hexagon, .huv-legend__key--star) { border-radius: 0; }
+.md-typeset .huv-legend__key--triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.md-typeset .huv-legend__key--triangle-down { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.md-typeset .huv-legend__key--diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.md-typeset .huv-legend__key--plus { clip-path: polygon(32% 0, 68% 0, 68% 32%, 100% 32%, 100% 68%, 68% 68%, 68% 100%, 32% 100%, 32% 68%, 0 68%, 0 32%, 32% 32%); }
+.md-typeset .huv-legend__key--hexagon { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.md-typeset .huv-legend__key--star { width: 0.75rem; height: 0.75rem; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+.md-typeset .huv-tooltip { position: absolute; z-index: 1; min-width: 8rem; max-width: min(18rem, 100%); padding: 0.4rem 0.6rem; border: var(--huv-hairline) solid var(--md-default-fg-color--lightest); border-radius: var(--huv-radius); background-color: var(--md-default-bg-color); font-size: 0.62rem; line-height: 1.5; pointer-events: none; }
+
+.md-typeset .huv-tooltip[hidden] { display: none; }
+.md-typeset .huv-tooltip__x { color: var(--md-default-fg-color--light); }
+.md-typeset .huv-tooltip__row { display: flex; align-items: center; gap: 0.4rem; }
+.md-typeset .huv-tooltip__row strong { font-variant-numeric: tabular-nums; color: var(--md-default-fg-color); }
+
+/* 7. Tables and the data-table alternative */
+.md-typeset .huv-calc table.huv-calc__table { width: 100%; margin: 0 0 0.8rem; font-size: 0.66rem; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.md-typeset .huv-calc .huv-calc__table :is(th, td) { padding: 0.35em 0.5em; border-bottom: var(--huv-hairline) solid var(--md-default-fg-color--lightest); text-align: right; white-space: nowrap; }
+.md-typeset .huv-calc .huv-calc__table thead th { white-space: normal; vertical-align: bottom; font-weight: 700; color: var(--md-default-fg-color--light); background: none; }
+.md-typeset .huv-calc .huv-calc__table :is(th, td):first-child { text-align: left; }
+.md-typeset .huv-calc .huv-calc__table tr[aria-current="true"] > * { background-color: var(--md-accent-fg-color--transparent); font-weight: 700; }
+.md-typeset .huv-calc__tablewrap { overflow-x: auto; }
+.md-typeset .huv-calc details { margin: 0.4rem 0 0.8rem; }
+
+/* 8. Phones and touch */
+@media (pointer: coarse) {
+  .md-typeset .huv-field input[type="range"] { height: 2.2rem; }
+  .md-typeset :is(.huv-btn, .huv-legend__toggle), .md-typeset .huv-field :is(input[type="number"], select) { min-height: 2.2rem; }
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .huv-calc .huv-stack tr { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .md-typeset .huv-calc .huv-stack th { grid-column: 1 / -1; }
+  .md-typeset .huv-calc .huv-stack :is(th, td) { border: 0; text-align: left; white-space: normal; }
+  .md-typeset .huv-toolbar__actions { margin-left: 0; }
+}
+
+@media (forced-colors: active) {
+  .md-typeset .huv-btn[aria-current="true"] { outline: 0.15rem solid Highlight; }
+}
+
+/* 9. Print: the fallback figure (playground.js shows it), the readouts and the plot; no controls */
+@media print {
+  .md-typeset :is(.huv-calc__side, .huv-toolbar, .huv-tooltip, .huv-plot__probe, .huv-legend--toggle) { display: none !important; }
+  .md-typeset figure[data-huv-fallback] { display: flow-root !important; }
+  .md-typeset .huv-calc { break-inside: avoid; }
+  .md-typeset .huv-calc__body { display: block; }
+}

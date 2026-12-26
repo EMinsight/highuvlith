@@ -1,5 +1,5 @@
 ---
-description: "The entangled-photon (NOON-state) source: imaged classically at the physical wavelength, with the N-photon and ideal N00N models an explicit opt-in and exposure times derived from the pair rate and the disputed ETPA cross-sections."
+description: "The entangled-photon (NOON-state) source: imaged classically at the physical wavelength, with the N-photon and ideal NOON models an explicit opt-in and exposure times derived from the pair rate and the disputed ETPA cross-sections."
 ---
 
 # Entangled photons
@@ -33,7 +33,7 @@ description: "The entangled-photon (NOON-state) source: imaged classically at th
 
 | Property | Value |
 |---|---|
-| Wavelength | 157.63 nm physical (what the pipeline images); λ/N = 78.8 nm is the ideal N00N fringe scale, never the trait wavelength |
+| Wavelength | 157.63 nm physical (what the pipeline images); λ/N = 78.8 nm is the ideal NOON fringe scale, never the trait wavelength |
 | Band / class | quantum concept · N = 2 path-entangled NOON state, Δλ/λ = 10⁻⁶ (narrow Gaussian line), fully coherent |
 | Coherence → pupil | coherent Gaussian σ 0.05 (ζ = 1: an interferometric setup) |
 | Power | 2.5 pW **of photon power in the entangled beam** (10⁶ pairs/s × 2 × 7.9 eV); `average_power_w()` is `None`, so no throughput figure |
@@ -59,7 +59,7 @@ flowchart LR
 
 ## Key equations
 
-An N-photon path-entangled NOON state, (|N,0⟩ + |0,N⟩)/√2, accumulates interferometric phase N times faster than classical light: the N-photon amplitude acquires e^{iNφ} where a single photon acquires e^{iφ}. An interferometric exposure with such a state would write fringes at an effective wavelength λ/N, beating the classical limit by N without shortening the physical wavelength (Boto et al. 2000). The temptation is obvious: N = 2 at 157.63 nm would print like 78.8 nm light through F₂-compatible optics.
+An N-photon path-entangled NOON state (also written N00N), (|N,0⟩ + |0,N⟩)/√2, accumulates interferometric phase N times faster than classical light: the N-photon amplitude acquires e^{iNφ} where a single photon acquires e^{iφ}. An interferometric exposure with such a state would write fringes at an effective wavelength λ/N, beating the classical limit by N without shortening the physical wavelength (Boto et al. 2000). The temptation is obvious: N = 2 at 157.63 nm would print like 78.8 nm light through F₂-compatible optics.
 
 Phase super-resolution: a NOON state traversing an interferometer with phase φ gives p(φ) ∝ 1 + cos(Nφ), so the fringe period — and, in Boto et al.'s ideal limit, the printable pitch — shrinks by N:
 
@@ -68,7 +68,7 @@ Phase super-resolution: a NOON state traversing an interferometer with phase φ 
 R_\text{quantum} = \frac{0.61\,\lambda}{N\,\mathrm{NA}} \quad \text{vs.} \quad R_\text{classical} = \frac{0.61\,\lambda}{\mathrm{NA}}
 ```
 
-The [quantum module](../research-modules.md) keeps two physically different N-photon exposures apart — **classical N-photon absorption** of the classical aerial image, E = I^N (`n_photon_absorption_image`), which sharpens lines but keeps the classical period, and the **ideal N00N absorption** (`TwoBeamNPhoton` in closed form; `noon_ideal_image` for general masks: the same system at λ/N). Imperfect entanglement is a fidelity F, the share of the exposure from the ideal N00N component; the remainder is classical N-photon absorption, not linear absorption:
+The [quantum module](../research-modules.md) keeps two physically different N-photon exposures apart — **classical N-photon absorption** of the classical aerial image, E = I^N (`n_photon_absorption_image`), which sharpens lines but keeps the classical period, and the **ideal NOON absorption** (`TwoBeamNPhoton` in closed form; `noon_ideal_image` for general masks: the same system at λ/N). Imperfect entanglement is a fidelity F, the share of the exposure from the ideal NOON component; the remainder is classical N-photon absorption, not linear absorption:
 
 ```math
 E = F\,E_\mathrm{NOON} + (1 - F)\,E_\mathrm{cl} \quad \text{(two beams)}, \qquad
@@ -148,8 +148,8 @@ The reasons the grade is Theoretical rather than Simplified are physical, and th
 | Field | Unit | Consumed by | Status |
 |---|---|---|---|
 | `wavelength_nm` | nm | classical imaging (physical λ); `quantum_params()`; photon energy in the derived quantities | live |
-| `num_entangled_photons` | count | quantum module only (I^N, N00N models, flux budget) via `quantum_params()` — never the classical pipeline; λ/N and the N ≥ 3 caveat | live |
-| `fidelity` | [0, 1] | the quantum module's N00N mixture (the non-N00N share is classical N-photon absorption); ignored by the I^N alias | live |
+| `num_entangled_photons` | count | quantum module only (I^N, NOON models, flux budget) via `quantum_params()` — never the classical pipeline; λ/N and the N ≥ 3 caveat | live |
+| `fidelity` | [0, 1] | the quantum module's NOON mixture (the non-NOON share is classical N-photon absorption); ignored by the I^N alias | live |
 | `pair_rate_hz` | Hz | derived exposure-time and fluence estimates; not the quantum module's flux budget (set by the entangled-regime ceiling) | live (derived quantities) |
 | `bandwidth_pm`, `spectral_samples`, `illumination` | pm, count, enum | `spectral_weights()`; sampling density; `intensity_at()` | live |
 | N-photon absorption statistics in the stochastic module | — | — | planned |

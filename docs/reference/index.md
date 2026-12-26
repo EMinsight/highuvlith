@@ -28,6 +28,14 @@ Every capability is graded in the [capability matrix](../capability-matrix.md#st
 
     [Check what is real →](../capability-matrix.md)
 
+-   **Glossary**
+
+    ---
+
+    150 terms in plain words — k₁, NILS, SOCS, swing curve, étendue — each linked to where it is explained, graded and explored; filter as you type.
+
+    [Look a term up →](glossary.md)
+
 -   **TOML configuration**
 
     ---

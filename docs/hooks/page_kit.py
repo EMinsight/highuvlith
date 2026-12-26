@@ -73,6 +73,16 @@ match (DESIGN §4.5 "rules for the kit").
   wraps at a sensible point instead of widening its column or breaking mid-word. Prose,
   headings and fences are untouched; ``textContent`` (search, copy, the matrix filter) is unchanged.
 
+* **accessibility** (WCAG 2.2 AA): ``stack`` and ``grid`` tables carry explicit ARIA table roles
+  (``table``, ``rowgroup``, ``row``, ``columnheader``/``rowheader``, ``cell``) because their phone
+  card layout sets ``display: block`` on table parts, which drops the native table semantics in some
+  browsers; every ``<figure>`` holding an ``-anim-`` image gets a real
+  ``<button class="huv-motion">`` before its caption — the same toggle as the footer's, bound by
+  ``layout.js`` (WCAG 2.2.2: the pause control sits next to the moving content); pymdownx task-list
+  checkboxes (disabled, unlabelled) get ``aria-label="Done"`` / ``"Not done"``; the comment
+  ``<!-- huv-shortcuts -->`` (invisible on GitHub) becomes the single-key shortcut switch
+  ``<button class="huv-shortcuts">`` that ``layout.js`` binds (WCAG 2.1.4).
+
 Code, pre, script, style, svg, textarea, kbd and math elements are never rewritten: every
 rule here matches tags (``<table>``, ``<img>``, ``<p>``, ``<td>``, ``<a>``), and the text of
 those elements is escaped by the renderer, so it cannot contain them.
@@ -123,6 +133,15 @@ _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 _ATTR = re.compile(r"""\b(?P<name>[A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?P<q>["'])(?P<value>.*?)(?P=q)""", re.S)
 _EMOJI_CLASS = re.compile(r"\b(?:twemoji|emojione|gemoji)\b")
 
+_TABLE_PART = re.compile(r"<(?P<tag>table|thead|tbody|tr|th|td)\b(?P<attrs>[^>]*)>")
+_ROLE = {"table": "table", "thead": "rowgroup", "tbody": "rowgroup", "tr": "row", "td": "cell"}
+_FIGURE = re.compile(r"<figure\b[^>]*>.*?</figure\s*>", re.S)
+_ANIM_IMG = re.compile(r"""<img\b[^>]*\bclass\s*=\s*["'][^"']*\bhuv-anim\b""")
+_TASK_BOX = re.compile(r"""(<label class="task-list-control">\s*<input\b)(?![^>]*\baria-label)(?P<attrs>[^>]*)>""")
+SHORTCUTS = re.compile(r"(?:<p>)?<!--\s*huv-shortcuts\s*-->(?:</p>)?")
+SHORTCUTS_BUTTON = ('<p><button class="huv-shortcuts" type="button" aria-pressed="true">'
+                    'Single-key shortcuts<span aria-hidden="true">: on</span></button></p>')
+MOTION_BUTTON = '<button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>'
 _P_NEXT = re.compile(r"<p>(?=<strong>(?:Where next|Read next|Part of [^<]*?see also):</strong>)")
 _P_ROSETTA = re.compile(r"<p>(?=<strong>Same thing elsewhere:</strong>)")
 _P_STRIP = re.compile(r"<p>(?=<strong>Five limits:</strong>)")
@@ -445,6 +464,23 @@ def _grade_rows(table: str, ids: bool) -> str:
     return _TBODY.sub(body, table)
 
 
+def _table_roles(table: str) -> str:
+    """Explicit ARIA roles on every table part (a ``th`` in ``tbody`` is a row header)."""
+    in_body = False
+
+    def part(m: re.Match[str]) -> str:
+        nonlocal in_body
+        tag, attrs = m.group("tag"), m.group("attrs")
+        if tag == "tbody":
+            in_body = True
+        if "role=" in attrs:
+            return m.group(0)
+        role = ("rowheader" if in_body else "columnheader") if tag == "th" else _ROLE[tag]
+        return f'<{tag}{attrs} role="{role}">'
+
+    return _TABLE_PART.sub(part, table)
+
+
 def kit_tables(html: str, *, matrix: bool = False) -> str:
     """Apply every ``<!-- huv-table: … -->`` hint to the table that follows it."""
 
@@ -459,6 +495,8 @@ def kit_tables(html: str, *, matrix: bool = False) -> str:
             table = _label_cells(table)
         if kind == "grid":
             table = _grade_rows(table, ids=matrix)
+        if kind in ("stack", "grid"):
+            table = _table_roles(table)
         return f'<div class="md-typeset__scrollwrap"><div class="md-typeset__table">{table}</div></div>'
 
     return _TABLE_HINT.sub(hint, html)
@@ -612,6 +650,30 @@ def kit_strips(html: str) -> str:
 # --- paragraphs, rungs, previews ----------------------------------------------------------------
 
 
+def kit_motion(html: str) -> str:
+    """A pause button before the caption of every figure that holds an ``-anim-`` image (after :func:`kit_images`)."""
+
+    def figure(m: re.Match[str]) -> str:
+        f = m.group(0)
+        if not _ANIM_IMG.search(f) or "huv-motion" in f:
+            return f
+        at = f.find("<figcaption")
+        at = at if at >= 0 else f.rfind("</figure")
+        return f[:at] + MOTION_BUTTON + f[at:]
+
+    return _FIGURE.sub(figure, html)
+
+
+def kit_tasks(html: str) -> str:
+    """Task-list checkboxes are disabled state indicators with no label: name them by their state."""
+    return _TASK_BOX.sub(lambda m: f'{m.group(1)}{m.group("attrs")} aria-label="{"Done" if "checked" in m.group("attrs") else "Not done"}">', html)
+
+
+def kit_shortcuts(html: str) -> str:
+    """The shortcut switch where a page asks for it (layout.js syncs its state on every page load)."""
+    return SHORTCUTS.sub(SHORTCUTS_BUTTON, html)
+
+
 def kit_paragraphs(html: str) -> str:
     html = _P_NEXT.sub('<p class="huv-next">', html)
     html = _P_ROSETTA.sub('<p class="huv-rosetta-line">', html)
@@ -657,6 +719,9 @@ def apply(html: str, *, docs_dir: Path | None = None, matrix: bool = False, src_
     html = kit_strips(html)
     html = kit_tables(html, matrix=matrix)
     html = kit_images(html, docs_dir, src_uri, page_url)
+    html = kit_motion(html)
+    html = kit_tasks(html)
+    html = kit_shortcuts(html)
     html = kit_paragraphs(html)
     html = kit_rungs(html)
     html = kit_code_breaks(html)

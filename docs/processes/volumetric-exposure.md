@@ -73,7 +73,24 @@ I(x, y, z) = I_\mathrm{aer}\!\left(x, y;\; d_0 + z/n_r\right)\, \cdot\, S(z)
 
 Because the aerial image carries no film response and $S(z)$ carries no lateral pattern, nothing is counted twice. The trade-off is that lateral imaging and vertical film response are fully decoupled — there is no vector in-film imaging, and mask-diffracted orders all share the same normal-incidence $S(z)$. Panels (a) and (a′) of the Physics Strip show the consequence: bare Si bands the latent image with the λ/2n standing wave and a 60 nm ARC suppresses it.
 
-**Standing waves stall development without a bake.** On the default bare-Si stack at 157 nm the in-resist $|E|^2$ swings between ≈ 0.12 and ≈ 1.7 of the incident value with period $\lambda/(2 n_r)$ ≈ 48 nm, and the nodes dissolve a hundred times slower than the antinodes.
+**Standing waves stall development without a bake.** On the default bare-Si stack at 157 nm the in-resist $|E|^2$ swings between ≈ 0.07 and ≈ 1.6 of the incident value (the exposing intensity $S(z) = (n_r/n_0)|E|^2$ between ≈ 0.12 and ≈ 2.6) with period $\lambda/(2 n_r)$ ≈ 48 nm, and the nodes dissolve a hundred times slower than the antinodes.
+
+<!-- verify-example -->
+```python
+import numpy as np
+import highuvlith as huv
+
+z = np.linspace(0.0, 150.0, 3001)                 # depth in the default 150 nm resist on Si
+e2 = np.asarray(huv.FilmStackConfig().intensity_profile(157.0, z))
+n_r = 1.65                                         # default resist index (real part), n_0 = 1
+print(f"|E|^2 {e2.min():.2f} to {e2.max():.1f}; S {n_r * e2.min():.2f} to {n_r * e2.max():.1f}")
+```
+
+???+ success "Output"
+
+    ```text
+    |E|^2 0.07 to 1.6; S 0.12 to 2.6
+    ```
 
 !!! note "Standing waves stall development without a bake"
     With the default Mack resist (n = 3) at 30 mJ/cm² a node dissolves at only ≈ 0.3–0.8 nm/s against ≈ 70–90 nm/s at the antinodes, so with `PebModel::None` the dissolution front stops at the first node or two (≈ 110 nm of 300 nm after 60 s in the GUI's default scene). A Gaussian bake damps the standing-wave modulation by $\exp(-2\pi^2\sigma_z^2/P^2)$ (≈ 0.03 for $\sigma_z$ = 20 nm, 0.81 for 5 nm — panels (b, b′) above; measured on the figure the residuals are 0.05 and 0.80, the difference being the finite-thickness edges). The default resist is illustrative and low contrast, so the developed window is narrow: for the GUI's default F₂ 65/180 nm scene (image contrast ≈ 0.46, clear-field peak ≈ 0.66) at 150 nm, 15 mJ/cm², σ = 10/20 nm, the spaces reach the substrate between 20 and 30 s and the lines are gone by 60 s.
@@ -228,7 +245,7 @@ From [`metrics.rs`](../../crates/highuvlith-core/src/metrics.rs): `cd_at_z(volum
 | `dose_steps` | 1 (thin/weak bleaching) to 5–20 (thick/strong bleaching) |
 | Dose | 10–100 mJ/cm² |
 | PEB diffusion length | 5–30 nm lateral; vertical often shorter (interfaces, bake-plate gradients) |
-| CAR bake | 60–90 s; quencher ≈ 0.1 of the PAG and measured EUV-CAR deprotection blur ≈ 2–5.5 nm reported for a calibrated model — see [resist-models.md](./resist-models.md#process-regime); the default √(2D_h·t) ≈ 15.5 nm is illustrative |
+| CAR bake | 60–90 s; quencher ≈ 0.1 of the PAG reported for a calibrated model, and an estimated EUV-CAR deprotection blur ≈ 2–5.5 nm (σ of a Gaussian point-spread function, a rough fit) — see [resist-models.md](./resist-models.md#process-regime); the default √(2D_h·t) ≈ 15.5 nm is illustrative |
 | Development | 10–60 s; Mack R_max ~ 100 nm/s |
 | Surface inhibition | r_s ≈ 0.1–0.5, δ_inh ≈ 5–30 nm (illustrative) |
 | Aspect ratios | up to ~10 with tier-2/3 development |

@@ -32,7 +32,7 @@ The basic photon arithmetic for each node generation (incident photons per conta
 | Vapour-deposited "dry" metal-organic resist | **In production** (company-reported DRAM tool of record, 2025) | not modelled |
 | Higher source power to pay for dose | **In production** (500–600 W); **Demonstrated** (1 kW) | 🔶 dose-limited throughput, `SourceConfig.wafer_throughput` ([sources](../sources/index.md)) |
 | Stochastic-failure predictors in OPC verification | **Demonstrated** | not modelled |
-| 5 nm half-pitch by EUV interference lithography | **Demonstrated** | ✅ [multi-beam interference](../processes/interference-volumetric.md) (🔶 absorption, interfaces); ✅ photon statistics |
+| 5 nm half-pitch by EUV interference lithography | **Demonstrated** | ✅ [multi-beam interference](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); ✅ photon statistics |
 | Stochastic budgets at Hyper-NA or 6.x nm | **Speculative** | ✅ photon arithmetic only |
 
 Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means no code exists and none is planned yet.
@@ -167,7 +167,7 @@ The table marks where randomness enters and what highuvlith does with each link:
 | Photoelectron and secondary electrons | a few nanometres of blur; clustered events | not modelled |
 | Acid generation (CAR) or tin-organic scission (MOR) | countable reaction sites | 🔶 Simplified — mean-field Dill exposure only |
 | Bake: acid diffusion, quencher, deprotection | noise averaged, image blurred | 🔶 Simplified — mean-field reaction–diffusion |
-| Development → edge position | LER, CD, failures | 🔶 Simplified — threshold or Mack rate law (✅ fast-marching and level-set solvers) |
+| Development → edge position | LER, CD, failures | 🔶 Simplified — threshold or Mack rate law (✅ fast-marching and level-set solvers; 🔶 first-order level-set front) |
 
 ## Chemical stochastics
 
@@ -266,6 +266,10 @@ needed [13]. That is where Poisson statistics become unforgiving.
 <figcaption><strong>A feature whose events fall to half their mean fails.</strong> Exact Poisson P(X ≤ μ/2) against the mean count μ: a failure rate below 10⁻⁹ needs μ ≳ 122, below 10⁻¹² μ ≳ 166; the markers are the absorbed-photon counts of this page's first example (CAR 209 / MOR 533 at 8 nm, 110 / 280 at 5.8 nm). A toy model: the critical volume at an edge is smaller than the feature. <em>Closed form; not the engine.</em></figcaption>
 </figure>
 
+**Explore it:** the playground's [stochastic failures explorer](../playground/stochastic-failures.md?calc=stochastics&scenario=half),
+a browser teaching toy for photon shot noise alone, applies this fail-at-half-the-mean rule to a
+contact and shows the dose it takes to keep failures rare.
+
 A metrology vendor, Fractilia, argues in a white paper that high-volume manufacturing stalls
 several nanometres above the half-pitch the scanner can resolve, because of stochastics — a
 "stochastics resolution gap" [26]. It is vendor material, not peer-reviewed, but the argument
@@ -288,6 +292,10 @@ at 30 mJ/cm² [20] — fits this form with $t_0 \approx 10$ s and about 0.55 s p
 dose increase therefore costs about 21 % of the throughput. Extrapolating the same two-point
 fit (our arithmetic, not an ASML figure) gives about 96 wafers per hour at 50 mJ/cm² and 84 at
 60 mJ/cm².
+
+**Explore it:** the playground's [dose and throughput explorer](../playground/throughput.md?calc=throughput&scenario=double-dose),
+a browser teaching toy on the engine's lumped scanner model and its illustrative scanner numbers,
+shows the same shape: doubling the dose costs far less than half the wafers.
 
 <figure markdown="span">
 
@@ -315,7 +323,7 @@ trade is on the [accelerator light sources](accelerator-light-sources.md) page.
 <figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> 250 W at intermediate focus × 0.70¹⁰ × 0.65 leaves 4.6 W on the wafer, so a 300 mm wafer at 30 mJ/cm² (21.6 J, 84 fields) scans in 5.0 s, and 0.1 s per field plus 10 s per wafer of overheads make it 154 wafers per hour. The stated 1 kW target, drawn hollow, scans in 1.25 s yet buys only 183; every factor is a model assumption. <em>Model: Dose-limited wafer throughput 🔶.</em></figcaption>
 </figure>
 
-**Dose buys statistics at a square-root rate and costs throughput linearly; doubling it cuts photon noise by 29 % and takes roughly a third off the throughput.**
+**Dose buys statistics at a square-root rate and costs throughput linearly; doubling it cuts photon noise by 29 % and, on the line through the two NXE:3400C specification points, takes roughly a third off the throughput (18 % in the engine's lumped model of the figure above).**
 
 !!! warning "Myth: more dose fixes stochastics"
     Dose buys statistics at a square-root rate and costs throughput linearly. Doubling the
@@ -390,10 +398,11 @@ The LER estimate itself is simple: in each Monte Carlo realization the module ad
 and dose jitter to the aerial image, thresholds the centre row, and records the edge positions;
 LER and LWR are the 3σ spreads over realizations. It is therefore an edge-placement and
 linewidth statistic driven by photon and source statistics, not a full resist-stochastics
-simulation. The capability matrix grades the photon-statistics row ✅; the module header calls
-the overall model 🔶 Simplified, which is the more useful reading for LER numbers. The Monte Carlo
-is available from Rust (`compute_ler_lwr`); from Python, the photon arithmetic and the
-dose-limited throughput model are the handles, as below.
+simulation. The capability matrix grades the photon-statistics row ✅; its LER/LWR Monte Carlo
+row, like the module header, says 🔶 Simplified, which is the more useful reading for LER numbers. The Monte Carlo
+is available from Rust and from Python (`compute_ler_lwr`, see the
+[Python reference](../python-api-modules.md#stochastics)); the photon arithmetic and the
+dose-limited throughput model are the other handles, as below.
 
 Electron counting statistics live in a different module, for a different tool. The
 [heralded ghost lithography](../processes/ghost-lithography.md) process (`ghost.rs`, 🧪)
@@ -468,9 +477,11 @@ for dose in (20.0, 30.0, 60.0):
     ```
 
 The model gives about 165, 154 and 126 wafers per hour. It is less dose-sensitive than
-ASML's NXE:3400C specification (170 → 135 between 20 and 30 mJ/cm²) because its default
-overheads dominate and it has no stage-speed limit — try `max_scan_speed_mm_s=...` or larger
-`field_overhead_s` to explore.
+ASML's NXE:3400C specification (170 → 135 between 20 and 30 mJ/cm²) mainly because its scan
+costs about 0.17 s per mJ/cm² against about 0.55 s on the line through the specification, and
+its fixed time per wafer (18.4 s against about 10 s) adds to the gap. A stage-speed cap makes
+it less dose-sensitive still, not more — try `max_scan_speed_mm_s=...` or `field_overhead_s`
+to explore.
 
 ### Pulse jitter averages out, power does not
 

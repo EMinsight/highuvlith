@@ -26,6 +26,8 @@ description: "The mask model: features and complex transmittance, the simulation
 <figcaption><strong>Mask primitives have exact spectra; the grating's off-harmonic orders are exactly zero.</strong> Top, <code>MaskConfig.rasterize</code> of the 65/180 nm grating, a 90/180 nm contact array, a serifed line and that line as an attenuated PSM (|t| = √0.06, phase 180°), each with its <code>spectrum_method</code>. Below, the grating's first orders lie outside NA/λ, inside the (1+σ)NA/λ support of F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7: only off-axis source points image them. <em>Model: exact thin-mask spectra ✅ · antialiased rasterization ✅ · mask model 🔶 (Kirchhoff thin mask; alternating-PSM phase regions not modelled).</em></figcaption>
 </figure>
 
+<!-- huv-table: stack -->
+
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
 | Exact thin-mask spectrum | ✅ Implemented | closed-form Fourier series of the clipped, periodized mask | [Exact spectrum](#exact-spectrum) |
@@ -57,6 +59,10 @@ dark field (`dark_field = true`) the background is absorber and the features are
 The absorber is 0 for `Binary`, $\sqrt{T} e^{i\varphi}$ for `AttenuatedPSM { transmission, phase_deg }`,
 and 0 for `AlternatingPSM` (its phase regions are not modelled). Features are painted
 in order, so where they overlap **the later feature wins**.
+
+**Explore it:** the playground's [phase-shift mask explorer](playground/phase-shift-masks.md?calc=psm&scenario=below)
+is a one-dimensional browser teaching toy, not the engine; unlike this model it images the
+alternating mask, and shows it printing a grating below the binary limit.
 
 The two constructors build periodic primitives:
 
@@ -245,7 +251,7 @@ while its intensity average is 0.25.
 | `GrayRect.transmittance` | intensity, clamped to [0, 1] | `rasterize` (amplitude $\sqrt{T}$) | live |
 | `AttenuatedPSM.transmission`, `.phase_deg` | intensity, degrees | absorber amplitude | live |
 | `AlternatingPSM` | — | stored (inert) — imaged as a binary mask | inert |
-| mask topography (absorber height, sidewalls, mask-3D) | — | — | planned |
+| mask topography (absorber height, sidewalls, mask-3D) | — | — | not modelled (non-goal, see [roadmap](roadmap.md#explicit-non-goals-for-now)) |
 
 ## Usage
 

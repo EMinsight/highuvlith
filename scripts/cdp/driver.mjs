@@ -51,6 +51,23 @@ export function findChrome() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const NAMED_KEYS = {
+  Enter: [13, "Enter", "\r"], Tab: [9, "Tab"], Escape: [27, "Escape"], Backspace: [8, "Backspace"], Delete: [46, "Delete"],
+  " ": [32, "Space", " "], Space: [32, "Space", " "], ArrowLeft: [37, "ArrowLeft"], ArrowUp: [38, "ArrowUp"],
+  ArrowRight: [39, "ArrowRight"], ArrowDown: [40, "ArrowDown"], Home: [36, "Home"], End: [35, "End"],
+  PageUp: [33, "PageUp"], PageDown: [34, "PageDown"],
+};
+const PUNCT = { "/": [191, "Slash"], ".": [190, "Period"], ",": [188, "Comma"], "-": [189, "Minus"], "=": [187, "Equal"], ";": [186, "Semicolon"] };
+
+/** key name -> { key, code, vk, text } for Input.dispatchKeyEvent (exported for the tests). */
+export function keyInfo(key) {
+  if (NAMED_KEYS[key]) { const [vk, code, text] = NAMED_KEYS[key]; return { key: key === "Space" ? " " : key, code, vk, text }; }
+  if (/^[a-z]$/i.test(key)) return { key, code: "Key" + key.toUpperCase(), vk: key.toUpperCase().charCodeAt(0), text: key };
+  if (/^[0-9]$/.test(key)) return { key, code: "Digit" + key, vk: key.charCodeAt(0), text: key };
+  if (PUNCT[key]) return { key, code: PUNCT[key][1], vk: PUNCT[key][0], text: key };
+  return { key, code: key, vk: 0, text: key.length === 1 ? key : undefined };
+}
+
 /** Launch headless Chrome and attach to its first page target. */
 export async function launch(opts = {}) {
   const width = opts.width || 1280, height = opts.height || 900;
@@ -215,9 +232,20 @@ export async function launch(opts = {}) {
       await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
     },
     async mouse(x, y) { await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); },
-    async key(key) {
-      await send("Input.dispatchKeyEvent", { type: "keyDown", key });
-      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    /** A real key press: rawKeyDown with code and keyCode, a char event for printable keys (and Enter), keyUp.
+     *  A bare { type: "keyDown", key } (the old form) never activated a focused button with Enter or Space and typed
+     *  nothing. mods: CDP modifier bits (1 Alt, 2 Ctrl, 4 Meta, 8 Shift).
+     *  Headless Chrome over CDP schedules no animation frame after a key press that types a character (Enter,
+     *  Space, letters) until something forces one, so a handler that defers its update to requestAnimationFrame
+     *  looked as if it never ran (a false "keyboard defect", notes/e10.md). A 1×1 screenshot forces that frame;
+     *  a requestAnimationFrame scheduled from Runtime.evaluate does not. { frame: false } skips it. */
+    async key(key, mods = 0, { frame = true } = {}) {
+      const k = keyInfo(key);
+      const base = { key: k.key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk, modifiers: mods };
+      await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...base });
+      if (k.text && !(mods & 7)) await send("Input.dispatchKeyEvent", { type: "char", ...base, text: k.text, unmodifiedText: k.text });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+      if (frame) await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1, height: 1, scale: 1 } });
     },
     /** PNG screenshot; { full: true } captures the whole document (height capped at 30000). */
     async screenshot(path, { full = false } = {}) {

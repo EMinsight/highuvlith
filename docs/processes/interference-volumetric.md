@@ -4,7 +4,7 @@ description: "Multi-beam interference and two-photon voxel writing in highuvlith
 
 # Interference & two-photon
 
-**Status:** ✅ Implemented (🔶 absorption, interfaces, two-photon focus) — analytic vector N-beam superposition; scalar absorption, no interface Fresnel coefficients or vector focusing · [matrix](../capability-matrix.md#deep-layer-and-non-projection-processes)
+**Status:** ✅ Implemented (🔶 two-photon, scalar absorption) — analytic vector N-beam superposition; scalar absorption, no interface Fresnel coefficients or vector focusing · [matrix](../capability-matrix.md#deep-layer-and-non-projection-processes)
 
 <p class="huv-lead">Interference lithography superposes a few coherent plane waves whose stationary lattice exposes a whole periodic structure in one shot. Two-photon writing scans a femtosecond focus whose I² absorption confines a sub-diffraction voxel. <code>interference.rs</code> evaluates both on a <code>Grid3D</code> for the z-resolved bake and development tiers. Use it for lattice geometry and fill fractions, not interface or focusing effects.</p>
 
@@ -22,7 +22,7 @@ description: "Multi-beam interference and two-photon voxel writing in highuvlith
 <!-- huv-table: stack -->
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
-| Multi-beam interference / two-photon | ✅ Implemented (🔶 absorption, interfaces, focus) | ideal infinite plane waves; scalar per-beam decay | [The field](#the-field-and-its-period) |
+| Multi-beam interference / two-photon | ✅ Implemented (🔶 two-photon, scalar absorption) | ideal infinite plane waves; scalar per-beam decay | [The field](#the-field-and-its-period) |
 | Post-exposure bake (anisotropic Gaussian) | ✅ Implemented | constant lateral D (optional on these volumes) | [Volumetric exposure](volumetric-exposure.md#post-exposure-bake) |
 | 3D development (fast marching) | ✅ Implemented | static rate field | [Volumetric exposure](volumetric-exposure.md#development-tier-2-fast-marching) |
 | Two-grating EUV interference lithography | 🔶 Simplified | ideal TE beams from thin-mask ±m orders | [Talbot](talbot.md#two-grating-euv-interference) |

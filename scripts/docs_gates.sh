@@ -19,8 +19,10 @@
 #   5b  docs/figures/check_figures.py --check    (standalone form; skipped when absent)
 #   6   --examples: pytest tests/docs            (verify-examples + caption/toml/rosetta tests; the
 #                                                compiled extension is copied from the mirror if absent)
-#   7   --qa: serve the built site and run scripts/qa_site.mjs --sample in light/dark/print/print-dark/phone
-#                                                (page-form asserts warn unless HUV_QA_STRICT=1)
+#   7   --qa: scripts/qa_site.mjs --self-test (fixtures prove every assert, the axe pass included, fires), then
+#       serve the built site and run qa_site.mjs --sample --a11y in light/dark/print/print-dark/phone/phone-dark
+#                                                (page-form asserts warn unless HUV_QA_STRICT=1; axe critical/serious
+#                                                findings are errors, moderate/minor advisory warnings in every mode)
 #   8   --figures: LOCAL ONLY — refused when CI is set — regenerate every generator on the figure
 #       machine and `git diff --exit-code docs/assets/images` (reproducibility; DESIGN §9.3-7)
 #   --strict exports HUV_FIGCHECK_STRICT=1 HUV_BADGELINT_STRICT=1 HUV_DOCS_STRICT_TOML=1 HUV_QA_STRICT=1
@@ -30,7 +32,7 @@
 #   DOCSVENV  the docs venv dir (mkdocs 1.6.1, material 9.7.7)   PROJPY  the project python (numpy, matplotlib)
 #   FIGPY     python for --figures (the figure machine's)          LYCHEE  the lychee 0.24.2 binary
 #   HUV_CLI   the CLI binary for test_rosetta.py                   CHROME  the Chrome binary for --qa
-#   PORT      the http.server port for --qa (default 8793)         NODE    node (>= 22)
+#   PORT      the scripts/serve_site.py port for --qa (default 8793)         NODE    node (>= 22)
 #   SITE_DIR  where to build the site (default: a fresh mktemp dir, printed at the end)
 #   HUV_SCRATCH  the orchestrator's durable work dir (docsvenv/, mirror/, s0tools/ live under it)
 
@@ -137,8 +139,9 @@ if [ "$RUN_EXAMPLES" = 1 ]; then
 fi
 
 if [ "$RUN_QA" = 1 ]; then
-  echo "== 7 headless QA (scripts/qa_site.mjs --sample${HUV_QA_STRICT:+, strict})"
+  echo "== 7 headless QA (scripts/qa_site.mjs --self-test, then --sample --a11y${HUV_QA_STRICT:+, strict})"
   if [ ! -d "$SITE/highuvlith" ]; then echo "   FAIL (no built site)"; gate_fail
+  elif ! "$NODE" scripts/qa_site.mjs --self-test >"$SITE/qa-selftest.log" 2>&1; then echo "   FAIL (self-test: $(tail -1 "$SITE/qa-selftest.log"))"; grep -E "^FAIL" "$SITE/qa-selftest.log" | head -20; gate_fail
   else
     if "$DOCSPY" - "$PORT" <<'PY' >/dev/null 2>&1
 import socket, sys
@@ -146,7 +149,8 @@ s = socket.socket(); s.settimeout(0.3)
 sys.exit(0 if s.connect_ex(("127.0.0.1", int(sys.argv[1]))) != 0 else 1)
 PY
     then :; else PORT=$("$DOCSPY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'); echo "   (port busy; using $PORT)"; fi
-    ( cd "$SITE" && exec "$DOCSPY" -m http.server "$PORT" --bind 127.0.0.1 >"$SITE/http.log" 2>&1 ) &
+    # scripts/serve_site.py: http.server's handler, threaded, listen backlog 128 (http.server's 5 reset connections under load)
+    ( cd "$SITE" && exec "$DOCSPY" "$WT/scripts/serve_site.py" "$PORT" --bind 127.0.0.1 >"$SITE/http.log" 2>&1 ) &
     HTTP_PID=$!
     trap 'kill $HTTP_PID 2>/dev/null' EXIT
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
@@ -154,7 +158,7 @@ PY
       sleep 0.25
     done
     mkdir -p "$SITE/qa"
-    if "$NODE" scripts/qa_site.mjs --site "http://127.0.0.1:$PORT/highuvlith" --modes light,dark,print,print-dark,phone --sample --out "$SITE/qa" >"$SITE/qa.log" 2>&1; then echo "   ok ($(tail -1 "$SITE/qa.log"))"; else echo "   FAIL ($(tail -1 "$SITE/qa.log"))"; grep -E "^FAIL|^- \*\*" "$SITE/qa/qa-report.md" 2>/dev/null | head -30; tail -5 "$SITE/qa.log"; gate_fail; fi
+    if "$NODE" scripts/qa_site.mjs --site "http://127.0.0.1:$PORT/highuvlith" --modes light,dark,print,print-dark,phone,phone-dark --sample --a11y --out "$SITE/qa" >"$SITE/qa.log" 2>&1; then echo "   ok ($(tail -1 "$SITE/qa.log"))"; else echo "   FAIL ($(tail -1 "$SITE/qa.log"))"; grep -E "^FAIL|^- \*\*" "$SITE/qa/qa-report.md" 2>/dev/null | head -30; tail -5 "$SITE/qa.log"; gate_fail; fi
     echo "   report: $SITE/qa/qa-report.md"
     kill $HTTP_PID 2>/dev/null; trap - EXIT
   fi
@@ -170,7 +174,7 @@ if [ "$RUN_FIGURES" = 1 ]; then
     for s in docs/figures/diagrams/make_spectrum_strip.py docs/figures/diagrams/make_pipeline_diagrams.py docs/figures/diagrams/make_physics_schematics.py docs/figures/diagrams/make_process_schematics.py docs/figures/diagrams/make_source_schematics.py \
              docs/figures/history/make_history_figures.py docs/figures/history/make_history_schematics.py docs/figures/history/make_history_animation.py \
              docs/figures/nodes/make_node_figures.py docs/figures/nodes/make_node_schematics.py docs/figures/future/make_future_figures.py docs/figures/future/make_future_schematics.py \
-             docs/figures/reference/make_matrix_map.py docs/figures/gui/make_gui_media.py docs/figures/playground/make_playground_figures.py; do
+             docs/figures/reference/make_matrix_map.py docs/figures/gui/make_gui_media.py docs/figures/playground/make_*.py; do
       [ -f "$s" ] || continue
       if ! PYTHONPATH="$WT/python" "$FIGPY" "$s" >"$SITE/regen-$(basename "$s" .py).log" 2>&1; then echo "   $s FAIL"; tail -10 "$SITE/regen-$(basename "$s" .py).log"; g8=1; fi
     done
@@ -183,6 +187,6 @@ if [ "$RUN_FIGURES" = 1 ]; then
   fi
 fi
 
-echo "== site built at $SITE/highuvlith (serve the parent dir: cd $SITE && python3 -m http.server PORT --bind 127.0.0.1)"
+echo "== site built at $SITE/highuvlith (serve the parent dir: python3 scripts/serve_site.py PORT --bind 127.0.0.1 --directory $SITE)"
 echo "== RESULT: $fails failed gate(s)"
 exit $fails

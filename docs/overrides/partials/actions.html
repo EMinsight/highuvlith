@@ -1,0 +1,23 @@
+{#- Material 9.7.7's partial, copied for one accessibility fix (WCAG 2.2 AA, docs/reference/accessibility.md):
+    the edit and view icon links get an aria-label (content.tooltips removes their title at runtime, leaving them nameless).
+    Re-copy from material/templates/partials/ when the pinned Material version changes. The hrefs go through
+    xmlattr so the raw template holds no href for lychee to resolve against docs/overrides/. -#}
+{% if page.edit_url %}
+  {% if "content.action.edit" in features %}
+    <a{{ {'href': page.edit_url} | xmlattr }} title="{{ lang.t('action.edit') }}" aria-label="{{ lang.t('action.edit') }}" class="md-content__button md-icon" rel="edit">
+      {% set icon = config.theme.icon.edit or "material/file-edit-outline" %}
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </a>
+  {% endif %}
+  {% if "content.action.view" in features %}
+    {% if "/blob/" in page.edit_url %}
+      {% set part = "blob" %}
+    {% else %}
+      {% set part = "edit" %}
+    {% endif %}
+    <a{{ {'href': page.edit_url | replace(part, 'raw')} | xmlattr }} title="{{ lang.t('action.view') }}" aria-label="{{ lang.t('action.view') }}" class="md-content__button md-icon">
+      {% set icon = config.theme.icon.view or "material/file-eye-outline" %}
+      {% include ".icons/" ~ icon ~ ".svg" %}
+    </a>
+  {% endif %}
+{% endif %}

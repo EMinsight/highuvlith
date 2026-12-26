@@ -72,6 +72,15 @@ ASSET_MODULES: tuple[tuple[str, str], ...] = (
     ("future/make_future_schematics.py", "V4c"),
     ("gui/make_gui_media.py", "V5"),
     ("playground/make_playground_figures.py", "V5"),
+    ("playground/make_window_figure.py", "explorers"),
+    ("playground/make_psm_figure.py", "explorers"),
+    ("playground/make_thinfilm_figure.py", "explorers"),
+    ("playground/make_multilayer_figure.py", "explorers"),
+    ("playground/make_throughput_figure.py", "explorers"),
+    ("playground/make_stochastics_figure.py", "explorers"),
+    ("playground/make_talbot_figure.py", "explorers"),
+    ("playground/make_resistblur_figure.py", "explorers"),
+    ("playground/make_multipatterning_figure.py", "explorers"),
 )
 
 _loaded_assets = False

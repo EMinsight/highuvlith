@@ -13,10 +13,12 @@ designed resting state, and the in-file ``prefers-reduced-motion`` rule swaps th
 What it shows (DESIGN §5.5 N1): panel 3 of the static resolution-story chart on its own —
 the vendor-stated resolution of every tool model in ``litho_tools.csv`` that states one,
 on a log axis 8–2000 nm against the year 1973–2027. The tools appear in year order
-(``animation-delay = (year − 1973) × 0.18 s``, ≈ 9.4 s), a year counter follows, a ticker
-names the tool that set each new minimum R with its λ, NA and derived k₁, and six
-callouts fade in at 1978, 1995, 1999, 2004, 2010 and 2023. The final frame is the
-complete panel; the still is that final frame. Every number is read from the CSV; the
+(``animation-delay = (year − Y_START) × 0.18 s``, ≈ 8.1 s, where ``Y_START`` is the first year with
+a plotted tool), a year counter follows, a ticker names the tool that set each new minimum R with
+its λ, NA and derived k₁, and six callouts fade in at 1978, 1995, 1999, 2004, 2010 and 2023. The
+first frame already holds the first year's tools, counter and ticker (and any callout dated before
+it), so the hero never opens on empty axes; the final frame is the complete panel; the still is
+that final frame. Every number is read from the CSV; the
 caption's tool count is computed, not typed.
 
 Registered as ``resolution-story-anim`` (``kind="anim"``, the history index hero). The
@@ -94,7 +96,8 @@ def leaders(tools: list[hd.Tool]) -> list[hd.Tool]:
 
 
 def t_of(year: int) -> float:
-    return (year - YEAR0) * SECONDS_PER_YEAR
+    """Seconds into the animation; the first plotted year is t = 0 (no empty lead-in), earlier years clamp to 0."""
+    return max(year - Y_START, 0) * SECONDS_PER_YEAR
 
 
 def total_s(tools) -> float:
@@ -102,6 +105,8 @@ def total_s(tools) -> float:
 
 
 N_PLOTTED = len(plotted(hd.load_tools()))
+#: The first year with a plotted tool: the animation's t = 0 (it opened on ~1.3 s of empty axes before).
+Y_START = min(t.year for t in plotted(hd.load_tools()))
 ALT = (f"Vendor-stated resolution of {N_PLOTTED} tool models on a log axis from 2000 to 8 nm against their year from "
        "1973 to 2027, appearing in order of introduction with a year counter and a ticker naming each tool that set a "
        "new minimum, from 1000 nm in 1980 to 8 nm with High-NA EUV in 2023.")
@@ -240,10 +245,12 @@ def draw(theme: str, *, animate: bool = True) -> str:
             draw_ticker(t, f"k{j}")
         draw_callouts("m")
     # keyframes: one "appear" ramp shared by the per-year groups
+    # Items due at t = 0 are drawn visible from the first frame (no fade, no rule).
     anim.keyframes("appear", 1.0).at(0, "opacity:0").at(1.0, "opacity:1")
-    s.style(" ".join(f".y{yr}{{opacity:0}}" for yr in years))
+    s.style(" ".join(f".y{yr}{{opacity:0}}" for yr in years if t_of(yr) > 0))
     for yr in years:
-        anim.animate(f".y{yr}", "appear", 0.35, delay_s=t_of(yr), iterations=1)
+        if t_of(yr) > 0:
+            anim.animate(f".y{yr}", "appear", 0.35, delay_s=t_of(yr), iterations=1)
 
     def staged(prefix: str, times: list[float]) -> None:
         """Show item j from times[j] until times[j+1] (the last one stays)."""
@@ -251,7 +258,10 @@ def draw(theme: str, *, animate: bool = True) -> str:
             last = j + 1 == len(times)
             t1 = times[j + 1] if not last else T
             kf = anim.keyframes(f"{prefix}{j}", T)
-            kf.at(0, "opacity:0").at(max(t0 - 0.02, 0), "opacity:0").at(t0, "opacity:1")
+            if t0 > 0:
+                kf.at(0, "opacity:0").at(max(t0 - 0.02, 0), "opacity:0").at(t0, "opacity:1")
+            else:
+                kf.at(0, "opacity:1")
             if not last:
                 kf.at(max(t1 - 0.02, t0), "opacity:1").at(t1, "opacity:0").at(T, "opacity:0")
             else:
@@ -260,9 +270,10 @@ def draw(theme: str, *, animate: bool = True) -> str:
 
     staged("c", [t_of(yr) for yr in years])
     staged("k", [t_of(t.year) for t in lead])
-    s.style(" ".join(f".m{i}{{opacity:0}}" for i in range(len(callout_rows))))
+    s.style(" ".join(f".m{i}{{opacity:0}}" for i, (yr, *_r) in enumerate(callout_rows) if t_of(yr) > 0))
     for i, (yr, _t, _text, _y) in enumerate(callout_rows):
-        anim.animate(f".m{i}", "appear", 0.6, delay_s=t_of(yr), iterations=1)
+        if t_of(yr) > 0:
+            anim.animate(f".m{i}", "appear", 0.6, delay_s=t_of(yr), iterations=1)
     anim.install()
     return s.render()
 

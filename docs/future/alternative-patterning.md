@@ -28,10 +28,10 @@ description: "Nanoimprint, directed self-assembly, electron beams, area-selectiv
 | Multi-beam e-beam **mask** writing | **In production** | not modelled (masks enter as ideal thin transmittances, see [masks](../masks.md)) |
 | Massively parallel e-beam writing on **wafers** | **Demonstrated** | not modelled |
 | Area-selective deposition (ASD) | **Demonstrated** | not modelled |
-| EUV interference lithography (EUV-IL) | **Demonstrated** (research and resist-screening tool) | ✅ [interference](../processes/interference-volumetric.md) (🔶 absorption, interfaces); 🔶 two-grating EUV-IL in [Talbot](../processes/talbot.md) |
+| EUV interference lithography (EUV-IL) | **Demonstrated** (research and resist-screening tool) | ✅ [interference](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); 🔶 two-grating EUV-IL in [Talbot](../processes/talbot.md) |
 | Displacement / achromatic Talbot lithography | **In production** (DTL, for photonics, per the vendor) | 🔶 [Talbot module](../processes/talbot.md) |
 | STM hydrogen-depassivation lithography | **Demonstrated** | not modelled |
-| Two-photon polymerization (2PP) | **In production** (commercial micro-3D printers) | ✅ [two-photon kinetics and voxel writer](../processes/interference-volumetric.md) (🔶 absorption, kinetics) |
+| Two-photon polymerization (2PP) | **In production** (commercial micro-3D printers) | ✅ [two-photon kinetics and voxel writer](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption) |
 | Tomographic and xolographic volumetric printing | **Demonstrated** | not modelled |
 
 Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means there is no code for it. One electron-beam idea is rated on the [quantum page](quantum-and-exotic.md#readiness-at-a-glance) instead of here: heralded (counted) electron-beam writing, which exists as a model analysis and not as a machine.
@@ -350,7 +350,7 @@ z_T = \frac{2p^2}{\lambda} \quad \text{(paraxial)}.
 ![Animation: a cursor sweeps the Talbot carpet of a 100 nm grating, 25 percent open, at 13.5 nm, its profile drawn at right, pausing where the period halves, shifts by half and re-images; then a gap scanned from the Talbot length grows and its running average becomes the half-period DTL image.](../assets/images/sim/anim/talbot-flythrough-anim-light.svg#gh-light-mode-only)
 ![Animation: a cursor sweeps the Talbot carpet of a 100 nm grating, 25 percent open, at 13.5 nm, its profile drawn at right, pausing where the period halves, shifts by half and re-images; then a gap scanned from the Talbot length grows and its running average becomes the half-period DTL image.](../assets/images/sim/anim/talbot-flythrough-anim-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Fly through the carpet, then scan the gap: the running average converges to the half-period DTL image.</strong> Intensity behind a 100 nm binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact propagation; each drawn z step averages eight finer samples, display anti-aliasing); the cursor's row, drawn at right, pauses at z<sub>T</sub>/4, z<sub>T</sub>/2 and z<sub>T</sub>, where the paraxial carpet halves its period, shifts by p/2 and re-images (approximately, since at λ/p = 0.135 the high orders are non-paraxial); a 50 % open grating is uniform at z<sub>T</sub>/4. A gap scanned from z<sub>T</sub> then grows to one Talbot length while its average converges to the engine's displacement-Talbot image. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients); computed, not measured.</em></figcaption>
+<figcaption><strong>Fly through the carpet, then scan the gap: the running average converges to the half-period DTL image.</strong> Intensity behind a 100 nm binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact propagation; each drawn z step averages eight finer samples, display anti-aliasing); the cursor's row, drawn at right, pauses at z<sub>T</sub>/4, z<sub>T</sub>/2 and z<sub>T</sub>, where the paraxial carpet halves its period, shifts by p/2 and re-images (approximately, since at λ/p = 0.135 the high orders are non-paraxial); a 50 % open grating is uniform at z<sub>T</sub>/4 only paraxially with all orders (with these ±10 exact orders its contrast there is about 0.6). A gap scanned from z<sub>T</sub> then grows to one Talbot length while its average converges to the engine's displacement-Talbot image. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients); computed, not measured.</em></figcaption>
 </figure>
 
 <details markdown="1">
@@ -402,7 +402,7 @@ sources are described on [Quantum and exotic](quantum-and-exotic.md) and on the 
 - [Interference & two-photon](../processes/interference-volumetric.md): implemented for the
   analytic N-beam field (vector-component sum, so polarization-mismatch contrast loss is
   captured); simplified for absorption and interfaces (scalar per-beam decay, no Fresnel
-  coefficients or substrate reflection). The matrix row reads ✅ (🔶 absorption, interfaces). The Python entry point is `simulate_interference`.
+  coefficients or substrate reflection). The matrix row reads ✅ Implemented (🔶 two-photon, scalar absorption). The Python entry point is `simulate_interference`.
 - [Talbot & EUV interference](../processes/talbot.md): **🔶**. It computes the Talbot carpet
   (exact angular-spectrum or paraxial propagation), DTL and ATL stationary images in closed
   form, and two-grating EUV-IL fringes that feed the same PAC and development tiers. It
@@ -491,9 +491,9 @@ printing are not modeled.
 **The MNSL module explores a moiré-stacked nanosphere variant we could not find a verified publication for; read its outputs as design exploration, not as a demonstrated process.**
 
 !!! note "An exploratory module: MNSL"
-    highuvlith also ships a moiré nanosphere module (MNSL, ✅ as code in the
+    highuvlith also ships a moiré nanosphere module (MNSL, 🧪 Theoretical in the
     [capability matrix](../capability-matrix.md)). It computes the emission pattern of
-    stacked, mutually rotated nanosphere arrays: Rayleigh scattering per sphere, moiré
+    stacked, mutually rotated nanosphere arrays: a heuristic Rayleigh-polarizability emission per sphere, moiré
     interference and single-plane substrate coupling
     ([research modules](../research-modules.md)). Nanosphere (colloidal) lithography is an
     established laboratory technique [45]. We did not find a verified publication of the
@@ -567,7 +567,7 @@ for name in ("coherent_image", "stationary_image"):
 ![A Talbot carpet: the intensity behind a 100 nm grating, 25 percent open, lit at 13.5 nm repeats itself at the Talbot length and shows shifted and frequency-doubled images in between; below it, the displacement Talbot image averaged over the gap has half the grating period.](../assets/images/sim/talbot-carpet-light.png#gh-light-mode-only)
 ![A Talbot carpet: the intensity behind a 100 nm grating, 25 percent open, lit at 13.5 nm repeats itself at the Talbot length and shows shifted and frequency-doubled images in between; below it, the displacement Talbot image averaged over the gap has half the grating period.](../assets/images/sim/talbot-carpet-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The grating re-images itself at the Talbot length, and averaging over the gap halves the period.</strong> (a) Intensity behind a 100 nm-period binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact angular-spectrum propagation): self-images at z<sub>T</sub> (1475 nm for the ±1 orders, 2p²/λ ≈ 1481 nm paraxially), shifted and period-halved images between, and a fine herringbone where the high orders beat; each drawn z step averages eight finer samples (display anti-aliasing); a 50 % open grating is uniform at z<sub>T</sub>/4. (b) The image averaged over a scanned gap (displacement Talbot lithography) has half the period. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients).</em></figcaption>
+<figcaption><strong>The grating re-images itself at the Talbot length, and averaging over the gap halves the period.</strong> (a) Intensity behind a 100 nm-period binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact angular-spectrum propagation): self-images at z<sub>T</sub> (1475 nm for the ±1 orders, 2p²/λ ≈ 1481 nm paraxially), shifted and period-halved images between, and a fine herringbone where the high orders beat; each drawn z step averages eight finer samples (display anti-aliasing); a 50 % open grating is uniform at z<sub>T</sub>/4 only paraxially with all orders (with these ±10 exact orders its contrast there is about 0.6). (b) The image averaged over a scanned gap (displacement Talbot lithography) has half the period. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients).</em></figcaption>
 </figure>
 
 ### Two-grating EUV-IL is wavelength-independent

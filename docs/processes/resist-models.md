@@ -78,6 +78,11 @@ where $C$ (cm²/mJ) is the exposure rate constant and the second factor is the d
 
 `peb_diffuse` applies acid diffusion as a separable Gaussian blur of the latent image with standard deviation equal to the diffusion length $L_D$ (`peb_diffusion_nm`), converted to pixels as $\sigma = L_D / \mathrm{pixel_{nm}}$. The kernel is truncated at $3\sigma$, normalized to unit sum, and applied along x then y with clamped (replicate) boundaries. `peb_diffusion_nm = 0` is a no-op. This is isotropic Fickian diffusion of `m` itself (panel (b) above). It is what `SimulationEngine.compute_resist_profile` (Python) uses. The exact spectral and anisotropic diffusion helpers and the CAR reaction–diffusion bake below are separate entry points; on the 2D path the CAR bake is reached through `car_peb_2d` (Rust) or, from Python, `peb_car` on a single-slice `VolumetricResult`.
 
+**Explore it:** the playground's [resist blur explorer](../playground/resist-blur.md?calc=resistblur&scenario=long-bake)
+is a one-dimensional browser teaching toy, not this resist chain; its *30 nm bake* scenario
+blurs a 112 nm immersion grating by the default 30 nm diffusion length, which keeps only about a
+quarter of the contrast the lens delivered.
+
 ### Exact spectral diffusion helpers
 
 Diffusion for a time $t$ is a Gaussian of standard deviation $\sigma = \sqrt{2Dt}$ per axis. The helpers apply it exactly in Fourier space, one axis at a time, on `(z, y, x)` arrays:
@@ -204,7 +209,7 @@ CAR bake (`CarParams::default()`, illustrative):
 | Vertical ratio D_z/D_xy | 1 | < 1 for interface-hindered vertical diffusion |
 
 <details markdown="1">
-<summary>Reported values for a calibrated EUV CAR model (not used as defaults, not a calibration of this code)</summary>
+<summary>Reported values for a calibrated EUV CAR model, and an estimated deprotection blur (not used as defaults, not a calibration of this code)</summary>
 
 Representative values from the literature for a calibrated EUV CAR model (Bhattarai, Neureuther, Naulleau [4]):
 
@@ -212,10 +217,10 @@ Representative values from the literature for a calibrated EUV CAR model (Bhatta
 |---|---|---|
 | PAG / quencher loading | 0.4 nm⁻³ / 0.04 nm⁻³ | `quencher_initial` ≈ 0.1 (quencher / PAG) |
 | Acids per absorbed EUV photon | 2 (≈ 3 nm electron range) | sets h₀ scale; electron blur is outside this model |
-| Measured deprotection blur | ≈ 2–3.5 nm at 90 °C PEB, 4.5–5.5 nm at 110 °C | first guess: D_h ≈ σ²/(2t_PEB), e.g. σ = 3 nm over 60 s → 0.075 nm²/s |
+| Estimated deprotection blur (σ of a Gaussian point-spread function; a rough fit, without acid–quencher reactions, to the thickness a film lost after low-energy-electron exposures, so a blur through the depth) | ≈ 2–3.5 nm at 90 °C PEB, 4.5–5.5 nm at 110 °C | first guess: D_h ≈ σ²/(2t_PEB), e.g. σ = 3 nm over 60 s → 0.075 nm²/s |
 | Organic CAR absorption at 13.5 nm | ≈ 4.8 µm⁻¹ (a 35 nm film absorbs ≈ 15 %) [5] | Dill absorption Am + B in µm⁻¹ (exposure, not the bake) |
 
-The default `CarParams` diffusion length (≈ 15.5 nm) is therefore long for an EUV CAR; set the diffusivities from the measured blur when modeling EUV. The model is a deterministic continuum: photon shot noise and acid/quencher counting statistics — which the same calibrated model attributes 46 %, 22 %, and 32 % of the LER budget to [4] — and the resolution–LER–sensitivity trade-off summarized by the Z-factor $Z = \mathrm{HP}^3 \cdot \mathrm{LER}^2 \cdot \mathrm{dose}$ [6] are outside it; see [the stochastic frontier](../future/stochastic-frontier.md).
+The default `CarParams` diffusion length (≈ 15.5 nm) is therefore long for an EUV CAR; set the diffusivities from the estimated blur when modeling EUV. The model is a deterministic continuum: photon shot noise and acid/quencher counting statistics — which the same calibrated model attributes 46 %, 22 %, and 32 % of the LER budget to [4] — and the resolution–LER–sensitivity trade-off summarized by the Z-factor $Z = \mathrm{HP}^3 \cdot \mathrm{LER}^2 \cdot \mathrm{dose}$ [6] are outside it; see [the stochastic frontier](../future/stochastic-frontier.md).
 
 </details>
 
@@ -433,7 +438,7 @@ Cross-model pins in [`volumetric.rs`](../../crates/highuvlith-core/src/volumetri
 1. F. H. Dill, W. P. Hornberger, P. S. Hauge, J. M. Shaw, "Characterization of positive photoresist," *IEEE Trans. Electron Devices* **22**, 445 (1975).
 2. C. A. Mack, "Development of positive photoresists," *J. Electrochem. Soc.* **134**, 148 (1987).
 3. C. A. Mack, *Fundamental Principles of Optical Lithography*, Wiley (2007) — depth-averaged coupling, PEB diffusion length, and the chemically amplified resist reaction–diffusion model.
-4. Bhattarai, Neureuther, Naulleau, *J. Vac. Sci. Technol. B* **35**, 061602 (2017), doi:10.1116/1.4991054, and Bhattarai, UC Berkeley thesis UCB/EECS-2017-125 — calibrated EUV CAR model parameters and measured deprotection blur.
+4. S. Bhattarai, A. R. Neureuther and P. P. Naulleau, *J. Vac. Sci. Technol. B* **35**(6), 061602 (2017), [doi:10.1116/1.4991054](https://doi.org/10.1116/1.4991054) — calibrated EUV CAR model parameters; and S. Bhattarai, *Study of Line Edge Roughness and Interactions of Secondary Electrons in Photoresists for EUV Lithography*, PhD thesis, University of California at Berkeley, Technical Report UCB/EECS-2017-125 (2017), [www2.eecs.berkeley.edu/Pubs/TechRpts/2017/EECS-2017-125.html](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2017/EECS-2017-125.html) — section 4.7 and Fig. 4.14: the deprotection blur, read off the standard deviation σ of a Gaussian deprotection point-spread function.
 5. Fallica et al., *J. Micro/Nanolithogr. MEMS MOEMS* **17**(2), 023505 (2018) — EUV resist absorption.
 6. Wallow et al., *Proc. SPIE* **6921** (2008) — the Z-factor.
 

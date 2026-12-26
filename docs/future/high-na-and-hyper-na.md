@@ -27,7 +27,7 @@ One gain and four costs; the rest of the page takes the rows in order, and the l
 <!-- huv-table: stack -->
 | Raising NA to 0.55 at λ = 13.5 nm | Buys | Costs | Where on this page |
 |---|---|---|---|
-| Resolution | half-pitch ∝ λ/NA: 13 → 8 nm at k₁ ≈ 0.32 | — | [what more NA buys](#what-more-na-buys-resolution) |
+| Resolution | half-pitch ∝ λ/NA: 13 → 8 nm at k₁ ≈ 0.32–0.33 | — | [what more NA buys](#what-more-na-buys-resolution) |
 | Depth of focus | — | DOF ∝ λ/NA², 2.8–2.9× less; thinner resist, flatter wafers, fewer absorbed photons | [part 1](#what-it-costs-part-1-depth-of-focus) |
 | The mask | — | steeper cone, half-angle asin(NA/M): anamorphic 4×/8×, a half field, stitching | [part 2](#what-it-costs-part-2-the-mask-and-why-the-optics-are-anamorphic) |
 | The optics | — | metre-class mirrors and a central obscuration in the pupil | [part 3](#what-it-costs-part-3-bigger-mirrors-and-a-central-obscuration) |
@@ -46,7 +46,7 @@ One gain and four costs; the rest of the page takes the rows in order, and the l
 | Polarized illumination for EUV | **Proposed** (an IRDS 2024 Hyper-NA challenge) | ✅ X/Y/TE/TM/linear states in the [vector pupil](../vector-imaging.md) |
 | Hyper-NA EUV (NA ≈ 0.75) | **Proposed** (ASML feasibility studies) | 🔶 idealized pupil at NA 0.75; no lens design, mask-3D or polarized source |
 | NA ≈ 0.85 | **Speculative** (reported "under investigation") | 🔶 the same idealized-pupil caveat |
-| 5 nm half-pitch by EUV interference, no projection optics | **Demonstrated** (PSI, 2024) | ✅ [interference module](../processes/interference-volumetric.md) (🔶 absorption, interfaces); see [alternatives](alternative-patterning.md) |
+| 5 nm half-pitch by EUV interference, no projection optics | **Demonstrated** (PSI, 2024) | ✅ [interference module](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); see [alternatives](alternative-patterning.md) |
 
 Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md).
 
@@ -81,7 +81,7 @@ of a grating needs at least two diffraction orders inside the pupil. The widest 
 apart is the full pupil diameter, $2 \mathrm{NA}/\lambda$ in spatial frequency. So the
 smallest pitch is $\lambda/(2 \mathrm{NA})$, a half-pitch of $\lambda/(4 \mathrm{NA})$,
 and $k_1 = 0.25$. Production processes sit above that floor. ASML's resolution specs
-imply $k_1 \approx 0.32$ at both NAs: 13 nm at NA 0.33 for the NXE:3800E and 8 nm at NA
+imply $k_1 \approx 0.32$–0.33 at the two NAs: 13 nm at NA 0.33 for the NXE:3800E and 8 nm at NA
 0.55 for the EXE systems [3, 4].
 
 | NA | HP at the floor (k₁ = 0.25) | HP at k₁ = 0.32 | Vendor spec (implied k₁) |

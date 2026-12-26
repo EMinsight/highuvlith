@@ -605,7 +605,7 @@ register(FigureSpec(
             "(0, ±1) imaging. (e) Across pitch the dipole wins only for this orientation, not rotated by 90°. "
             "<em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · illumination pupil fills ✅; no flare, thin mask, no "
             "resist.</em>",
-    pages=("pipeline.md", "playground/index.md", "README.md"),
+    pages=("pipeline.md", "playground/aerial-image.md", "README.md"),
     requires=("illumination", "pupil_fill"),
     extra={"width": {"README.md": 280}},
 ))

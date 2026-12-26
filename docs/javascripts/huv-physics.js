@@ -1,5 +1,5 @@
-/* Physics for the playground calculators (docs/playground/index.md) and the calculators
- * embedded on nodes/litho-math.md and nodes/7-and-5nm.md.
+/* Physics for the three core explorers on docs/playground/resolution.md, shot-noise.md and
+ * aerial-image.md, also embedded on nodes/litho-math.md and nodes/7-and-5nm.md (playground.js).
  *
  * Closed-form textbook formulas only: Rayleigh resolution and depth of focus, photon
  * counting statistics, a 1-D scalar Abbe image of a line/space grating and the pupil
@@ -153,7 +153,7 @@
 
   /* Partially coherent 1-D aerial image by Abbe's method (scalar, thin mask).
        f_mj = m/p + s_j·NA/λ, order m passes when |f_mj| ≤ NA/λ,
-       φ_mj = 2π z (sqrt((n/λ)² − f_mj²) − n/λ)      (exact defocus phase),
+       φ_mj = 2π z (n/λ − sqrt((n/λ)² − f_mj²))      (exact defocus phase, the engine's Φ_z sign),
        I(x) = mean_j |Σ_m c_m e^{iφ_mj} e^{2πi m x/p}|²  (clear field = 1).
      Returns a model with `at(x)` for any x plus summary data. */
   function aerialModel(p) {
@@ -175,7 +175,7 @@
         var f = m / pitch + shift;
         if (Math.abs(f) > fc + tol) continue;
         var c = maskCoefficient(m, p.cd, pitch);
-        var phase = z === 0 ? 0 : 2 * Math.PI * z * (Math.sqrt(kMedium * kMedium - f * f) - kMedium);
+        var phase = z === 0 ? 0 : 2 * Math.PI * z * (kMedium - Math.sqrt(kMedium * kMedium - f * f));
         orders.push({ m: m, slot: m + mMax, re: c * Math.cos(phase), im: c * Math.sin(phase) });
       }
       return orders;

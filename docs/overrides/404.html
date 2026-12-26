@@ -6,6 +6,9 @@
     xmlattr, so the raw template holds no relative href for lychee to resolve against docs/overrides/. -#}
 {% extends "main.html" %}
 
+{#- A title that says what happened (WCAG 2.4.2): the error page has no page.title, so base.html would print the bare site name. -#}
+{% block htmltitle %}<title>Page not found - {{ config.site_name }}</title>{% endblock %}
+
 {% block content %}
   <span class="huv-section" data-huv-section="home" hidden></span>
   <h1 id="page-not-found">Page not found</h1>

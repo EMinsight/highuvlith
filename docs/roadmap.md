@@ -119,6 +119,8 @@ Touches says which part of the code an item changes (core module · core + front
 
 The source families state their assumptions inline. These refinements would replace stored or order-of-magnitude values with derived ones, or add physics the models leave out; each entry matches a `planned` row in the family page's model-coverage table:
 
+<!-- huv-table: stack -->
+
 | Family | Today | Missing |
 |---|---|---|
 | DUV/UV heritage | Representative laser bandwidth and pulse values; lamps CW with no power model | Lamp output power and arc spectrum; laser pulse-energy jitter and E95 stabilization; a colour-corrected lamp-era lens model (an optics item) |

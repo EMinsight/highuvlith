@@ -238,6 +238,8 @@ Process modules ([volumetric.rs](../crates/highuvlith-core/src/volumetric.rs), [
 
 ## Testing conventions
 
+<!-- huv-table: stack -->
+
 | Tier | Location | What it pins |
 |------|----------|--------------|
 | Unit tests | inline `#[cfg(test)]` in each module | Constructors reject bad input; invariants (weights sum to 1, bounds, symmetry); fixtures computed independently of the code |
@@ -286,6 +288,36 @@ A figure is changed in its spec, never in the image or on the page. Four steps, 
 4. **Update the embeds.** If the alt or caption changed, `python docs/figures/sim/make_all.py --sync-embeds --pages <page> …` rewrites the embeds on exactly the pages you name; a new page pastes the block that `--catalog --pages <page>` prints. Commit the generator and its outputs together.
 
 The rules behind these steps (palette, sizes, animation and loop policy) are in [`docs/figures/README.md`](figures/README.md); [CONTRIBUTING.md](../CONTRIBUTING.md) has the dark-mode checks.
+
+### Adding a playground explorer
+
+An explorer is a closed-form formula that a reader drives in the browser: controls, readouts, a
+plot with a data-table alternative and a few guided scenarios, on its own page under
+[Playground](playground/index.md). It is a teaching toy, never the engine, and it is graded
+🔶 Simplified under the matrix's *Documentation site* row; a pure data chart (the tool-data
+explorer) carries no grade. One explorer is five files and two one-line registrations:
+
+| File | What it holds |
+|---|---|
+| `docs/javascripts/explore/<name>.js` | pure physics functions, `init(root, link, kit)` and `meta` (title, scenarios), with its exports and its deep-link parameters documented at the top; plain ES5-style script, ≤ 36 KB, no build step |
+| `docs/javascripts/tests/explore-<name>.test.mjs` | every number the page or a scenario note quotes, pinned against a value from elsewhere (a hand formula, a quadrature, the engine) |
+| `docs/playground/<page>.md` | the explorer page: Status line, lead, fallback figure, placeholder `<div class="huv-calc" data-huv-calc="<name>">`, What to try, The model, Verify, In the engine, What the toy leaves out |
+| `docs/figures/playground/make_<name>_figure.py` + two SVGs | the no-JavaScript and print fallback, drawn from the same formulas, with asserts on the pinned values |
+| a card on the [hub](playground/index.md) | one line saying what question the explorer answers |
+
+Register the page in the `mkdocs.yml` nav and the name in `docs/javascripts/explore-loader.js`
+(the redirect table for old `?calc=` links); the loader then fetches the script only on pages
+that hold its placeholder, so there is no `extra_javascript` entry.
+
+The honesty rules are the site's, applied to a toy: the Status line, the lead and the figure
+caption each say "a teaching toy, not the Rust engine"; every number in prose or a scenario note
+is pinned by a test or printed by a verified example; "In the engine" runs the simulator on the
+same question and shows where the two differ; "What the toy leaves out" copies the engine's
+grades from the matrix rows instead of deriving them. `docs/javascripts/tests/deeplinks.test.mjs`
+fails when a `?calc=` link anywhere in the docs names an unknown explorer, a page that does not
+hold it, a missing scenario or a parameter the explorer does not read. The kit's functions, the
+deep-link and scenario conventions, the accessibility checklist and the test recipe are in the
+[builder's guide](javascripts/explore/README.md) in the repository.
 
 ### How a capability changes grade
 

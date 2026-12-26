@@ -50,13 +50,18 @@ For a 36–40 nm metal pitch the trade looks like this ([arithmetic](litho-math.
 
 <!-- huv-table: stack -->
 
-| | ArF immersion (NA 1.35) | EUV (NA 0.33) |
+| Aspect | ArF immersion (NA 1.35) | EUV (NA 0.33) |
 |---|---|---|
 | k₁ for one exposure | 0.13–0.14: impossible | 0.44–0.49: comfortable |
-| How the layer is made | SAQP (mandrel at 4× pitch, k₁ ≈ 0.5) + cut and via masks, or LE⁴ | single exposure (plus cuts or vias as needed) |
+| How the layer is made | SAQP (mandrel at 4× pitch, k₁ ≈ 0.5) + cut and via masks, or LE³ (LELELE) | single exposure (plus cuts or vias as needed) |
 | Two-dimensional shapes | only through extra cut/block masks | printed directly, within limits |
 | Scanner throughput (vendor spec) | ≥ 275–330 wafers/h (NXT:2000i, NXT:1980Fi) | ≥ 125 wafers/h at 20 mJ/cm² (NXE:3400B); ≥ 135 at 30 mJ/cm² (NXE:3400C) |
 | Main risks | cost and cycle time of many steps, overlay of cuts, pitch walk | source power and uptime, stochastic defects, masks and pellicles |
+
+**Explore it:** the playground's [multipatterning explorer](../playground/multipatterning.md?calc=multipatterning&scenario=immersion-36),
+a browser teaching toy, works this table for any pitch: which schemes reach 36 nm on immersion,
+and [on EUV](../playground/multipatterning.md?calc=multipatterning&scenario=euv-36), and how many
+masks each takes.
 
 Neither column wins everywhere. EUV replaces several immersion exposures, depositions and
 etches with one exposure, and the IRDS describes it as "a remedy to pattern tight ground rules
@@ -170,7 +175,7 @@ metal-oxide resists becoming important from about the 1.5 nm node, especially wi
     absorption and chemistry matter as much as the scanner.
 
 The calculator below is a 🔶 teaching toy on the closed form (Poisson statistics of incident
-photons, the same formulas as the [playground](../playground/index.md)); the engine example
+photons, the same formulas as the playground's [shot-noise explorer](../playground/shot-noise.md)); the engine example
 further down counts the photons of a real aerial image. Pick a wavelength and a feature size
 and read off the count and its 1σ spread.
 

@@ -9,7 +9,9 @@
 //   {"shot": "/abs/path/file.png", "full": true},     // screenshot (full page when "full")
 //   {"scroll": 800},                                  // window.scrollTo(0, y)
 //   {"media": {"dark": true, "reducedMotion": true, "media": "print"}},   // re-emulate
-//   {"mouse": [x, y]}, {"click": [x, y]}, {"key": "ArrowRight"} ] }
+//   {"mouse": [x, y]}, {"click": [x, y]}, {"key": "ArrowRight"}, {"key": "Enter"}, {"key": " "}, {"key": "Tab", "mods": 8} ] }
+//   "key" sends a real press (rawKeyDown with code and keyCode, char for printable keys and Enter, keyUp), so Enter and
+//   Space activate a focused button; "mods" are CDP modifier bits (1 Alt, 2 Ctrl, 4 Meta, 8 Shift).
 // Console errors/warnings, uncaught exceptions and failed network requests are printed as
 // "console.<type>: ...", "EXCEPTION: ..." and "log.<level>: ..." lines.
 // "dark": true emulates prefers-color-scheme: dark (Material's auto palette follows it;
@@ -45,7 +47,7 @@ try {
     else if (step.media) await page.setMedia(step.media);
     else if (step.mouse) await page.mouse(step.mouse[0], step.mouse[1]);
     else if (step.click) await page.click(step.click[0], step.click[1]);
-    else if (step.key) await page.key(step.key);
+    else if (step.key) await page.key(step.key, step.mods || 0);
     else if (step.shot) { await page.screenshot(step.shot, { full: !!step.full }); console.log(`shot> ${step.shot}`); }
   }
 } catch (e) {

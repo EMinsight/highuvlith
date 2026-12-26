@@ -6,7 +6,7 @@ description: "Image metrics (CD, ILS, NILS, MEEF) with sub-pixel threshold cross
 
 **Status:** 🔶 Simplified (✅ CD / ILS / NILS / MEEF metrics) — the metrics find threshold crossings to sub-pixel accuracy and match closed forms; the process window rests on a constant-threshold resist with no blur, diffusion or development · [matrix](capability-matrix.md#masks-metrics-and-process-window)
 
-<p class="huv-lead">This page is the last pipeline stage: how CD, image log-slope, normalized log-slope (NILS) and mask error enhancement (MEEF) are read off the aerial image. A process window is built from one image per focus and a constant-threshold resist. Trust the metrics to sub-pixel accuracy; read the window as an aerial-image window, not a resist one.</p>
+<p class="huv-lead">This page is the last pipeline stage: how CD, image log-slope, normalized image log-slope (NILS) and mask error enhancement factor (MEEF) are read off the aerial image. A process window is built from one image per focus and a constant-threshold resist. Trust the metrics to sub-pixel accuracy; read the window as an aerial-image window, not a resist one.</p>
 
 <div class="huv-physics huv-physics--single" markdown>
 
@@ -19,6 +19,8 @@ description: "Image metrics (CD, ILS, NILS, MEEF) with sub-pixel threshold cross
 </figure>
 
 **What to look at.** In (a) each Bossung curve (printed CD against focus) is one dose: while a curve stays inside the shaded ±10 % CD band that dose prints on size, and the focus range it stays there is its depth of focus. In (b) the shaded region holds every focus and dose that prints on size; a taller rectangle inside it buys exposure latitude, a wider one buys depth of focus. Panel (c) prices that trade: the exposure latitude you keep falls as the depth of focus you ask for grows, and the dot marks the largest depth of focus at 5 % exposure latitude.
+
+<!-- huv-table: stack -->
 
 | What is modeled | Grade | Dominant approximation | Details |
 |---|---|---|---|
@@ -136,6 +138,11 @@ flowchart LR
 ```
 
 </details>
+
+**Explore it:** the playground's [process window explorer](playground/process-window.md?calc=window&scenario=tight)
+is a browser teaching toy, not the engine: it reads the 1-D aerial-image toy with a constant-threshold
+resist and the same exposure-latitude and depth-of-focus definitions, and its *Tight k₁* scenario
+shows the window shrink.
 
 ## Resist model and dose
 

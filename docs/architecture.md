@@ -143,7 +143,7 @@ highuvlith/
         double_patterning.rs       #   LELE through the engine, geometric SADP / SAQP
         dsa.rs                     #   analytic block-copolymer morphologies (not SCFT)
         ptychography.rs            #   ePIE object + probe reconstruction
-        quantum.rs                 #   classical N-photon absorption vs ideal N00N fringes
+        quantum.rs                 #   classical N-photon absorption vs ideal NOON fringes
                                    #   and the λ/N limit (theoretical)
         mnsl.rs                    #   moiré nanosphere (MNSL) emission-pattern model
         materials/
@@ -313,6 +313,8 @@ sequenceDiagram
 
 Every boundary validates independently, so a bad parameter is rejected at the outermost layer that can see it, with the Rust `Result` as the last line of defense:
 
+<!-- huv-table: stack -->
+
 | Layer | Where | What it rejects | Error |
 |---|---|---|---|
 | Python | `_validation.py` (`_validate_positive`, `_validate_range`, `_validate_power_of_two`) | negative or out-of-range arguments before they reach the bindings | `ValueError` |
@@ -323,6 +325,8 @@ Every boundary validates independently, so a bad parameter is rejected at the ou
 Grids are made commensurate with periodic masks unless `[grid] commensurate = false`.
 
 ### Physics validation
+
+<!-- huv-table: stack -->
 
 | Tier | Where | What it pins |
 |------|-------|--------------|

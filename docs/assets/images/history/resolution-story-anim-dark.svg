@@ -3,185 +3,183 @@
 <title id="t">The resolution story, animated</title>
 <desc id="d">Vendor-stated resolution of 75 tool models on a log axis from 2000 to 8 nm against their year from 1973 to 2027, appearing in order of introduction with a year counter and a ticker naming each tool that set a new minimum, from 1000 nm in 1980 to 8 nm with High-NA EUV in 2023.</desc>
 <style>
-.y1980{opacity:0} .y1981{opacity:0} .y1984{opacity:0} .y1986{opacity:0} .y1987{opacity:0} .y1988{opacity:0} .y1989{opacity:0} .y1990{opacity:0} .y1991{opacity:0} .y1992{opacity:0} .y1993{opacity:0} .y1994{opacity:0} .y1995{opacity:0} .y1996{opacity:0} .y1997{opacity:0} .y1998{opacity:0} .y1999{opacity:0} .y2000{opacity:0} .y2001{opacity:0} .y2002{opacity:0} .y2003{opacity:0} .y2004{opacity:0} .y2005{opacity:0} .y2006{opacity:0} .y2007{opacity:0} .y2008{opacity:0} .y2010{opacity:0} .y2011{opacity:0} .y2012{opacity:0} .y2013{opacity:0} .y2014{opacity:0} .y2015{opacity:0} .y2016{opacity:0} .y2017{opacity:0} .y2019{opacity:0} .y2020{opacity:0} .y2021{opacity:0} .y2022{opacity:0} .y2023{opacity:0} .y2024{opacity:0} .y2025{opacity:0}
-.m0{opacity:0} .m1{opacity:0} .m2{opacity:0} .m3{opacity:0} .m4{opacity:0} .m5{opacity:0}
+.y1981{opacity:0} .y1984{opacity:0} .y1986{opacity:0} .y1987{opacity:0} .y1988{opacity:0} .y1989{opacity:0} .y1990{opacity:0} .y1991{opacity:0} .y1992{opacity:0} .y1993{opacity:0} .y1994{opacity:0} .y1995{opacity:0} .y1996{opacity:0} .y1997{opacity:0} .y1998{opacity:0} .y1999{opacity:0} .y2000{opacity:0} .y2001{opacity:0} .y2002{opacity:0} .y2003{opacity:0} .y2004{opacity:0} .y2005{opacity:0} .y2006{opacity:0} .y2007{opacity:0} .y2008{opacity:0} .y2010{opacity:0} .y2011{opacity:0} .y2012{opacity:0} .y2013{opacity:0} .y2014{opacity:0} .y2015{opacity:0} .y2016{opacity:0} .y2017{opacity:0} .y2019{opacity:0} .y2020{opacity:0} .y2021{opacity:0} .y2022{opacity:0} .y2023{opacity:0} .y2024{opacity:0} .y2025{opacity:0}
+.m1{opacity:0} .m2{opacity:0} .m3{opacity:0} .m4{opacity:0} .m5{opacity:0}
 .still{display:none}
 @keyframes appear{0%{opacity:0}100%{opacity:1}}
-@keyframes c0{0%{opacity:0}10.03%{opacity:0}10.19%{opacity:1}11.49%{opacity:1}11.65%{opacity:0}100%{opacity:0}}
-@keyframes c1{0%{opacity:0}11.49%{opacity:0}11.65%{opacity:1}15.86%{opacity:1}16.02%{opacity:0}100%{opacity:0}}
-@keyframes c2{0%{opacity:0}15.86%{opacity:0}16.02%{opacity:1}18.77%{opacity:1}18.93%{opacity:0}100%{opacity:0}}
-@keyframes c3{0%{opacity:0}18.77%{opacity:0}18.93%{opacity:1}20.23%{opacity:1}20.39%{opacity:0}100%{opacity:0}}
-@keyframes c4{0%{opacity:0}20.23%{opacity:0}20.39%{opacity:1}21.68%{opacity:1}21.84%{opacity:0}100%{opacity:0}}
-@keyframes c5{0%{opacity:0}21.68%{opacity:0}21.84%{opacity:1}23.14%{opacity:1}23.3%{opacity:0}100%{opacity:0}}
-@keyframes c6{0%{opacity:0}23.14%{opacity:0}23.3%{opacity:1}24.59%{opacity:1}24.76%{opacity:0}100%{opacity:0}}
-@keyframes c7{0%{opacity:0}24.59%{opacity:0}24.76%{opacity:1}26.05%{opacity:1}26.21%{opacity:0}100%{opacity:0}}
-@keyframes c8{0%{opacity:0}26.05%{opacity:0}26.21%{opacity:1}27.51%{opacity:1}27.67%{opacity:0}100%{opacity:0}}
-@keyframes c9{0%{opacity:0}27.51%{opacity:0}27.67%{opacity:1}28.96%{opacity:1}29.13%{opacity:0}100%{opacity:0}}
-@keyframes c10{0%{opacity:0}28.96%{opacity:0}29.13%{opacity:1}30.42%{opacity:1}30.58%{opacity:0}100%{opacity:0}}
-@keyframes c11{0%{opacity:0}30.42%{opacity:0}30.58%{opacity:1}31.88%{opacity:1}32.04%{opacity:0}100%{opacity:0}}
-@keyframes c12{0%{opacity:0}31.88%{opacity:0}32.04%{opacity:1}33.33%{opacity:1}33.49%{opacity:0}100%{opacity:0}}
-@keyframes c13{0%{opacity:0}33.33%{opacity:0}33.49%{opacity:1}34.79%{opacity:1}34.95%{opacity:0}100%{opacity:0}}
-@keyframes c14{0%{opacity:0}34.79%{opacity:0}34.95%{opacity:1}36.25%{opacity:1}36.41%{opacity:0}100%{opacity:0}}
-@keyframes c15{0%{opacity:0}36.25%{opacity:0}36.41%{opacity:1}37.7%{opacity:1}37.86%{opacity:0}100%{opacity:0}}
-@keyframes c16{0%{opacity:0}37.7%{opacity:0}37.86%{opacity:1}39.16%{opacity:1}39.32%{opacity:0}100%{opacity:0}}
-@keyframes c17{0%{opacity:0}39.16%{opacity:0}39.32%{opacity:1}40.62%{opacity:1}40.78%{opacity:0}100%{opacity:0}}
-@keyframes c18{0%{opacity:0}40.62%{opacity:0}40.78%{opacity:1}42.07%{opacity:1}42.23%{opacity:0}100%{opacity:0}}
-@keyframes c19{0%{opacity:0}42.07%{opacity:0}42.23%{opacity:1}43.53%{opacity:1}43.69%{opacity:0}100%{opacity:0}}
-@keyframes c20{0%{opacity:0}43.53%{opacity:0}43.69%{opacity:1}44.98%{opacity:1}45.15%{opacity:0}100%{opacity:0}}
-@keyframes c21{0%{opacity:0}44.98%{opacity:0}45.15%{opacity:1}46.44%{opacity:1}46.6%{opacity:0}100%{opacity:0}}
-@keyframes c22{0%{opacity:0}46.44%{opacity:0}46.6%{opacity:1}47.9%{opacity:1}48.06%{opacity:0}100%{opacity:0}}
-@keyframes c23{0%{opacity:0}47.9%{opacity:0}48.06%{opacity:1}49.35%{opacity:1}49.52%{opacity:0}100%{opacity:0}}
-@keyframes c24{0%{opacity:0}49.35%{opacity:0}49.52%{opacity:1}50.81%{opacity:1}50.97%{opacity:0}100%{opacity:0}}
-@keyframes c25{0%{opacity:0}50.81%{opacity:0}50.97%{opacity:1}53.72%{opacity:1}53.88%{opacity:0}100%{opacity:0}}
-@keyframes c26{0%{opacity:0}53.72%{opacity:0}53.88%{opacity:1}55.18%{opacity:1}55.34%{opacity:0}100%{opacity:0}}
-@keyframes c27{0%{opacity:0}55.18%{opacity:0}55.34%{opacity:1}56.63%{opacity:1}56.8%{opacity:0}100%{opacity:0}}
-@keyframes c28{0%{opacity:0}56.63%{opacity:0}56.8%{opacity:1}58.09%{opacity:1}58.25%{opacity:0}100%{opacity:0}}
-@keyframes c29{0%{opacity:0}58.09%{opacity:0}58.25%{opacity:1}59.55%{opacity:1}59.71%{opacity:0}100%{opacity:0}}
-@keyframes c30{0%{opacity:0}59.55%{opacity:0}59.71%{opacity:1}61%{opacity:1}61.16%{opacity:0}100%{opacity:0}}
-@keyframes c31{0%{opacity:0}61%{opacity:0}61.16%{opacity:1}62.46%{opacity:1}62.62%{opacity:0}100%{opacity:0}}
-@keyframes c32{0%{opacity:0}62.46%{opacity:0}62.62%{opacity:1}63.92%{opacity:1}64.08%{opacity:0}100%{opacity:0}}
-@keyframes c33{0%{opacity:0}63.92%{opacity:0}64.08%{opacity:1}66.83%{opacity:1}66.99%{opacity:0}100%{opacity:0}}
-@keyframes c34{0%{opacity:0}66.83%{opacity:0}66.99%{opacity:1}68.28%{opacity:1}68.45%{opacity:0}100%{opacity:0}}
-@keyframes c35{0%{opacity:0}68.28%{opacity:0}68.45%{opacity:1}69.74%{opacity:1}69.9%{opacity:0}100%{opacity:0}}
-@keyframes c36{0%{opacity:0}69.74%{opacity:0}69.9%{opacity:1}71.2%{opacity:1}71.36%{opacity:0}100%{opacity:0}}
-@keyframes c37{0%{opacity:0}71.2%{opacity:0}71.36%{opacity:1}72.65%{opacity:1}72.82%{opacity:0}100%{opacity:0}}
-@keyframes c38{0%{opacity:0}72.65%{opacity:0}72.82%{opacity:1}74.11%{opacity:1}74.27%{opacity:0}100%{opacity:0}}
-@keyframes c39{0%{opacity:0}74.11%{opacity:0}74.27%{opacity:1}75.57%{opacity:1}75.73%{opacity:0}100%{opacity:0}}
-@keyframes c40{0%{opacity:0}75.57%{opacity:0}75.73%{opacity:1}100%{opacity:1}}
-@keyframes k0{0%{opacity:0}10.03%{opacity:0}10.19%{opacity:1}15.86%{opacity:1}16.02%{opacity:0}100%{opacity:0}}
-@keyframes k1{0%{opacity:0}15.86%{opacity:0}16.02%{opacity:1}20.23%{opacity:1}20.39%{opacity:0}100%{opacity:0}}
-@keyframes k2{0%{opacity:0}20.23%{opacity:0}20.39%{opacity:1}20.39%{opacity:1}20.39%{opacity:0}100%{opacity:0}}
-@keyframes k3{0%{opacity:0}20.23%{opacity:0}20.39%{opacity:1}21.68%{opacity:1}21.84%{opacity:0}100%{opacity:0}}
-@keyframes k4{0%{opacity:0}21.68%{opacity:0}21.84%{opacity:1}24.59%{opacity:1}24.76%{opacity:0}100%{opacity:0}}
-@keyframes k5{0%{opacity:0}24.59%{opacity:0}24.76%{opacity:1}27.51%{opacity:1}27.67%{opacity:0}100%{opacity:0}}
-@keyframes k6{0%{opacity:0}27.51%{opacity:0}27.67%{opacity:1}34.79%{opacity:1}34.95%{opacity:0}100%{opacity:0}}
-@keyframes k7{0%{opacity:0}34.79%{opacity:0}34.95%{opacity:1}36.25%{opacity:1}36.41%{opacity:0}100%{opacity:0}}
-@keyframes k8{0%{opacity:0}36.25%{opacity:0}36.41%{opacity:1}36.41%{opacity:1}36.41%{opacity:0}100%{opacity:0}}
-@keyframes k9{0%{opacity:0}36.25%{opacity:0}36.41%{opacity:1}37.7%{opacity:1}37.86%{opacity:0}100%{opacity:0}}
-@keyframes k10{0%{opacity:0}37.7%{opacity:0}37.86%{opacity:1}40.62%{opacity:1}40.78%{opacity:0}100%{opacity:0}}
-@keyframes k11{0%{opacity:0}40.62%{opacity:0}40.78%{opacity:1}43.53%{opacity:1}43.69%{opacity:0}100%{opacity:0}}
-@keyframes k12{0%{opacity:0}43.53%{opacity:0}43.69%{opacity:1}44.98%{opacity:1}45.15%{opacity:0}100%{opacity:0}}
-@keyframes k13{0%{opacity:0}44.98%{opacity:0}45.15%{opacity:1}46.44%{opacity:1}46.6%{opacity:0}100%{opacity:0}}
-@keyframes k14{0%{opacity:0}46.44%{opacity:0}46.6%{opacity:1}47.9%{opacity:1}48.06%{opacity:0}100%{opacity:0}}
-@keyframes k15{0%{opacity:0}47.9%{opacity:0}48.06%{opacity:1}49.35%{opacity:1}49.52%{opacity:0}100%{opacity:0}}
-@keyframes k16{0%{opacity:0}49.35%{opacity:0}49.52%{opacity:1}50.81%{opacity:1}50.97%{opacity:0}100%{opacity:0}}
-@keyframes k17{0%{opacity:0}50.81%{opacity:0}50.97%{opacity:1}53.72%{opacity:1}53.88%{opacity:0}100%{opacity:0}}
-@keyframes k18{0%{opacity:0}53.72%{opacity:0}53.88%{opacity:1}58.09%{opacity:1}58.25%{opacity:0}100%{opacity:0}}
-@keyframes k19{0%{opacity:0}58.09%{opacity:0}58.25%{opacity:1}61%{opacity:1}61.16%{opacity:0}100%{opacity:0}}
-@keyframes k20{0%{opacity:0}61%{opacity:0}61.16%{opacity:1}63.92%{opacity:1}64.08%{opacity:0}100%{opacity:0}}
-@keyframes k21{0%{opacity:0}63.92%{opacity:0}64.08%{opacity:1}72.65%{opacity:1}72.82%{opacity:0}100%{opacity:0}}
-@keyframes k22{0%{opacity:0}72.65%{opacity:0}72.82%{opacity:1}100%{opacity:1}}
-.y1980{animation:appear 0.35s linear 1.26s 1 forwards}
-.y1981{animation:appear 0.35s linear 1.44s 1 forwards}
-.y1984{animation:appear 0.35s linear 1.98s 1 forwards}
-.y1986{animation:appear 0.35s linear 2.34s 1 forwards}
-.y1987{animation:appear 0.35s linear 2.52s 1 forwards}
-.y1988{animation:appear 0.35s linear 2.7s 1 forwards}
-.y1989{animation:appear 0.35s linear 2.88s 1 forwards}
-.y1990{animation:appear 0.35s linear 3.06s 1 forwards}
-.y1991{animation:appear 0.35s linear 3.24s 1 forwards}
-.y1992{animation:appear 0.35s linear 3.42s 1 forwards}
-.y1993{animation:appear 0.35s linear 3.6s 1 forwards}
-.y1994{animation:appear 0.35s linear 3.78s 1 forwards}
-.y1995{animation:appear 0.35s linear 3.96s 1 forwards}
-.y1996{animation:appear 0.35s linear 4.14s 1 forwards}
-.y1997{animation:appear 0.35s linear 4.32s 1 forwards}
-.y1998{animation:appear 0.35s linear 4.5s 1 forwards}
-.y1999{animation:appear 0.35s linear 4.68s 1 forwards}
-.y2000{animation:appear 0.35s linear 4.86s 1 forwards}
-.y2001{animation:appear 0.35s linear 5.04s 1 forwards}
-.y2002{animation:appear 0.35s linear 5.22s 1 forwards}
-.y2003{animation:appear 0.35s linear 5.4s 1 forwards}
-.y2004{animation:appear 0.35s linear 5.58s 1 forwards}
-.y2005{animation:appear 0.35s linear 5.76s 1 forwards}
-.y2006{animation:appear 0.35s linear 5.94s 1 forwards}
-.y2007{animation:appear 0.35s linear 6.12s 1 forwards}
-.y2008{animation:appear 0.35s linear 6.3s 1 forwards}
-.y2010{animation:appear 0.35s linear 6.66s 1 forwards}
-.y2011{animation:appear 0.35s linear 6.84s 1 forwards}
-.y2012{animation:appear 0.35s linear 7.02s 1 forwards}
-.y2013{animation:appear 0.35s linear 7.2s 1 forwards}
-.y2014{animation:appear 0.35s linear 7.38s 1 forwards}
-.y2015{animation:appear 0.35s linear 7.56s 1 forwards}
-.y2016{animation:appear 0.35s linear 7.74s 1 forwards}
-.y2017{animation:appear 0.35s linear 7.92s 1 forwards}
-.y2019{animation:appear 0.35s linear 8.28s 1 forwards}
-.y2020{animation:appear 0.35s linear 8.46s 1 forwards}
-.y2021{animation:appear 0.35s linear 8.64s 1 forwards}
-.y2022{animation:appear 0.35s linear 8.82s 1 forwards}
-.y2023{animation:appear 0.35s linear 9s 1 forwards}
-.y2024{animation:appear 0.35s linear 9.18s 1 forwards}
-.y2025{animation:appear 0.35s linear 9.36s 1 forwards}
-.c0{animation:c0 12.36s linear 0s 1 forwards}
-.c1{animation:c1 12.36s linear 0s 1 forwards}
-.c2{animation:c2 12.36s linear 0s 1 forwards}
-.c3{animation:c3 12.36s linear 0s 1 forwards}
-.c4{animation:c4 12.36s linear 0s 1 forwards}
-.c5{animation:c5 12.36s linear 0s 1 forwards}
-.c6{animation:c6 12.36s linear 0s 1 forwards}
-.c7{animation:c7 12.36s linear 0s 1 forwards}
-.c8{animation:c8 12.36s linear 0s 1 forwards}
-.c9{animation:c9 12.36s linear 0s 1 forwards}
-.c10{animation:c10 12.36s linear 0s 1 forwards}
-.c11{animation:c11 12.36s linear 0s 1 forwards}
-.c12{animation:c12 12.36s linear 0s 1 forwards}
-.c13{animation:c13 12.36s linear 0s 1 forwards}
-.c14{animation:c14 12.36s linear 0s 1 forwards}
-.c15{animation:c15 12.36s linear 0s 1 forwards}
-.c16{animation:c16 12.36s linear 0s 1 forwards}
-.c17{animation:c17 12.36s linear 0s 1 forwards}
-.c18{animation:c18 12.36s linear 0s 1 forwards}
-.c19{animation:c19 12.36s linear 0s 1 forwards}
-.c20{animation:c20 12.36s linear 0s 1 forwards}
-.c21{animation:c21 12.36s linear 0s 1 forwards}
-.c22{animation:c22 12.36s linear 0s 1 forwards}
-.c23{animation:c23 12.36s linear 0s 1 forwards}
-.c24{animation:c24 12.36s linear 0s 1 forwards}
-.c25{animation:c25 12.36s linear 0s 1 forwards}
-.c26{animation:c26 12.36s linear 0s 1 forwards}
-.c27{animation:c27 12.36s linear 0s 1 forwards}
-.c28{animation:c28 12.36s linear 0s 1 forwards}
-.c29{animation:c29 12.36s linear 0s 1 forwards}
-.c30{animation:c30 12.36s linear 0s 1 forwards}
-.c31{animation:c31 12.36s linear 0s 1 forwards}
-.c32{animation:c32 12.36s linear 0s 1 forwards}
-.c33{animation:c33 12.36s linear 0s 1 forwards}
-.c34{animation:c34 12.36s linear 0s 1 forwards}
-.c35{animation:c35 12.36s linear 0s 1 forwards}
-.c36{animation:c36 12.36s linear 0s 1 forwards}
-.c37{animation:c37 12.36s linear 0s 1 forwards}
-.c38{animation:c38 12.36s linear 0s 1 forwards}
-.c39{animation:c39 12.36s linear 0s 1 forwards}
-.c40{animation:c40 12.36s linear 0s 1 forwards}
-.k0{animation:k0 12.36s linear 0s 1 forwards}
-.k1{animation:k1 12.36s linear 0s 1 forwards}
-.k2{animation:k2 12.36s linear 0s 1 forwards}
-.k3{animation:k3 12.36s linear 0s 1 forwards}
-.k4{animation:k4 12.36s linear 0s 1 forwards}
-.k5{animation:k5 12.36s linear 0s 1 forwards}
-.k6{animation:k6 12.36s linear 0s 1 forwards}
-.k7{animation:k7 12.36s linear 0s 1 forwards}
-.k8{animation:k8 12.36s linear 0s 1 forwards}
-.k9{animation:k9 12.36s linear 0s 1 forwards}
-.k10{animation:k10 12.36s linear 0s 1 forwards}
-.k11{animation:k11 12.36s linear 0s 1 forwards}
-.k12{animation:k12 12.36s linear 0s 1 forwards}
-.k13{animation:k13 12.36s linear 0s 1 forwards}
-.k14{animation:k14 12.36s linear 0s 1 forwards}
-.k15{animation:k15 12.36s linear 0s 1 forwards}
-.k16{animation:k16 12.36s linear 0s 1 forwards}
-.k17{animation:k17 12.36s linear 0s 1 forwards}
-.k18{animation:k18 12.36s linear 0s 1 forwards}
-.k19{animation:k19 12.36s linear 0s 1 forwards}
-.k20{animation:k20 12.36s linear 0s 1 forwards}
-.k21{animation:k21 12.36s linear 0s 1 forwards}
-.k22{animation:k22 12.36s linear 0s 1 forwards}
-.m0{animation:appear 0.6s linear 0.9s 1 forwards}
-.m1{animation:appear 0.6s linear 3.96s 1 forwards}
-.m2{animation:appear 0.6s linear 4.68s 1 forwards}
-.m3{animation:appear 0.6s linear 5.58s 1 forwards}
-.m4{animation:appear 0.6s linear 6.66s 1 forwards}
-.m5{animation:appear 0.6s linear 9s 1 forwards}
+@keyframes c0{0%{opacity:1}1.44%{opacity:1}1.62%{opacity:0}100%{opacity:0}}
+@keyframes c1{0%{opacity:0}1.44%{opacity:0}1.62%{opacity:1}6.31%{opacity:1}6.49%{opacity:0}100%{opacity:0}}
+@keyframes c2{0%{opacity:0}6.31%{opacity:0}6.49%{opacity:1}9.55%{opacity:1}9.73%{opacity:0}100%{opacity:0}}
+@keyframes c3{0%{opacity:0}9.55%{opacity:0}9.73%{opacity:1}11.17%{opacity:1}11.35%{opacity:0}100%{opacity:0}}
+@keyframes c4{0%{opacity:0}11.17%{opacity:0}11.35%{opacity:1}12.79%{opacity:1}12.97%{opacity:0}100%{opacity:0}}
+@keyframes c5{0%{opacity:0}12.79%{opacity:0}12.97%{opacity:1}14.41%{opacity:1}14.6%{opacity:0}100%{opacity:0}}
+@keyframes c6{0%{opacity:0}14.41%{opacity:0}14.6%{opacity:1}16.04%{opacity:1}16.22%{opacity:0}100%{opacity:0}}
+@keyframes c7{0%{opacity:0}16.04%{opacity:0}16.22%{opacity:1}17.66%{opacity:1}17.84%{opacity:0}100%{opacity:0}}
+@keyframes c8{0%{opacity:0}17.66%{opacity:0}17.84%{opacity:1}19.28%{opacity:1}19.46%{opacity:0}100%{opacity:0}}
+@keyframes c9{0%{opacity:0}19.28%{opacity:0}19.46%{opacity:1}20.9%{opacity:1}21.08%{opacity:0}100%{opacity:0}}
+@keyframes c10{0%{opacity:0}20.9%{opacity:0}21.08%{opacity:1}22.52%{opacity:1}22.7%{opacity:0}100%{opacity:0}}
+@keyframes c11{0%{opacity:0}22.52%{opacity:0}22.7%{opacity:1}24.14%{opacity:1}24.32%{opacity:0}100%{opacity:0}}
+@keyframes c12{0%{opacity:0}24.14%{opacity:0}24.32%{opacity:1}25.77%{opacity:1}25.95%{opacity:0}100%{opacity:0}}
+@keyframes c13{0%{opacity:0}25.77%{opacity:0}25.95%{opacity:1}27.39%{opacity:1}27.57%{opacity:0}100%{opacity:0}}
+@keyframes c14{0%{opacity:0}27.39%{opacity:0}27.57%{opacity:1}29.01%{opacity:1}29.19%{opacity:0}100%{opacity:0}}
+@keyframes c15{0%{opacity:0}29.01%{opacity:0}29.19%{opacity:1}30.63%{opacity:1}30.81%{opacity:0}100%{opacity:0}}
+@keyframes c16{0%{opacity:0}30.63%{opacity:0}30.81%{opacity:1}32.25%{opacity:1}32.43%{opacity:0}100%{opacity:0}}
+@keyframes c17{0%{opacity:0}32.25%{opacity:0}32.43%{opacity:1}33.87%{opacity:1}34.05%{opacity:0}100%{opacity:0}}
+@keyframes c18{0%{opacity:0}33.87%{opacity:0}34.05%{opacity:1}35.49%{opacity:1}35.68%{opacity:0}100%{opacity:0}}
+@keyframes c19{0%{opacity:0}35.49%{opacity:0}35.68%{opacity:1}37.12%{opacity:1}37.3%{opacity:0}100%{opacity:0}}
+@keyframes c20{0%{opacity:0}37.12%{opacity:0}37.3%{opacity:1}38.74%{opacity:1}38.92%{opacity:0}100%{opacity:0}}
+@keyframes c21{0%{opacity:0}38.74%{opacity:0}38.92%{opacity:1}40.36%{opacity:1}40.54%{opacity:0}100%{opacity:0}}
+@keyframes c22{0%{opacity:0}40.36%{opacity:0}40.54%{opacity:1}41.98%{opacity:1}42.16%{opacity:0}100%{opacity:0}}
+@keyframes c23{0%{opacity:0}41.98%{opacity:0}42.16%{opacity:1}43.6%{opacity:1}43.78%{opacity:0}100%{opacity:0}}
+@keyframes c24{0%{opacity:0}43.6%{opacity:0}43.78%{opacity:1}45.23%{opacity:1}45.41%{opacity:0}100%{opacity:0}}
+@keyframes c25{0%{opacity:0}45.23%{opacity:0}45.41%{opacity:1}48.47%{opacity:1}48.65%{opacity:0}100%{opacity:0}}
+@keyframes c26{0%{opacity:0}48.47%{opacity:0}48.65%{opacity:1}50.09%{opacity:1}50.27%{opacity:0}100%{opacity:0}}
+@keyframes c27{0%{opacity:0}50.09%{opacity:0}50.27%{opacity:1}51.71%{opacity:1}51.89%{opacity:0}100%{opacity:0}}
+@keyframes c28{0%{opacity:0}51.71%{opacity:0}51.89%{opacity:1}53.33%{opacity:1}53.51%{opacity:0}100%{opacity:0}}
+@keyframes c29{0%{opacity:0}53.33%{opacity:0}53.51%{opacity:1}54.95%{opacity:1}55.13%{opacity:0}100%{opacity:0}}
+@keyframes c30{0%{opacity:0}54.95%{opacity:0}55.13%{opacity:1}56.58%{opacity:1}56.76%{opacity:0}100%{opacity:0}}
+@keyframes c31{0%{opacity:0}56.58%{opacity:0}56.76%{opacity:1}58.2%{opacity:1}58.38%{opacity:0}100%{opacity:0}}
+@keyframes c32{0%{opacity:0}58.2%{opacity:0}58.38%{opacity:1}59.82%{opacity:1}60%{opacity:0}100%{opacity:0}}
+@keyframes c33{0%{opacity:0}59.82%{opacity:0}60%{opacity:1}63.06%{opacity:1}63.24%{opacity:0}100%{opacity:0}}
+@keyframes c34{0%{opacity:0}63.06%{opacity:0}63.24%{opacity:1}64.69%{opacity:1}64.86%{opacity:0}100%{opacity:0}}
+@keyframes c35{0%{opacity:0}64.69%{opacity:0}64.86%{opacity:1}66.31%{opacity:1}66.49%{opacity:0}100%{opacity:0}}
+@keyframes c36{0%{opacity:0}66.31%{opacity:0}66.49%{opacity:1}67.93%{opacity:1}68.11%{opacity:0}100%{opacity:0}}
+@keyframes c37{0%{opacity:0}67.93%{opacity:0}68.11%{opacity:1}69.55%{opacity:1}69.73%{opacity:0}100%{opacity:0}}
+@keyframes c38{0%{opacity:0}69.55%{opacity:0}69.73%{opacity:1}71.17%{opacity:1}71.35%{opacity:0}100%{opacity:0}}
+@keyframes c39{0%{opacity:0}71.17%{opacity:0}71.35%{opacity:1}72.79%{opacity:1}72.97%{opacity:0}100%{opacity:0}}
+@keyframes c40{0%{opacity:0}72.79%{opacity:0}72.97%{opacity:1}100%{opacity:1}}
+@keyframes k0{0%{opacity:1}6.31%{opacity:1}6.49%{opacity:0}100%{opacity:0}}
+@keyframes k1{0%{opacity:0}6.31%{opacity:0}6.49%{opacity:1}11.17%{opacity:1}11.35%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{opacity:0}11.17%{opacity:0}11.35%{opacity:1}11.35%{opacity:1}11.35%{opacity:0}100%{opacity:0}}
+@keyframes k3{0%{opacity:0}11.17%{opacity:0}11.35%{opacity:1}12.79%{opacity:1}12.97%{opacity:0}100%{opacity:0}}
+@keyframes k4{0%{opacity:0}12.79%{opacity:0}12.97%{opacity:1}16.04%{opacity:1}16.22%{opacity:0}100%{opacity:0}}
+@keyframes k5{0%{opacity:0}16.04%{opacity:0}16.22%{opacity:1}19.28%{opacity:1}19.46%{opacity:0}100%{opacity:0}}
+@keyframes k6{0%{opacity:0}19.28%{opacity:0}19.46%{opacity:1}27.39%{opacity:1}27.57%{opacity:0}100%{opacity:0}}
+@keyframes k7{0%{opacity:0}27.39%{opacity:0}27.57%{opacity:1}29.01%{opacity:1}29.19%{opacity:0}100%{opacity:0}}
+@keyframes k8{0%{opacity:0}29.01%{opacity:0}29.19%{opacity:1}29.19%{opacity:1}29.19%{opacity:0}100%{opacity:0}}
+@keyframes k9{0%{opacity:0}29.01%{opacity:0}29.19%{opacity:1}30.63%{opacity:1}30.81%{opacity:0}100%{opacity:0}}
+@keyframes k10{0%{opacity:0}30.63%{opacity:0}30.81%{opacity:1}33.87%{opacity:1}34.05%{opacity:0}100%{opacity:0}}
+@keyframes k11{0%{opacity:0}33.87%{opacity:0}34.05%{opacity:1}37.12%{opacity:1}37.3%{opacity:0}100%{opacity:0}}
+@keyframes k12{0%{opacity:0}37.12%{opacity:0}37.3%{opacity:1}38.74%{opacity:1}38.92%{opacity:0}100%{opacity:0}}
+@keyframes k13{0%{opacity:0}38.74%{opacity:0}38.92%{opacity:1}40.36%{opacity:1}40.54%{opacity:0}100%{opacity:0}}
+@keyframes k14{0%{opacity:0}40.36%{opacity:0}40.54%{opacity:1}41.98%{opacity:1}42.16%{opacity:0}100%{opacity:0}}
+@keyframes k15{0%{opacity:0}41.98%{opacity:0}42.16%{opacity:1}43.6%{opacity:1}43.78%{opacity:0}100%{opacity:0}}
+@keyframes k16{0%{opacity:0}43.6%{opacity:0}43.78%{opacity:1}45.23%{opacity:1}45.41%{opacity:0}100%{opacity:0}}
+@keyframes k17{0%{opacity:0}45.23%{opacity:0}45.41%{opacity:1}48.47%{opacity:1}48.65%{opacity:0}100%{opacity:0}}
+@keyframes k18{0%{opacity:0}48.47%{opacity:0}48.65%{opacity:1}53.33%{opacity:1}53.51%{opacity:0}100%{opacity:0}}
+@keyframes k19{0%{opacity:0}53.33%{opacity:0}53.51%{opacity:1}56.58%{opacity:1}56.76%{opacity:0}100%{opacity:0}}
+@keyframes k20{0%{opacity:0}56.58%{opacity:0}56.76%{opacity:1}59.82%{opacity:1}60%{opacity:0}100%{opacity:0}}
+@keyframes k21{0%{opacity:0}59.82%{opacity:0}60%{opacity:1}69.55%{opacity:1}69.73%{opacity:0}100%{opacity:0}}
+@keyframes k22{0%{opacity:0}69.55%{opacity:0}69.73%{opacity:1}100%{opacity:1}}
+.y1981{animation:appear 0.35s linear 0.18s 1 forwards}
+.y1984{animation:appear 0.35s linear 0.72s 1 forwards}
+.y1986{animation:appear 0.35s linear 1.08s 1 forwards}
+.y1987{animation:appear 0.35s linear 1.26s 1 forwards}
+.y1988{animation:appear 0.35s linear 1.44s 1 forwards}
+.y1989{animation:appear 0.35s linear 1.62s 1 forwards}
+.y1990{animation:appear 0.35s linear 1.8s 1 forwards}
+.y1991{animation:appear 0.35s linear 1.98s 1 forwards}
+.y1992{animation:appear 0.35s linear 2.16s 1 forwards}
+.y1993{animation:appear 0.35s linear 2.34s 1 forwards}
+.y1994{animation:appear 0.35s linear 2.52s 1 forwards}
+.y1995{animation:appear 0.35s linear 2.7s 1 forwards}
+.y1996{animation:appear 0.35s linear 2.88s 1 forwards}
+.y1997{animation:appear 0.35s linear 3.06s 1 forwards}
+.y1998{animation:appear 0.35s linear 3.24s 1 forwards}
+.y1999{animation:appear 0.35s linear 3.42s 1 forwards}
+.y2000{animation:appear 0.35s linear 3.6s 1 forwards}
+.y2001{animation:appear 0.35s linear 3.78s 1 forwards}
+.y2002{animation:appear 0.35s linear 3.96s 1 forwards}
+.y2003{animation:appear 0.35s linear 4.14s 1 forwards}
+.y2004{animation:appear 0.35s linear 4.32s 1 forwards}
+.y2005{animation:appear 0.35s linear 4.5s 1 forwards}
+.y2006{animation:appear 0.35s linear 4.68s 1 forwards}
+.y2007{animation:appear 0.35s linear 4.86s 1 forwards}
+.y2008{animation:appear 0.35s linear 5.04s 1 forwards}
+.y2010{animation:appear 0.35s linear 5.4s 1 forwards}
+.y2011{animation:appear 0.35s linear 5.58s 1 forwards}
+.y2012{animation:appear 0.35s linear 5.76s 1 forwards}
+.y2013{animation:appear 0.35s linear 5.94s 1 forwards}
+.y2014{animation:appear 0.35s linear 6.12s 1 forwards}
+.y2015{animation:appear 0.35s linear 6.3s 1 forwards}
+.y2016{animation:appear 0.35s linear 6.48s 1 forwards}
+.y2017{animation:appear 0.35s linear 6.66s 1 forwards}
+.y2019{animation:appear 0.35s linear 7.02s 1 forwards}
+.y2020{animation:appear 0.35s linear 7.2s 1 forwards}
+.y2021{animation:appear 0.35s linear 7.38s 1 forwards}
+.y2022{animation:appear 0.35s linear 7.56s 1 forwards}
+.y2023{animation:appear 0.35s linear 7.74s 1 forwards}
+.y2024{animation:appear 0.35s linear 7.92s 1 forwards}
+.y2025{animation:appear 0.35s linear 8.1s 1 forwards}
+.c0{animation:c0 11.1s linear 0s 1 forwards}
+.c1{animation:c1 11.1s linear 0s 1 forwards}
+.c2{animation:c2 11.1s linear 0s 1 forwards}
+.c3{animation:c3 11.1s linear 0s 1 forwards}
+.c4{animation:c4 11.1s linear 0s 1 forwards}
+.c5{animation:c5 11.1s linear 0s 1 forwards}
+.c6{animation:c6 11.1s linear 0s 1 forwards}
+.c7{animation:c7 11.1s linear 0s 1 forwards}
+.c8{animation:c8 11.1s linear 0s 1 forwards}
+.c9{animation:c9 11.1s linear 0s 1 forwards}
+.c10{animation:c10 11.1s linear 0s 1 forwards}
+.c11{animation:c11 11.1s linear 0s 1 forwards}
+.c12{animation:c12 11.1s linear 0s 1 forwards}
+.c13{animation:c13 11.1s linear 0s 1 forwards}
+.c14{animation:c14 11.1s linear 0s 1 forwards}
+.c15{animation:c15 11.1s linear 0s 1 forwards}
+.c16{animation:c16 11.1s linear 0s 1 forwards}
+.c17{animation:c17 11.1s linear 0s 1 forwards}
+.c18{animation:c18 11.1s linear 0s 1 forwards}
+.c19{animation:c19 11.1s linear 0s 1 forwards}
+.c20{animation:c20 11.1s linear 0s 1 forwards}
+.c21{animation:c21 11.1s linear 0s 1 forwards}
+.c22{animation:c22 11.1s linear 0s 1 forwards}
+.c23{animation:c23 11.1s linear 0s 1 forwards}
+.c24{animation:c24 11.1s linear 0s 1 forwards}
+.c25{animation:c25 11.1s linear 0s 1 forwards}
+.c26{animation:c26 11.1s linear 0s 1 forwards}
+.c27{animation:c27 11.1s linear 0s 1 forwards}
+.c28{animation:c28 11.1s linear 0s 1 forwards}
+.c29{animation:c29 11.1s linear 0s 1 forwards}
+.c30{animation:c30 11.1s linear 0s 1 forwards}
+.c31{animation:c31 11.1s linear 0s 1 forwards}
+.c32{animation:c32 11.1s linear 0s 1 forwards}
+.c33{animation:c33 11.1s linear 0s 1 forwards}
+.c34{animation:c34 11.1s linear 0s 1 forwards}
+.c35{animation:c35 11.1s linear 0s 1 forwards}
+.c36{animation:c36 11.1s linear 0s 1 forwards}
+.c37{animation:c37 11.1s linear 0s 1 forwards}
+.c38{animation:c38 11.1s linear 0s 1 forwards}
+.c39{animation:c39 11.1s linear 0s 1 forwards}
+.c40{animation:c40 11.1s linear 0s 1 forwards}
+.k0{animation:k0 11.1s linear 0s 1 forwards}
+.k1{animation:k1 11.1s linear 0s 1 forwards}
+.k2{animation:k2 11.1s linear 0s 1 forwards}
+.k3{animation:k3 11.1s linear 0s 1 forwards}
+.k4{animation:k4 11.1s linear 0s 1 forwards}
+.k5{animation:k5 11.1s linear 0s 1 forwards}
+.k6{animation:k6 11.1s linear 0s 1 forwards}
+.k7{animation:k7 11.1s linear 0s 1 forwards}
+.k8{animation:k8 11.1s linear 0s 1 forwards}
+.k9{animation:k9 11.1s linear 0s 1 forwards}
+.k10{animation:k10 11.1s linear 0s 1 forwards}
+.k11{animation:k11 11.1s linear 0s 1 forwards}
+.k12{animation:k12 11.1s linear 0s 1 forwards}
+.k13{animation:k13 11.1s linear 0s 1 forwards}
+.k14{animation:k14 11.1s linear 0s 1 forwards}
+.k15{animation:k15 11.1s linear 0s 1 forwards}
+.k16{animation:k16 11.1s linear 0s 1 forwards}
+.k17{animation:k17 11.1s linear 0s 1 forwards}
+.k18{animation:k18 11.1s linear 0s 1 forwards}
+.k19{animation:k19 11.1s linear 0s 1 forwards}
+.k20{animation:k20 11.1s linear 0s 1 forwards}
+.k21{animation:k21 11.1s linear 0s 1 forwards}
+.k22{animation:k22 11.1s linear 0s 1 forwards}
+.m1{animation:appear 0.6s linear 2.7s 1 forwards}
+.m2{animation:appear 0.6s linear 3.42s 1 forwards}
+.m3{animation:appear 0.6s linear 4.32s 1 forwards}
+.m4{animation:appear 0.6s linear 5.4s 1 forwards}
+.m5{animation:appear 0.6s linear 7.74s 1 forwards}
 @media (prefers-reduced-motion: reduce){.anim{display:none}.still{display:inline}}
 </style>
 <text x="76" y="24" font-size="14" text-anchor="start" fill="#c6c4ce" font-weight="600" letter-spacing="0.6">VENDOR-STATED RESOLUTION R, BY YEAR OF INTRODUCTION</text>

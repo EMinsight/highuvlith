@@ -128,7 +128,7 @@ The depth of focus (DOF) falls as 1/NA², so each gain in NA is paid for in focu
 Flatter wafers and tighter focus control had to keep pace. Bruning (2007) puts the practical
 DOF of 193 nm tools at about λ/2, roughly 100 nm, which is workable only because chemical
 mechanical polishing planarizes the wafer before most lithography steps [1]. The
-[playground](../playground/index.md) has a Rayleigh calculator: enter any tool on this page and
+playground has a [Rayleigh calculator](../playground/resolution.md): enter any tool on this page and
 read off R and DOF for your own choice of k₁; [lithography arithmetic](../nodes/litho-math.md)
 works the same numbers node by node.
 

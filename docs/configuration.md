@@ -275,7 +275,7 @@ Selected by `pattern` (default `"line_space"`).
 
 `[[mask.features]]` entries are tagged by `type` (same names as the Python `MaskConfig.from_features` dicts): `rect` (`x`, `y`, `w`, `h`), `polygon` (`vertices = [[x, y], ...]`, even-odd fill), `gray_rect` (`x`, `y`, `w`, `h`, `transmittance` in [0, 1]), `line_space` (`cd`, `pitch`, optional `orientation`, `offset`), `rect_array` (`w`, `h`, `pitch_x`, `pitch_y`, optional `offset_x`, `offset_y`).
 
-Python: `MaskConfig.line_space(...)`, `MaskConfig.contact_hole(...)` and `MaskConfig.from_features(features, dark_field=False, mask_type="binary", transmission=0.06, phase_deg=180.0)` take the same names as the keys above. Grades copied from the [capability matrix](capability-matrix.md#masks-metrics-and-process-window); the model is on [Masks](./masks.md) and the metrics on [Metrics and process window](./metrics-and-process-window.md).
+Python: `MaskConfig.line_space(...)`, `MaskConfig.contact_hole(...)` and `MaskConfig.from_features(features, dark_field=False, mask_type="binary", transmission=0.06, phase_deg=180.0)` take the same names as the keys above; Python's `mask_type` also accepts `"alt_psm"` (imaged as binary), which TOML rejects. Grades copied from the [capability matrix](capability-matrix.md#masks-metrics-and-process-window); the model is on [Masks](./masks.md) and the metrics on [Metrics and process window](./metrics-and-process-window.md).
 
 <!-- huv-table: key -->
 | Capability | Grade (matrix) |

@@ -8,19 +8,24 @@ description: "A browser explorer for scanner throughput: how source power, the o
 
 **Status:** 🔶 Simplified — the engine's lumped dose-limited scanner model, re-implemented in your browser with the same formulas and preset numbers; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure) · engine row: [Dose-limited wafer throughput 🔶](../capability-matrix.md#light-sources)
 
-<p class="huv-lead">Why does a four times more powerful EUV source buy only about a fifth more wafers per hour, and why does doubling the dose cost far less than half the throughput? A scanner's time per wafer is a scan, whose length is set by dose over power, plus overheads that no power shortens. Move the source power and the dose and watch which of the two dominates. This toy runs the same lumped model as the <a href="../sources/index.md#dose-limited-throughput">engine's throughput calculation</a>, with the same illustrative scanner numbers. It is a teaching toy, not a model of any real tool.</p>
+<p class="huv-lead">Why does a four times more powerful EUV source buy only about a fifth more wafers per hour, and why does doubling the dose cost far less than half the throughput?</p>
 
 <figure markdown="span">
 
 ![Two charts for a 250 W tin source and the engine's illustrative EUV scanner: wafers per hour against dose at 125 to 1000 W, 154 at 30 mJ/cm² and 250 W, under an overhead ceiling of 196; and against source power at 30 mJ/cm² on log axes, proportional to power up to a knee near 68 W, then flat.](../assets/images/playground/playground-throughput-light.svg#gh-light-mode-only)
 ![Two charts for a 250 W tin source and the engine's illustrative EUV scanner: wafers per hour against dose at 125 to 1000 W, 154 at 30 mJ/cm² and 250 W, under an overhead ceiling of 196; and against source power at 30 mJ/cm² on log axes, proportional to power up to a knee near 68 W, then flat.](../assets/images/playground/playground-throughput-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The throughput explorer's opening state.</strong> Sn LPP 250 W at intermediate focus through ten mirrors at R = 0.70 and a 0.65 mask leaves 4.59 W on the wafer; 84 fields of 26 × 33 mm at 30 mJ/cm² scan in 5.00 s, and 0.1 s per field plus 10 s per wafer of illustrative overheads make it 154 wafers per hour. Left: wafers per hour against dose at four source powers; right: against source power at 30 mJ/cm², proportional to power below the 68 W knee (dashed: scan time only) and capped near 196 by the overheads. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The throughput explorer's opening state.</strong> 250 W at intermediate focus leaves 4.59 W on the wafer after ten mirrors at R = 0.70 and a 0.65 mask. At 30 mJ/cm² 84 fields scan in 5.00 s; with illustrative overheads of 0.1 s a field and 10 s a wafer that is 154 wafers per hour. Left: against dose at four source powers. Right: against source power, proportional below the 68 W knee, capped near 196. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="throughput">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+A scanner's time per wafer is a scan, whose length is set by dose over power, plus overheads that no
+power shortens. Move the source power and the dose and watch which of the two dominates. This toy runs
+the same lumped model as the [engine's throughput calculation](../sources/index.md#dose-limited-throughput),
+with the same illustrative scanner numbers. It is a teaching toy, not a model of any real tool.
 
 ## What to try
 
@@ -30,15 +35,15 @@ description: "A browser explorer for scanner throughput: how source power, the o
    Twice the photons in a 20 nm square lowers their 1σ fluctuation only by √2, to 0.78 %. The
    line under the tiles links to the [shot-noise explorer](shot-noise.md) at the same dose and wavelength.
 2. **Add source power.** Choose the 500 W preset: 172 wafers per hour instead of 154. Then
-   type 1000 W, the power ASML reported demonstrating [[2]](#references): the scan shrinks to 1.25 s and the
+   type 1000 W, the power ASML reported demonstrating [2]: the scan shrinks to 1.25 s and the
    model gives 183. The lower plot shows why. Well below the knee, about 68 W here, wafers per hour
    rise almost in proportion to power. Above it, overheads are most of the wafer time, and at 1 kW
    they are 94 % of it. ASML rates the NXE:3800E at ≥ 220 wafers per hour at 30 mJ/cm²
-   [[1]](#references), above this model's ceiling of 196, so a real tool's overheads must be
+   [1], above this model's ceiling of 196, so a real tool's overheads must be
    shorter than the model's illustrative 0.1 s per field and 10 s per wafer.
 3. **Ask for a target.** Set *Target wafers per hour* to 150 and read the power tile: 223 W at
    30 mJ/cm². Now ask for 330, the output per machine ASML expects by 2030 according to
-   Reuters [[2]](#references): the tile says *unreachable*. No source power reaches a target at
+   Reuters [2]: the tile says *unreachable*. No source power reaches a target at
    or above the overhead ceiling; only shorter overheads or fewer, larger fields do.
 4. **A weak source.** Choose *Gd LPP*: a projected 13.6 W at 6.7 nm through eleven La/B
    reflections at 0.641 (0.75 % of the power) leaves 0.102 W on the wafer, 14.8 wafers per
@@ -117,7 +122,7 @@ engine's `photons_per_cd_square`.
 **Against tool specifications.** The model is not calibrated to any scanner, and its
 dependence on dose is weaker than the vendor figures quoted elsewhere on this site. A straight line through the
 NXE:3400C minimums quoted on the [stochastic-frontier page](../future/stochastic-frontier.md#dose-throughput-and-money)
-(≥ 170 wafers per hour at 20 mJ/cm², ≥ 135 at 30 [[3]](#references)) costs 0.55 s of wafer time per
+(≥ 170 wafers per hour at 20 mJ/cm², ≥ 135 at 30 [3]) costs 0.55 s of wafer time per
 mJ/cm², so doubling 30 to 60 mJ/cm² would cost 38 % of the throughput (an extrapolation, our arithmetic). The model at 250 W
 spends 0.167 s per mJ/cm², so the same doubling costs 18 %. To match the line it would need
 both about 1.4 W on the wafer instead of 4.59 W (for the slope) and about 10.2 s of

@@ -1,4 +1,4 @@
-"""Masks, image metrics and dose-aware process windows (WP-B).
+"""Masks, image metrics and dose-aware process windows.
 
 Engine-free tests use closed-form synthetic images; the few engine tests use
 1:1 lines on a 300 nm pitch in a one-period (commensurate) field, whose first
@@ -175,7 +175,7 @@ class TestProcessWindowEngine:
         )
         cd = np.asarray(pw.cd_matrix)
         assert cd.shape == (3, 3)
-        # Dose rows used to be identical; now the line narrows with dose.
+        # The line narrows with dose.
         assert cd[0, 1] > cd[1, 1] > cd[2, 1]
         assert pw.dose_to_clear_mj_cm2 == pytest.approx(9.0)
         explicit = batch.process_window_threshold(

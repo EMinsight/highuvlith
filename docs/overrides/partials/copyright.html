@@ -1,8 +1,9 @@
-{#- Material's copyright partial plus two additions, both hidden in print:
-    * a quiet row of site links (polish pass c2): the pages a reader looks for from any page.
+{#- Material's copyright partial, set as one line, plus two additions, both hidden in print:
+    * a quiet row of site links: the pages a reader looks for from any page, and this page's file on GitHub, to edit
+      or to read (instead of Material's two icons beside the title).
       Links go through the url filter and xmlattr (as in 404.html), so the raw template holds no
       relative href for lychee to resolve against docs/overrides/;
-    * the motion toggle (DESIGN §4.12): a real button that docs/javascripts/layout.js binds; it
+    * the motion toggle: a real button that docs/javascripts/layout.js binds; it
       pauses every animated asset on the page and swaps each -anim- image to its designed still. -#}
 <div class="md-copyright">
   <nav class="huv-footer-links" aria-label="Site links">
@@ -14,18 +15,17 @@
       {%- if config.repo_url %}
       <li><a{{ {'href': config.repo_url} | xmlattr }}>GitHub</a></li>
       {%- endif %}
+      {%- if page and page.edit_url and "content.action.edit" in features %}
+      <li><a{{ {'href': page.edit_url} | xmlattr }} rel="edit">Edit this page</a></li>
+      {%- endif %}
+      {%- if page and page.edit_url and "content.action.view" in features %}
+      <li><a{{ {'href': page.edit_url | replace('/edit/', '/raw/')} | xmlattr }}>Page source</a></li>
+      {%- endif %}
     </ul>
   </nav>
-  {% if config.copyright %}
-    <div class="md-copyright__highlight">
-      {{ config.copyright }}
-    </div>
-  {% endif %}
-  {% if not config.extra.generator == false %}
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  {% endif %}
   <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    {{ config.copyright }}
+    {%- if not config.extra.generator == false %} · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>{% endif %}
+  </p>
 </div>

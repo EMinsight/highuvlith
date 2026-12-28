@@ -4,40 +4,43 @@ from __future__ import annotations
 
 import numpy as np
 from matplotlib import patheffects
-from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon, Rectangle
 
 import style as S
-from common import FigureSpec, native, register
+from common import FigureSpec, native, register, stated
 
 # ---------------------------------------------------------------------------
-# 1. ILT for a 2 x 2 contact array
+# 1. ILT for a 2 x 2 contact array on a 193 nm immersion lens
 # ---------------------------------------------------------------------------
 
-ILT_GRID = (64, 8.0)
+ILT_GRID = (64, 5.0)
+ILT_CD, ILT_PITCH, ILT_THRESHOLD = 60.0, 120.0, 0.25
 
 
 def ilt_compute(fast: bool):
     huv = native()
-    src = huv.SourceConfig.f2_laser(0.6)
-    optics = huv.OpticsConfig(numerical_aperture=0.75)
-    grid = huv.GridConfig(*ILT_GRID)
-    target = np.asarray(huv.ilt_contact_target(100.0, 200.0, 200.0, 2, 2, grid))
-    r = huv.optimize_ilt(src, optics, grid, target, cost="resist", threshold=0.25, steepness=50.0, max_iterations=40,
-                         binarization_weight=0.1, binarization_after=20, snapshot_every=10, max_kernels=8)
-    tgt90 = np.asarray(huv.ilt_contact_target(90.0, 180.0, 180.0, 2, 2, grid))
+    src, optics, grid = huv.SourceConfig.arf_laser(0.7), huv.OpticsConfig.immersion_193i(), huv.GridConfig(*ILT_GRID)
+    target = np.asarray(huv.ilt_contact_target(ILT_CD, ILT_PITCH, ILT_PITCH, 2, 2, grid))
+    # the engine takes its mask from the transmittance; the one given here only completes it
+    engine = huv.SimulationEngine(src, optics, huv.mask_from_features(rects=[(0.0, 0.0, ILT_CD, ILT_CD)]), grid=grid, max_kernels=8)
+    drawn = np.asarray(engine.compute_from_transmittance(target.astype(complex)).intensity)
+    assert drawn.max() < ILT_THRESHOLD, "the caption says that openings of the target's size do not print"
+    solve = dict(cost="resist", threshold=ILT_THRESHOLD, steepness=50.0, max_kernels=8)
+    r = huv.optimize_ilt(src, optics, grid, target, max_iterations=40, binarization_weight=0.1, binarization_after=20,
+                         snapshot_every=10, **solve)
+    binary = np.asarray(r.binary_mask)
+    stated(ILT_GRID[1] * np.sqrt(binary.sum() / np.pi), "83")  # the diameter of a circle as large as one of the four openings
     hist = {}
     for grad in ("adjoint", "proxy"):
-        rr = huv.optimize_ilt(src, optics, grid, tgt90, cost="resist", threshold=0.25, steepness=50.0,
-                              max_iterations=25, gradient=grad, max_kernels=8)
+        rr = huv.optimize_ilt(src, optics, grid, target, max_iterations=25, gradient=grad, **solve)
         hist[grad] = {"cost": np.asarray(rr.cost_history), "termination": rr.termination,
                       "misprinted": rr.pattern_error}
+    assert hist["proxy"]["termination"] == "line_search_failed", "the note says that the line search fails"
+    stated(hist["adjoint"]["cost"][0] / hist["adjoint"]["cost"][-1], "15")
     return {
         "target": target, "snapshots": [(it, np.asarray(m)) for it, m in r.snapshots],
-        "binary": np.asarray(r.binary_mask), "binary_image": np.asarray(r.binary_aerial_image),
-        "cost": np.asarray(r.cost_history), "stage_starts": list(r.stage_starts), "termination": r.termination,
-        "binary_misprinted": r.binary_pattern_error, "hist90": hist,
+        "binary_image": np.asarray(r.binary_aerial_image), "hist": hist,
     }
 
 
@@ -45,58 +48,54 @@ def ilt_draw(d, th: S.Theme):
     n, px = ILT_GRID
     half = n * px / 2
     ext = [-half, half, -half, half]
+    xs = np.linspace(-half + px / 2, half - px / 2, n)
+    outline = dict(levels=[0.5], linewidths=S.HAIR_PT * 1.3, linestyles=[(0, (3, 2))])
     snaps = d["snapshots"]
-    picks = [snaps[0], snaps[min(1, len(snaps) - 1)], snaps[min(2, len(snaps) - 1)], snaps[-1]]
-    fig = plt.figure(figsize=S.page_figsize(5.0))
-    gs = fig.add_gridspec(2, 5, height_ratios=[1, 1.75], hspace=0.36, wspace=0.1, left=0.075, right=0.975, top=0.94,
-                          bottom=0.1)
-    cmap = S.field_cmap()
-    tiles = [("target", d["target"])] + [(f"mask, iteration {it}", m) for it, m in picks]
+    fig, _ground = S.canvas(506)
+    tiles = [("(a) Target", d["target"])]
+    tiles += [(f"({letter}) Iteration {it}", mask) for letter, (it, mask) in zip("bcde", (*snaps[:3], snaps[-1]))]
     for k, (title, img) in enumerate(tiles):
-        ax = fig.add_subplot(gs[0, k])
-        ax.imshow(img, origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
+        ax = S.place(fig, 42 + 140 * k, 46, 126, 126)
+        im = ax.imshow(img, origin="lower", extent=ext, cmap=S.field_cmap(), vmin=0, vmax=1, interpolation="nearest")
         S.image_axes(ax, th)
-        ax.set_title(title, fontsize=S.SMALL_PT)
+        ax.set_title(title)
         ax.set_xticks([])
         ax.set_yticks([])
-    # printed image of the final binary mask with the 0.25 contour and the target outline
-    bottom = gs[1, :].subgridspec(1, 4, width_ratios=[1.0, 0.05, 0.5, 1.75], wspace=0.05)
-    ax = fig.add_subplot(bottom[0, 0])
+    ax.contour(xs, xs, d["target"], colors=["#000000"], **outline)  # on the final mask: how far the openings outgrow it
+    S.colorbar(fig, im, ax, th, "Transmission", ticks=[0, 0.5, 1])
+
+    ax = S.place(fig, 42, 242, 220, 220)
     img = d["binary_image"]
-    im = ax.imshow(img, origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=float(img.max()), interpolation="bilinear")
-    xs = np.linspace(-half + px / 2, half - px / 2, n)
-    ax.contour(xs, xs, img, levels=[0.25], colors=[th.s(2)], linewidths=S.LINE_PT)
-    ax.contour(xs, xs, d["target"], levels=[0.5], colors=["#ffffff"], linewidths=S.HAIR_PT * 1.2,
-               linestyles=[(0, (3, 2))])
+    im = ax.imshow(img, origin="lower", extent=ext, cmap=S.field_cmap(), vmin=0, vmax=0.4, interpolation="bilinear")
+    ax.contour(xs, xs, img, levels=[ILT_THRESHOLD], colors=[th.s(2)], linewidths=S.LINE_PT)
+    ax.contour(xs, xs, d["target"], colors=["#ffffff"], **outline)
+    S.note(ax, (0, -128), "printed contour, target dashed", th, color="#ffffff", path_effects=[])
     S.image_axes(ax, th)
-    ax.set_title("final binary mask, printed:\n0.25 contour vs target (dashed)", fontsize=S.SMALL_PT + 0.5)
+    ax.set_xticks([-100, 0, 100])
+    ax.set_yticks([-100, 0, 100])
     ax.set_xlabel("x (nm)")
     ax.set_ylabel("y (nm)")
-    cax = fig.add_subplot(bottom[0, 1])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT)
-    cb.set_label("Relative intensity", color=th.ink2, fontsize=S.SMALL_PT)
-    # cost histories
-    ax2 = fig.add_subplot(bottom[0, 3])
-    S.style_axes(ax2, th, grid="both")
-    ax2.set_yscale("log")
-    h = d["hist90"]
-    ax2.plot(np.arange(len(h["adjoint"]["cost"])), h["adjoint"]["cost"], color=th.s(1), zorder=3)
-    ax2.plot(np.arange(len(h["proxy"]["cost"])), h["proxy"]["cost"], color=th.s(2), zorder=3)
-    S.dot(ax2, [len(h["proxy"]["cost"]) - 1], [h["proxy"]["cost"][-1]], th.s(2), th)
-    ax2.annotate(f"proxy stops: line search failed\n({h['proxy']['misprinted']} pixels misprinted)",
-                 (len(h["proxy"]["cost"]) - 1, h["proxy"]["cost"][-1]), xytext=(8, 10), textcoords="offset points",
-                 color=th.ink2, fontsize=S.SMALL_PT)
-    ax2.annotate(f"exact adjoint ({h['adjoint']['misprinted']} pixels misprinted)",
-                 (len(h["adjoint"]["cost"]) - 1, h["adjoint"]["cost"][-1]), xytext=(-6, 10),
-                 textcoords="offset points", ha="right", color=th.ink2, fontsize=S.SMALL_PT)
-    ax2.set_xlabel("Iteration")
-    ax2.set_ylabel("Cost (sigmoid-resist mismatch)")
-    ax2.set_title("90 nm contacts on 180 nm:\nexact adjoint vs legacy proxy gradient", fontsize=S.SMALL_PT + 0.5,
-                  linespacing=1.3)
-    ax2.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))],
-               ["adjoint (default)", "local proxy (legacy)"], loc="upper right")
+    ax.set_title("(f) Printed, binary mask")
+    S.colorbar(fig, im, ax, th, "Intensity", ticks=[0, 0.2, 0.4])
+
+    ax = S.place(fig, 384, 242, 384, 220)
+    S.style_axes(ax, th)
+    adjoint, proxy = d["hist"]["adjoint"], d["hist"]["proxy"]
+    for run, slot in ((adjoint, 1), (proxy, 2)):
+        ax.plot(np.arange(len(run["cost"])), run["cost"], color=th.s(slot), zorder=3)
+        S.dot(ax, [len(run["cost"]) - 1], [run["cost"][-1]], th.s(slot), th)
+    S.note(ax, (len(proxy["cost"]) - 1, proxy["cost"][-1]), f"legacy proxy: the line search fails,\n{proxy['misprinted']} pixels misprinted",
+           th, 10, -12)
+    S.note(ax, (len(adjoint["cost"]) - 1, adjoint["cost"][-1]), f"exact adjoint, {adjoint['misprinted']} pixels misprinted", th, 0, 13, ha="right")
+    ax.set_yscale("log")
+    ax.set_ylim(0.005, 0.12)
+    ax.set_yticks([0.005, 0.01, 0.02, 0.05, 0.1], ["0.005", "0.01", "0.02", "0.05", "0.1"])
+    ax.minorticks_off()
+    ax.set_xlim(0, 25)
+    ax.set_xticks([0, 5, 10, 15, 20, 25])
+    ax.set_xlabel("Iteration")
+    ax.set_ylabel("Cost (sigmoid-resist mismatch)")
+    ax.set_title("(g) Two gradients")
     return fig
 
 
@@ -105,17 +104,17 @@ register(FigureSpec(
     group="optim",
     compute=ilt_compute,
     draw=ilt_draw,
-    alt="Inverse lithography for a two-by-two contact array: the target, the continuous mask after 0, 10, 20 and "
-        "35 iterations growing serifs and assist-like rings, the printed image of the final binary mask with its "
-        "contour on the target, and cost histories: the adjoint keeps descending, the proxy stalls.",
-    caption="<strong>ILT grows serifs; the exact adjoint keeps descending where the proxy stalls.</strong> 100 nm "
-            "contacts on a 200 nm pitch (F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.6, 8 kernels, 64 × 8 nm grid): "
-            "sigmoid-resist cost, the exact adjoint gradient through the SOCS kernels, conjugate gradients, "
-            "binarization after iteration 20 (converged at 35). Bottom right, 90 nm contacts: the legacy local proxy "
-            "stops after a few iterations; the adjoint drives the cost down ~18×. <em>Model: ILT mask optimization ✅ "
-            "(constant-threshold sigmoid resist; pixel mask, no MRC or polygon extraction).</em>",
-    pages=("research-modules.md", "README.md", "history/immersion-multipatterning.md", "python-api.md"),
-    extra={"width": {"README.md": 280}},  # README "See it" row (DESIGN §6.2)
+    alt="Inverse lithography for two-by-two contacts: the target, the mask after 0, 10 and 20 iterations with a faint "
+        "halo growing round each contact, the final binary contacts, larger than the target, the printed contour on "
+        "the target, and cost histories: the adjoint keeps descending, the proxy stalls.",
+    caption="<strong>ILT enlarges the contacts until they print.</strong> Openings of 60 nm at 120 nm pitch (193 nm, water "
+            "NA 1.35, σ 0.7; 8 kernels, 64 × 5 nm grid) do not print; ILT grows them to 83 nm, and after iteration 20 a "
+            "penalty makes the mask binary. (g) The exact adjoint cuts the cost to 1/15; the legacy proxy, which ignores "
+            "neighbouring pixels, stalls. <em>Model: ILT mask optimization ✅ "
+            "(constant-threshold sigmoid resist; pixel mask, no MRC or polygon extraction) · immersion lithography ✅ "
+            "(scalar).</em>",
+    pages=("research-modules.md", "history/immersion-multipatterning.md", "python-api.md"),
+    extra={"model_rows": {"immersion lithography": "Immersion lithography (193i)"}},
 ))
 
 
@@ -138,51 +137,58 @@ def sraf_compute(fast: bool):
                             max_kernels=16, illumination=SRAF_ILLUM)
     dof = huv.compare_sraf_dof(src, optics, bare, sraf.mask, grid, SRAF_CD, focus_range_nm=300.0,
                                focus_steps=13 if fast else 25, max_kernels=16, illumination=SRAF_ILLUM)
-    return {"field": field, "assists": list(sraf.assists), "margin": sraf.worst_margin, "focus": np.asarray(dof.focus_nm),
+    if not fast:
+        assert {round(w) for (_x, _y, w, _h) in sraf.assists} == {29}, "the drawing names one width for all assists"
+        stated(sraf.worst_margin, "0.28")
+    return {"field": field, "assists": list(sraf.assists), "focus": np.asarray(dof.focus_nm),
             "cd0": np.asarray(dof.cd_without_nm), "cd1": np.asarray(dof.cd_with_nm), "dof0": dof.dof_without_nm,
             "dof1": dof.dof_with_nm, "gain": dof.gain, "windows": dof.windows_nm}
 
 
 def sraf_draw(d, th: S.Theme):
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=S.page_figsize(3.9), gridspec_kw={"width_ratios": [1, 1.25],
-                                                                                  "wspace": 0.28})
+    fig, _ground = S.canvas(392)
     half = d["field"] / 2
-    ax0.add_patch(Rectangle((-SRAF_CD / 2, -1), SRAF_CD, 2, facecolor=th.ink2, edgecolor="none"))
+
+    ax = S.place(fig, 34, 30, 734, 28)
+    ax.add_patch(Rectangle((-half, 0), 2 * half, 1, facecolor=th.band, edgecolor="none"))
+    ax.add_patch(Rectangle((-SRAF_CD / 2, 0), SRAF_CD, 1, facecolor=th.ink2, edgecolor="none"))
     for (x, _y, w, _h) in d["assists"]:
-        for xx in {x, x - d["field"], x + d["field"]}:
-            if -half - w <= xx <= half + w:
-                ax0.add_patch(Rectangle((xx - w / 2, -1), w, 2, facecolor=th.s(2), edgecolor="none"))
-    ax0.set_xlim(-half, half)
-    ax0.set_ylim(-1.2, 1.75)
-    ax0.set_yticks([])
-    for side in ("left", "right", "top"):
-        ax0.spines[side].set_visible(False)
-    ax0.spines["bottom"].set_color(th.axis)
-    ax0.set_xlabel("x (nm), one 768 nm periodic field")
-    ax0.set_title("(a) mask: 80 nm line (grey)\n+ assists (orange)", linespacing=1.3)
-    w = d["assists"][0][2] if d["assists"] else 0.0
-    ax0.text(0, 1.15, f"assist width {w:.0f} nm,\nworst print margin {d['margin']:.2f}", ha="center",
-             va="bottom", color=th.ink2, fontsize=S.SMALL_PT, linespacing=1.3)
-    S.style_axes(ax1, th, grid="both")
-    ax1.axhspan(SRAF_CD * 0.9, SRAF_CD * 1.1, color=th.band, lw=0, zorder=0)
-    ax1.plot(d["focus"], d["cd0"], color=th.s(1), zorder=3, marker="o", markersize=S.MARKER_PT * 0.6,
-             markeredgecolor=th.surface, markeredgewidth=S.RING_PT * 0.6)
-    ax1.plot(d["focus"], d["cd1"], color=th.s(2), zorder=3, marker="o", markersize=S.MARKER_PT * 0.6,
-             markeredgecolor=th.surface, markeredgewidth=S.RING_PT * 0.6)
-    for (lo, hi), slot, y in zip(d["windows"], (1, 2), (61.0, 57.0)):
-        ax1.annotate("", xy=(lo, y), xytext=(hi, y),
-                     arrowprops=dict(arrowstyle="<->", color=th.s(slot), lw=S.LINE_PT * 0.8, shrinkA=0, shrinkB=0))
-    ax1.text(0, 61.8, f"DOF {d['dof0']:.0f} nm", ha="center", va="bottom", color=th.ink2, fontsize=S.SMALL_PT)
-    ax1.text(0, 54.0, f"DOF {d['dof1']:.0f} nm (×{d['gain']:.2f})", ha="center", va="top", color=th.ink2,
-             fontsize=S.SMALL_PT)
-    ax1.set_xlim(d["focus"][0], d["focus"][-1])
-    ax1.set_ylim(40, 90)
-    ax1.set_xlabel("Focus (nm)")
-    ax1.set_ylabel("Printed line CD (nm)")
-    ax1.set_title("(b) CD through focus,\neach at its dose-to-size", linespacing=1.3)
-    ax1.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))], ["without assists", "with assists"],
-               loc="lower center", bbox_to_anchor=(0.5, 0.0))
-    fig.subplots_adjust(left=0.03, right=0.98, top=0.86, bottom=0.14)
+        for shown in {x, x - d["field"], x + d["field"]}:  # the field is periodic: an assist on its edge shows on both sides
+            if abs(shown) < half + w / 2:
+                ax.add_patch(Rectangle((shown - w / 2, 0), w, 1, facecolor=th.s(2), edgecolor="none"))
+            if abs(shown) < half - w:
+                S.note(ax, (shown + w / 2, 0.5), "29 nm assist", th, 6, 0, path_effects=[])
+    S.note(ax, (SRAF_CD / 2, 0.5), f"{SRAF_CD:.0f} nm line", th, 6, 0, path_effects=[])
+    S.bare(ax)
+    ax.set_xlim(-half, half)
+    ax.set_ylim(0, 1)
+    ax.set_xticks([-300, -200, -100, 0, 100, 200, 300])
+    ax.set_xlabel("x (nm)")
+    ax.set_title("(a) Mask, one period")
+
+    ax = S.place(fig, 34, 156, 734, 190)
+    S.style_axes(ax, th)
+    low, high = SRAF_CD * 0.9, SRAF_CD * 1.1
+    ax.axhspan(low, high, color=th.band, lw=0, zorder=0)
+    S.note(ax, (d["focus"][0], high), "CD within ±10 %", th, 6, -5, path_effects=[])
+    names = ((d["cd0"], 1, "without assists", -8), (d["cd1"], 2, "with assists", 8))
+    for (cd, slot, name, dx), (lo, hi), y in zip(names, d["windows"], (65.0, 58.0)):
+        ax.plot(d["focus"], cd, color=th.s(slot), zorder=3)
+        S.dot(ax, d["focus"], np.where(cd < 40, np.nan, cd), th.s(slot), th, size_px=6.6)  # the narrowest lines are under the axis
+        for edge in (lo, hi):
+            ax.plot([edge, edge], [y, low], color=th.muted, linewidth=S.HAIR_PT, zorder=1)
+        ax.annotate("", (lo, y), (hi, y), arrowprops=dict(arrowstyle="<->", color=th.s(slot), lw=S.HAIR_PT * 1.4, shrinkA=0, shrinkB=0,
+                                                          mutation_scale=8))
+        falling = (d["focus"] >= 0) & np.isfinite(cd)
+        S.note(ax, (float(np.interp(-46.0, -cd[falling], d["focus"][falling])), 46.0), name, th, dx, 0)
+    S.note(ax, (0, 65.0), f"depth of focus {d['dof0']:.0f} nm", th, 0, 3)
+    S.note(ax, (0, 58.0), f"{d['dof1']:.0f} nm, {d['gain']:.2f} times as much", th, 0, -4)
+    ax.set_xlim(d["focus"][0], d["focus"][-1])
+    ax.set_ylim(40, 90)
+    ax.set_yticks([40, 60, 80])
+    ax.set_xlabel("Focus (nm)")
+    ax.set_ylabel("Printed line width, CD (nm)")
+    ax.set_title("(b) Line width through focus")
     return fig
 
 
@@ -191,13 +197,13 @@ register(FigureSpec(
     group="optim",
     compute=sraf_compute,
     draw=sraf_draw,
-    alt="Left: an 80 nm isolated line with sub-resolution assist bars on each side. Right: printed line width "
+    alt="Top: an 80 nm isolated line with sub-resolution assist bars on each side. Bottom: printed line width "
         "versus focus without and with the assists; with assists the width stays within ten percent over a wider "
         "focus range.",
-    caption="<strong>Assist features widen the focus window of an isolated line.</strong> An 80 nm line "
-            "(F<sub>2</sub> 157.63 nm, NA 0.75, annular σ 0.5–0.8): rule-placed scattering bars are shrunk or removed "
-            "until none prints at ±150 nm focus and ±8 % dose, then the depth of focus (CD within ±10 %, each mask at "
-            "its own dose-to-size) is compared. <em>Model: SRAF insertion 🔶 (heuristic rule deck + model print check; "
+    caption="<strong>Assist features widen the focus window of an isolated line.</strong> The 80 nm line is imaged at "
+            "157.63 nm (NA 0.75, annular σ 0.5–0.8). Rule-placed bars are shrunk or removed until none prints at "
+            "±150 nm focus and ±8 % dose, with at least 28 % of the threshold to spare. Each mask is printed at its "
+            "own dose-to-size. <em>Model: SRAF insertion 🔶 (heuristic rule deck + model print check; "
             "constant-threshold resist).</em>",
     pages=("research-modules.md",),
 ))
@@ -223,50 +229,55 @@ def opc_compute(fast: bool):
 
 
 def opc_draw(d, th: S.Theme):
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=S.page_figsize(4.6), gridspec_kw={"width_ratios": [1, 1.25],
-                                                                                  "wspace": 0.62})
     n, px = d["n"], d["px"]
     half = n * px / 2
-    xs = np.linspace(-half + px / 2, half - px / 2, n)
-    cmap = S.field_cmap()
-    im = ax0.imshow(d["image"], origin="lower", extent=[-half, half, -half, half], cmap=cmap, vmin=0,
-                    vmax=float(d["image"].max()), interpolation="bilinear")
-    halo = [patheffects.withStroke(linewidth=S.HAIR_PT * 3.2, foreground="#0b0b0b")]
-    ax0.add_patch(Rectangle((-45, -250), 90, 500, fill=False, edgecolor="#ffffff", linewidth=S.HAIR_PT * 1.3,
-                            linestyle=(0, (3, 2)), path_effects=halo))
-    for poly in d["polygons"]:
-        ax0.add_patch(Polygon(poly, closed=True, fill=False, edgecolor=th.s(4), linewidth=S.LINE_PT))
-    ax0.contour(xs, xs, d["image0"], levels=[d["thr"]], colors=[th.s(2)], linewidths=S.LINE_PT * 0.9)
-    ax0.contour(xs, xs, d["image"], levels=[d["thr"]], colors=[th.s(1)], linewidths=S.LINE_PT * 0.9)
-    S.image_axes(ax0, th)
-    ax0.set_xlim(-160, 160)
-    ax0.set_ylim(-330, 330)
-    ax0.set_xlabel("x (nm)")
-    ax0.set_ylabel("y (nm)")
-    ax0.set_title("(a) 90 × 500 nm line,\nimage after OPC", linespacing=1.3)
-    S.colorbar(fig, im, ax0, th, "Relative intensity")
-    ax0.legend([Line2D([], [], color="#ffffff", linestyle=(0, (3, 2)), linewidth=S.HAIR_PT * 1.3, path_effects=halo),
-                Line2D([], [], color=th.s(4)), Line2D([], [], color=th.s(2)), Line2D([], [], color=th.s(1))],
-               ["drawn line (target)", "corrected mask polygon", "printed, uncorrected", "printed, after OPC"],
-               loc="upper left", bbox_to_anchor=(-0.3, -0.13), ncol=1, fontsize=S.SMALL_PT)
-    S.style_axes(ax1, th, grid="both")
-    ax1.set_yscale("log")
-    it = np.arange(len(d["rms"]))
-    ax1.plot(it, d["max"], color=th.s(2), zorder=3, marker="o", markersize=S.MARKER_PT * 0.7,
-             markeredgecolor=th.surface, markeredgewidth=S.RING_PT * 0.6)
-    ax1.plot(it, d["rms"], color=th.s(1), zorder=3, marker="o", markersize=S.MARKER_PT * 0.7,
-             markeredgecolor=th.surface, markeredgewidth=S.RING_PT * 0.6)
-    S.end_labels(ax1, [(it[-1], d["max"][-1], f"max |EPE| {d['max'][-1]:.2f} nm"),
-                       (it[-1], d["rms"][-1], f"rms EPE {d['rms'][-1]:.2f} nm")], th)
-    ax1.annotate(f"uncorrected: max {d['max'][0]:.1f} nm,\nrms {d['rms'][0]:.1f} nm (line-end pull-back)",
-                 (0, d["max"][0]), xytext=(1.6, d["max"][0] * 1.05), textcoords="data", color=th.ink2,
-                 fontsize=S.SMALL_PT, va="top",
-                 arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=2, shrinkB=4))
-    ax1.set_xlim(-0.3, len(it) - 0.4)
-    ax1.set_xlabel("OPC iteration")
-    ax1.set_ylabel("Edge placement error (nm)")
-    ax1.set_title("(b) Convergence of the\nfragment feedback", linespacing=1.3)
-    fig.subplots_adjust(left=0.09, bottom=0.27, right=0.82, top=0.9)
+    along = np.linspace(-half + px / 2, half - px / 2, n)
+    fig, ground = S.canvas(316)
+    # the line lies on its side: its length runs to the right, both directions at one scale
+    ax = S.place(fig, 42, 74, 396, 192)
+    im = ax.imshow(d["image"].T, origin="lower", extent=[-half, half, -half, half], cmap=S.field_cmap(), vmin=0, vmax=1.1,
+                   aspect="auto", interpolation="bilinear")
+    # bright lines on the dark field in both schemes; their dark casing carries them on a light card, in the key
+    dark, cased = ([patheffects.withStroke(linewidth=w, foreground="#0b0b0b")] for w in (S.HAIR_PT * 3.2, S.LINE_PT + S.HAIR_PT * 1.6))
+    drawn = dict(linewidth=S.HAIR_PT * 1.3, linestyle=(0, (3, 2)), path_effects=dark)
+    bright = S.ON_FIELD.s
+    ax.add_patch(Rectangle((-250, -45), 500, 90, fill=False, edgecolor="#ffffff", **drawn))
+    for polygon in d["polygons"]:
+        ax.add_patch(Polygon([(y, x) for x, y in polygon], closed=True, fill=False, edgecolor=bright(4), linewidth=S.LINE_PT))
+    for image, slot in ((d["image0"], 2), (d["image"], 3)):
+        ax.contour(along, along, image.T, levels=[d["thr"]], colors=[bright(slot)], linewidths=S.LINE_PT)
+    S.image_axes(ax, th)
+    ax.set_xlim(-330, 330)
+    ax.set_xticks([-250, 0, 250])
+    ax.set_ylim(-160, 160)
+    ax.set_yticks([-100, 0, 100])
+    ax.set_xlabel("Along the line (nm)")
+    ax.set_ylabel("Across the line (nm)")
+    ax.set_title("(a) A 90 × 500 nm line")
+    S.colorbar(fig, im, ax, th, "Intensity after OPC", ticks=[0, 0.5, 1])
+    key = [S.swatch(bright(slot), th) for slot in (4, 2, 3)]
+    for swatch in key:
+        swatch.set_path_effects(cased)
+    S.key_row(ground, 42, 12, [Line2D([], [], color="#ffffff", **drawn), *key],
+              ["drawn line", "corrected mask", "printed before OPC", "printed after OPC"])
+
+    ax = S.place(fig, 544, 74, 164, 192)
+    S.style_axes(ax, th)
+    steps = np.arange(len(d["rms"]))
+    for color, errors in zip(S.ordinal(th, 2), (d["rms"], d["max"])):
+        ax.plot(steps, errors, color=color, zorder=3)
+        S.dot(ax, steps, errors, color, th, size_px=7)
+        S.note(ax, (0, errors[0]), f"{errors[0]:.1f}", th, 9, 5)
+    S.end_labels(ax, [(steps[-1], d["max"][-1], f"max {d['max'][-1]:.2f}"), (steps[-1], d["rms"][-1], f"rms {d['rms'][-1]:.2f}")], th)
+    ax.set_yscale("log")
+    ax.set_ylim(0.2, 40)
+    ax.set_yticks([0.3, 1, 3, 10, 30], ["0.3", "1", "3", "10", "30"])
+    ax.minorticks_off()
+    ax.set_xlim(-0.2, steps[-1])
+    ax.set_xticks([0, 2, 4, 6])
+    ax.set_xlabel("Iteration")
+    ax.set_ylabel("Edge placement error (nm)")
+    ax.set_title("(b) Convergence")
     return fig
 
 
@@ -275,14 +286,13 @@ register(FigureSpec(
     group="optim",
     compute=opc_compute,
     draw=opc_draw,
-    alt="A short line after optical proximity correction: the drawn line, the corrected polygon extended at the "
-        "line ends and the printed contours before and after correction (left); maximum and rms edge-placement "
+    alt="A short line, lying on its side, after optical proximity correction: the drawn line, the corrected polygon "
+        "extended at both ends and the printed contours before and after correction (left); maximum and rms edge-placement "
         "error falling from about 27 and 9 nm to below 1 nm in six iterations (right).",
-    caption="<strong>Model-based OPC pulls the line ends back out.</strong> A 90 × 500 nm line (F<sub>2</sub> 157.63 "
-            "nm, NA 0.75, σ 0.6, threshold at the dose-to-size of the line centre): each edge fragment moves by "
-            "damped feedback on its edge-placement error, measured on the aerial image; the uncorrected line ends "
-            "pull back by tens of nanometres, the corrected polygon extends them and the residual falls below 1 nm. "
-            "<em>Model: OPC (rule, uniform model, fragment model) ✅ (aerial-image threshold; corners slaved, no MRC "
-            "beyond bias clamp, jog cleanup and grid snap).</em>",
+    caption="<strong>Model-based OPC pulls the line ends back out.</strong> The 90 × 500 nm line is imaged at "
+            "157.63 nm (NA 0.75, σ 0.6) and printed at the dose-to-size of its centre. Each edge fragment moves by "
+            "damped feedback on its edge-placement error, measured on the aerial image. Uncorrected, the line ends "
+            "pull back by tens of nanometres. <em>Model: OPC (rule, uniform model, fragment model) ✅ (aerial-image "
+            "threshold; corners slaved, no MRC beyond bias clamp, jog cleanup and grid snap).</em>",
     pages=("research-modules.md",),
 ))

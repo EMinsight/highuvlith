@@ -7,21 +7,19 @@ exact per-source-point defocus, per-wavelength TCC).
 from __future__ import annotations
 
 import numpy as np
-from matplotlib import pyplot as plt
-from matplotlib.gridspec import GridSpec
 
 import style as S
-from common import FigureSpec, native, register
+from common import FINE, FigureSpec, between_samples, native, register
 
 F2_NM = 157.63
 ARF_NM = 193.368
 
 
 def _ls_contrast(huv, source, optics, pitch, *, cd=None, focus=0.0, pixel=1.0, size=128, **engine_kw):
-    """Contrast of a line/space grating (dark lines of width cd, default pitch/2)."""
+    """Contrast of a line/space grating (dark lines of width cd, default pitch/2), one point of a sweep."""
     mask = huv.MaskConfig.line_space(pitch / 2 if cd is None else cd, pitch)
     grid = mask.commensurate_grid(size, pixel)
-    eng = huv.SimulationEngine(source, optics, mask, grid=grid, max_kernels=64, **engine_kw)
+    eng = huv.SimulationEngine(source, optics, mask, grid=grid, **{**FINE, **engine_kw})
     return eng.compute_aerial_image(focus).image_contrast()
 
 
@@ -46,27 +44,24 @@ def res_compute(fast: bool):
 
 
 def res_draw(d, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.1))
+    fig, ground = S.canvas(352)
+    S.heading(ground, 74, 18, "Contrast of 1:1 lines against their pitch", th)
+    ax = S.place(fig, 74, 46, 694, 240)
     S.style_axes(ax, th)
-    labels = {None: "coherent (one source point)", 0.4: "σ = 0.4", 0.8: "σ = 0.8"}
     x = d["pitch"]
     for slot, sigma in enumerate(RES_SIGMAS, start=1):
         ax.plot(x, d["curves"][sigma], color=th.s(slot), zorder=3)
-    S.limit_line(ax, F2_NM / RES_NA, th, "λ/NA", where=0.03, va="bottom", side="left")  # the coherent step rises just right
-    for sigma in (0.4, 0.8):
-        S.limit_line(ax, F2_NM / (RES_NA * (1 + sigma)), th, f"λ/(NA(1+{sigma}))", where=0.97, va="top",
-                     side="left")
+        limit = F2_NM / (RES_NA * (1 + (sigma or 0.0)))
+        S.pointers(ax, [limit], [th.s(slot)], th)
+        S.note(ax, (limit, 0), f"{limit:.0f} nm", th, -9, 9)
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 1.0)
-    ax.set_xlabel("Pitch of 1:1 lines and spaces (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    top = ax.secondary_xaxis("top", functions=(lambda p: p / 2 * RES_NA / F2_NM, lambda k: 2 * k * F2_NM / RES_NA))
-    top.set_xlabel(r"$k_1$ = (pitch/2)·NA/λ", color=th.ink2, fontsize=S.SMALL_PT)
-    top.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT)
-    top.spines["top"].set_color(th.axis)
-    ax.set_title("Partial coherence moves the resolution limit from λ/NA to λ/(NA(1+σ))", pad=26)
-    ax.legend([plt.Line2D([], [], color=th.s(i)) for i in (1, 2, 3)], [labels[sg] for sg in RES_SIGMAS],
-              loc="lower right")
+    for sigma, at, dx, dy in ((0.8, 158.0, -9, 9), (0.4, 178.0, 9, -9)):
+        S.note(ax, (at, float(np.interp(at, x, d["curves"][sigma]))), f"σ {sigma}", th, dx, dy)
+    S.note(ax, (211.0, 0.4), "coherent, one source point", th, 9)
+    S.scales(ax, th, ("Pitch (nm)", [(p, f"{p}") for p in range(120, 321, 40)]),
+             ("k₁", [(2 * k * F2_NM / RES_NA, f"{k:g}") for k in (0.3, 0.4, 0.5, 0.6, 0.7)]))
     return fig
 
 
@@ -79,11 +74,11 @@ register(FigureSpec(
         "NA 0.75; each curve drops to zero at its cutoff pitch lambda/(NA(1+sigma)).",
     caption="<strong>Partial coherence moves the resolution limit from λ/NA to λ/(NA(1+σ)).</strong> Simulated "
             "contrast of 1:1 line/space gratings versus pitch (F<sub>2</sub> 157.63 nm, NA 0.75, conventional "
-            "illumination, no flare): a coherent point source stops imaging at λ/NA = 210 nm, a partially coherent fill "
-            "of radius σ keeps imaging down to λ/(NA(1+σ)). <em>Model: Hopkins imaging (factorized TCC/SOCS) ✅; thin "
-            "mask, no flare.</em>",
+            "illumination, no flare): a coherent point source stops imaging at λ/NA = 210 nm, a partially coherent "
+            "fill of radius σ keeps imaging down to λ/(NA(1+σ)) (triangles). <em>Model: Hopkins imaging (factorized "
+            "TCC/SOCS) ✅; thin mask, no flare.</em>",
     pages=("pipeline.md", "nodes/litho-math.md", "README.md"),
-    extra={"width": {"README.md": 820}},  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+    extra={"width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -113,50 +108,43 @@ def defocus_compute(fast: bool):
     return out
 
 
+def _twice(rows):
+    """Two periods, [−p, p), of images whose field is one period centred on x = 0 (x is the last axis)."""
+    return np.tile(np.roll(rows, rows.shape[-1] // 2, axis=-1), 2)
+
+
 def defocus_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=S.page_figsize(3.9))
-    outer = GridSpec(1, 2, figure=fig, width_ratios=[1.3, 2.0], wspace=0.2, left=0.085, right=0.915, top=0.91,
-                     bottom=0.24)
-    gs = outer[0, 1].subgridspec(1, 3, width_ratios=[1, 1, 0.07], wspace=0.12)
-    ax = fig.add_subplot(outer[0, 0])
+    fig, _ground = S.canvas(332)
+    ax = S.place(fig, 34, 46, 292, 238)
     S.style_axes(ax, th)
     z = d["focus"]
-    for slot, model in ((1, "exact"), (2, "kernel_phase")):
+    models = (("exact", "exact", "(b) Exact"), ("kernel_phase", "legacy", "(c) Legacy"))
+    for slot, (model, _name, _title) in enumerate(models, start=1):
         ax.plot(z, d[model]["contrast"], color=th.s(slot), zorder=3)
     ax.set_xlim(z[0], z[-1])
-    ax.set_ylim(0, 0.7)
+    ax.set_ylim(0, 0.65)
+    ax.set_xticks([-400, -200, 0, 200, 400])
     ax.set_xlabel("Focus (nm)")
     ax.set_ylabel("Aerial-image contrast")
     ax.set_title("(a) Contrast through focus")
-    fig.legend([plt.Line2D([], [], color=th.s(1)), plt.Line2D([], [], color=th.s(2))],
-               ["exact: defocus inside the pupil, per source point", "legacy: one phase per mask frequency"],
-               loc="lower left", bbox_to_anchor=(0.06, 0.0), ncol=2, fontsize=S.SMALL_PT, columnspacing=1.2)
-    cmap = S.field_cmap()
+    S.end_labels(ax, [(z[-1], float(d[model]["contrast"][-1]), name) for model, name, _title in models], th)
     x = d["x"]
     period = float(len(x) * (x[1] - x[0]))
-    vmax = max(d["exact"]["xz"].max(), d["kernel_phase"]["xz"].max())
-    im = None
-    for k, (model, title) in enumerate((("exact", "(b) exact: I(x, focus)"), ("kernel_phase", "(c) legacy: I(x, focus)"))):
-        axm = fig.add_subplot(gs[0, k])
-        # the field is one period centred on x = 0; show two periods, [-p, p)
-        rows = d[model]["xz"]
-        img = np.tile(np.roll(rows, rows.shape[1] // 2, axis=1), (1, 2))
-        im = axm.imshow(img, origin="lower", aspect="auto", extent=[-period, period, z[0], z[-1]], cmap=cmap,
-                        vmin=0, vmax=vmax, interpolation="bilinear")
+    vmax = max(d[model]["xz"].max() for model, _name, _title in models)
+    for k, (model, _name, title) in enumerate(models):
+        axm = S.place(fig, 412 + 164 * k, 46, 150, 238)
+        im = axm.imshow(_twice(d[model]["xz"]), origin="lower", aspect="auto", extent=[-period, period, z[0], z[-1]],
+                        cmap=S.field_cmap(), vmin=0, vmax=vmax, interpolation="bilinear")
         S.image_axes(axm, th)
         axm.set_title(title)
         axm.set_xlabel("x (nm)")
-        axm.set_xticks([-150, 0, 150])
+        axm.set_xticks([-90, 0, 90])
+        axm.set_yticks([-400, -200, 0, 200, 400])
         if k == 0:
             axm.set_ylabel("Focus (nm)")
         else:
             axm.tick_params(labelleft=False)
-    cax = fig.add_subplot(gs[0, 2])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_label("Relative intensity", color=th.ink2, fontsize=S.SMALL_PT)
+    S.colorbar(fig, im, axm, th, "Relative intensity", ticks=[0, 0.1, 0.2, 0.3, 0.4])
     return fig
 
 
@@ -212,34 +200,33 @@ def vector_compute(fast: bool):
 
 
 def vector_draw(d, th: S.Theme):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=S.page_figsize(4.3), gridspec_kw={"wspace": 0.3})
+    fig, _ground = S.canvas(334)
+    names = {"y": "TE", "x": "TM", "unpolarized": "unpolarized"}
+    ax1, ax2 = S.place(fig, 34, 46, 270, 240), S.place(fig, 436, 46, 256, 240)
     for ax in (ax1, ax2):
         S.style_axes(ax, th)
-        ax.set_ylim(0, 1.03)
+        ax.set_ylim(0, 1.0)
         ax.set_xlabel("Numerical aperture")
     na = d["na_a"]
-    for slot, (pol, label) in enumerate(VEC_POLS, start=1):
-        ax1.plot(na, d["two_beam"][pol], color=th.s(slot), zorder=3)
-    ax1.plot(na, d["two_beam"]["x_film"], color=th.s(4), zorder=3)
-    S.limit_line(ax1, 1 / np.sqrt(2), th, "NA = 1/√2", where=0.9, va="top", side="right")
-    ax1.set_xlim(0, 1.0)
-    ax1.set_ylabel("Two-beam fringe contrast")
-    ax1.set_title("(a) Two diffraction orders\nat the pupil edge", linespacing=1.3)
+    curves = [(d["two_beam"][pol], names[pol]) for pol, _label in VEC_POLS]
+    curves.append((d["two_beam"]["x_film"], "TM in resist,\nn = 1.7"))
+    for slot, (c, _name) in enumerate(curves, start=1):
+        ax1.plot(na, c, color=th.s(slot), zorder=3, clip_on=False)
+    S.end_labels(ax1, [(na[-1], c[-1], name) for c, name in curves], th)
+    S.note(ax1, (1 / np.sqrt(2), 0.0), "TM vanishes\nat NA = 1/√2", th, -16, 5)
+    ax1.set_xlim(0, na[-1])
+    ax1.set_xticks([0, 0.2, 0.4, 0.6, 0.8], ["0", "0.2", "0.4", "0.6", "0.8"])
+    ax1.set_ylabel("Fringe contrast")
+    ax1.set_title("(a) Two orders at the pupil edge")
     nb = d["na_b"]
-    ax2.plot(nb, d["engine"]["scalar"], color=th.ink2, linewidth=S.HAIR_PT * 1.4, zorder=2)
-    for slot, (pol, label) in enumerate(VEC_POLS, start=1):
+    ax2.plot(nb, d["engine"]["scalar"], color=th.muted, linewidth=S.HAIR_PT * 1.4, zorder=2)
+    for slot, (pol, _label) in enumerate(VEC_POLS, start=1):
         ax2.plot(nb, d["engine"][pol], color=th.s(slot), zorder=3)
-        S.dot(ax2, [nb[-1]], [d["engine"][pol][-1]], th.s(slot), th)
-    ax2.set_xlim(0.38, 0.95)
+    S.end_labels(ax2, [(nb[-1], d["engine"][key][-1], name) for key, name in [("scalar", "scalar"), *names.items()]], th)
+    ax2.set_xlim(nb[0], nb[-1])
+    ax2.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
     ax2.set_ylabel("Aerial-image contrast")
-    ax2.set_title("(b) Dense 1:1 lines, σ 0.3,\npitch 1.1 λ/NA", linespacing=1.3)
-    ax2.annotate("scalar", xy=(0.6, float(np.interp(0.6, nb, d["engine"]["scalar"]))), xytext=(0.6, 0.99),
-                 color=th.ink2, fontsize=S.SMALL_PT, ha="center", va="bottom",
-                 arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=0, shrinkB=1))
-    handles = [plt.Line2D([], [], color=th.s(i)) for i in (1, 2, 3, 4)]
-    fig.legend(handles, [lab for _, lab in VEC_POLS] + ["TM inside a resist film, n = 1.7 (a only)"],
-               loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.0), columnspacing=1.4)
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.88, bottom=0.225)
+    ax2.set_title("(b) Dense lines, pitch 1.1 λ/NA")
     return fig
 
 
@@ -257,7 +244,7 @@ register(FigureSpec(
             "ordering. <em>Model: vector (polarized) high-NA imaging ✅; thin mask, no mask-3D or lens polarization "
             "aberrations.</em>",
     pages=("vector-imaging.md", "future/high-na-and-hyper-na.md", "README.md"),
-    extra={"width": {"README.md": 820}},  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+    extra={"width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -270,15 +257,28 @@ def pupil_compute(fast: bool):
     return out
 
 
+def _unit_disc(ax, th: S.Theme, *, ticks: bool = True, stroke: str | None = None) -> None:
+    """Axes of a pupil map: the unit circle, no frame, −1 … 1 in units of the aperture."""
+    from matplotlib.patches import Circle  # noqa: PLC0415
+
+    ax.add_patch(Circle((0, 0), 1.0, fill=False, edgecolor=stroke or th.axis, linewidth=S.HAIR_PT, zorder=4))
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.02, 1.02)
+    ax.set_ylim(-1.02, 1.02)
+    for side in ("top", "right", "left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.set_xticks([-1, 0, 1] if ticks else [])
+    ax.set_yticks([-1, 0, 1] if ticks else [])
+
+
 def pupil_draw(d, th: S.Theme):
-    from matplotlib.patches import Circle
+    from matplotlib import patheffects  # noqa: PLC0415
+    from matplotlib.patches import Circle  # noqa: PLC0415
 
     n = d["n"]
     p = np.linspace(-1, 1, n)
     px, py = np.meshgrid(p, p)
     inside = px ** 2 + py ** 2 <= 1.0
-    fig, axes = plt.subplots(1, 2, figsize=S.page_figsize(3.6), gridspec_kw={"wspace": 0.42})
-    cmap = S.field_cmap()
     field_x = d["x"][0]  # (3, n, n): the single x-polarized state
     tot = np.sum(np.abs(field_x) ** 2, axis=0)
     safe = np.where(tot > 0, tot, 1.0)
@@ -295,35 +295,31 @@ def pupil_draw(d, th: S.Theme):
     def extend(a):
         return np.where(inside, a, a[i, j])
 
-    panels = ((axes[0], extend(long_frac), r"$|E_z|^2\,/\,|E|^2$", "(a) x-polarized: longitudinal share"),
-              (axes[1], extend(rel_u), r"$|E|^2$ / max", "(b) unpolarized: intensity incl. obliquity"))
-    for ax, data, clabel, title in panels:
-        im = ax.imshow(data, origin="lower", extent=[-1, 1, -1, 1], cmap=cmap, vmin=0, vmax=float(np.nanmax(data)),
+    fig, _ground = S.canvas(368)
+    panels = ((extend(long_frac), r"$|E_z|^2/|E|^2$", "(a) x-polarized: the share of E$_z$", [0, 0.2, 0.4, 0.6, 0.8]),
+              (extend(rel_u), r"$|E|^2$ / its maximum", "(b) Unpolarized: the intensity", [0, 0.2, 0.4, 0.6, 0.8, 1.0]))
+    axes = []
+    for k, (data, unit, title, ticks) in enumerate(panels):
+        ax = S.place(fig, 34 + 402 * k, 46, 270, 270)
+        im = ax.imshow(data, origin="lower", extent=[-1, 1, -1, 1], cmap=S.field_cmap(), vmin=0, vmax=float(np.nanmax(data)),
                        interpolation="bilinear")
         im.set_clip_path(Circle((0, 0), 1.0, transform=ax.transData))
-        ax.add_patch(Circle((0, 0), 1.0, fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT))
-        S.colorbar(fig, im, ax, th, clabel)
+        _unit_disc(ax, th)
+        S.colorbar(fig, im, ax, th, unit, ticks=[t for t in ticks if t <= im.get_clim()[1]])
         ax.set_title(title)
-        ax.set_xlim(-1.05, 1.05)
-        ax.set_ylim(-1.05, 1.05)
-        ax.set_aspect("equal")
-        ax.set_xlabel("pupil x (units of NA)")
-        for side in ("top", "right", "left", "bottom"):
-            ax.spines[side].set_visible(False)
-        ax.tick_params(colors=th.axis, labelcolor=th.ink2)
-    axes[0].set_ylabel("pupil y (units of NA)")
-    # transverse-field arrows on a coarse sub-grid of the x-polarized map
-    step = max(1, n // 12)
+        ax.set_xlabel("Pupil x (units of NA)")
+        ax.set_ylabel("Pupil y (units of NA)")
+        axes.append(ax)
+    # the transverse field on a coarse sub-grid of the x-polarized map
+    step = max(1, n // 10)
     sl = (slice(step // 2, None, step), slice(step // 2, None, step))
     ex, ey = np.real(field_x[0]), np.real(field_x[1])
     keep = inside[sl] & ((px[sl] ** 2 + py[sl] ** 2) <= 0.92)
     scale = np.nanmax(np.hypot(ex, ey)[inside])
-    from matplotlib import patheffects
-
     q = axes[0].quiver(px[sl][keep], py[sl][keep], ex[sl][keep] / scale, ey[sl][keep] / scale, color="#ffffff",
-                       angles="xy", scale_units="xy", scale=9.0, width=0.007, headwidth=3.4, headlength=3.8,
-                       pivot="middle", zorder=3)
-    q.set_path_effects([patheffects.withStroke(linewidth=1.6, foreground="#0b0b0b")])
+                       angles="xy", scale_units="xy", scale=7.4, width=0.0052, headwidth=4.2, headlength=4.4,
+                       headaxislength=4.0, pivot="middle", zorder=3)
+    q.set_path_effects([patheffects.withStroke(linewidth=1.4, foreground="#0b0b0b")])
     return fig
 
 
@@ -336,10 +332,11 @@ register(FigureSpec(
         "longitudinal field share, which grows towards the pupil edge along x; and the total field intensity for "
         "unpolarized light, which rises towards the edge.",
     caption="<strong>At NA 0.9 the field tilts out of the pupil plane towards the edge.</strong> (a) For x-polarized "
-            "illumination (image in air) the field of each order tilts with its propagation direction: near the pupil "
-            "edge along x most of the energy is in E<sub>z</sub>, which cannot interfere with the opposite order. (b) "
-            "The radiometric (obliquity) factor brightens the pupil edge. <em>Model: vector (polarized) high-NA "
-            "imaging ✅ (the vector pupil model, <code>vector_pupil_map</code>).</em>",
+            "illumination (image in air) the field of each order tilts with its propagation direction (arrows: its "
+            "transverse part): near the pupil edge along x most of the energy is in E<sub>z</sub>, which cannot "
+            "interfere with the opposite order. (b) The radiometric (obliquity) factor brightens the pupil edge. "
+            "<em>Model: vector (polarized) high-NA imaging ✅ (the vector pupil model, "
+            "<code>vector_pupil_map</code>).</em>",
     pages=("vector-imaging.md",),
 ))
 
@@ -367,25 +364,24 @@ def immersion_compute(fast: bool):
 
 
 def immersion_draw(d, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.3))
+    fig, ground = S.canvas(334)
+    S.heading(ground, 34, 18, "Contrast of 1:1 lines against their pitch, 193 nm", th)
+    ax = S.place(fig, 34, 46, 590, 240)
     S.style_axes(ax, th)
     x = d["pitch"]
-    spec = (("dry", 1, "dry ArF, NA 0.93 (scalar)"), ("wet_scalar", 2, "193i, NA 1.35 (scalar)"),
-            ("wet_y", 3, "193i, TE-polarized (vector)"), ("wet_unpol", 4, "193i, unpolarized (vector)"))
-    ends = []
-    for key, slot, label in spec:
+    spec = (("dry", "dry, NA 0.93"), ("wet_scalar", "water, NA 1.35, scalar"), ("wet_y", "water, TE-polarized"),
+            ("wet_unpol", "water, unpolarized"))
+    for slot, (key, _name) in enumerate(spec, start=1):
         ax.plot(x, d[key], color=th.s(slot), zorder=3)
-        S.dot(ax, [x[-1]], [d[key][-1]], th.s(slot), th)
-        ends.append((x[-1], d[key][-1], label))
-    S.limit_line(ax, ARF_NM / (0.93 * (1 + IMM_SIGMA)), th, "dry cutoff ≈ 109 nm", where=0.97, side="left")
-    S.limit_line(ax, ARF_NM / (1.35 * (1 + IMM_SIGMA)), th, "193i cutoff ≈ 75 nm", where=0.97, side="left")
+    for na, slot in ((0.93, 1), (1.35, 2)):
+        limit = ARF_NM / (na * (1 + IMM_SIGMA))
+        S.pointers(ax, [limit], [th.s(slot)], th)
+        S.note(ax, (limit, 0), f"{limit:.0f} nm", th, -9, 9)
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 1.0)
-    ax.set_xlabel("Pitch of 1:1 lines and spaces (nm)")
+    ax.set_xlabel("Pitch of 1:1 lines (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("Water immersion: NA 1.35 prints pitches that dry NA 0.93 cannot (193.368 nm, σ 0.9)")
-    fig.subplots_adjust(right=0.73)
-    S.end_labels(ax, ends, th)
+    S.end_labels(ax, [(x[-1], d[key][-1], name) for key, name in spec], th)
     return fig
 
 
@@ -401,10 +397,11 @@ register(FigureSpec(
             "versus pitch for ArF (193.368 nm, conventional σ 0.9, no flare), dry against water at n = 1.437 "
             "(<code>OpticsConfig.immersion</code>). The scalar curves show the NA gain; the vector curves show why "
             "193i needs polarization control: unpolarized light loses much of it, TE (y-) polarized light keeps it. "
+            "Triangles: the cutoffs λ/(NA(1+σ)). "
             "<em>Model: immersion lithography (193i) ✅ · Hopkins imaging (factorized TCC/SOCS) ✅ · vector (polarized) "
             "high-NA imaging ✅; thin mask, no water absorption or in-resist focus.</em>",
     pages=("optics.md", "README.md"),
-    extra={"width": {"README.md": 820}},  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+    extra={"width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -427,12 +424,12 @@ def hhg_compute(fast: bool):
     for p in pitches:
         mask = huv.MaskConfig.line_space(p / 2, p)
         grid = mask.commensurate_grid(128, 0.5)
-        eng = huv.SimulationEngine(comb, optics, mask, grid=grid, max_kernels=64)
+        eng = huv.SimulationEngine(comb, optics, mask, grid=grid, **FINE)
         out["mono"].append(eng.compute_aerial_image(0.0).image_contrast())
         out["poly"].append(eng.compute_polychromatic(0.0).image_contrast())
         out["multi"].append(eng.compute_multiwavelength(0.0).image_contrast())
         for q, src in singles.items():
-            e1 = huv.SimulationEngine(src, optics, mask, grid=grid, max_kernels=64)
+            e1 = huv.SimulationEngine(src, optics, mask, grid=grid, **FINE)
             out["single"][q].append(e1.compute_aerial_image(0.0).image_contrast())
     for k in ("mono", "poly", "multi"):
         out[k] = np.array(out[k])
@@ -441,7 +438,11 @@ def hhg_compute(fast: bool):
 
 
 def hhg_draw(d, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.3))
+    fig, ground = S.canvas(360)
+    S.heading(ground, 34, 18, "Three harmonics through NA 0.33 projection optics", th)
+    S.key_row(ground, 34, 40, [S.swatch(th.s(1), th), S.swatch(th.s(2), th)],
+              ["comb, exact: every harmonic imaged", "comb, narrow-band: the image of harmonic 59 alone"], columnspacing=1.4)
+    ax = S.place(fig, 34, 74, 740, 238)
     S.style_axes(ax, th)
     x = d["pitch"]
     if not np.allclose(d["mono"], d["poly"]):
@@ -450,27 +451,13 @@ def hhg_draw(d, th: S.Theme):
         ax.plot(x, d["single"][q], color=th.muted, linewidth=S.HAIR_PT * 1.2, zorder=2)
     ax.plot(x, d["poly"], color=th.s(2), zorder=3)
     ax.plot(x, d["multi"], color=th.s(1), zorder=4)
-    lab = d["lam"]
-    y61, y57 = d["single"][61], d["single"][57]
-    i61 = int(np.argmax(y61 > 0.85))
-    ax.annotate(f"q = 61 alone ({lab[61]:.2f} nm)", xy=(x[i61], y61[i61]), xytext=(x[i61] - 0.6, 0.97),
-                color=th.ink2, fontsize=S.SMALL_PT, ha="right", va="center",
-                arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=1, shrinkB=1))
-    i57 = int(np.argmax(y57 > 0.55))
-    ax.annotate(f"q = 57 alone ({lab[57]:.2f} nm)", xy=(x[i57] + 0.3, y57[i57]), xytext=(x[i57] + 1.6, 0.45),
-                color=th.ink2, fontsize=S.SMALL_PT, ha="left", va="center",
-                arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=1, shrinkB=1))
+    for q, at, dx in ((61, 0.6, -12), (57, 0.4, 22)):
+        c = d["single"][q]
+        S.note(ax, (float(np.interp(at, c, x)), at), f"harmonic {q} alone,\n{d['lam'][q]:.2f} nm", th, dx)
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 1.0)
-    ax.set_xlabel("Pitch of 1:1 lines and spaces (nm)")
+    ax.set_xlabel("Pitch of 1:1 lines (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("Three-harmonic HHG comb through NA 0.33 EUV projection optics")
-    ax.legend([plt.Line2D([], [], color=th.s(1)), plt.Line2D([], [], color=th.s(2)),
-               plt.Line2D([], [], color=th.muted, linewidth=S.HAIR_PT * 1.2)],
-              ["comb, exact: TCC rebuilt per harmonic",
-               "comb, narrow-band: centre-λ TCC + focus shift (= q 59 alone)",
-               "one harmonic alone (monochromatic)"],
-              loc="lower right")
     return fig
 
 
@@ -503,9 +490,9 @@ register(FigureSpec(
 
 OAI_NA, OAI_PITCH = 0.75, 130.0
 OAI_SHAPES = (
-    ("conventional", ("conventional", 0.8), "conventional σ 0.8"),
-    ("annular", ("annular", 0.5, 0.8), "annular σ 0.5–0.8"),
-    ("dipole", ("dipole", 0.65, 0.15, 0.0), "x-dipole, poles at σ 0.65 (r 0.15)"),
+    ("conventional", ("conventional", 0.8), ("Conventional", "σ 0.8")),
+    ("annular", ("annular", 0.5, 0.8), ("Annular", "σ 0.5 to 0.8")),
+    ("dipole", ("dipole", 0.65, 0.15, 0.0), ("x-dipole", "σ 0.65, radius 0.15")),
 )
 
 
@@ -515,7 +502,7 @@ def oai_compute(fast: bool):
     mask = huv.MaskConfig.line_space(OAI_PITCH / 2, OAI_PITCH)
     grid = mask.commensurate_grid(128, 1.0)
     pitches = np.arange(110.0, 230.1, 4.0 if fast else 1.0)
-    n_fill = 61 if fast else 121
+    n_fill = 61 if fast else 481
     out = {"pitch": pitches, "shapes": {}}
     for key, spec, _ in OAI_SHAPES:
         src = huv.SourceConfig.f2_laser(0.8).with_illumination(spec)
@@ -532,62 +519,48 @@ def oai_compute(fast: bool):
 
 
 def _source_fill(ax, fill, th: S.Theme) -> None:
-    """The engine's ``pupil_fill`` in the D5 pupil grammar (``style.pupil_disk``): empty pupil, ink rim, the
-    source region in the pupil-fill tint with its violet outline."""
+    """The engine's ``pupil_fill`` in the site's pupil drawing (``style.pupil_disk``)."""
+    S.bare(ax)
     S.pupil_disk(ax, th, fill=fill, extent=1.0, threshold=0.5 * max(float(fill.max()), 1e-12))
-    ax.set_xlim(-1.06, 1.06)
-    ax.set_ylim(-1.06, 1.06)
-    ax.set_aspect("equal")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    for side in ("top", "right", "left", "bottom"):
-        ax.spines[side].set_visible(False)
+    ax.set_xlim(-1.03, 1.03)
+    ax.set_ylim(-1.03, 1.03)
 
 
 def oai_draw(d, th: S.Theme):
-    from matplotlib.transforms import blended_transform_factory  # noqa: PLC0415
-
-    fig = plt.figure(figsize=S.page_figsize(5.5))
-    gs = GridSpec(2, 3, figure=fig, height_ratios=[0.85, 1.25], hspace=0.42, wspace=0.34, left=0.085, right=0.985,
-                  top=0.93, bottom=0.2)
+    fig, ground = S.canvas(452)
+    # the three fills name the curves below them
     for k, (key, _spec, label) in enumerate(OAI_SHAPES):
-        ax = fig.add_subplot(gs[0, k])
-        _source_fill(ax, d["shapes"][key]["fill"], th)
-        ax.set_title(f"({'abc'[k]}) {label}".replace("x-dipole, poles", "x-dipole,\npoles"), fontsize=S.SMALL_PT + 0.5,
-                     linespacing=1.3)
-    # cross-sections at the 130 nm pitch: two periods
-    ax = fig.add_subplot(gs[1, 0:2])
-    S.style_axes(ax, th, grid="both")
+        x0 = 34 + 252 * k
+        _source_fill(S.place(fig, x0, 4, 96, 96), d["shapes"][key]["fill"], th)
+        name, detail = label
+        ground.plot([x0 + 110, x0 + 130], [30, 30], color=th.s(k + 1), linewidth=S.LINE_PT)
+        ground.text(x0 + 138, 34, name, fontsize=S.SMALL_PT, color=th.ink, fontweight="semibold")
+        ground.text(x0 + 110, 54, detail, fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(x0 + 110, 72, f"contrast {d['shapes'][key]['contrast']:.2f}", fontsize=S.SMALL_PT, color=th.ink2)
     x = d["x"]
     period = float(len(x) * (x[1] - x[0]))
-    xx = np.concatenate([x - period / 2, x + period / 2])
-    for slot, (key, _spec, label) in enumerate(OAI_SHAPES, start=1):
-        prof = np.roll(d["shapes"][key]["profile"], len(x) // 2)
-        ax.plot(xx, np.tile(prof, 2), color=th.s(slot), zorder=3,
-                label=f"{label}: contrast {d['shapes'][key]['contrast']:.2f}")
-    ax.set_xlim(xx[0], xx[-1])
-    ax.set_ylim(0, None)
-    ax.set_xlabel("x (nm)")
-    ax.set_ylabel("Relative intensity")
-    ax.set_title(f"(d) Aerial image of {OAI_PITCH / 2:.0f} nm lines, {OAI_PITCH:.0f} nm pitch (k₁ = "
-                 f"{OAI_PITCH / 2 * OAI_NA / F2_NM:.2f})".replace("₁", "$_1$"), loc="left")
-    ax.legend(loc="upper left", bbox_to_anchor=(-0.02, -0.2), ncol=1, fontsize=S.SMALL_PT)
-    ax2 = fig.add_subplot(gs[1, 2])
-    S.style_axes(ax2, th, grid="both")
+    ax = S.place(fig, 34, 166, 336, 238)
+    S.style_axes(ax, th)
+    ax2 = S.place(fig, 436, 166, 338, 238)
+    S.style_axes(ax2, th)
     for slot, (key, _spec, _label) in enumerate(OAI_SHAPES, start=1):
+        ax.plot(*between_samples(x, d["shapes"][key]["profile"], -period / 2, 1.5 * period), color=th.s(slot), zorder=3)
         ax2.plot(d["pitch"], d["shapes"][key]["vs_pitch"], color=th.s(slot), zorder=3)
-    # the limit labels sit above the frame, upright, so no label crosses a curve
-    top = blended_transform_factory(ax2.transData, ax2.transAxes)
-    for value, label, ha in ((F2_NM / OAI_NA, "λ/NA", "center"), (F2_NM / (OAI_NA * 1.8), "λ/(NA·1.8)", "left")):
-        S.limit_line(ax2, value, th, None)
-        ax2.text(value - (2.0 if ha == "left" else 0.0), 1.02, label, transform=top, ha=ha, va="bottom", color=th.ink2,
-                 fontsize=S.SMALL_PT)
-    S.limit_line(ax2, OAI_PITCH, th, None)
+    ax.set_xlim(-period / 2, 1.5 * period)
+    ax.set_ylim(0, 0.6)
+    ax.set_xticks([-65, 0, 65, 130, 195])
+    S.mask_strip(ax, [(-OAI_PITCH / 4, OAI_PITCH / 4), (OAI_PITCH * 0.75, OAI_PITCH * 1.25)], th, None)
+    S.note(ax, (0, 0.6), "absorber", th, 0, -10)
+    ax.set_xlabel("x (nm)")
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ax.set_title(f"(a) {OAI_PITCH / 2:.0f} nm lines on a {OAI_PITCH:.0f} nm pitch, k₁ = {OAI_PITCH / 2 * OAI_NA / F2_NM:.2f}")
+    S.limit_line(ax2, F2_NM / OAI_NA, th, "λ/NA", where=0.06, side="right", va="bottom")
+    S.limit_line(ax2, OAI_PITCH, th, f"{OAI_PITCH:.0f} nm", where=0.99, side="right")
     ax2.set_xlim(d["pitch"][0], d["pitch"][-1])
     ax2.set_ylim(0, 1.0)
-    ax2.set_xlabel("Pitch (nm)")
-    ax2.set_ylabel("Contrast")
-    ax2.set_title("(e) Contrast vs pitch", pad=17)
+    ax2.set_xlabel("Pitch of 1:1 lines (nm)")
+    ax2.set_ylabel("Aerial-image contrast")
+    ax2.set_title("(b) Contrast against pitch")
     return fig
 
 
@@ -596,23 +569,21 @@ register(FigureSpec(
     group="imaging",
     compute=oai_compute,
     draw=oai_draw,
-    alt="Three pupil fills (a filled disk, a ring and two poles on the x axis), the aerial-image cross-sections "
+    alt="Three pupil fills (a filled disc, a ring and two poles on the x axis), the aerial-image cross-sections "
         "they give for 65 nm lines on a 130 nm pitch, below the coherent limit lambda/NA of 210 nm, with the "
         "dipole giving the deepest modulation, and contrast versus pitch for the three fills.",
-    caption="<strong>Light at the pupil edge restores contrast below λ/NA.</strong> F<sub>2</sub> 157.63 nm, NA 0.75, "
-            "1:1 lines on a 130 nm pitch (k<sub>1</sub> ≈ 0.31; λ/NA = 210 nm): (a–c) fills with outer σ ≤ 0.8 share "
-            "the λ/(NA·1.8) ≈ 117 nm cutoff; (d) annular and, most of all, the x-dipole put more light into two-beam "
-            "(0, ±1) imaging. (e) Across pitch the dipole wins only for this orientation, not rotated by 90°. "
-            "<em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · illumination pupil fills ✅; no flare, thin mask, no "
-            "resist.</em>",
-    pages=("pipeline.md", "playground/aerial-image.md", "README.md"),
+    caption="<strong>Light at the pupil edge restores contrast below λ/NA.</strong> All three fills reach out to σ = "
+            "0.8 and share the cutoff λ/(NA·1.8) ≈ 117 nm, but the ring and, most of all, the x-dipole put more light "
+            "into two-beam (0, ±1) imaging. The dipole wins only for lines of this orientation, not for lines rotated "
+            "by 90°. F<sub>2</sub> 157.63 nm, NA 0.75. <em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · "
+            "illumination pupil fills ✅; no flare, thin mask, no resist.</em>",
+    pages=("pipeline.md", "playground/aerial-image.md"),
     requires=("illumination", "pupil_fill"),
-    extra={"width": {"README.md": 280}},
 ))
 
 
 # ===========================================================================
-# DESIGN §5.2 — the Physics-Strip engine figures (I3, I4, I6b, I6c, I8)
+# The Physics-Strip engine figures
 # ===========================================================================
 
 #: The canonical run's scene (examples/sim.toml, getting-started example 1): 65 nm lines on a 180 nm pitch,
@@ -621,30 +592,6 @@ CANON_CD, CANON_PITCH, CANON_NA, CANON_SIGMA = 65.0, 180.0, 0.75, 0.7
 #: x-dipole for the canonical pitch: pole centre at σ_c = λ/(2 p NA) so the 0 and −1 orders sit symmetrically.
 CANON_DIPOLE_SIGMA_C = round(F2_NM / (2 * CANON_PITCH * CANON_NA), 3)
 CANON_DIPOLE_RADIUS = 0.15
-
-
-def _pupil_axes(ax, th: S.Theme, *, sigma: float | None = None, support: float | None = None, extent: float = 2.0,
-                ticks: bool = True) -> dict:
-    """The D5 pupil grammar on a matplotlib axes (the svgkit schematics' look): the pupil (radius 1 = NA/λ) left
-    empty with an ink rim, the conventional source disc of radius σ in the pupil-fill tint with its violet outline,
-    the dashed (1+σ)·NA/λ support circle (``style.pupil_disk``). Returns the theme's pupil palette plus ``stroke``
-    (the fill outline)."""
-    import tokens  # noqa: PLC0415
-
-    pal = dict(S.pupil_disk(ax, th, sigma=sigma, support=support, zorder=1.1))
-    pal["stroke"] = tokens.theme(th.name)["pupil_stroke"]["fill"]
-    ax.set_xlim(-extent, extent)
-    ax.set_ylim(-extent, extent)
-    for side in ("top", "right", "left", "bottom"):
-        ax.spines[side].set_visible(False)
-    if ticks:
-        ax.set_xticks([-2, -1, 0, 1, 2])
-        ax.set_yticks([-2, -1, 0, 1, 2])
-        ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, length=2.5)
-    else:
-        ax.set_xticks([])
-        ax.set_yticks([])
-    return pal
 
 
 def _crop_centre(a: np.ndarray, half: int) -> np.ndarray:
@@ -681,7 +628,7 @@ def _partial_sums(lam, ker, M, cf, levels):
 
 
 # ---------------------------------------------------------------------------
-# 7. I3 — SOCS anatomy: source points, mask orders, kernels, partial sums
+# 7. SOCS anatomy: source points, mask orders, kernels, partial sums
 # ---------------------------------------------------------------------------
 
 
@@ -701,7 +648,6 @@ def socs_compute(fast: bool):
         points[key] = {"sx": np.asarray(sx), "sy": np.asarray(sy), "w": np.asarray(w)}
     # (b) the exact mask spectrum: harmonics at m/p, every other sample exactly zero
     M = mask.spectrum(grid)
-    fx = np.fft.fftfreq(n, d=grid.pixel_nm) * unit  # pupil units
     row = np.abs(M[0])  # fy = 0
     harm = int(round(grid.periods_in_field(CANON_PITCH)))  # the m-th order sits at sample m·harm
     orders = {}
@@ -744,127 +690,97 @@ def socs_compute(fast: bool):
 
 
 def socs_draw(d, th: S.Theme):
-    from matplotlib.patches import Circle, Rectangle  # noqa: PLC0415
+    from matplotlib.patches import Circle  # noqa: PLC0415
 
-    fig = plt.figure(figsize=S.page_figsize(8.1))
-    gs = GridSpec(3, 2, figure=fig, height_ratios=[1.0, 0.8, 0.9], hspace=0.55, wspace=0.12, left=0.085, right=0.985,
-                  top=0.94, bottom=0.115)
-    row_a = gs[0, :].get_position(fig)
-    cmap = S.field_cmap()
-
-    # --- (a) source points: the engine's own lattice, drawn as the source fill inside an empty pupil -------------
-    ga = gs[0, 0].subgridspec(1, 2, wspace=0.12)
-    for k, (key, title) in enumerate((("conventional", f"conventional σ {d['sigma']}"),
-                                      ("dipole", f"x-dipole, σ {d['sigma_c']}, r {CANON_DIPOLE_RADIUS}"))):
-        ax = fig.add_subplot(ga[0, k])
-        pal = _pupil_axes(ax, th, extent=1.12, ticks=False)
+    fig, ground = S.canvas(732)
+    stroke = S.tokens.theme(th.name)["pupil_stroke"]["fill"]
+    # (a) the engine's own source lattice inside an empty pupil; the area of a dot is its weight
+    S.heading(ground, 0, 18, "(a) Source points", th)
+    titles = {"conventional": f"conventional, σ {d['sigma']}", "dipole": f"x-dipole, σ {d['sigma_c']}"}
+    for k, (key, title) in enumerate(titles.items()):
+        x0 = 160 * k
+        ax = S.place(fig, x0, 48, 140, 140)
+        S.bare(ax)
+        S.pupil_disk(ax, th)
+        ax.set_xlim(-1.03, 1.03)
+        ax.set_ylim(-1.03, 1.03)
         pts = d["points"][key]
         w = pts["w"] / pts["w"].max()
-        ax.scatter(pts["sx"], pts["sy"], s=1.0 + 5.0 * w, c=pal["stroke"], edgecolors="none", zorder=3, antialiased=False)
-        ax.text(0.5, -0.03, f"{title}\n{len(w):,} points".replace(f"{len(w):,}", f"{len(w):,}".replace(",", " ")),
-                transform=ax.transAxes, ha="center", va="top",
-                color=th.ink2, fontsize=S.SMALL_PT, linespacing=1.4)
-        if k == 0:
-            fig.text(row_a.x0, row_a.y1 + 0.012, "(a) the source points the engine sums", color=th.ink, fontsize=S.TITLE_PT,
-                     fontweight="semibold", ha="left", va="bottom")
-            ax.text(0.0, -0.33, "circle: pupil (radius NA/λ); dot size ∝ weight", color=th.muted, fontsize=S.SMALL_PT,
-                    ha="left", va="top", transform=ax.transAxes)
-    # --- (b) the mask orders against the pupil and the (1+σ)·NA/λ support ---------------------------------------
-    ax = fig.add_subplot(gs[0, 1])
-    pal = _pupil_axes(ax, th, sigma=d["sigma"], support=d["support"], extent=2.55, ticks=False)
-    ax.set_ylim(-1.78, 1.85)
+        ax.scatter(pts["sx"], pts["sy"], s=0.5 + 4.0 * w, c=stroke, edgecolors="none", zorder=3)
+        ground.text(x0 + 70, 208, title, ha="center", fontsize=S.SMALL_PT, color=th.ink)
+        ground.text(x0 + 70, 224, f"{len(w):,} points", ha="center", fontsize=S.SMALL_PT, color=th.ink2)
+    # (b) the mask orders on the same scale of pupil radii, with the pupil and the support they are filtered by
+    S.heading(ground, 356, 18, "(b) Mask orders against the pupil", th)
+    r_px, x0, w_px, h_px = 58.0, 356.0, 426.0, 204.0
+    ax = S.place(fig, x0, 32, w_px, h_px)
+    S.bare(ax)
+    S.pupil_disk(ax, th, sigma=d["sigma"], support=d["support"], zorder=1.1)
+    ax.set_xlim(-w_px / 2 / r_px, w_px / 2 / r_px)
+    ax.set_ylim(-h_px / 2 / r_px, h_px / 2 / r_px)
+    ax.plot([-w_px / 2 / r_px, w_px / 2 / r_px], [0, 0], color=th.axis, linewidth=S.HAIR_PT, zorder=2)
     o = d["orders"]
-    scale = 1.3 / o[0]
-    colours = {0: pal["order0"], 1: pal["order1"], 2: pal["order2"]}
-    # the off-harmonic samples: every grid frequency between the orders is exactly zero
-    xs = np.arange(-2.5, 2.5001, d["step"])
-    ax.plot(xs, np.zeros_like(xs), linestyle="none", marker="|", markersize=4, color=th.axis, zorder=2)
-    ax.axhline(0, color=th.axis, linewidth=S.HAIR_PT, zorder=1.5)
     for m, amp in sorted(o.items()):
-        x = m * d["order_unit"]
-        if abs(x) > 2.5:
+        x, tall = m * d["order_unit"], 1.35 * amp / o[0]
+        if abs(x) > w_px / 2 / r_px:
             continue
         inside = abs(x) <= d["support"]
-        col = colours.get(abs(m), pal["outside"]) if inside else pal["outside"]
-        ax.plot([x, x], [0, amp * scale], color=col, linewidth=S.LINE_PT * 1.2, solid_capstyle="butt", zorder=3)
-        ax.plot([x], [amp * scale], marker="o", markersize=S.MARKER_PT * 0.75, linestyle="none", zorder=4,
-                color=col if inside else th.surface, markeredgecolor=th.surface if inside else col,
-                markeredgewidth=S.RING_PT if inside else S.HAIR_PT * 1.6)
-        if m == 0:
-            ax.text(x + 0.12, amp * scale, "m = 0", ha="left", va="center", color=th.ink2, fontsize=S.SMALL_PT)
-        elif abs(m) <= 2:
-            ax.text(x, amp * scale + 0.12, f"{m:+d}".replace("-", "−"), ha="center", va="bottom", color=th.ink2,
-                    fontsize=S.SMALL_PT)
-    ax.text(0.5, -0.03, f"disc: source σ {d['sigma']} · circle: pupil NA/λ\ndashed: support (1+σ)·NA/λ; |m| ≥ 2 lies "
-            "outside it\nevery sample between the orders: exactly 0", transform=ax.transAxes, ha="center", va="top",
-            color=th.ink2, fontsize=S.SMALL_PT, linespacing=1.4)
-    fig.text(gs[0, 1].get_position(fig).x0 + 0.01, row_a.y1 + 0.012, "(b) the exact mask spectrum: orders at m/p",
-             color=th.ink, fontsize=S.TITLE_PT, fontweight="semibold", ha="left", va="bottom")
-    # --- (c) kernels + the captured-energy staircase -------------------------------------------------------------
-    gc = gs[1, :].subgridspec(1, 6, wspace=0.14, width_ratios=[1, 1, 1, 1, 0.42, 1.95])
+        colour = th.ink if inside else th.muted
+        ax.plot([x, x], [0, tall], color=colour, linewidth=S.LINE_PT, solid_capstyle="butt", zorder=3)
+        S.dot(ax, [x], [tall], colour, th, 7.0, zorder=4)
+        S.note(ax, (x, 0), f"{m:+d}".replace("-", "−") if m else "0", th, 0, -6, color=th.ink if inside else th.ink2)
+    reach = d["support"] / np.sqrt(2)
+    S.note(ax, (reach, reach), "support, (1 + σ) NA/λ", th, 8, 6)
+    S.note(ax, (-reach, reach), "pupil, NA/λ", th, -8, 6)
+    # (c) the kernels, and the share of the energy the first K of them keep
+    S.heading(ground, 0, 279, "(c) Kernels, strongest first", th)
     ext = d["tile_extent"]
     for k, tile in enumerate(d["tiles"]):
-        ax = fig.add_subplot(gc[0, k])
-        ax.imshow(tile / tile.max(), origin="lower", extent=[-ext, ext, -ext, ext], cmap=cmap, vmin=0, vmax=1,
+        ax = S.place(fig, 112 * k, 288, 100, 100)
+        ax.imshow(tile / tile.max(), origin="lower", extent=[-ext, ext, -ext, ext], cmap=S.field_cmap(), vmin=0, vmax=1,
                   interpolation="bilinear")
         ax.add_patch(Circle((0, 0), 1.0, fill=False, edgecolor="#ffffff", linewidth=S.HAIR_PT, alpha=0.55))
-        ax.set_xlim(-ext, ext)
-        ax.set_ylim(-ext, ext)
-        ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
         S.image_axes(ax, th)
-        frac = d["eig"][k] / np.sum(d["eig"]) * d["captured"]
-        ax.set_title(rf"$|u_{k + 1}|$", fontsize=S.SMALL_PT + 0.5, pad=4)
-        ax.text(0.5, -0.06, rf"λ$_{k + 1}$ = {frac:.3f}", transform=ax.transAxes, ha="center", va="top", color=th.ink2,
-                fontsize=S.SMALL_PT)
-
-    ax = fig.add_subplot(gc[0, 5])
-    S.style_axes(ax, th, grid="both")
+        share = d["eig"][k] / np.sum(d["eig"]) * d["captured"]
+        ground.text(112 * k + 50, 406, f"K = {k + 1}: {100 * share:.1f} %", ha="center", fontsize=S.SMALL_PT, color=th.ink2)
+    ax = S.place(fig, 500, 288, 274, 100)
+    S.style_axes(ax, th)
     kk = np.arange(1, len(d["staircase"]) + 1)
     ax.step(kk, d["staircase"], where="post", color=th.s(1), zorder=3)
-    for K in d["levels"][:3]:
-        ax.plot([K], [d["staircase"][K - 1]], marker="o", markersize=S.MARKER_PT * 0.8, color=th.s(1),
-                markeredgecolor=th.surface, markeredgewidth=S.RING_PT, linestyle="none", zorder=4)
-        ax.annotate(f"K = {K}: {d['staircase'][K - 1]:.1%}", (K, d["staircase"][K - 1]), xytext=(4, -5),
-                    textcoords="offset points", ha="left", va="top", color=th.ink2, fontsize=S.SMALL_PT)
-    ax.axhline(1.0, color=th.axis, linewidth=S.HAIR_PT, linestyle=(0, (4, 3)))
+    shown = [d["levels"][0], d["levels"][2], len(kk)]
+    S.dot(ax, shown, [d["staircase"][K - 1] for K in shown], th.s(1), th, 7.0, zorder=4)
+    for K in shown:
+        last = K == len(kk)
+        S.note(ax, (K, d["staircase"][K - 1]), f"{100 * d['staircase'][K - 1]:.1f} %", th, 0 if last else 6, -8,
+               ha="right" if last else "left")
     ax.set_xscale("log")
-    ax.set_xticks([1, 2, 4, 8, 16, 32, 64])
-    ax.set_xticklabels(["1", "2", "4", "8", "16", "32", "64"])
+    ax.set_xticks([1, 2, 4, 8, 16, 32, 64], ["1", "2", "4", "8", "16", "32", "64"])
     ax.minorticks_off()
-    ax.set_xlim(0.9, len(kk) * 1.1)
-    ax.set_ylim(0, 1.04)
-    ax.set_xlabel("kernels kept, K (log scale)")
-    ax.set_ylabel("captured TCC energy", fontsize=S.SMALL_PT)
-    row_c = gs[1, :].get_position(fig)
-    fig.text(row_c.x0, row_c.y1 + 0.022, "(c) SOCS kernels (frequency domain, unit norm) and the energy they capture",
-             color=th.ink, fontsize=S.TITLE_PT, fontweight="semibold", ha="left", va="bottom")
-    ax.text(0.97, 0.05, f"truncated at K = {d['num_kernels']}: {d['captured']:.1%}\nfrom {d['num_frequencies']} support "
-            f"frequencies\n({d['method']} eigensolver)", transform=ax.transAxes, ha="right", va="bottom", color=th.ink2,
-            fontsize=S.SMALL_PT, linespacing=1.35)
-    # --- (d) partial sums -----------------------------------------------------------------------------------------
-    ax = fig.add_subplot(gs[2, :])
-    S.style_axes(ax, th, grid="y")
-    ramp = S.ordinal(th, 3)
+    ax.set_xlim(0.92, len(kk) * 1.04)
+    ax.set_ylim(0, 1.0)
+    ax.set_yticks([0, 0.5, 1.0], ["0 %", "50 %", "100 %"])
+    ax.set_xlabel("Kernels kept, K")
+    ax.set_title("The energy they keep")
+    # (d) the image as a partial sum
+    ax = S.place(fig, 34, 506, 734, 178)
+    S.style_axes(ax, th)
+    lo, hi = -CANON_PITCH / 2, 1.5 * CANON_PITCH
     x = d["x"]
-    labels = []
-    for j, K in enumerate(d["levels"][:3]):
-        ax.plot(x, d["cuts"][K], color=ramp[j], zorder=3)
-        labels.append(f"K = {K}  ({d['staircase'][K - 1]:.0%} of the energy)")
-    K_all = d["levels"][3]
-    ax.plot(x, d["cuts"][K_all], color=th.ink, linewidth=S.LINE_PT * 1.1, zorder=4)
-    labels.append(f"all {K_all} kernels = compute_aerial_image (max difference {d['recon_err']:.0e})")
-    ax.set_xlim(x[0], x[-1])
-    ax.set_ylim(0, 0.8)
+    one = (x >= -CANON_PITCH / 2 - 1e-9) & (x < CANON_PITCH / 2 - 1e-9)  # the cut holds two periods
+    shades = [*S.ordinal(th, 3), th.ink]
+    for K, shade in zip(d["levels"], shades):
+        ax.plot(*between_samples(x[one], d["cuts"][K][one], lo, hi), color=shade, zorder=4 if shade == th.ink else 3)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(0.2, 0.8)
+    ax.set_yticks([0.2, 0.3, 0.4, 0.5, 0.6, 0.7])
+    ax.set_xticks([-90, 0, 90, 180, 270])
+    S.mask_strip(ax, [(at - CANON_CD / 2, at + CANON_CD / 2) for at in (0.0, CANON_PITCH)], th, None)
+    S.note(ax, (0, 0.8), "absorber", th, 0, -10)
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("relative intensity")
-    ax.set_title(f"(d) the aerial image as a partial sum over kernels — contrast {d['contrast']:.3f}", loc="left")
-    ax.legend([plt.Line2D([], [], color=c) for c in ramp] + [plt.Line2D([], [], color=th.ink)], labels, loc="upper left",
-              bbox_to_anchor=(-0.02, -0.2), ncol=2, fontsize=S.SMALL_PT, columnspacing=1.4)
-    ax.add_patch(Rectangle((-CANON_CD / 2, 0), CANON_CD, 10, facecolor=th.band, edgecolor="none", zorder=0.5))
-    ax.text(0, 0.97, f"mask line, {CANON_CD:.0f} nm", ha="center", va="top", color=th.muted, fontsize=S.SMALL_PT,
-            transform=ax.get_xaxis_transform())
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ax.set_title("(d) The image, summed over the first K kernels")
+    S.key(ax, [S.swatch(shade, th) for shade in shades], [f"K = {K}" for K in d["levels"][:-1]] + [f"all {d['levels'][-1]}"])
     return fig
 
 
@@ -873,21 +789,22 @@ register(FigureSpec(
     group="imaging",
     compute=socs_compute,
     draw=socs_draw,
-    alt="Four panels: the engine's source-point lattices for a conventional and a dipole fill, the exact mask orders of a "
-        "65 nm / 180 nm grating inside the pupil, the first four SOCS kernels with their captured-energy staircase, and "
-        "the aerial cross-section converging as kernels are added.",
+    alt="Four panels: the engine's source-point lattices for a conventional and a dipole fill, the exact mask orders "
+        "of a 65 nm / 180 nm grating against the pupil, the first four SOCS kernels with the energy they keep, and the "
+        "aerial cross-section converging as kernels are added.",
     caption="<strong>How one image is built: source points, mask orders, SOCS kernels, partial sums.</strong> 65 nm "
-            "lines on a 180 nm pitch, F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7 — the canonical run's scene without flare; "
-            "kernels are unit-norm in the frequency domain and the staircase shows the truncation; the full sum reproduces "
-            "<code>compute_aerial_image</code> to 1e-9. <em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · exact thin-mask "
-            "spectrum ✅ · illumination pupil fills ✅; thin mask, no flare, no resist.</em>",
-    pages=("pipeline.md", "architecture.md"),  # left the README's architecture section (N-C2-2)
+            "lines on a 180 nm pitch, F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7 — the canonical run's scene without "
+            "flare, with an x-dipole for comparison. (c) and (d) belong to the conventional fill; the circle on a "
+            "kernel is the pupil, and all 64 kernels together reproduce <code>compute_aerial_image</code> to 1e-9. "
+            "<em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · exact thin-mask spectrum ✅ · illumination pupil "
+            "fills ✅; thin mask, no flare, no resist.</em>",
+    pages=("pipeline.md", "architecture.md"),
     requires=("illumination",),
 ))
 
 
 # ---------------------------------------------------------------------------
-# 8. I4 — focus changes the kernels: exact model vs the legacy KernelPhase, animated
+# 8. Focus changes the kernels: exact model vs the legacy KernelPhase, animated
 # ---------------------------------------------------------------------------
 
 FOCUS_PLANES = 19  # −400 … +400 nm in 44 nm steps, one frame per plane
@@ -903,6 +820,8 @@ def _focus_durations(n: int) -> list[int]:
     if n >= 3:
         out[n // 2] = FOCUS_BEST_MS
     return out
+
+
 FOCUS_RANGE_NM = 400.0
 
 
@@ -916,13 +835,12 @@ def socs_focus_frames_compute(fast: bool):
     if common.FRAME_LIMIT:
         planes = min(planes, max(2, (common.FRAME_LIMIT + 2) // 2))
     z = np.linspace(-FOCUS_RANGE_NM, FOCUS_RANGE_NM, planes)
-    z_curve = np.linspace(-FOCUS_RANGE_NM, FOCUS_RANGE_NM, 41 if not fast else 11)
+    z_curve = np.linspace(-FOCUS_RANGE_NM, FOCUS_RANGE_NM, 161 if not fast else 11)
     out = {"z": z, "z_curve": z_curve, "models": {}, "sigma_c": CANON_DIPOLE_SIGMA_C, "k1": CANON_CD * CANON_NA / F2_NM}
     ref = {}
     for model in ("exact", "kernel_phase"):
         _s, _o, mask, grid, eng = _socs_engines(huv, fast=True, dipole=True, model=model)  # the dense-but-small grid
         _s, _o, _m, _g, eng_c = _socs_engines(huv, fast=True, dipole=False, model=model)
-        n = grid.size
         unit = F2_NM / CANON_NA
         step = unit / grid.field_size_nm()
         half = int(np.ceil(2.0 / step))
@@ -960,68 +878,61 @@ def socs_focus_frames_compute(fast: bool):
 
 
 def _focus_frame(d, th: S.Theme, i: int):
-    fig = plt.figure(figsize=(8.0, 4.0))
-    gs = GridSpec(2, 7, figure=fig, width_ratios=[0.58, 0.58, 0.58, 0.58, 1.05, 0.12, 1.75], wspace=0.12, hspace=0.46,
-                  left=0.012, right=0.93, top=0.85, bottom=0.12)
-    cmap = S.field_cmap()
-    zc = d["z"][i]
-    rows = (("exact", "exact defocus (default): kernels rebuilt at every plane", th.s(1)),
-            ("kernel_phase", r"legacy kernel_phase: in-focus kernels × $e^{\,i\pi z\lambda|f|^2}$", th.s(2)))
-    for r, (model, title, colour) in enumerate(rows):
+    fig, ground = S.canvas(334)
+    zc, size, step = d["z"][i], 88, 96
+    chart_x, chart_w = 536, 172
+    # one line for the focus through both charts, with its value between them
+    at = chart_x + chart_w * (zc + FOCUS_RANGE_NM) / (2 * FOCUS_RANGE_NM)
+    ground.plot([at, at], [32, 280], color=th.ink2, linewidth=S.HAIR_PT, zorder=1)
+    ground.text(at, 160, f"{zc:+.0f} nm".replace("-", "−") if zc else "in focus", ha="center", fontsize=S.SMALL_PT,
+                color=th.ink, path_effects=S.halo(th), zorder=2)
+    ground.text(chart_x, 18, "Aerial-image contrast", fontsize=S.SMALL_PT, color=th.ink2)
+    rows = (("exact", "(a) Exact: new kernels at every focus"), ("kernel_phase", "(b) Legacy: the same kernels, times a phase"))
+    ramp = S.field_cmap().resampled(64)  # the tiles are small: fewer steps than the eye can tell, and half the bytes
+    for r, (model, title) in enumerate(rows):
+        y0 = 32 + 160 * r
         m = d["models"][model]
         fr = m["frames"][i]
         ext = m["tile_extent"]
+        S.heading(ground, 0, y0 - 14, title, th)
         for k in range(4):
-            ax = fig.add_subplot(gs[r, k])
+            ax = S.place(fig, step * k, y0, size, size)
             if k < len(fr["tiles"]):
                 tile = fr["tiles"][k]
-                ax.imshow(tile / max(float(tile.max()), 1e-12), origin="lower", extent=[-ext, ext, -ext, ext], cmap=cmap,
-                          vmin=0, vmax=1, interpolation="bilinear")
-                ax.text(0.5, -0.06, rf"λ$_{k + 1}$ = {fr['eig'][k]:.2f}", transform=ax.transAxes, ha="center", va="top",
-                        color=th.ink2, fontsize=S.SMALL_PT)
-            ax.set_xlim(-ext, ext)
-            ax.set_ylim(-ext, ext)
-            ax.set_aspect("equal")
+                ax.imshow(tile / max(float(tile.max()), 1e-12), origin="lower", extent=[-ext, ext, -ext, ext],
+                          cmap=ramp, vmin=0, vmax=1, interpolation="bilinear")
+                ground.text(step * k + size / 2, y0 + size + 16, f"K = {k + 1}: {100 * fr['eig'][k]:.0f} %", ha="center",
+                            fontsize=S.SMALL_PT, color=th.ink2)
+            S.image_axes(ax, th)
             ax.set_xticks([])
             ax.set_yticks([])
-            S.image_axes(ax, th)
-            if k == 0:
-                ax.text(0, 1.06, title, transform=ax.transAxes, ha="left", va="bottom", color=th.ink, fontsize=S.BASE_PT,
-                        fontweight="semibold")
-        ax = fig.add_subplot(gs[r, 4])
+        ax = S.place(fig, 404, y0, size, size)
         w = m["window_nm"]
-        ax.imshow(fr["image"], origin="lower", extent=[-w, w, -w, w], cmap=cmap, vmin=0, vmax=1.0, interpolation="bilinear")
+        ax.imshow(fr["image"], origin="lower", extent=[-w, w, -w, w], cmap=ramp, vmin=0, vmax=1.0,
+                  interpolation="bilinear")
+        S.image_axes(ax, th)
         ax.set_xticks([])
         ax.set_yticks([])
-        S.image_axes(ax, th)
-        ax.text(0.5, -0.06, f"image · contrast {fr['contrast']:.2f}", transform=ax.transAxes, ha="center", va="top",
-                color=th.ink2, fontsize=S.SMALL_PT)
-        ax = fig.add_subplot(gs[r, 6])
+        ground.text(404 + size / 2, y0 + size + 16, f"contrast {fr['contrast']:.2f}", ha="center", fontsize=S.SMALL_PT,
+                    color=th.ink)
+        ax = S.place(fig, chart_x, y0, chart_w, size)
         S.style_axes(ax, th)
-        ax.plot(d["z_curve"], m["curve_dipole"], color=colour, zorder=3)
-        ax.plot(d["z_curve"], m["curve_conventional"], color=th.muted, linewidth=S.HAIR_PT * 1.4, zorder=2)
-        ax.axvline(zc, color=th.axis, linewidth=S.HAIR_PT, zorder=1.5)
-        cz = float(np.interp(zc, d["z_curve"], m["curve_dipole"]))
-        ax.plot([zc], [cz], marker="o", markersize=S.MARKER_PT, color=colour, markeredgecolor=th.surface,
-                markeredgewidth=S.RING_PT, linestyle="none", zorder=4, clip_on=False)
-        cc = float(np.interp(zc, d["z_curve"], m["curve_conventional"]))
-        ax.plot([zc], [cc], marker="o", markersize=S.MARKER_PT * 0.7, color=th.muted, markeredgecolor=th.surface,
-                markeredgewidth=S.RING_PT, linestyle="none", zorder=4, clip_on=False)
+        ends = []
+        for curve, colour, width, name in (("curve_conventional", th.muted, S.HAIR_PT * 1.4, f"disc σ {CANON_SIGMA}"),
+                                           ("curve_dipole", th.s(1), S.LINE_PT, "x-dipole")):
+            ax.plot(d["z_curve"], m[curve], color=colour, linewidth=width, zorder=3)
+            S.dot(ax, [zc], [float(np.interp(zc, d["z_curve"], m[curve]))], colour, th, 7.0, zorder=4)
+            ends.append((FOCUS_RANGE_NM, float(m[curve][-1]), name))
         ax.set_xlim(-FOCUS_RANGE_NM, FOCUS_RANGE_NM)
         ax.set_ylim(0, 1.0)
         ax.set_yticks([0, 0.5, 1.0])
-        ax.tick_params(labelsize=S.SMALL_PT)
-        if r == 1:
-            ax.set_xlabel("focus z (nm)", fontsize=S.SMALL_PT)
-        else:
+        ax.set_xticks([-FOCUS_RANGE_NM, 0, FOCUS_RANGE_NM])
+        if r == 0:
             ax.tick_params(labelbottom=False)
-        ax.set_title("contrast vs focus", fontsize=S.SMALL_PT, loc="left", pad=3)
-        S.end_label(ax, FOCUS_RANGE_NM, float(m["curve_dipole"][-1]), "x-dipole", th, dx_px=5, color=colour)
-        S.end_label(ax, FOCUS_RANGE_NM, float(m["curve_conventional"][-1]), f"σ {CANON_SIGMA}", th, dx_px=5)
-    fig.text(0.985, 0.975, f"z = {zc:+.0f} nm", ha="right", va="top", color=th.ink, fontsize=S.TITLE_PT, fontweight="semibold")
-    fig.text(0.012, 0.975, f"{CANON_CD:.0f} nm lines, {CANON_PITCH:.0f} nm pitch · F₂ 157.63 nm · NA {CANON_NA} · x-dipole σ$_c$ {d['sigma_c']}"
-             .replace("F₂", "F$_2$"), ha="left", va="top", color=th.ink2, fontsize=S.SMALL_PT)
-    return fig
+        else:
+            ax.set_xlabel("Focus (nm)")
+        S.end_labels(ax, ends, th)
+    return S.finish(fig, th)
 
 
 def socs_focus_draw(d, th: S.Theme):
@@ -1036,9 +947,9 @@ register(FigureSpec(
     still_frame=FOCUS_PLANES // 2,
     compute=socs_focus_frames_compute,
     draw=socs_focus_draw,
-    alt="Animation through focus from -400 to +400 nm: the exact model's SOCS kernels change shape at every plane and the "
-        "dipole image keeps its contrast, while the legacy kernel-phase model keeps its in-focus kernels and its contrast "
-        "collapses and revives; a marker tracks contrast versus focus for both.",
+    alt="Animation through focus from -400 to +400 nm: the exact model's SOCS kernels change shape at every plane and "
+        "the dipole image keeps its contrast, while the legacy kernel-phase model keeps its in-focus kernels and its "
+        "contrast collapses and revives; a marker tracks contrast versus focus for both.",
     caption="<strong>Focus changes the kernels, not just the image.</strong> 65 nm lines on a 180 nm pitch, "
             "F<sub>2</sub> 157.63 nm, NA 0.75, x-dipole (σ<sub>c</sub> ≈ 0.58), −400 to +400 nm: the exact model "
             "rebuilds the kernels at every plane and the dipole keeps most of its contrast; the legacy KernelPhase "
@@ -1047,21 +958,21 @@ register(FigureSpec(
             "point; 🔶 legacy KernelPhase, kept for comparison).</em>",
     pages=("pipeline.md",),
     requires=("illumination",),
-    extra={"duration_ms": _focus_durations(FOCUS_PLANES), "max_kb": 800,
-           "max_kb_reason": "DESIGN §5.2 I4 budgets this APNG at 800 KB, below the 900 KB kind cap"},
+    extra={"duration_ms": _focus_durations(FOCUS_PLANES)},
 ))
 
 
 # ---------------------------------------------------------------------------
-# 9. I6b — four pupils at one Rayleigh unit of defocus (+ an opt-in multilayer pupil)
+# 9. Four pupils at one Rayleigh unit of defocus (+ an opt-in multilayer pupil)
 # ---------------------------------------------------------------------------
 
-PUPIL_N = 129
+PUPIL_N = 385
 Z9_WAVES = 0.05
 #: Illustrative incidence-angle maps for the six mirrors of an NXE-class projection optic (centre, tilt, azimuth,
 #: radial — degrees). User assumptions, not a ray trace of any design: the matrix grades the multilayer pupil 🔶.
 MULTILAYER_MIRRORS = ((4.0, 1.5, 0.0, 0.8), (6.0, 2.0, 90.0, 1.0), (8.0, 1.5, 0.0, 0.8), (5.0, 1.5, 90.0, 0.8),
                       (7.0, 2.0, 0.0, 1.0), (6.0, 1.5, 90.0, 0.8))
+PHASE_TICKS = ([-np.pi, 0, np.pi], ["−π", "0", "π"])
 
 
 def _defocus_phase_exact(na: float, index: float, wavelength_nm: float, z_nm: float, rho: np.ndarray) -> np.ndarray:
@@ -1135,84 +1046,69 @@ def four_pupils_compute(fast: bool):
             raise ValueError("multilayer pupil amplitude is not finite")
         e["amp_level"] = float(e["amp"].max())
         entries.append(e)
-    except Exception as exc:  # noqa: BLE001 - the fifth column is optional (DESIGN §5.2 I6b)
+    except Exception as exc:  # noqa: BLE001 - the fifth column is optional
         print(f"  note  optics-four-pupils: multilayer column skipped ({exc})")
     return {"entries": entries, "n": n, "z9_waves": Z9_WAVES, "z9_coeff": coeff, "z9_resid": resid}
 
 
-def four_pupils_draw(d, th: S.Theme):
-    entries = d["entries"]
-    ncol = len(entries)
+def _pupil_maps(entry, axes, th: S.Theme):
+    """Amplitude and phase of one pupil on two axes; returns the images (``None`` for a uniform amplitude)."""
     from matplotlib.colors import LinearSegmentedColormap  # noqa: PLC0415
-
-    import tokens  # noqa: PLC0415
     from matplotlib.patches import Circle  # noqa: PLC0415
 
-    fig = plt.figure(figsize=S.page_figsize(5.2))
-    gs = GridSpec(2, ncol + 1, figure=fig, width_ratios=[1] * ncol + [0.07], wspace=0.2, hspace=0.24, left=0.06,
-                  right=0.93, top=0.765, bottom=0.06)
-    # the field ramp stops short of white so a graded pupil still reads as a disc on the light page
-    cmap = LinearSegmentedColormap.from_list("huv_field_amp", S.field_cmap()(np.linspace(0.0, 0.8, 256)))
-    dmap = S.diverging_cmap(th)
-    pal_stroke = tokens.theme(th.name)["pupil_stroke"]["fill"]
-    im_a = im_p = None
-    for c, e in enumerate(entries):
-        amp = np.where(e["inside"], e["amp"] / e["amp_level"], np.nan)
-        for r, (data, mp, vmin, vmax) in enumerate(((amp, cmap, 0.0, 1.0), (e["phase_rel"], dmap, -np.pi, np.pi))):
-            ax = fig.add_subplot(gs[r, c])
-            if r == 0 and e["key"] != "multilayer":
-                # one amplitude level inside (asserted in compute): the binary pupil in the D5 pupil-fill tint
-                S.pupil_disk(ax, th, sigma=1.0, rim=False)
-                if e["obscuration"] > 0:
-                    ax.add_patch(Circle((0, 0), e["obscuration"], facecolor=th.surface, edgecolor=pal_stroke,
-                                        linewidth=S.HAIR_PT * 1.4, linestyle=(0, (3, 2)), zorder=3))  # above the pupil_disk fill
-                im = None
-            else:
-                im = ax.imshow(data, origin="lower", extent=[-1, 1, -1, 1], cmap=mp, vmin=vmin, vmax=vmax,
-                               interpolation="nearest")
-                ax.add_patch(Circle((0, 0), 1.0, fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT))
-                if e["obscuration"] > 0:
-                    ax.add_patch(Circle((0, 0), e["obscuration"], fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT,
-                                        linestyle=(0, (3, 2))))
-            ax.set_xlim(-1.06, 1.06)
-            ax.set_ylim(-1.06, 1.06)
-            ax.set_aspect("equal")
-            ax.set_xticks([])
-            ax.set_yticks([])
-            for side in ("top", "right", "left", "bottom"):
-                ax.spines[side].set_visible(False)
-            if r == 0:
-                ax.set_title(e["title"], fontsize=S.SMALL_PT, pad=6, linespacing=1.3, multialignment="center")
-                im_a = im if im is not None else im_a
-                ax.text(0.5, -0.03, f"|P| = {e['amp_level']:.2f}" if e["key"] != "multilayer" else "|P| / its maximum",
-                        transform=ax.transAxes, ha="center", va="top", color=th.muted, fontsize=S.SMALL_PT)
-            else:
-                im_p = im
-                ax.text(0.5, -0.03, f"z = {e['z_nm']:.0f} nm", transform=ax.transAxes, ha="center", va="top",
-                        color=th.muted, fontsize=S.SMALL_PT)
-            if c == 0:
-                ax.text(-0.06, 0.5, "amplitude |P|" if r == 0 else "phase arg P\nat z = λ/NA²", transform=ax.transAxes,
-                        rotation=90, ha="right", va="center", color=th.ink2, fontsize=S.BASE_PT, linespacing=1.3,
-                        multialignment="center")
-    if im_a is not None:  # the graded (multilayer) pupil carries the only amplitude colour scale
-        cax = fig.add_subplot(gs[0, ncol])
-        cb = fig.colorbar(im_a, cax=cax)
-        cb.outline.set_edgecolor(th.axis)
-        cb.outline.set_linewidth(S.HAIR_PT)
-        cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-        cb.set_ticks([0, 0.5, 1.0])
-    cax = fig.add_subplot(gs[1, ncol])
-    cb = fig.colorbar(im_p, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_ticks([-np.pi, 0, np.pi])
-    cb.set_ticklabels(["−π", "0", "π"])
-    fig.text(0.02, 0.985, "Pupil amplitude and phase at one Rayleigh unit of defocus (OpticsConfig.pupil_map)",
-             ha="left", va="top", color=th.ink, fontsize=S.TITLE_PT, fontweight="semibold")
-    fig.text(0.02, 0.945, "wafer-side pupil, radius NA/λ; dashed: central obscuration; uniform pupils in the pupil-fill tint;\n"
-             f"phase relative to the pupil centre, wrapped to (−π, π]; the refractive column adds Z9 = 2π·{d['z9_waves']}·(6ρ⁴ − 6ρ² + 1)",
-             ha="left", va="top", color=th.muted, fontsize=S.SMALL_PT, linespacing=1.4)
+    stroke = S.tokens.theme(th.name)["pupil_stroke"]["fill"]
+    graded = entry["key"] == "multilayer"
+    amp_ax, phase_ax = axes
+    hole = dict(edgecolor=stroke, linewidth=S.HAIR_PT, linestyle=(0, (3, 2)))
+    im_a = None
+    if graded:
+        # the ramp stops short of white so that the disc still has an edge on the light page
+        cmap = LinearSegmentedColormap.from_list("huv_field_amp", S.field_cmap()(np.linspace(0.0, 0.8, 256)))
+        im_a = amp_ax.imshow(np.where(entry["inside"], entry["amp"] / entry["amp_level"], np.nan), origin="lower",
+                             extent=[-1, 1, -1, 1], cmap=cmap, vmin=0, vmax=1, interpolation="bilinear")
+    else:  # one amplitude level inside, asserted in compute: a flat pupil in the site's pupil tint
+        S.pupil_disk(amp_ax, th, sigma=1.0, rim=False)
+        if entry["obscuration"] > 0:
+            amp_ax.add_patch(Circle((0, 0), entry["obscuration"], facecolor=th.surface, zorder=3, **hole))
+    im_p = phase_ax.imshow(entry["phase_rel"], origin="lower", extent=[-1, 1, -1, 1], cmap=S.diverging_cmap(th), vmin=-np.pi,
+                           vmax=np.pi, interpolation="nearest")
+    if entry["obscuration"] > 0:
+        hole["edgecolor"] = th.axis
+        phase_ax.add_patch(Circle((0, 0), entry["obscuration"], facecolor=th.surface, zorder=3, **hole))
+    for im, ax in ((im_a, amp_ax), (im_p, phase_ax)):
+        if im is not None:
+            im.set_clip_path(Circle((0, 0), 1.0, transform=ax.transData))
+    return im_a, im_p
+
+
+def four_pupils_draw(d, th: S.Theme):
+    fig, ground = S.canvas(452)
+    size, step = 124, 145
+    heads = {"refractive": ("Refractive", "NA 0.75", f"with {d['z9_waves']} λ of Z9"),
+             "high_na": ("High-NA EUV", "NA 0.55", "0.2 obscured (assumed)"),
+             "schwarzschild": ("Schwarzschild", "NA 0.33", "0.25 obscured"),
+             "zone_plate": ("Zone plate", "NA 0.34", "Δr = 20 nm, first order"),
+             "multilayer": ("EUV, six mirrors", "NA 0.33", "angles assumed")}
+    S.heading(ground, 0, 18, "(a) Amplitude |P|", th)
+    S.heading(ground, 0, 276, "(b) Phase at one Rayleigh unit of defocus, z = λ/NA²", th)
+    stroke = S.tokens.theme(th.name)["pupil_stroke"]["fill"]
+    for c, e in enumerate(d["entries"]):
+        x0 = step * c
+        axes = [S.place(fig, x0, y, size, size) for y in (88, 292)]
+        im_a, im_p = _pupil_maps(e, axes, th)
+        _unit_disc(axes[0], th, ticks=False, stroke=stroke if im_a is None else None)
+        _unit_disc(axes[1], th, ticks=False)
+        name, *details = heads[e["key"]]
+        ground.text(x0 + size / 2, 42, name, ha="center", fontsize=S.SMALL_PT, color=th.ink, fontweight="semibold")
+        for y, line in zip((58, 74), details):
+            ground.text(x0 + size / 2, y, line, ha="center", fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(x0 + size / 2, 232, f"{e['amp_level']:.2f}" if im_a is None else "relative to its maximum", ha="center",
+                    fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(x0 + size / 2, 436, f"z = {e['z_nm']:.0f} nm", ha="center", fontsize=S.SMALL_PT, color=th.ink2)
+        if im_a is not None:
+            S.colorbar(fig, im_a, axes[0], th, "", ticks=[0, 0.5, 1.0])
+    bar = S.colorbar(fig, im_p, axes[1], th, "", ticks=PHASE_TICKS[0])
+    bar.set_ticklabels(PHASE_TICKS[1])
     return fig
 
 
@@ -1225,57 +1121,30 @@ register(FigureSpec(
         "spherical, the High-NA EUV ring with its assumed 0.2 NA obscuration, a Schwarzschild annulus, a uniform "
         "zone-plate pupil and an EUV pupil shaded by an assumed multilayer angle map.",
     caption="<strong>Five pupils at one Rayleigh unit of defocus: obscurations in amplitude, defocus in "
-            "phase.</strong> At z = λ/NA²: refractive NA 0.75 with 0.05 λ of Fringe Z9 spherical, High-NA EUV "
-            "(assumed 0.2·NA obscuration), Schwarzschild, a first-order zone plate and the opt-in Mo/Si multilayer "
-            "pupil (assumed six-mirror angle map). <em>Model: refractive projection optics (dry) ✅ · Zernike "
-            "aberrations ✅ · EUV scanner projection optics (NA 0.33 / High-NA 0.55) 🔶 (obscuration assumed) · "
-            "Schwarzschild reflective objective ✅ · Fresnel zone plate ✅ · EUV/BEUV multilayer pupil (opt-in) 🔶 "
-            "(user-assumed angle map).</em>",
+            "phase.</strong> At z = λ/NA², with the phase relative to the pupil centre: refractive NA 0.75 with 0.05 λ "
+            "of Fringe Z9 spherical, High-NA EUV (assumed 0.2·NA obscuration), Schwarzschild, a first-order zone plate "
+            "and the opt-in Mo/Si multilayer pupil (assumed six-mirror angle map). <em>Model: refractive projection "
+            "optics (dry) ✅ · Zernike aberrations ✅ · EUV scanner projection optics (NA 0.33 / High-NA 0.55) 🔶 "
+            "(obscuration assumed) · Schwarzschild reflective objective ✅ · Fresnel zone plate ✅ · EUV/BEUV multilayer "
+            "pupil (opt-in) 🔶 (user-assumed angle map).</em>",
     pages=("optics.md",),
 ))
 
 
 def four_pupils_hna_draw(d, th: S.Theme):
     """The High-NA column of ``optics-four-pupils`` on its own, amplitude beside phase, at a size that reads on a page."""
-    import tokens  # noqa: PLC0415
-    from matplotlib.patches import Circle  # noqa: PLC0415
-
     e = next(x for x in d["entries"] if x["key"] == "high_na")
-    stroke = tokens.theme(th.name)["pupil_stroke"]["fill"]
-    fig = plt.figure(figsize=(4.8, 2.75))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[1, 1, 0.06], wspace=0.16, left=0.02, right=0.88, top=0.84, bottom=0.12)
-    ax = fig.add_subplot(gs[0, 0])
-    S.pupil_disk(ax, th, sigma=1.0, rim=False)
-    ax.add_patch(Circle((0, 0), e["obscuration"], facecolor=th.surface, edgecolor=stroke, linewidth=S.HAIR_PT * 1.4,
-                        linestyle=(0, (3, 2)), zorder=3))
-    ax.set_title("amplitude |P|", fontsize=S.BASE_PT, pad=6)
-    ax.text(0.5, -0.03, f"|P| = {e['amp_level']:.2f} (uniform)", transform=ax.transAxes, ha="center", va="top",
-            color=th.muted, fontsize=S.SMALL_PT)
-    axp = fig.add_subplot(gs[0, 1])
-    im = axp.imshow(e["phase_rel"], origin="lower", extent=[-1, 1, -1, 1], cmap=S.diverging_cmap(th), vmin=-np.pi,
-                    vmax=np.pi, interpolation="nearest")
-    axp.add_patch(Circle((0, 0), 1.0, fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT))
-    axp.add_patch(Circle((0, 0), e["obscuration"], fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT, linestyle=(0, (3, 2))))
-    axp.set_title("phase arg P", fontsize=S.BASE_PT, pad=6)
-    axp.text(0.5, -0.03, f"z = λ/NA² = {e['z_nm']:.0f} nm", transform=axp.transAxes, ha="center", va="top", color=th.muted,
-             fontsize=S.SMALL_PT)
-    for a in (ax, axp):
-        a.set_xlim(-1.06, 1.06)
-        a.set_ylim(-1.06, 1.06)
-        a.set_aspect("equal")
-        a.set_xticks([])
-        a.set_yticks([])
-        for side in ("top", "right", "left", "bottom"):
-            a.spines[side].set_visible(False)
-    cax = fig.add_subplot(gs[0, 2])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_ticks([-np.pi, 0, np.pi])
-    cb.set_ticklabels(["−π", "0", "π"])
-    fig.text(0.02, 0.985, "High-NA EUV pupil, NA 0.55, 0.2·NA obscuration (assumed)", ha="left", va="top", color=th.ink,
-             fontsize=S.BASE_PT, fontweight="semibold")
+    fig, _ground = S.canvas(368)
+    axes = [S.place(fig, 34 + 402 * k, 46, 270, 270) for k in (0, 1)]
+    _im_a, im_p = _pupil_maps(e, axes, th)
+    titles = (f"(a) Amplitude, |P| = {e['amp_level']:.2f}", f"(b) Phase at z = λ/NA² = {e['z_nm']:.0f} nm")
+    for ax, title, stroke in zip(axes, titles, (S.tokens.theme(th.name)["pupil_stroke"]["fill"], None)):
+        _unit_disc(ax, th, stroke=stroke)
+        ax.set_title(title)
+        ax.set_xlabel("Pupil x (units of NA)")
+        ax.set_ylabel("Pupil y (units of NA)")
+    bar = S.colorbar(fig, im_p, axes[1], th, "Phase (rad)", ticks=PHASE_TICKS[0])
+    bar.set_ticklabels(PHASE_TICKS[1])
     return fig
 
 
@@ -1284,19 +1153,19 @@ register(FigureSpec(
     group="imaging",
     compute=four_pupils_compute,
     draw=four_pupils_hna_draw,
-    alt="Amplitude and phase of the High-NA EUV pupil at NA 0.55 at one Rayleigh unit of defocus: a ring with "
-        "the assumed 0.2 NA central obscuration on the left, the exact defocus phase wrapping towards the rim on the right.",
-    caption="<strong>The High-NA pupil the engine images through: a ring, and a phase that wraps towards the rim.</strong> "
-            "Isotropic wafer-side pupil at NA 0.55 with the assumed 0.2·NA central obscuration (not a published figure); "
-            "amplitude left, the exact defocus phase at z = λ/NA² ≈ 45 nm right, wrapped to (−π, π]. <em>Model: EUV scanner "
-            "projection optics (NA 0.33 / High-NA 0.55) 🔶 (obscuration assumed; no anamorphic magnification, no mask "
-            "3-D).</em>",
+    alt="Amplitude and phase of the High-NA EUV pupil at NA 0.55 at one Rayleigh unit of defocus: a ring with the "
+        "assumed 0.2 NA central obscuration on the left, the exact defocus phase wrapping towards the rim on the right.",
+    caption="<strong>The High-NA pupil the engine images through: a ring, and a phase that wraps towards the "
+            "rim.</strong> Isotropic wafer-side pupil at NA 0.55 with the assumed 0.2·NA central obscuration (not a "
+            "published figure); amplitude left, the exact defocus phase at z = λ/NA² ≈ 45 nm right, wrapped to (−π, "
+            "π]. <em>Model: EUV scanner projection optics (NA 0.33 / High-NA 0.55) 🔶 (obscuration assumed; no "
+            "anamorphic magnification, no mask 3D).</em>",
     pages=("future/high-na-and-hyper-na.md",),
 ))
 
 
 # ---------------------------------------------------------------------------
-# 10. I6c — the exact defocus phase and its paraxial limit
+# 10. The exact defocus phase and its paraxial limit
 # ---------------------------------------------------------------------------
 
 DEFOCUS_Z_NM = 100.0
@@ -1333,66 +1202,56 @@ def defocus_phase_compute(fast: bool):
     s_dry, s_wet = 0.9, 0.9 / 1.437
     phi_dry = 2 * np.pi / ARF_NM * DEFOCUS_Z_NM * (1 - np.sqrt(1 - s_dry ** 2))
     phi_wet = 2 * np.pi * 1.437 / ARF_NM * DEFOCUS_Z_NM * (1 - np.sqrt(1 - s_wet ** 2))
-    # the caption quotes these two numbers (1.83 → 1.03 rad at NA·ρ = 0.9); pin them so the text cannot drift from the figure
+    # the page quotes these two numbers (1.83 → 1.03 rad at NA·ρ = 0.9); pin them so the text cannot drift from the figure
     assert (round(float(phi_dry), 2), round(float(phi_wet), 2)) == (1.83, 1.03), (phi_dry, phi_wet)
     return {"curves": curves, "z_nm": DEFOCUS_Z_NM, "wavelength_nm": ARF_NM, "na_air": na_air, "err_air": err_air,
             "na_water": na_water, "err_water": err_water, "marks": marks, "phi_09": (phi_dry, phi_wet)}
 
 
 def defocus_phase_draw(d, th: S.Theme):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=S.page_figsize(4.4), gridspec_kw={"wspace": 0.3, "width_ratios": [1.3, 1]})
-    for ax in (ax1, ax2):
-        S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(336)
+    dash = (0, (4, 3))
+    S.key_row(ground, 34, 12, [S.swatch(th.ink2, th), S.swatch(th.ink2, th, "dash")],
+              ["exact phase", "its paraxial limit, π z NA²ρ²/(n λ)"], columnspacing=1.4)
     slots = {"na135": 1, "na080": 2, "na010": 3}
-    curves = {c["key"]: c for c in d["curves"]}
+    ax1, ax2 = S.place(fig, 34, 74, 388, 214), S.place(fig, 488, 74, 284, 214)
+    for ax in (ax1, ax2):
+        S.style_axes(ax, th)
+    names = {"na135": "NA 1.35 in water,\n{:.2f} rad at the rim", "na080": "NA 0.80 in air, {:.2f} rad",
+             "na010": "NA 0.10 in air,\n{:.3f} rad"}
     for c in d["curves"]:
-        slot = slots[c["key"]]
-        x = c["na"] * c["rho"]  # NA·ρ = n sin θ, one axis for all three optics
-        ax1.plot(x, c["exact"], color=th.s(slot), zorder=3)
-        ax1.plot(x, c["paraxial"], color=th.s(slot), linestyle=(0, (4, 3)), linewidth=S.HAIR_PT * 1.6, zorder=2)
-    c = curves["na135"]
-    S.end_label(ax1, c["na"], c["rim_exact"], f"NA 1.35 in water (n = 1.437):\n{c['rim_exact']:.2f} rad at the rim", th, dx_px=-9,
-                dy_px=9, ha="right", va="center", linespacing=1.3)
-    c = curves["na080"]
-    S.end_label(ax1, c["na"], c["rim_exact"], f"NA 0.80 in air: {c['rim_exact']:.2f} rad at the rim", th, dx_px=-6, dy_px=10, ha="right")
-    c = curves["na010"]
-    ax1.text(0.52, 0.04, f"NA 0.10 in air: its rim is at NA·ρ = 0.1, {c['rim_exact']:.3f} rad", color=th.ink2, fontsize=S.SMALL_PT,
-             ha="left", va="bottom")
-    phi_dry, phi_wet = d["phi_09"]
-    ax1.axvline(0.9, ymax=0.86, color=th.axis, linewidth=S.HAIR_PT, zorder=1)
-    for y, lab, dx, dy, ha in ((phi_dry, f"{phi_dry:.2f} rad in air", -8, 8, "right"), (phi_wet, f"{phi_wet:.2f} rad in water", 8, -8, "left")):
-        ax1.plot([0.9], [y], marker="o", markersize=S.MARKER_PT * 0.9, color=th.ink, markeredgecolor=th.surface,
-                 markeredgewidth=S.RING_PT, linestyle="none", zorder=5, clip_on=False)
-        S.end_label(ax1, 0.9, y, lab, th, dx_px=dx, dy_px=dy, ha=ha)
-    ax1.set_xlim(0, 1.45)
-    ax1.set_ylim(0, 3.3)
-    ax1.set_xlabel("pupil position NA·ρ = n sin θ")
-    ax1.set_ylabel(f"defocus phase Φ at z = {d['z_nm']:.0f} nm (rad)")
-    ax1.set_title(f"(a) exact (solid) vs paraxial (dashed),\nλ = {d['wavelength_nm']} nm", linespacing=1.3)
-    ax1.legend([plt.Line2D([], [], color=th.ink2), plt.Line2D([], [], color=th.ink2, linestyle=(0, (4, 3)), linewidth=S.HAIR_PT * 1.6)],
-               ["exact: (2πn/λ)·z·(1 − √(1 − (NAρ/n)²))", "paraxial: πzNA²ρ²/(nλ)"], loc="upper left",
-               bbox_to_anchor=(-0.02, -0.15), ncol=1)
-    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.26, top=0.86)
+        x, colour = c["na"] * c["rho"], th.s(slots[c["key"]])  # NA·ρ = n sin θ, one axis for all three optics
+        ax1.plot(x, c["exact"], color=colour, zorder=3)
+        ax1.plot(x, c["paraxial"], color=colour, linestyle=dash, linewidth=S.HAIR_PT * 1.6, zorder=2)
+        at = dict(na135=(-10, 0), na080=(-10, 4), na010=(4, 44))[c["key"]]
+        S.note(ax1, (c["na"], c["rim_exact"]), names[c["key"]].format(c["rim_exact"]), th, *at, leader=c["key"] == "na010")
+    # the same pupil position in air and in water
+    ax1.plot([0.9, 0.9], d["phi_09"], color=th.muted, linewidth=S.HAIR_PT, zorder=2)
+    S.dot(ax1, [0.9, 0.9], d["phi_09"], th.ink, th, 7.0, zorder=5)
+    for y, name, dx, dy in zip(d["phi_09"], ("air", "water"), (-9, 9), (0, -7)):
+        S.note(ax1, (0.9, y), f"{y:.2f} rad in {name}", th, dx, dy)
+    ax1.set_xlim(0, 1.42)
+    ax1.set_ylim(0, 3.2)
+    ax1.set_yticks([0, 1, 2, 3])
+    ax1.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4], ["0", "0.2", "0.4", "0.6", "0.8", "1.0", "1.2", "1.4"])
+    ax1.set_xlabel("Pupil position NA·ρ = n sin θ")
+    ax1.set_ylabel(f"Defocus phase at z = {d['z_nm']:.0f} nm (rad)")
+    ax1.set_title("(a) Phase across the pupil")
     ax2.plot(d["na_air"], 100 * d["err_air"], color=th.s(2), zorder=3)
     ax2.plot(d["na_water"], 100 * d["err_water"], color=th.s(1), zorder=3)
-    for key, slot in (("na010", 2), ("na080", 2), ("na135", 1)):
+    for key, dx, dy in (("na010", 2, 15), ("na080", -9, 4), ("na135", -9, 4)):
         na, err = d["marks"][key]
-        ax2.plot([na], [100 * err], marker="o", markersize=S.MARKER_PT, color=th.s(slot), markeredgecolor=th.surface,
-                 markeredgewidth=S.RING_PT, linestyle="none", zorder=4, clip_on=False)
-        label = f"NA {na:.2f}: {100 * err:.2g} %"
-        if key == "na080":  # left of the point, away from the water curve
-            S.end_label(ax2, na, 100 * err, label, th, dx_px=-9, dy_px=6, ha="right")
-        else:  # NA 0.10 hugs the axis, NA 1.35 sits under the end of the air curve: lift the label, lead back
-            ax2.annotate(label, (na, 100 * err), xytext=(0.17, 8.5) if key == "na010" else (1.37, 37.0), textcoords="data",
-                         ha="left" if key == "na010" else "right", va="bottom", color=th.ink2, fontsize=S.SMALL_PT,
-                         arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=1, shrinkB=4))
-    ax2.set_xlim(0, 1.4)
+        S.dot(ax2, [na], [100 * err], th.s(slots[key]), th, zorder=5)
+        S.note(ax2, (na, 100 * err), f"{100 * err:.2g} %", th, dx, dy)
+    S.note(ax2, (d["na_air"][-1], 100 * d["err_air"][-1]), "air", th, -8)
+    S.note(ax2, (1.12, float(np.interp(1.12, d["na_water"], 100 * d["err_water"]))), "water", th, 10, -3)
+    ax2.set_xlim(0, 1.42)
     ax2.set_ylim(0, 40)
-    ax2.set_xlabel("numerical aperture")
-    ax2.set_ylabel("paraxial error at the rim (%)")
-    ax2.set_title("(b) how far off the paraxial phase is:\n(1 − cos θ)/2 ≈ sin²θ/4", linespacing=1.3)
-    ax2.legend([plt.Line2D([], [], color=th.s(2)), plt.Line2D([], [], color=th.s(1))], ["in air (n = 1)", "in water (n = 1.437)"],
-               loc="upper left")
+    ax2.set_yticks([0, 10, 20, 30, 40], ["0 %", "10 %", "20 %", "30 %", "40 %"])
+    ax2.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    ax2.set_xlabel("Numerical aperture")
+    ax2.set_ylabel("Paraxial phase too low by")
+    ax2.set_title("(b) Error at the rim")
     return fig
 
 
@@ -1401,20 +1260,19 @@ register(FigureSpec(
     group="imaging",
     compute=defocus_phase_compute,
     draw=defocus_phase_draw,
-    alt="Defocus phase across the pupil at 100 nm defocus and 193.368 nm for NA 0.1 and 0.8 in air and NA 1.35 in water, "
-        "exact against paraxial, 1.83 rad in air falling to 1.03 rad in water at pupil position 0.9; a second panel shows "
-        "the paraxial rim error rising from 0.25 % at NA 0.1 to 20 % at NA 0.8.",
-    caption="<strong>The paraxial defocus phase falls short at high NA.</strong> Φ<sub>z</sub>(ρ) at z = 100 nm and "
-            "193.368 nm for NA 0.1 and 0.8 in air and NA 1.35 in water: the paraxial πzNA²ρ²/(nλ) is 0.25 % low at "
-            "the rim for NA 0.1 and 20 % low at NA 0.8; at NA·ρ = 0.9 water lowers the phase (1.83 → 1.03 rad), so "
-            "immersion buys depth of focus. The curves match <code>OpticsConfig.pupil_map</code> to 1e-6 rad. "
-            "<em>Model: defocus / through-focus imaging ✅ · immersion lithography (193i) ✅.</em>",
+    alt="Defocus phase across the pupil at 100 nm defocus and 193.368 nm for NA 0.1 and 0.8 in air and NA 1.35 in "
+        "water, exact against paraxial, 1.83 rad in air falling to 1.03 rad in water at pupil position 0.9; a second "
+        "panel shows the paraxial rim error rising from 0.25 % at NA 0.1 to 20 % at NA 0.8.",
+    caption="<strong>The paraxial defocus phase falls short at high NA.</strong> For 100 nm of defocus at 193.368 nm, "
+            "the paraxial form is 0.25 % low at the pupil rim at NA 0.1 and 20 % low at NA 0.8. Water lowers the phase "
+            "at the same NA·ρ, so immersion buys depth of focus. The curves match <code>OpticsConfig.pupil_map</code> "
+            "to 1e-6 rad. <em>Model: defocus / through-focus imaging ✅ · immersion lithography (193i) ✅.</em>",
     pages=("optics.md",),
 ))
 
 
 # ---------------------------------------------------------------------------
-# 11. I8 — your first image: the canonical run, drawn
+# 11. Your first image: the canonical run, drawn
 # ---------------------------------------------------------------------------
 
 FIRST_THRESHOLD = 0.3
@@ -1449,48 +1307,51 @@ def first_image_compute(fast: bool):
 def first_image_draw(d, th: S.Theme):
     from matplotlib.patches import Rectangle  # noqa: PLC0415
 
-    fig = plt.figure(figsize=S.page_figsize(3.9))
-    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.35], wspace=0.34, left=0.07, right=0.975, top=0.82, bottom=0.14)
-    cmap = S.field_cmap()
-    p = d["pitch"]
-    # the field holds one period (a square of one pitch); show 2 × 2 periods, so the line sits between two spaces
-    img = np.tile(np.roll(d["intensity"], d["intensity"].shape[1] // 2, axis=1), (2, 2))
-    ax = fig.add_subplot(gs[0, 0])
-    im = ax.imshow(img, origin="lower", extent=[-p, p, -p, p], cmap=cmap, vmin=0, vmax=max(1.0, float(img.max())),
-                   interpolation="bilinear", aspect="equal")
+    fig, ground = S.canvas(396)
+    p, cd = d["pitch"], d["cd"]
+    left, width = 34, 520
+    # three pictures on one x axis: the mask, the image it makes, and the intensity along x
+    ax = S.place(fig, left, 28, width, 12)
+    S.bare(ax)
+    ax.set_xlim(-p, p)
+    ax.set_ylim(0, 1)
+    ax.add_patch(Rectangle((-p, 0), 2 * p, 1, facecolor=th.band, linewidth=0))
+    for a, b in ((-p, -p + cd / 2), (-cd / 2, cd / 2), (p - cd / 2, p)):
+        ax.add_patch(Rectangle((a, 0), b - a, 1, facecolor=th.ink2, linewidth=0))
+    S.heading(ground, left, 18, "Mask", th)
+    ground.text(left + width, 18, f"{cd:.0f} nm lines, {p:.0f} nm pitch", ha="right", fontsize=S.SMALL_PT, color=th.ink2)
+    ax = S.place(fig, left, 74, width, 84)
+    image = _twice(d["intensity"])
+    im = ax.imshow(image, origin="lower", aspect="auto", extent=[-p, p, -p / 2, p / 2], cmap=S.field_cmap(), vmin=0, vmax=1.0,
+                   interpolation="bilinear")
     S.image_axes(ax, th)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    S.heading(ground, left, 64, "Aerial image", th)
+    S.colorbar(fig, im, ax, th, "", ticks=[0, 0.5, 1.0])
+    ax = S.place(fig, left, 208, width, 140)
+    S.style_axes(ax, th)
+    xs, ys = between_samples(d["cut_x"], d["cut"], -p, p)
+    ax.plot(xs, ys, color=th.s(1), zorder=3)
+    a, b = d["edges"]
+    ax.add_patch(Rectangle((a, 0), b - a, d["threshold"], facecolor=th.band, linewidth=0, zorder=1))
+    ax.annotate("", xy=(a, 0.13), xytext=(b, 0.13), arrowprops=dict(arrowstyle="<->", color=th.ink, lw=S.HAIR_PT * 1.3,
+                                                                    shrinkA=0, shrinkB=0, mutation_scale=7))
+    S.note(ax, (b, 0.13), f"{d['cd_nm']:.1f} nm printed", th, 8, color=th.ink)
+    S.limit_line(ax, d["threshold"], th, f"threshold {d['threshold']}", axis="y", where=0.26, side="left", va="top")
+    ax.set_xlim(-p, p)
+    ax.set_ylim(0, 1.0)
+    ax.set_yticks([0, 0.5, 1.0])
+    ax.set_xticks([-180, -90, 0, 90, 180])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("y (nm)")
-    ax.set_title("(a) aerial image, 2 × 2 periods")
-    S.colorbar(fig, im, ax, th, "intensity", fraction=0.04, pad=0.04)
-    # (b) the y = 0 cut with the threshold, the printed CD, contrast and NILS
-    ax = fig.add_subplot(gs[0, 1])
-    S.style_axes(ax, th, grid="both")
-    cx, cut = d["cut_x"], d["cut"]
-    xx = np.concatenate([cx - p / 2, cx + p / 2])
-    yy = np.tile(np.roll(cut, len(cut) // 2), 2)
-    ax.plot(xx, yy, color=th.s(1), zorder=3)
-    ax.axhline(d["threshold"], color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
-    # between the dashed line and the curve, under the first peak: no curve crosses the label
-    ax.text(xx[0] + p / 2, d["threshold"] + 0.015, f"threshold {d['threshold']}", color=th.ink2, fontsize=S.SMALL_PT,
-            ha="center", va="bottom")
-    l, r = d["edges"]
-    ax.add_patch(Rectangle((l, 0), r - l, d["threshold"], facecolor=th.band, edgecolor="none", zorder=1))
-    y_dim = d["threshold"] * 0.5
-    ax.annotate("", xy=(l, y_dim), xytext=(r, y_dim), arrowprops=dict(arrowstyle="<->", color=th.ink2, lw=S.HAIR_PT * 1.3, shrinkA=0, shrinkB=0))
-    ax.text((l + r) / 2, y_dim + 0.012, f"printed CD {d['cd_nm']:.1f} nm", ha="center", va="bottom", color=th.ink, fontsize=S.SMALL_PT)
-    ax.set_xlim(xx[0], xx[-1])
-    ax.set_ylim(0, max(1.0, float(yy.max()) * 1.12))
-    ax.set_xlabel("x (nm)")
-    ax.set_ylabel("relative intensity")
-    ax.set_title("(b) cross-section at y = 0")
-    text = (f"contrast = {d['contrast']:.3f}\nNILS = {d['nils']:.2f}\n{d['cd']:.0f} nm mask line → {d['cd_nm']:.1f} nm printed at {d['threshold']}")
-    ax.text(0.985, 0.97, text, transform=ax.transAxes, ha="right", va="top", color=th.ink, fontsize=S.SMALL_PT,
-            bbox=dict(boxstyle="round,pad=0.4", facecolor=th.surface, edgecolor=th.axis, linewidth=S.HAIR_PT))
-    cfg = d["config"]
-    fig.text(0.02, 0.985, f"simulate_line_space({d['cd']:.1f}, {d['pitch']:.1f}, na={cfg['na']})\nF$_2$ {cfg['wavelength_nm']} nm, "
-             f"σ {cfg['sigma']}, grid {cfg['grid_size']} × {cfg['pixel_nm']:.4g} nm (one period), {d['flare']:.0%} flare",
-             ha="left", va="top", color=th.ink2, fontsize=S.SMALL_PT, linespacing=1.4)
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ax.set_title("Intensity along x")
+    # what the call returns, beside the picture it is read from
+    results = ((f"{d['contrast']:.3f}", "image contrast"), (f"{d['nils']:.2f}", "NILS at the line's edge"),
+               (f"{d['cd_nm']:.1f} nm", "printed line width"))
+    for y, (value, name) in zip((100, 190, 280), results):
+        ground.text(642, y, value, fontsize=17, fontweight="semibold", color=th.ink)
+        ground.text(642, y + 20, name, fontsize=S.SMALL_PT, color=th.ink2)
     return fig
 
 
@@ -1499,12 +1360,12 @@ register(FigureSpec(
     group="imaging",
     compute=first_image_compute,
     draw=first_image_draw,
-    alt="The canonical first run drawn: a two-period aerial image of 65 nm lines on a 180 nm pitch at 157.63 nm, NA 0.75, "
-        "and its cross-section with the 0.3 threshold, a 41.2 nm printed line, contrast 0.454 and NILS 0.65.",
+    alt="The first run drawn on one x axis: a mask with 65 nm lines on a 180 nm pitch, its aerial image at 157.63 nm "
+        "and NA 0.75, and the intensity along x, which falls below the 0.3 threshold over 41.2 nm; contrast 0.454, "
+        "NILS 0.65.",
     caption="<strong>Your first image: the numbers the examples below print, drawn.</strong> 65 nm lines at 180 nm "
             "pitch, F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7 — the same run as <code>examples/sim.toml</code>; "
             "contrast, NILS and the printed CD at the 0.3 threshold are computed at figure time by the same call. "
             "<em>Model: Hopkins imaging (factorized TCC/SOCS) ✅; thin mask, 2 % uniform flare, no resist.</em>",
-    pages=("getting-started.md", "python-api.md", "simulator/index.md", "README.md"),
-    extra={"width": {"README.md": 820}},  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+    pages=("getting-started.md", "python-api.md", "simulator/index.md"),
 ))

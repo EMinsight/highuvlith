@@ -4,16 +4,16 @@ description: "Why the limit of lithography is now counting statistics: photons, 
 
 # The stochastic frontier
 
-<p class="huv-lead">For most of lithography's history an aerial image was a smooth function — intensity in, dose out, a threshold, an edge. That picture fails when the discrete events behind each edge become few: a 16 nm EUV line edge is written by a few thousand photons, of which only a fraction are absorbed, each launching a short cascade of electrons and a handful of reactions. Counting statistics now set roughness, local CD variation and rare printing failures; this page follows the chain from photon to edge, puts numbers on each link, and says which links the simulator models.</p>
+<p class="huv-lead">For most of lithography's history an aerial image was a smooth function: intensity in, dose out, a threshold, an edge. That picture fails when the discrete events behind each edge become few. A 16 nm EUV line edge is written by a few thousand photons. Only a fraction of them are absorbed, and each of those launches a short cascade of electrons and a handful of reactions. Counting statistics now set roughness, local CD variation and rare printing failures. This page follows the chain from photon to edge, puts numbers on each link, and says which links the simulator models.</p>
 
-**Verdict (as of September 2026):** counting statistics, not optics, now set the practical resolution of EUV: metal-oxide and dry resists are in production, 500–600 W sources pay for dose, and no simulator — this one included — models the electron and molecular noise that sets the failure floor.
+**Verdict (as of September 2026).** Counting statistics, not optics, now set the practical resolution of EUV. Metal-oxide and dry resists are in production, 500–600 W sources pay for dose, and this simulator does not model the electron and molecular noise that sets the failure floor.
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-stochastic-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-stochastic-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 193 to 6.7 nm', the rest is dimmed."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-stochastic-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-stochastic-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 193 to 6.7 nm', the rest is dimmed."></picture>
 
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
 </figure>
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
@@ -35,22 +35,23 @@ The basic photon arithmetic for each node generation (incident photons per conta
 | 5 nm half-pitch by EUV interference lithography | **Demonstrated** | ✅ [multi-beam interference](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); ✅ photon statistics |
 | Stochastic budgets at Hyper-NA or 6.x nm | **Speculative** | ✅ photon arithmetic only |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means no code exists and none is planned yet.
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means no code exists and none is planned yet.*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
 
+<!-- huv-table: stack -->
 | Technology or effect | Evidence for the rung | What the model leaves out |
 |---|---|---|
-| CAR at EUV doses | the production resist family at tens of mJ/cm² | molecule-number noise |
-| Shot noise and dose jitter | present in every EUV exposure; Schottky's 1918 shot noise | the Poisson draw is of incident, not absorbed, photons |
-| Secondary-electron blur | the radiation chemistry of every EUV resist [1, 2] | everything |
-| Spin-on metal-oxide resists | IRDS 2024: MOR "have started to be used in production" [19]; which fabs and layers is not public | no MOR chemistry |
-| Dry resist | Lam reports a leading memory manufacturer's "production tool of record for the most advanced DRAM processes" (January 2025) [24]; company statements | everything |
-| Higher source power | 500 W stated for the NXE:3800E; 600 W in production and 1 kW demonstrated per Reuters, February 2026 [21] | stage-speed limits; the overheads are illustrative defaults |
-| Failure predictors in OPC verification | imec's NOK metric and failure cliffs [14–17]; IBM's inspection work [18] | failure probabilities of any kind |
-| 5 nm by EUV interference | PSI, 2024 [25c] | the resist |
-| Hyper-NA / 6.x nm budgets | nothing exists to measure | all but the λ³/NA² arithmetic |
+| CAR at EUV doses | The production resist family at tens of mJ/cm² | Molecule-number noise |
+| Shot noise and dose jitter | Present in every EUV exposure; Schottky's 1918 shot noise | The Poisson draw is of incident, not absorbed, photons |
+| Secondary-electron blur | The radiation chemistry of every EUV resist [1, 2] | Everything |
+| Spin-on metal-oxide resists | IRDS 2024: MOR "have started to be used in production" [19]; which fabs and layers is not public | MOR chemistry |
+| Dry resist | Lam reports a leading memory manufacturer's "production tool of record for the most advanced DRAM processes" (January 2025) [24]; company statements | Everything |
+| Higher source power | 500 W stated for the NXE:3800E; 600 W in production and 1 kW demonstrated per Reuters, February 2026 [21] | Stage-speed limits; the overheads are illustrative defaults |
+| Failure predictors in OPC verification | imec's NOK metric and failure cliffs [14–17]; IBM's inspection work [18] | Failure probabilities of any kind |
+| 5 nm by EUV interference | PSI, 2024 [25c] | The resist |
+| Hyper-NA / 6.x nm budgets | Nothing exists to measure | All but the λ³/NA² arithmetic |
 
 </details>
 
@@ -60,21 +61,19 @@ A dose $D$ is energy per area; the number of photons it contains depends on the 
 energy $E_\gamma = hc/\lambda$:
 
 ```math
-n_\gamma = \frac{D}{E_\gamma} = \frac{D\,\lambda}{hc},
-\qquad
-E_\gamma(13.5\ \text{nm}) = 91.84\ \text{eV}
-\;\Rightarrow\;
-n_\gamma = 0.680\ \text{photons nm}^{-2}\ \text{per mJ cm}^{-2}.
+n_\gamma = \frac{D}{E_\gamma} = \frac{D\,\lambda}{hc} .
 ```
 
-At 193 nm the same dose carries 9.72 photons nm⁻² per mJ cm⁻², 14.3 times more. The count
+At 13.5 nm a photon carries 91.84 eV, so each mJ/cm² brings 0.680 photons per nm². At 193 nm
+the same dose brings 9.72 photons per nm², 14.3 times more. The count
 that matters is the number landing in the area that defines one edge or one feature. Taking a
 square of side equal to the half-pitch, $\mathrm{HP} = k_1 \lambda / \mathrm{NA}$:
 
 ```math
-N = n_\gamma\,\mathrm{HP}^2 = \frac{D\,k_1^2}{hc}\,\frac{\lambda^{3}}{\mathrm{NA}^{2}},
-\qquad
-\frac{\sigma_N}{N} = \frac{1}{\sqrt{N}} .
+\begin{aligned}
+N &= n_\gamma\,\mathrm{HP}^2 = \frac{D\,k_1^2}{hc}\,\frac{\lambda^{3}}{\mathrm{NA}^{2}}, \\
+\frac{\sigma_N}{N} &= \frac{1}{\sqrt{N}} .
+\end{aligned}
 ```
 
 The $\lambda^3$ is the whole story in one symbol. Shortening the wavelength shrinks the
@@ -94,6 +93,7 @@ no escape from the counting problem.
 <details markdown="1">
 <summary>Data behind the chart</summary>
 
+<!-- huv-table: stack -->
 | System | λ (nm) | Half-pitch (nm) | Photons per (HP)² at 30 mJ/cm² | 3σ count noise |
 |---|---|---|---|---|
 | ArF immersion, NA 1.35 (vendor spec) | 193 | 38 | 420,890 | 0.46 % |
@@ -109,7 +109,7 @@ Real doses are not fixed at 30 mJ/cm²: ASML quotes NXE:3400C throughput at 20 a
 ### Incident is not absorbed
 
 A photon only matters if the resist absorbs it. Organic chemically amplified resists are
-nearly transparent at 13.5 nm — an absorption coefficient of roughly 5 µm⁻¹ — so a 35 nm film
+nearly transparent at 13.5 nm. With an absorption coefficient of roughly 5 µm⁻¹, a 35 nm film
 takes up only about $1 - e^{-0.175} \approx 0.16$ (16 %) of the light. Resists built around tin
 absorb more: Fallica and co-workers measured tin-cage films with EUV absorption "up to three
 times higher than conventional organic-based photoresists" [7]. With
@@ -123,7 +123,7 @@ fraction of the same 35 nm film to about 41 %. At the High-NA half-pitch of 8 nm
 ![Four panels for 20 nm contacts on a 40 nm grid at 13.5 nm, NA 0.33: the noiseless aerial image of 16 contacts, grainy Poisson photon maps at 30 and 60 mJ/cm², and histograms of photons per contact for both doses, whose 3-sigma spread doubling the dose narrows only by root two.](../assets/images/sim/site/site-contact-shot-noise-light.png#gh-light-mode-only)
 ![Four panels for 20 nm contacts on a 40 nm grid at 13.5 nm, NA 0.33: the noiseless aerial image of 16 contacts, grainy Poisson photon maps at 30 and 60 mJ/cm², and histograms of photons per contact for both doses, whose 3-sigma spread doubling the dose narrows only by root two.](../assets/images/sim/site/site-contact-shot-noise-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Why EUV counts photons: doubling the dose narrows the spread by only √2.</strong> 20 nm contacts on a 40 nm grid at NA 0.33 (Sn LPP σ 0.9): Poisson incident-photon maps at 30 and 60 mJ/cm² from the source's <code>photon_density_per_mj_cm2</code>, and the 3σ spread of photons per contact. Incident photons only (thin mask, no resist absorption, secondary electrons or acid diffusion): counts, not printed contacts. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon shot noise ✅ (Poisson) · LER/LWR 🔶 (not shown).</em></figcaption>
+<figcaption><strong>Why EUV counts photons: doubling the dose narrows the spread by only √2.</strong> 20 nm contacts on a 40 nm grid at NA 0.33 (Sn LPP σ 0.9): Poisson incident-photon maps at 30 and 60 mJ/cm² in 1.25 nm pixels from the source's <code>photon_density_per_mj_cm2</code> (0.68 photons/nm² per mJ/cm²), and the 3σ spread of photons per contact. Incident photons only (thin mask, no resist absorption, secondary electrons or acid diffusion): counts, not printed contacts. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon shot noise ✅ (Poisson) · LER/LWR 🔶 (not shown).</em></figcaption>
 </figure>
 
 A still shows only the end state. Built up photon by photon in one exposure, the counts in each contact settle toward their expected value only as photons accumulate, inside a band that narrows as one over the square root of the count:
@@ -134,7 +134,7 @@ A still shows only the end state. Built up photon by photon in one exposure, the
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/images/sim/anim/shot-noise-accumulation-still-light.png"><img class="huv-no-zoom huv-anim" src="../assets/images/sim/anim/shot-noise-accumulation-anim-light.png#gh-light-mode-only" alt="Animation of one 60 mJ/cm² photon map of 20 nm contacts building up from 6 % to all of its photons: the map goes from scattered dots to a grainy image while the 16 contacts' counts, relative to expectation, narrow into the closed-form plus or minus 3 over root N band." data-huv-still="../assets/images/sim/anim/shot-noise-accumulation-still-light.png"></picture>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/images/sim/anim/shot-noise-accumulation-still-dark.png"><img class="huv-no-zoom huv-anim" src="../assets/images/sim/anim/shot-noise-accumulation-anim-dark.png#gh-dark-mode-only" alt="Animation of one 60 mJ/cm² photon map of 20 nm contacts building up from 6 % to all of its photons: the map goes from scattered dots to a grainy image while the 16 contacts' counts, relative to expectation, narrow into the closed-form plus or minus 3 over root N band." data-huv-still="../assets/images/sim/anim/shot-noise-accumulation-still-dark.png"></picture>
 
-<figcaption><strong>As photons accumulate, the 16 contacts' counts close in as 1/√N.</strong> The static figure's 60 mJ/cm² map revealed from 6 % to 100 % of its photons, each frame a binomial thinning of that one realization; the band is the closed-form ±3/√N. Incident photons only: no resist absorption, secondary electrons or printed contours. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon shot noise ✅ (Poisson; frames: binomial thinning of one realization) · LER/LWR 🔶 (not shown).</em></figcaption>
+<figcaption><strong>As photons accumulate, the 16 contacts' counts close in as 1/√N.</strong> The static figure's 60 mJ/cm² map revealed from 6 % to 100 % of its photons, each frame a binomial thinning of that one realization; dashed: the region counted for each contact, shaded: the closed-form ±3/√N. Incident photons only: no resist absorption, secondary electrons or printed contours. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon shot noise ✅ (Poisson; frames: binomial thinning of one realization) · LER/LWR 🔶 (not shown).</em></figcaption>
 </figure>
 
 ## From photons to electrons to acids
@@ -162,12 +162,12 @@ The table marks where randomness enters and what highuvlith does with each link:
 <!-- huv-table: stack -->
 | Cause | Effect | In highuvlith |
 |---|---|---|
-| Source pulses: energy jitter | the dose varies pulse to pulse | ✅ Implemented — Gamma-distributed jitter per realization |
-| EUV photons, about 92 eV each | Poisson counts per feature | ✅ Implemented — per-pixel Poisson sampling |
-| Photoelectron and secondary electrons | a few nanometres of blur; clustered events | not modelled |
-| Acid generation (CAR) or tin-organic scission (MOR) | countable reaction sites | 🔶 Simplified — mean-field Dill exposure only |
-| Bake: acid diffusion, quencher, deprotection | noise averaged, image blurred | 🔶 Simplified — mean-field reaction–diffusion |
-| Development → edge position | LER, CD, failures | 🔶 Simplified — threshold or Mack rate law (✅ fast-marching and level-set solvers; 🔶 first-order level-set front) |
+| Source pulses: energy jitter | The dose varies pulse to pulse | ✅ Gamma-distributed jitter per realization |
+| EUV photons, about 92 eV each | Poisson counts per feature | ✅ per-pixel Poisson sampling |
+| Photoelectron and secondary electrons | A few nanometres of blur; clustered events | not modelled |
+| Acid generation (CAR) or tin-organic scission (MOR) | Countable reaction sites | 🔶 mean-field Dill exposure only |
+| Bake: acid diffusion, quencher, deprotection | Noise averaged, image blurred | 🔶 mean-field reaction–diffusion |
+| Development → edge position | LER, CD, failures | 🔶 threshold or Mack rate law (✅ fast-marching and level-set solvers; 🔶 first-order level-set front) |
 
 ## Chemical stochastics
 
@@ -175,9 +175,9 @@ In a chemically amplified resist the light generates acid, and the acid, during 
 post-exposure bake, catalyses many deprotection reactions while diffusing and being
 neutralized by a base quencher. Amplification lowers the dose, but the molecules involved are
 also countable. A 2017 Berkeley thesis calibrated a stochastic CAR model and, for the resist it studied,
-attributed 46 % of the modeled LER to photon shot noise, 22 % to acid-generation statistics and
+attributed 46 % of the modelled LER to photon shot noise, 22 % to acid-generation statistics and
 32 % to quencher (base) loading statistics [6]. Shot noise is the largest single term, but
-the chemistry together contributes more — a single calibration, but a clear warning that
+the chemistry together contributes more. This is a single calibration, but a clear warning that
 halving photon noise alone does not halve roughness.
 
 Acid diffusion is the classic knob. More diffusion averages the chemical noise but blurs the
@@ -187,7 +187,7 @@ sensitivity cannot all be improved together [8].
 
 Metal-oxide resists (MOR) change the balance rather than escape it. Tin-oxo clusters absorb
 more of the light, which raises the count of absorbed events per nanometre, and their
-chemistry does not rely on acid diffusion — Inpria describes its materials as eliminating the
+chemistry does not rely on acid diffusion: Inpria describes its materials as eliminating the
 acid-diffusion mechanism of conventional resists [22]. The randomness of which clusters react
 remains.
 
@@ -209,15 +209,14 @@ If the resist thickness shrinks with the feature to hold the aspect ratio, that 
 as $\mathrm{CD}^3$, so
 
 ```math
-\alpha\,D \;\propto\; \frac{1}{\mathrm{CD}^{3}}
-\qquad\Rightarrow\qquad
-\mathrm{CD} \times 0.7 \;\Rightarrow\; \alpha D \times 2.9,
-\qquad
-\mathrm{CD} \times 0.6 \;\Rightarrow\; \alpha D \times 4.6 .
+\alpha\,D \;\propto\; \frac{1}{\mathrm{CD}^{3}} .
 ```
 
+A shrink of the CD to 0.7 of its size then needs 2.9 times the absorbed dose $\alpha D$, and a
+shrink to 0.6 needs 4.6 times.
+
 Mack puts it bluntly: a 0.7× shrink demands about three times the dose, unless the resist
-absorbs more [11]. The second route — raising $\alpha$ — is exactly what the metal-containing
+absorbs more [11]. That second route, raising $\alpha$, is exactly what the metal-containing
 resists attempt.
 
 The roadmap asks for the opposite of relief. The 2024 IRDS lithography tables specify metal
@@ -238,30 +237,30 @@ Roughness degrades performance; failures destroy chips. A missing contact or a m
 between lines leaves no CD to measure, so imec introduced a separate failure metric ("NOK",
 not OK) counted from SEM images of line/space and contact arrays [14]. Follow-up work
 described failure rates that rise over several orders of magnitude within a small range of
-CD or dose — "cliffs" on either side of a narrow process window — and a floor that
-dose alone does not remove [15, 16, 17]. IBM's defect-inspection work shows microbridging and
+CD or dose ("cliffs" on either side of a narrow process window), and a floor that dose alone
+does not remove [15, 16, 17]. IBM's defect-inspection work shows microbridging and
 scumming among the defects that narrow the window of single-exposure EUV patterning [18].
 
 The required failure rate is set by the number of features. With something like 10¹⁰ vias on
 a chip, Brunner and co-authors argued that per-via failure probabilities of order 10⁻¹² are
 needed [13]. That is where Poisson statistics become unforgiving.
 
-**A feature whose events fall to half their mean fails, and 10⁻¹²-class failure rates need well over a hundred events in each critical volume.**
-
-!!! note "A toy model of a stochastic failure"
-    Suppose a feature fails whenever it receives fewer than half of its mean number of
-    effective events $\mu$ (absorbed photons, or acids, in its critical volume). The exact
-    Poisson probability of that is
-    $P(X \le \mu/2) = 2.4\times10^{-8}$ at $\mu = 100$, $2.4\times10^{-11}$ at $\mu = 144$ and
-    $3.7\times10^{-15}$ at $\mu = 200$. A failure rate below 10⁻⁹ needs $\mu \gtrsim 122$
-    events; below 10⁻¹², $\mu \gtrsim 166$. Compare the few hundred absorbed photons per
-    (8 nm)² under [Counting photons](#counting-photons), and remember that the critical volume at an edge is smaller than the
-    whole feature. The threshold rule is invented for illustration; the arithmetic is exact.
+> **A toy model of a stochastic failure.** Suppose a feature fails whenever it receives fewer
+> than half of its mean number of effective events $\mu$ (absorbed photons, or acids, in its
+> critical volume). The exact Poisson probability of that, $P(X \le \mu/2)$, is
+> $2.4\times10^{-8}$ at $\mu = 100$, $2.4\times10^{-11}$ at $\mu = 144$ and
+> $3.7\times10^{-15}$ at $\mu = 200$. A failure rate below 10⁻⁹ needs $\mu \gtrsim 122$
+> events; below 10⁻¹², $\mu \gtrsim 166$.
+>
+> Compare the few hundred absorbed photons per (8 nm)² under
+> [Counting photons](#counting-photons), and remember that the critical volume at an edge is
+> smaller than the whole feature. The threshold rule is invented for illustration; the
+> arithmetic is exact.
 
 <figure markdown="span">
 
-![Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; vertical markers at 110, 209, 280 and 533 absorbed photons from the page's example.](../assets/images/future/poisson-floor-light.svg#gh-light-mode-only)
-![Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; vertical markers at 110, 209, 280 and 533 absorbed photons from the page's example.](../assets/images/future/poisson-floor-dark.svg#gh-dark-mode-only)
+![Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; markers above the plot at 110, 209, 280 and 533 absorbed photons from the page's example.](../assets/images/future/poisson-floor-light.svg#gh-light-mode-only)
+![Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; markers above the plot at 110, 209, 280 and 533 absorbed photons from the page's example.](../assets/images/future/poisson-floor-dark.svg#gh-dark-mode-only)
 
 <figcaption><strong>A feature whose events fall to half their mean fails.</strong> Exact Poisson P(X ≤ μ/2) against the mean count μ: a failure rate below 10⁻⁹ needs μ ≳ 122, below 10⁻¹² μ ≳ 166; the markers are the absorbed-photon counts of this page's first example (CAR 209 / MOR 533 at 8 nm, 110 / 280 at 5.8 nm). A toy model: the critical volume at an edge is smaller than the feature. <em>Closed form; not the engine.</em></figcaption>
 </figure>
@@ -271,7 +270,7 @@ a browser teaching toy for photon shot noise alone, applies this fail-at-half-th
 contact and shows the dose it takes to keep failures rare.
 
 A metrology vendor, Fractilia, argues in a white paper that high-volume manufacturing stalls
-several nanometres above the half-pitch the scanner can resolve, because of stochastics — a
+several nanometres above the half-pitch the scanner can resolve, because of stochastics: a
 "stochastics resolution gap" [26]. It is vendor material, not peer-reviewed, but the argument
 is the one above: resolution is no longer set by optics alone.
 
@@ -281,14 +280,15 @@ A scanner exposing a dose $D$ over an area $A$ with power $P_\text{wafer}$ at th
 roughly
 
 ```math
-t_\text{wafer} \approx t_0 + \frac{D\,A}{P_\text{wafer}},
-\qquad
-\text{wafers per hour} = \frac{3600\ \text{s}}{t_\text{wafer}} ,
+\begin{aligned}
+t_\text{wafer} &\approx t_0 + \frac{D\,A}{P_\text{wafer}}, \\
+\text{wafers per hour} &= \frac{3600\ \text{s}}{t_\text{wafer}} ,
+\end{aligned}
 ```
 
 with $t_0$ the dose-independent overhead (wafer exchange, alignment, stepping). ASML's
-published NXE:3400C specification — at least 170 wafers per hour at 20 mJ/cm² and at least 135
-at 30 mJ/cm² [20] — fits this form with $t_0 \approx 10$ s and about 0.55 s per mJ/cm². A 50 %
+published NXE:3400C specification is at least 170 wafers per hour at 20 mJ/cm² and at least 135
+at 30 mJ/cm² [20]. It fits this form with $t_0 \approx 10$ s and about 0.55 s per mJ/cm². A 50 %
 dose increase therefore costs about 21 % of the throughput. Extrapolating the same two-point
 fit (our arithmetic, not an ASML figure) gives about 96 wafers per hour at 50 mJ/cm² and 84 at
 60 mJ/cm².
@@ -302,7 +302,7 @@ shows the same shape: doubling the dose costs far less than half the wafers.
 ![Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling.](../assets/images/sim/site/site-wph-vs-dose-light.png#gh-light-mode-only)
 ![Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling.](../assets/images/sim/site/site-wph-vs-dose-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults (ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose — the accelerator page's example; the ERL curve spreads one source over 16 scanners by multiplying each wafer's exposure time by 16, the page's back-of-envelope sharing, not a feature of the code. SSMB and ERL powers are projections. <em>Model: dose-limited throughput 🔶.</em></figcaption>
+<figcaption><strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults (ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose. The ERL curve spreads one source over 16 scanners by multiplying each wafer's exposure time by 16, a back-of-envelope sharing, not a feature of the code. SSMB and ERL powers are projections. <em>Model: dose-limited throughput 🔶.</em></figcaption>
 </figure>
 
 Poisson statistics make the return on dose poor: doubling the dose reduces relative photon
@@ -317,22 +317,21 @@ trade is on the [accelerator light sources](accelerator-light-sources.md) page.
 
 <figure markdown="span">
 
-![Log-power waterfall from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, the 1 kW target drawn hollow beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only)
-![Log-power waterfall from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, the 1 kW target drawn hollow beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only)
+![Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only)
+![Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> 250 W at intermediate focus × 0.70¹⁰ × 0.65 leaves 4.6 W on the wafer, so a 300 mm wafer at 30 mJ/cm² (21.6 J, 84 fields) scans in 5.0 s, and 0.1 s per field plus 10 s per wafer of overheads make it 154 wafers per hour. The stated 1 kW target, drawn hollow, scans in 1.25 s yet buys only 183; every factor is a model assumption. <em>Model: Dose-limited wafer throughput 🔶.</em></figcaption>
+<figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> With 250 W at intermediate focus, exposure takes about a fifth of the time per wafer; stepping between fields and changing wafers take the rest. The stated 1 kW target, four times the light, therefore gives only a fifth more wafers. The mirror, mask and overhead values are model assumptions, not a vendor's. <em>Model: Dose-limited wafer throughput 🔶.</em></figcaption>
 </figure>
 
-**Dose buys statistics at a square-root rate and costs throughput linearly; doubling it cuts photon noise by 29 % and, on the line through the two NXE:3400C specification points, takes roughly a third off the throughput (18 % in the engine's lumped model of the figure above).**
-
-!!! warning "Myth: more dose fixes stochastics"
-    Dose buys statistics at a square-root rate and costs throughput linearly. Doubling the
-    dose on an NXE:3400C-class tool would take roughly a third off its throughput — 34 % from
-    20 to 40 mJ/cm² and 38 % from 30 to 60 mJ/cm² with the two-point fit above (fixed
-    overhead, fixed source power; our arithmetic, not an ASML figure) — to cut photon noise by
-    only 29 %. It also leaves the electron and chemical
-    contributions, and failure floors, untouched. Resist absorption, blur and pattern design
-    matter as much as dose.
+> **Myth: more dose fixes stochastics.** Dose buys statistics at a square-root rate and costs
+> throughput linearly. Doubling the dose on an NXE:3400C-class tool cuts photon noise by only
+> 29 % and would take roughly a third off its throughput: 34 % from 20 to 40 mJ/cm² and 38 %
+> from 30 to 60 mJ/cm² on the line through the two specification points above (fixed overhead,
+> fixed source power; our arithmetic, not an ASML figure). In the engine's lumped model of the
+> last figure the loss is 18 %.
+>
+> More dose also leaves the electron and chemical contributions, and failure floors, untouched.
+> Resist absorption, blur and pattern design matter as much as dose.
 
 Every lever above accepts Poisson statistics and buys more events. A different idea removes
 the Poisson statistic itself, by counting the particles as they are delivered. The version
@@ -353,8 +352,8 @@ sources are under
 University's chemistry department and makes EUV resists from organometallic clusters with a
 tin-oxide core [22]. JSR agreed to acquire it in September 2021 and closed the deal on
 8 November 2021; in August 2022 Inpria announced co-development of a metal-oxide resist with
-SK hynix for next-generation DRAM [22]. The physics case is the one under [Counting photons](#counting-photons) and [the trade-off](#the-resolutionlersensitivity-trade-off):
-roughly three times the absorption of an organic resist [7]. The IRDS 2024 lithography
+SK hynix for next-generation DRAM [22]. The physics case is the one made above under
+[Counting photons](#counting-photons): roughly three times the absorption of an organic resist [7]. The IRDS 2024 lithography
 chapter calls metal-oxide resists the biggest competitor to CAR and states that they "have
 started to be used in production" [19]; it does not say where or on which layers.
 
@@ -374,9 +373,9 @@ pitch) of today's tightest production metal layers is the stochastic frontier. (
 Table LITH-1 lists an 11.5 nm minimum metal half-pitch for 2024 [19].)
 
 **Roughness after lithography.** Etch and deposition steps can smooth high-frequency roughness.
-Mack proposes treating lithography and etch together — lithography minimizing low-frequency
-roughness, etch removing high-frequency roughness — instead of chasing the 3σ LER of each step
-separately [12].
+Mack proposes treating lithography and etch together, with lithography minimizing
+low-frequency roughness and etch removing high-frequency roughness, instead of chasing the 3σ
+LER of each step separately [12].
 
 ## What highuvlith models, and what it does not
 
@@ -389,10 +388,10 @@ The simulator's stochastic module
 | Photon shot noise | ✅ Per-pixel Poisson sampling of the aerial image (Gaussian above 1,000 photons), with the photon density derived from the source wavelength through the `LithographySource` trait |
 | Source pulse-energy jitter | ✅ A Gamma-distributed dose factor per realization, with the rms taken from the source (`shot_to_shot_rms`); `StochasticParams::from_source_multi_pulse` divides it by √N for an exposure that integrates N pulses |
 | Photon absorption in the film | 🔶 Deterministic Beer–Lambert coupling (2D path) or an exact thin-film standing-wave profile ([volumetric exposure](../processes/volumetric-exposure.md)); the Poisson draw is of incident, not absorbed, photons |
-| Photoelectrons and secondary electrons | not modeled |
-| Acid, quencher and PAG number fluctuations | not modeled; the chemically amplified bake is a deterministic (mean-field) acid–quencher reaction–diffusion model, and the empirical `apply_acid_noise` function is not wired into the LER Monte Carlo |
-| Stochastic failure probabilities (missing contacts, bridges) | not modeled |
-| Metal-oxide or dry-resist chemistry | not modeled (generic Dill parameters only) |
+| Photoelectrons and secondary electrons | not modelled |
+| Acid, quencher and PAG number fluctuations | not modelled; the chemically amplified bake is a deterministic (mean-field) acid–quencher reaction–diffusion model, and the empirical `apply_acid_noise` function is not wired into the LER Monte Carlo |
+| Stochastic failure probabilities (missing contacts, bridges) | not modelled |
+| Metal-oxide or dry-resist chemistry | not modelled (generic Dill parameters only) |
 
 The LER estimate itself is simple: in each Monte Carlo realization the module adds photon noise
 and dose jitter to the aerial image, thresholds the centre row, and records the edge positions;
@@ -414,6 +413,9 @@ above.
 
 ## Try it in highuvlith
 
+Three examples follow the argument: the photons a film absorbs, the wafers a dose costs, and
+the jitter of single pulses.
+
 ### Absorbed photons per feature, CAR versus metal-oxide
 
 Incident photons per (half-pitch)² at 30 mJ/cm² from the Sn LPP preset's wavelength, then
@@ -429,10 +431,12 @@ euv = huv.SourceConfig.lpp_sn_13nm5(0.9)
 e_photon_j = 1239.84193 / euv.wavelength_nm * 1.602176634e-19
 per_nm2 = 30.0 * 1e-17 / e_photon_j            # incident photons/nm² at 30 mJ/cm²
 film_um = 0.035                                # 35 nm resist film
-for label, hp in [("NA 0.33, 13 nm", 13.0), ("NA 0.55, 8 nm", 8.0), ("NA 0.75?, 5.8 nm", 5.8)]:
+for label, hp in [("NA 0.33, 13 nm", 13.0), ("NA 0.55, 8 nm", 8.0),
+                  ("NA 0.75?, 5.8 nm", 5.8)]:
     for resist, alpha in [("CAR ~5/um", 5.0), ("MOR ~15/um", 15.0)]:
         n = per_nm2 * hp**2 * (1 - math.exp(-alpha * film_um))
-        print(f"{label:17s} {resist:11s} {n:6.0f} absorbed   3-sigma {300 / math.sqrt(n):5.1f} %")
+        noise = 300 / math.sqrt(n)             # 3-sigma, per cent
+        print(f"{label:17s} {resist:11s} {n:6.0f} absorbed   3-sigma {noise:5.1f} %")
 ```
 
 ???+ success "Output"
@@ -476,11 +480,11 @@ for dose in (20.0, 30.0, 60.0):
       60 mJ/cm2:  126.8 wafers/h,  10439 photons per (16 nm)^2, 1-sigma count noise 0.98 %
     ```
 
-The model gives about 165, 154 and 126 wafers per hour. It is less dose-sensitive than
+The model gives about 166, 154 and 127 wafers per hour. It is less dose-sensitive than
 ASML's NXE:3400C specification (170 → 135 between 20 and 30 mJ/cm²) mainly because its scan
 costs about 0.17 s per mJ/cm² against about 0.55 s on the line through the specification, and
 its fixed time per wafer (18.4 s against about 10 s) adds to the gap. A stage-speed cap makes
-it less dose-sensitive still, not more — try `max_scan_speed_mm_s=...` or `field_overhead_s`
+it less dose-sensitive still, not more; try `max_scan_speed_mm_s=...` or `field_overhead_s`
 to explore.
 
 ### Pulse jitter averages out, power does not
@@ -493,29 +497,28 @@ preset derives about 57 % from its mode count.
 ```python
 import highuvlith as huv
 
-sources = {"Sn DPP (5 % per pulse, assumed)": huv.SourceConfig.dpp_sn_13nm5(0.9),
-           "FLASH-like SASE FEL": huv.SourceConfig.xfel_flash_13nm5()}
+sources = {"Sn DPP": huv.SourceConfig.dpp_sn_13nm5(0.9),  # 5 % per pulse, assumed
+           "FLASH-like FEL": huv.SourceConfig.xfel_flash_13nm5()}
 for name, src in sources.items():
     r = src.wafer_throughput(dose_mj_cm2=30.0)
     n, rms = r["pulses_per_point"], src.shot_to_shot_rms
-    print(f"{name:32s} {rms:5.3f} per pulse, {n:7.0f} pulses/point "
-          f"-> {rms / n**0.5:.4f} per exposure, {r['wafers_per_hour']:7.2f} wafers/h")
+    print(f"{name:14s} {rms:.3f} per pulse, {n:5.0f} pulses per point: "
+          f"{rms / n**0.5:.4f} per exposure, {r['wafers_per_hour']:5.2f} wafers/h")
 ```
 
 ???+ success "Output"
 
     ```text
-    Sn DPP (5 % per pulse, assumed)  0.050 per pulse,      49 pulses/point -> 0.0071 per exposure,   65.78 wafers/h
-    FLASH-like SASE FEL              0.570 per pulse,    8496 pulses/point -> 0.0062 per exposure,    0.29 wafers/h
+    Sn DPP         0.050 per pulse,    49 pulses per point: 0.0071 per exposure, 65.78 wafers/h
+    FLASH-like FEL 0.570 per pulse,  8496 pulses per point: 0.0062 per exposure,  0.29 wafers/h
     ```
 
-Both end up well below 1 % dose noise per exposure point (about 180 and 8,500 pulses per
+Both end up well below 1 % dose noise per exposure point (about 50 and 8,500 pulses per
 point). The FEL preset's problem is not jitter but power: at its 0.1 W the model manages
 about 0.3 wafers per hour.
 
 ## Key takeaways
 
-- **The verdict:** counting statistics, not optics, set the practical resolution of EUV, and no simulator — this one included — models the electron and molecular noise behind the failure floor.
 - At fixed dose and $k_1$, photons per feature scale as $\lambda^3/\mathrm{NA}^2$. EUV at the
   High-NA half-pitch delivers about 1,300 incident photons per (8 nm)² at 30 mJ/cm², and only
   a fraction of those are absorbed.
@@ -535,7 +538,7 @@ about 0.3 wafers per hour.
   electron doses for an assumed electron-beam writer are a separate, theoretical model
   ([heralded ghost lithography](../processes/ghost-lithography.md)).
 
-**Where next:** ← [Accelerator light sources](accelerator-light-sources.md) · [Alternatives to projection](alternative-patterning.md) → · Related: [Lithography arithmetic](../nodes/litho-math.md) · [7 nm and 5 nm](../nodes/7-and-5nm.md) · [resist models](../processes/resist-models.md) · [heralded ghost lithography](../processes/ghost-lithography.md) · [research modules](../research-modules.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [Accelerator light sources](accelerator-light-sources.md) · [Alternatives to projection](alternative-patterning.md) → · Related: [Lithography arithmetic](../nodes/litho-math.md) · [Resist models](../processes/resist-models.md) · [Optimization & research](../research-modules.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 

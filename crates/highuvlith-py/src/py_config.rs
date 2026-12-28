@@ -1267,7 +1267,7 @@ impl PySourceConfig {
         })
     }
 
-    // --- P1: pupil fill, spectrum and photon bookkeeping -------------------
+    // --- pupil fill, spectrum and photon bookkeeping -----------------------
 
     /// Illumination (pupil-fill) shape as a flat tuple, the same form
     /// `with_illumination` accepts: `("conventional", sigma)`,
@@ -1888,7 +1888,7 @@ impl PyOpticsConfig {
         self.inner.as_dyn().rayleigh_resolution(wavelength_nm)
     }
 
-    // --- P1: pupil inspection -------------------------------------------------
+    // --- pupil inspection -----------------------------------------------------
 
     /// Central obscuration radius as a fraction of the NA (Schwarzschild
     /// `obscuration_ratio`, EUV-projection `central_obscuration`; 0 for

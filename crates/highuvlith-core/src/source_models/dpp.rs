@@ -81,7 +81,8 @@ use crate::source::{
 
 /// Reference in-band EUV power at intermediate focus for a
 /// high-volume-manufacturing scanner (the ~250 W class of NXE-type Sn LPP
-/// sources), used by the WP-D families' "power gap" derived quantities.
+/// sources), used by the "power gap" derived quantities of the discharge,
+/// soft-X-ray-laser, betatron and Smith–Purcell sources.
 pub const HVM_REFERENCE_POWER_W: f64 = 250.0;
 
 /// Discharge-plasma fuel.

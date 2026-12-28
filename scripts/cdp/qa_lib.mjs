@@ -1,5 +1,5 @@
 // Pure helpers for scripts/qa_site.mjs: the sample lists, the in-page probe, the finding
-// rules (DESIGN §10.4: STRUCTURAL asserts are errors in every mode, PAGE-FORM asserts warn
+// rules (STRUCTURAL asserts are errors in every mode, PAGE-FORM asserts warn
 // unless strict), and the github.com preview checks (markdown-it 14.1.0, vendored).
 // Everything here is side-effect free and covered by scripts/cdp/qa_site.test.mjs.
 
@@ -7,8 +7,8 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-/** The 16-page PR-CI sample (DESIGN §10.4), as site paths. The explorer kit added /playground/aerial-image/ (line plot),
- *  /playground/talbot-carpet/ (heat map, lazily loaded kit-plots.js) and /history/tool-data/ (scatter, fetched CSV). */
+/** The 16-page sample of a pull request, as site paths. Three of them stand for the explorers: /playground/aerial-image/
+ *  (line plot), /playground/talbot-carpet/ (heat map, lazily loaded kit-plots.js) and /history/tool-data/ (scatter, fetched CSV). */
 export const SAMPLE_PAGES = [
   "/", "/getting-started/", "/pipeline/", "/optics/", "/sources/", "/sources/lpp/",
   "/processes/volumetric-exposure/", "/capability-matrix/", "/history/", "/history/euv/",
@@ -16,12 +16,12 @@ export const SAMPLE_PAGES = [
   "/history/tool-data/",
 ];
 
-/** The five docs pages the GitHub preview renders by default (DESIGN §10.1-8). */
+/** The five docs pages the GitHub preview renders by default. */
 export const GITHUB_PREVIEW_SAMPLE = [
   "docs/index.md", "docs/pipeline.md", "docs/sources/lpp.md", "docs/future/index.md", "docs/capability-matrix.md",
 ];
 
-/** Weight budgets of DESIGN §10.2 (bytes). */
+/** Weights in bytes, counts of animated files, and how far down a page its first figure may start. */
 export const BUDGETS = {
   pageImageBytes: 2.5 * 1024 * 1024,
   pageImageBytesWide: { "/python-api/": 4 * 1024 * 1024, "/sources/": 4 * 1024 * 1024, "/gui/": 4 * 1024 * 1024 },
@@ -45,7 +45,7 @@ export const MODES = {
 };
 
 /** What --huv-implemented must compute to on paper (the light grade colour, 5.07:1 on white). */
-export const PRINT_IMPLEMENTED = "#1b7f3b";
+export const PRINT_IMPLEMENTED = "#17703a";
 
 /** Paths from a sitemap.xml, relative to the site root ("/" first). The root is the
  *  shortest <loc>; every other loc must start with it. */
@@ -73,13 +73,20 @@ export const CONNECTION_ERRORS = /net::ERR_(?:CONNECTION_(?:RESET|CLOSED|ABORTED
 export function connectionFailure(line) { return CONNECTION_ERRORS.test(String(line)) && !/status of \d{3}/.test(String(line)); }
 export function needsRetry(log) { return (log || []).some(connectionFailure); }
 
+/** The site serves everything itself (fonts, MathJax, Mermaid): every request to another host is an error. */
+export function thirdPartyFindings(requests, site) {
+  const own = new URL(site).origin;
+  const others = new Set((requests || []).filter((u) => /^(https?|wss?):/.test(u) && new URL(u).origin !== own).map((u) => u.split(/[?#]/)[0]));
+  return [...others].map((u) => ({ rule: "third-party", msg: `the page requests ${u}` }));
+}
+
 /** "/history/euv/" -> "history-euv", "/" -> "home". */
 export function pageSlug(path) {
   const s = path.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").replace(/[^A-Za-z0-9]+/g, "-");
   return s || "home";
 }
 
-/** The section hue a page should declare (DESIGN §4.2); null = no expectation (_kit, 404). */
+/** The section hue a page should declare; null = no expectation (_kit, 404). */
 export function expectedSection(path) {
   const p = path.replace(/^\/+/, "");
   if (p === "" || p === "index.html") return "home";
@@ -87,7 +94,7 @@ export function expectedSection(path) {
   if (head === "_kit" || head === "404.html" || head === "search") return null;
   if (["history", "nodes", "future"].includes(head)) return head;
   if (["reference", "capability-matrix", "configuration", "cli", "gui", "python-api", "python-api-modules", "extending", "roadmap"].includes(head)) return "reference";
-  return "simulator"; // the simulator section, its wings and the Playground (the §4.2 fallback by design)
+  return "simulator"; // the simulator section, its wings and the Playground (which has no hue of its own)
 }
 
 /** Light/dark pair key of an <img src>, or null when the src is not a scheme variant. */
@@ -172,6 +179,67 @@ export function probeInPage(ctx, checkUrls) {
     }
   }
 
+  // --- text over text: runs of text, and labels placed by ::before/::after, that land on other text ------
+  const textOver = [];
+  {
+    // The middle of each line box, so that tight leading does not count: half of it inside one block, 70 % between two.
+    const runs = [], cells = new Map(), blocks = new Map();
+    const blockOf = (el) => {
+      if (!blocks.has(el)) blocks.set(el, /^(inline|contents)/.test(getComputedStyle(el).display) && el.parentElement ? blockOf(el.parentElement) : el);
+      return blocks.get(el);
+    };
+    const add = (el, x, y, w, h, text) => {
+      if (w < 3 || h < 5) return;
+      const run = { el, x0: x, x1: x + w, y0: y + h * .15, y1: y + h * .85, slack: h * .2, text: text.trim().slice(0, 30) };
+      for (let c = Math.floor(run.y0 / 40); c <= Math.floor(run.y1 / 40); c++) (cells.get(c) || cells.set(c, []).get(c)).push(run);
+      runs.push(run);
+    };
+    const walk = d.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+    const range = d.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!/\S/.test(n.data) || !el || el.closest("mjx-container, script, style, title")) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) add(el, r.left, r.top, r.width, r.height, n.data);
+    }
+    for (const el of q("*", article)) {
+      for (const side of ["::before", "::after"]) {
+        const cs = getComputedStyle(el, side);
+        if (cs.position !== "absolute" || !/^"\s*[^"\s]/.test(cs.content) || cs.opacity === "0" || !/, 0\)$/.test(cs.backgroundColor)) continue;
+        const base = getComputedStyle(el).position === "static" ? el.offsetParent : el;
+        if (!base || !el.getClientRects().length) continue;
+        const b = base.getBoundingClientRect();
+        add(el, b.left + base.clientLeft + parseFloat(cs.left), b.top + base.clientTop + parseFloat(cs.top), parseFloat(cs.width), parseFloat(cs.height), cs.content.split('"')[1]);
+      }
+    }
+    // What the reader sees of a run: nothing if it is hidden, else its box cut to every ancestor that clips.
+    const seenPart = (run) => {
+      if (!run.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+      let [x0, x1, y0, y1] = [run.x0, run.x1, run.y0, run.y1];
+      for (let p = run.el; p && p !== d.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.clipPath !== "none") return null;
+        if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+        const r = p.getBoundingClientRect();
+        x0 = Math.max(x0, r.left); x1 = Math.min(x1, r.right); y0 = Math.max(y0, r.top); y1 = Math.min(y1, r.bottom);
+      }
+      return x1 > x0 && y1 > y0 ? { x0, x1, y0, y1 } : null;
+    };
+    const told = new Set();
+    for (const a of runs) {
+      for (let c = Math.floor(a.y0 / 40); c <= Math.floor(a.y1 / 40) && textOver.length < 12; c++) {
+        for (const b of cells.get(c)) {
+          if (a === b || told.has(a) || told.has(b) || Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) < 3 || Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) < 2) continue;
+          const least = 2 + (blockOf(a.el) === blockOf(b.el) ? (a.slack + b.slack) / 2 : 0);
+          const u = seenPart(a), v = u && seenPart(b);
+          if (!v || Math.min(u.x1, v.x1) - Math.max(u.x0, v.x0) < 3 || Math.min(u.y1, v.y1) - Math.max(u.y0, v.y0) < least) continue;
+          told.add(a).add(b);
+          textOver.push({ a: a.text, b: b.text, y: Math.round(a.y0 + window.scrollY) });
+        }
+      }
+    }
+  }
+
   // --- python fences and their markers --------------------------------------------------
   const fences = [];
   const seen = new Set();
@@ -244,6 +312,16 @@ export function probeInPage(ctx, checkUrls) {
     const op = Math.min(parseFloat(getComputedStyle(fig).opacity), im && visible(im) ? parseFloat(getComputedStyle(im).opacity) : 1);
     if (op < 0.05) faded.push({ text: ((fig.querySelector("figcaption") || fig).textContent || "").trim().slice(0, 40), opacity: op });
   }
+  // The place a page keeps for an image is that of the file the browser picked: otherwise the text under it jumps.
+  const jumps = [];
+  for (const i of imgs) {
+    if (!i.naturalWidth || !visible(i) || hiddenByDesign(i)) continue;
+    const picture = i.parentElement.tagName === "PICTURE" ? Array.from(i.parentElement.querySelectorAll("source")) : [];
+    const own = picture.find((s) => window.matchMedia(s.media || "all").matches) || i, cs = getComputedStyle(i);
+    const wide = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const kept = Math.round(wide * own.getAttribute("height") / own.getAttribute("width")) || 0, is = Math.round(wide * i.naturalHeight / i.naturalWidth);
+    if (Math.abs(kept - is) > 2) jumps.push(short(i.currentSrc) + ": the page keeps " + kept + " px for it and it is " + is + " px tall");
+  }
   const broken = [];
   // HEADs go through checkUrls (a pool of 6 with one retry on a network failure; see below).
   const toCheck = q("img").filter((i) => (i.complete && i.naturalWidth === 0) || (!i.complete && i.getAttribute("loading") === "lazy")).slice(0, 60)
@@ -256,7 +334,15 @@ export function probeInPage(ctx, checkUrls) {
 
   // --- hero, status, section, calc, math, mermaid ---------------------------------------
   const lead = d.querySelector(".md-typeset .huv-lead");
-  const heroEl = d.querySelector(".huv-lead + figure, .huv-lead + p + figure, .huv-lead + .huv-actions + figure") || d.querySelector(".huv-physics figure");
+  // The hero: the first figure behind the standfirst, with at most the rest of it, the Status line and the links between.
+  let heroEl = lead;
+  for (let i = 0; heroEl && i < 5 && heroEl.tagName !== "FIGURE"; i++) heroEl = /^H[1-6]$/.test((heroEl.nextElementSibling || {}).tagName || "") ? null : heroEl.nextElementSibling;
+  if (!heroEl || heroEl.tagName !== "FIGURE") heroEl = d.querySelector(".huv-physics figure");
+  // A landing page opens with its index instead, and its figures come after it.
+  // The home page opens with its bench.
+  const index = d.querySelector(".md-typeset .huv-index");
+  heroEl = d.querySelector("table.huv-bench") || heroEl;
+  if (index && (!heroEl || index.compareDocumentPosition(heroEl) & Node.DOCUMENT_POSITION_FOLLOWING)) heroEl = index;
   const figures = q(".md-typeset figure").filter(visible);
   const topOf = (el) => Math.round(el.getBoundingClientRect().top + window.scrollY);
   const status = d.querySelector("p.huv-status");
@@ -269,10 +355,10 @@ export function probeInPage(ctx, checkUrls) {
     mjx: q("mjx-container").length, mjxErr: q("mjx-merror").length,
     arithUntypeset: q(".arithmatex").filter((e) => !e.querySelector("mjx-container") && /\\[(\[]/.test(e.textContent)).length,
     mermaidPending: q("pre.mermaid").length, mermaid: q("div.mermaid").length,
-    pairs, anchors, focusZero, overflow, cueMachinery, fences, detailsLeaks, lazyMissing, lightboxMissing, faded, anim,
-    bytesVisible, bytesAll, broken,
+    pairs, anchors, focusZero, overflow, textOver, cueMachinery, fences, detailsLeaks, lazyMissing, lightboxMissing, faded, anim,
+    bytesVisible, bytesAll, broken, jumps,
     calc: q("[data-huv-calc]").length, mounted: q("[data-huv-mounted]").length,
-    hero: heroEl ? { top: topOf(heroEl), declaredBy: lead && heroEl.closest(".huv-physics") == null ? "lead" : "physics" } : null,
+    hero: heroEl ? { top: topOf(heroEl), declaredBy: heroEl === index ? "index" : lead && heroEl.closest(".huv-physics") == null ? "lead" : "physics" } : null,
     figYs: figures.slice(0, 3).map(topOf),
     status: status ? { chip: !!status.querySelector(".huv-chip"), grade: status.getAttribute("data-huv-grade") } : null,
     section: section ? section.getAttribute("data-huv-section") : null,
@@ -362,7 +448,7 @@ export function pairFindings(pairs, label) {
 }
 
 /**
- * Findings for the lightbox-gallery rule (DESIGN §4.6: the gallery a reader opens holds only what
+ * Findings for the lightbox-gallery rule (the gallery a reader opens holds only what
  * they can see). GLightbox opens a gallery-less anchor on the page-wide list, so a visible anchor
  * with no data-gallery, or one whose gallery also holds a hidden anchor, pages through hidden images.
  * anchors: [{ src, gallery, visible, closed }] for every a.glightbox; closed ones are hidden by design.
@@ -437,12 +523,11 @@ export const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", 
 export const AXE_BLOCKING = ["critical", "serious"];
 
 /**
- * Regions whose findings are reported as advisory warnings, not errors: code that another owner is rewriting.
+ * Regions whose findings are reported as advisory warnings, not errors: a part of the site that is being rewritten.
  * Nodes inside the selector are matched with Element.closest() in the page.
  */
 export const A11Y_SCOPED = [
-  // Empty since the explorer kit landed (2026-12-25, lead ruling): findings inside .huv-calc now block like any other.
-  // An entry is { selector, owner }, for code another owner is rewriting.
+  // Empty: a finding blocks everywhere, inside the explorers (.huv-calc) too. An entry is { selector }.
 ];
 
 /**
@@ -451,21 +536,16 @@ export const A11Y_SCOPED = [
  * info line; keep it short and say why.
  */
 export const A11Y_ALLOW = [
-  // Material 9.7.7 labels each nested sidebar <nav> by the id of an icon-only <label> (partials/nav-item.html), so
-  // the primary nav and the section navs share or lack names; each code block's copy-button bar is an unnamed
-  // <nav class="md-code__nav"> too. Moderate (advisory anyway); fixing it means forking Material's nav partial and
-  // its code-block script. Listed on docs/reference/accessibility.md under known limitations.
-  { rule: "landmark-unique", target: /^(\.md-nav--primary|nav\[aria-labelledby="__nav_[\d_]+_label"\]|(#__code_\d+ > )?\.md-code__nav)$/, why: "Material's sidebar navs and code-block button bars are unnamed or share names (upstream)" },
   // Material scrolls the sidebar to the current page, so the link just above it can sit half under the sticky
   // section heading of the lifted nav; axe then measures the uncovered strip. Every sidebar link is 24 px tall
-  // (extra.css §10), so only that "partially obscured" form is listed, never "insufficient size" alone.
+  // (chrome.css), so only that "partially obscured" form is listed, never "insufficient size" alone.
   { rule: "target-size", target: /^nav\[aria-labelledby="__nav_[\d_]+_label"\] > \.md-nav__list > \.md-nav__item(:nth-child\(\d+\))? > \.md-nav__link$/, summary: /partially obscured/, why: "sidebar link under Material's sticky section heading at the scrolled position (upstream)" },
 ];
 
 /**
  * The expression that injects axe (if absent) and runs it; returns a compact JSON result. The scan measures the
- * settled page: animations and transitions are frozen at their end state while axe runs (the scroll-driven reveal
- * of hero figures and the scheme-switch transitions would otherwise be sampled half-faded), then restored.
+ * settled page: animations and transitions are frozen at their end state while axe runs, so that the fade of the
+ * scheme switch is not sampled halfway, and restored afterwards.
  */
 export function axeExpression(source, opts = {}) {
   const runOptions = { runOnly: { type: "tag", values: AXE_TAGS }, resultTypes: ["violations", "incomplete"], elementRef: true };
@@ -539,6 +619,7 @@ export function findingsFromProbe(p, ctx) {
   if (p.ox > 0) err("overflow-x", `html.scrollWidth exceeds clientWidth by ${p.ox}px (horizontal page scroll)`);
   if (p.mjxErr > 0) err("mathjax-error", `${p.mjxErr} mjx-merror element(s)`);
   for (const b of p.broken || []) err("broken-image", `broken image ${b}`);
+  for (const j of p.jumps || []) err("image-jump", j);
   errors.push(...pairFindings(p.pairs, "normal"));
   errors.push(...lightboxFindings(p.anchors, "normal"));
   for (const z of p.focusZero || []) err("focus-zero", `focusable ${z} is rendered with a 0x0 box (an invisible keyboard tab stop; hide the element, not just its image)`);
@@ -550,6 +631,7 @@ export function findingsFromProbe(p, ctx) {
       else form("overflow-cue", msg + " (cue machinery absent: layout.js not loaded)");
     }
   }
+  for (const t of p.textOver || []) err("text-overlap", `"${t.a}" and "${t.b}" are printed over each other (at ${t.y}px)`);
   for (const f of p.fences || []) if (!f.ok) err("fence-marker", `python fence without <!-- verify-example --> / <!-- example-skip: … --> directly above: "${f.head}"`);
   if ((p.calc || 0) !== (p.mounted || 0)) err("calc-mounted", `${p.mounted} mounted widget(s) for ${p.calc} [data-huv-calc] placeholder(s)`);
   for (const l of p.detailsLeaks || []) err("details-leak", `details "${l.summary}" shows raw Markdown (${l.hits.join(" ")}) — use <details markdown="1"> with a blank line after </summary>`);
@@ -563,7 +645,7 @@ export function findingsFromProbe(p, ctx) {
   }
   if (p.hero) {
     const limit = phone ? BUDGETS.heroPhoneScreens * (p.viewport ? p.viewport.h : 844) : BUDGETS.heroDesktopPx;
-    if (p.hero.top > limit) form("hero-fold", `the hero figure starts at ${p.hero.top}px (limit ${limit}px in ${mode})`);
+    if (p.hero.top > limit) form("hero-fold", `the ${p.hero.declaredBy === "index" ? "index" : "hero figure"} starts at ${p.hero.top}px (limit ${limit}px in ${mode})`);
   }
   if (p.lightboxMissing && p.lightboxMissing.length) form("lightbox", `${p.lightboxMissing.length} figure image(s) not wrapped by the lightbox (a.glightbox; add .huv-no-zoom to opt out): ${p.lightboxMissing.slice(0, 3).join(", ")}${p.lightboxMissing.length > 3 ? ", …" : ""}`);
   for (const f of p.faded || []) form("effect-hidden", `figure "${f.text}" sits on the first screen at opacity ${f.opacity} (a reveal effect may not hide content)`);
@@ -591,7 +673,7 @@ export function findingsFromProbe(p, ctx) {
 }
 
 // ------------------------------------------------------------------------------------------
-// GitHub preview (markdown-it GFM) — DESIGN §10.1-8 and the P9 structural checks.
+// GitHub preview (markdown-it GFM): leaked site-only Markdown and the structure of the raw HTML blocks.
 // ------------------------------------------------------------------------------------------
 
 let _md = null;

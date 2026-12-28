@@ -1,5 +1,5 @@
-//! PyO3 bindings for the X-ray / EUV materials and LIGA diffraction tools
-//! (WP-E1): the shared LIGA configuration builder used by `simulate_liga`,
+//! PyO3 bindings for the X-ray / EUV materials and LIGA diffraction tools:
+//! the shared LIGA configuration builder used by `simulate_liga`,
 //! the fine 1D Fresnel edge profile ([`deep_xray::fresnel_edge_profile_1d`]),
 //! periodic multilayer mirrors ([`multilayer::MultilayerMirror`]), and
 //! Henke/CXRO optical constants ([`henke::Material`]).

@@ -3,11 +3,11 @@
  *
  * Closed-form textbook formulas only: Rayleigh resolution and depth of focus, photon
  * counting statistics, a 1-D scalar Abbe image of a line/space grating and the pupil
- * geometry of that grating (the site's D5 pupil grammar). This is a teaching toy, not
+ * geometry of that grating, as every pupil drawing of the site shows it. This is a teaching toy, not
  * the Rust engine. Pure functions, no DOM: loaded by the site as window.HUVPhysics and
  * by `node --test docs/javascripts/tests/*.test.mjs` (physics.test.mjs).
  *
- * Exports (owner G0b; DESIGN §5.6 R3/R4, §5.2 I2):
+ * Exports:
  *   PRESETS                      wavelength presets {id, label, wavelength, na, n, illustrative}
  *   rayleigh(p)                  {halfPitch, pitch, dofParaxial, dofExact, minHalfPitch}
  *   photonEnergy(nm)             {eV, J}
@@ -16,24 +16,24 @@
  *   maskCoefficient(m, cd, p)    Fourier coefficient of the opaque-line grating
  *   sourcePoints(σin, σout, n)   the 1-D source samples the toy integrates over
  *   aerialModel(p) / imageMetrics(model, p)
- *   pupilOrders({k1, sigma, fill, poles})   pupil geometry in units of NA/λ (R4 live pupil)
+ *   pupilOrders({k1, sigma, fill, poles})   pupil geometry in units of NA/λ (the live pupil)
  *
  * Pinned sample points (tests/physics.test.mjs asserts them; other scripts copy them):
- *   I2 `pupil-orders-anim` (V1c, make_physics_schematics.py) — the 1:1 grating under the
+ *   `pupil-orders-anim` (make_physics_schematics.py) — the 1:1 grating under the
  *   toy's defaults (41 midpoint source samples, thin mask, in focus):
  *     k₁ 0.40, conventional σ 0.7      contrast 0.6423340  (analytic: two-beam for |s| ≥ 0.25,
  *                                        26/41 of the samples → (2f/π) / (0.5 + 2f/π²), f = 26/41)
  *     k₁ 0.30, dipole σin = σout = 1/(4k₁) = 0.8333   contrast 0.9060367 ((2/π)/(0.5 + 2/π²))
  *     k₁ 0.25, conventional σ 0.7      contrast 0 (below the partial cutoff k₁ = 1/(2(1+σ)) = 0.2941)
- *   R3 `playground-*` fallbacks (V5, make_playground_figures.py), three points per calculator:
+ *   `playground-*` fallbacks (make_playground_figures.py), three points per calculator:
  *     rayleigh  λ 13.5 NA 0.33 k₁ 0.3 k₂ 1 → R 12.2727 nm, DOF exact 120.4947 nm (paraxial 123.9669)
  *               λ 193 NA 1.35 n 1.437 k₁ 0.27 k₂ 1 → R 38.6 nm, DOF exact 102.1609 nm (paraxial 105.8985)
  *               λ 13.5 NA 0.55 k₁ 0.3 k₂ 1 → R 7.3636 nm, DOF exact 40.9500 nm (paraxial 44.6281)
  *     shotnoise 13.5 nm, 30 mJ/cm², 20 nm square, f 1 → 8155.27 photons, 1σ 1.107 %
  *               193 nm, 30 mJ/cm², 20 nm square, f 1 → 116 590 photons, 1σ 0.2929 %
  *               13.5 nm, 30 mJ/cm², 20 nm circle, f 0.3 → 1921.54 photons, 1σ 2.281 %
- *     aerial    the three I2 contrasts above (the fallback is I2's still + the 1-D cut at the
- *               default preset: ArF 193 nm, NA 0.93, p 187 nm, w 94 nm, σ 0.7 → contrast 0.7923451)
+ *     aerial    the three contrasts above (the fallback draws the default preset:
+ *               ArF 193 nm, NA 0.93, p 187 nm, w 94 nm, σ 0.7 → contrast 0.7923451)
  */
 (function (root, factory) {
   "use strict";
@@ -312,8 +312,8 @@
     };
   }
 
-  /* Pupil geometry of a line/space grating in pupil units (NA/λ ≡ 1): the site's D5
-     drawing grammar — pupil circle of radius 1, the source fill, diffraction orders
+  /* Pupil geometry of a line/space grating in pupil units (NA/λ ≡ 1), as the
+     site draws it: pupil circle of radius 1, the source fill, diffraction orders
      coloured by |m| and the dashed support circle at 1 + σ. Geometry only, no intensities.
        k1     half-pitch k₁ = (p/2)·NA/λ; the grating's orders sit at m/(2k₁) (any duty cycle)
        sigma  outer radius σ of the source (0 = coherent, on-axis point)

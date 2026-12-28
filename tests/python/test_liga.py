@@ -1,6 +1,6 @@
 """LIGA deep-X-ray lithography, X-ray optical constants and EUV/BEUV
-multilayer mirrors (WP-E1): Fresnel proximity diffraction, absolute exposure
-time, the straight-edge profile tool, and the materials bindings.
+multilayer mirrors: Fresnel proximity diffraction, absolute exposure time,
+the straight-edge profile tool, and the materials bindings.
 
 Reference numbers come from independent calculations (numpy
 re-implementations, the CXRO on-line calculators); see the Rust fixture tests
@@ -113,7 +113,7 @@ def test_window_clipping_is_reported():
 
 
 def test_absolute_flux_density_table_exposure_time():
-    # Contract C5: an absolute photons s^-1 mm^-2 keV^-1 table (e.g. from an
+    # An absolute photons s^-1 mm^-2 keV^-1 table (e.g. from an
     # X-ray tube). Two lines at 7.999/8.001 keV carrying 0.5e12 photons
     # s^-1 mm^-2 each, 200 um PMMA, no membrane: t = 3755.71 s (numpy, NIST).
     result = _quiet_liga(

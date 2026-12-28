@@ -100,6 +100,51 @@ test("two-beam count at k₁ 0.45, σ 0.7: 34 of 41 source points pass the zerot
   assert.equal(att.toFixed(6), "0.909715");
 });
 
+test("the curves against k₁ treat the source as continuous: closed form in focus, a finely sampled source out of focus, no steps", () => {
+  const curve = (mask, k1s, sigma, q) => F.contrastCurve(Object.assign({ mask, sigma, duty: 0.5, transmittance: 0.06, phase: 180 }, ARF, q), k1s);
+  // k₁ 0.45, σ 0.7: order −1 passes for s ≥ 1/(2k₁) − 1 = 1/9, +1 for s ≤ −1/9: the share (σ − 1/9)/σ, not 34/41
+  const f = (0.7 - 1 / 9) / 0.7;
+  const two = (a, b) => (2 * f * Math.abs(a * b)) / (a * a + f * b * b);
+  close(curve("binary", [0.45], 0.7)[0], two(0.5, 1 / Math.PI), 1e-9, "binary");
+  close(curve("att", [0.45], 0.7)[0], two(1 - (1 + Math.sqrt(0.06)) / 2, (1 + Math.sqrt(0.06)) / Math.PI), 1e-9, "attenuated");
+  // both limits are where the formulas put them
+  for (const sigma of [0.2, 0.5, 0.9]) {
+    const lim = F.limit("binary", sigma);
+    const [below, above] = curve("binary", [lim - 1e-4, lim + 1e-3], sigma);
+    assert.ok(below === 0 && above > 0 && above < 0.03, `binary at its limit, σ ${sigma}: ${below}, ${above}`);
+    assert.equal(curve("alt", [0.2499], sigma)[0], 0);
+  }
+  // defocus and a complex absorber: the mean over 2,001 images, each from one source point (a tilted plane wave)
+  const k1 = 0.42, sigma = 0.6, q = { phase: 150, defocus: 120 }, p = pitchOf(k1), J = 2001;
+  const xs = Array.from({ length: 101 }, (_, i) => (p * i) / 100), sum = xs.map(() => 0), fc = 0.93 / 193;
+  for (let j = 0; j < J; j++) {
+    const s = -sigma + ((j + 0.5) * 2 * sigma) / J, terms = [];
+    for (let m = -4; m <= 4; m++) {
+      const u = m / p + s * fc;
+      if (Math.abs(u) > fc) continue;
+      const c = F.coefficient("att", m, Object.assign({ duty: 0.5, transmittance: 0.06 }, q)), ph = 2 * Math.PI * q.defocus * (1 / 193 - Math.sqrt(1 / 193 ** 2 - u * u));
+      terms.push([m, c.re * Math.cos(ph) - c.im * Math.sin(ph), c.re * Math.sin(ph) + c.im * Math.cos(ph)]);
+    }
+    xs.forEach((x, i) => {
+      let re = 0, im = 0;
+      for (const [m, a, b] of terms) { const t = (2 * Math.PI * m * x) / p; re += a * Math.cos(t) - b * Math.sin(t); im += a * Math.sin(t) + b * Math.cos(t); }
+      sum[i] += (re * re + im * im) / J;
+    });
+  }
+  const hi = Math.max(...sum), lo = Math.min(...sum);
+  close(curve("att", [k1], sigma, q)[0], (hi - lo) / (hi + lo), 3e-3, "defocused, 150° absorber");
+  // 41 separate points bend a curve up and down 20 times and more; a continuous source bends it where an order comes in
+  const k1s = Array.from({ length: 86 }, (_, i) => 0.15 + 0.01 * i);
+  const bends = (y) => { let n = 0, was = 0; for (let i = 2; i < y.length; i++) { const d = y[i] - 2 * y[i - 1] + y[i - 2], now = Math.abs(d) > 0.002 ? Math.sign(d) : 0; if (now && was && now !== was) n++; was = now || was; } return n; };
+  const sampled = k1s.map((k) => run("binary", k, 0.5).m.contrast);
+  assert.ok(bends(sampled) > 20, `41 points: ${bends(sampled)} changes of bend`);
+  for (const mask of F.MASKS) assert.ok(bends(curve(mask, k1s, 0.5)) <= 4, `${mask}: ${bends(curve(mask, k1s, 0.5))} changes of bend`);
+  // "a few hundredths" (the page): how far the readouts may lie from the curves
+  for (const mask of F.MASKS) for (const s of [0.3, 0.5, 0.7, 1]) for (const duty of [0.3, 0.5, 0.7]) for (const z of [0, 150]) {
+    curve(mask, k1s, s, { duty, defocus: z }).forEach((v, i) => close(v, run(mask, k1s[i], s, { duty, defocus: z }).m.contrast, 0.06, `${mask} k₁ ${k1s[i].toFixed(2)}, σ ${s}, w/p ${duty}, z ${z}`));
+  }
+});
+
 test("resolution limits: binary/attenuated at 1/(2(1 + σ)), alternating at 0.25 for any σ", () => {
   assert.equal(F.limit("binary", 0.5).toFixed(4), "0.3333");
   assert.equal(F.limit("att", 0), 0.5);
@@ -178,8 +223,8 @@ test("page claims: sampled cut-off, T 20 %, the three-beam revival, focus with �
   assert.equal(run("att", 0.6, 0.5).m.contrast.toFixed(2), "0.88"); // well above the limit the gain is gone
   assert.equal(run("binary", 0.6, 0.5).m.contrast.toFixed(2), "0.94");
   // coherent three-beam revival: the ±1 orders lag the zeroth by π at z = λ/(2(1 − √(1 − (λ/p)²))) = 207 nm (tone
-  // reversed: bright at the line centre) and by 2π at twice that, 414 nm (the in-focus image) — r1 review: the page
-  // said "the binary image comes back near 200 nm", which is the half-pitch-shifted, tone-reversed image
+  // reversed: bright at the line centre) and by 2π at twice that, 414 nm (the in-focus image). What comes back
+  // near 200 nm is therefore the tone-reversed image, shifted by half a pitch, and the page says so
   const lp = 193 / pitchOf(0.55), zPi = 193 / (2 * (1 - Math.sqrt(1 - lp * lp)));
   assert.equal(zPi.toFixed(0), "207");
   assert.equal((2 * zPi).toFixed(0), "414");
@@ -318,7 +363,7 @@ test("scenario + explicit parameter: the parameter wins; Reset returns to the op
   assert.equal(tiles(env.root)["Image contrast"], "0.519");
 });
 
-// r1 review: the core toy once used the opposite defocus sign to the engine. With real mask coefficients the sign is
+// The core toy uses the engine's defocus sign. With real mask coefficients the sign is
 // invisible, so the only observable check is a complex mask against the engine's recorded output (verify-example on
 // phase-shift-masks.md: 150° absorber, p 187 nm, σ 0.5, contrast 0.151 / 0.741 / 0.460 at z = −100 / 0 / +100 nm,
 // worse at −100 nm), and the core's convention can only be checked in its source. Every formula on the site that

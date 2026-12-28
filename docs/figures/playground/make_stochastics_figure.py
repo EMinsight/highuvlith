@@ -31,14 +31,15 @@ from decimal import Decimal, getcontext
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_stochastics_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # Physics, from the equations
@@ -191,53 +192,8 @@ def check() -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-class Chart:
-    def __init__(self, svg: K.Svg, x, y, w, h, xlim, ylim, *, xlog=False, ylog=False):
-        self.s, self.x, self.y, self.w, self.h = svg, x, y, w, h
-        self.xlim, self.ylim, self.xlog, self.ylog = xlim, ylim, xlog, ylog
-
-    def _t(self, v, lim, log):
-        a, b = (math.log10(lim[0]), math.log10(lim[1])) if log else lim
-        return ((math.log10(v) if log else v) - a) / (b - a)
-
-    def px(self, v):
-        return self.x + self._t(v, self.xlim, self.xlog) * self.w
-
-    def py(self, v):
-        return self.y + self.h - self._t(v, self.ylim, self.ylog) * self.h
-
-    def frame(self, xticks, yticks, xlabel, ylabel, title, *, xfmt=lambda v: f"{v:g}", yfmt=lambda v: f"{v:g}"):
-        s = self.s
-        for v in yticks:
-            yy = self.py(v)
-            s.line(self.x, yy, self.x + self.w, yy, "grid", 1.0)
-            s.text(self.x - 6, yy + 4, yfmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            xx = self.px(v)
-            s.line(xx, self.y, xx, self.y + self.h, "grid", 1.0)
-            s.text(xx, self.y + self.h + 16, xfmt(v), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 46, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, *, dash=None, sw=2.0):
-        """Draw the part inside the y range; a curve leaving through the bottom ends exactly on it."""
-        out, lo = [], self.ylim[0]
-        for (a, b), prev in zip(pts, [None] + pts[:-1]):
-            if b >= lo:
-                out.append((self.px(a), self.py(b)))
-            elif prev is not None and prev[1] >= lo:
-                t = (prev[1] - lo) / (prev[1] - b)
-                out.append((self.px(prev[0] + t * (a - prev[0])), self.py(lo)))
-                break
-        if len(out) > 1:
-            self.s.polyline(out, color, sw, dash=dash)
-        return out
-
-
 FLOOR = -30.0
-SIZES = ((14.0, "orange"), (20.0, "blue"), (28.0, "violet"))
+SIZES = ((14.0, 2), (20.0, 1), (28.0, 3))  # diameter (nm), the explorer's series slot
 _O = opening()
 
 
@@ -256,53 +212,52 @@ def sci(l10: float) -> str:
 ALT = ("Two charts for round contacts at 13.5 nm. Left: log10 failure probability against dose for 14, 20 and 28 nm, "
        f"near-straight falling lines, the 20 nm one at {sci(_O['log10'])} at 30 mJ/cm². Right: the dose for 10⁻¹² against "
        f"diameter, {_O['dose_for_target']:.1f} mJ/cm² at 20 nm, rising as one over the area.")
-CAPTION = ("<strong>The explorer's opening state.</strong> Round contacts at 13.5 nm with f<sub>abs</sub> 0.16 and the assumed "
-           "rule that a contact fails when it absorbs at least 20 % fewer photons than its mean (m 0.2). Left: the exact Poisson failure "
-           "probability against dose for 14, 20 and 28 nm contacts, the normal approximation Φ(−m√N̄) dashed for 20 nm, the "
-           f"10⁻¹² target dotted; at 30 mJ/cm² the 20 nm contact absorbs {_O['mean']:.0f} photons on average and fails with "
-           f"probability {sci(_O['log10'])}. Right: the dose that brings each diameter to the target, "
-           f"{_O['dose_for_target']:.1f} mJ/cm² at 20 nm, for f<sub>abs</sub> 0.16 and 0.41; it scales as 1/d². Photon shot "
-           "noise only. " + TRAILER)
+CAPTION = ("<strong>The explorer's opening state.</strong> Round contacts at 13.5 nm that absorb 0.16 of the light and fail, by an "
+           "assumed rule, with 20 % fewer photons than their mean. Left: the exact Poisson failure probability against dose (dashed: "
+           f"normal approximation; dotted: the 10⁻¹² target); at 30 mJ/cm² the 20 nm contact absorbs {_O['mean']:.0f} photons and "
+           f"fails with probability {sci(_O['log10'])}. Right: the dose that reaches the target, {_O['dose_for_target']:.1f} mJ/cm² at "
+           "20 nm, scales as 1/d². " + TRAILER)
 
 
 def draw(theme: str) -> str:
-    s = K.Svg(900, 430, theme, "Stochastic failures: the explorer's opening state", ALT, generator=GENERATOR)
-    o = OPEN
-    left = Chart(s, 76, 44, 360, 290, (0, 200), (FLOOR, 0))
-    left.frame([0, 50, 100, 150, 200], [-30, -25, -20, -15, -10, -5, 0], "dose (mJ/cm²)", "log₁₀ failure probability",
-               "Failure probability against dose")
+    s = K.Svg(K.PLATE_W, 392, theme, "Stochastic failures: the explorer's opening state", ALT, generator=GENERATOR)
+    o, c = OPEN, P.SERIES[theme]
+    s.heading(0, 1, 384, "Failure probability against dose")
+    s.rich(0, 44, "one contact, by diameter; dashed: the normal approximation")
+    left = P.Panel(s, 42, 88, 336, 232, (0, 200), (FLOOR, 0))
+    left.frame([0, 50, 100, 150, 200], [-30, -24, -18, -12, -6, 0], "dose (mJ/cm²)", "probability, log scale", left=0,
+               yfmt=lambda v: f"10^{{{P.num(v)}}}" if v else "1")
+    left.href(o["target"], dash="1.5 3.5")
+    left.name(200, o["target"], "target 10⁻¹²", dy=-10, anchor="end", color="ink2")
+    left.pointer(o["dose"])
     doses = [0.5 * i for i in range(1, 401)]
-    ty = left.py(o["target"])
-    s.line(left.x, ty, left.x + left.w, ty, "muted", 1.2, dash="2 3")
-    s.text(left.x + left.w - 4, ty - 5, "target 10⁻¹²", size=K.SMALL, anchor="end", color="muted", halo=True)
-    for d, col in SIZES:
-        c = absorbed_photons(o["wavelength"], 1.0, contact_area(d), o["f_abs"])
-        pts = [(x, log10_fail(c * x, o["margin"])) for x in doses]
-        drawn = left.curve(pts, col, sw=2.6 if d == o["diameter"] else 1.7)
-        if d == o["diameter"]:  # its label goes right of the dashed normal approximation, which ends further out
-            drawn = left.curve([(x, log10_normal(o["margin"] * math.sqrt(c * x))) for x in doses], col, dash="6 4", sw=1.6) or drawn
-        if drawn:
-            s.text(drawn[-1][0] + 6, drawn[-1][1] - 6, f"{d:g} nm", size=K.SMALL, anchor="start", color=col, halo=True)
-    xo, yo = left.px(o["dose"]), left.py(_O["log10"])
-    s.circle(xo, yo, 5, fill="blue", stroke="surface", sw=1.5)
-    s.text(xo + 9, yo - 8, f"30 mJ/cm²: {sci(_O['log10'])}", size=K.SMALL, anchor="start", color="ink2", halo=True)
+    for d, slot in SIZES:
+        photons = absorbed_photons(o["wavelength"], 1.0, contact_area(d), o["f_abs"])
+        pts = [(x, log10_fail(photons * x, o["margin"])) for x in doses]
+        left.curve(pts, c[slot], 2.6 if d == o["diameter"] else 1.75)
+        if d == o["diameter"]:
+            left.curve([(x, log10_normal(o["margin"] * math.sqrt(photons * x))) for x in doses], c[slot], 1.6, dash="6 4")
+    left.name(31, -21, "28 nm", dx=-6, anchor="end")
+    left.name(67, -21, "20 nm", dx=10)
+    left.name(126, -21, "14 nm", dx=10)
+    left.dot(o["dose"], _O["log10"], c[1])
+    left.name(o["dose"], _O["log10"], f"**{sci(_O['log10'])}** at 30 mJ/cm²", dx=26, dy=-46)
+    s.line(left.px(o["dose"]) + 4, left.py(_O["log10"]) - 6, left.px(o["dose"]) + 24, left.py(_O["log10"]) - 38, "muted", 0.9)
 
-    right = Chart(s, 560, 44, 310, 290, (8, 50), (1, 1000), xlog=True, ylog=True)
-    right.frame([8, 10, 14, 20, 28, 40, 50], [1, 10, 100, 1000], "contact diameter (nm)", "dose for 10⁻¹² (mJ/cm²)",
-                "Dose for the target")
-    need = _O["need"]
-    for f_abs, col, dash in ((o["f_abs"], "blue", None), (TIN_F_ABS, "green", "6 4")):
-        ds = [8 * (50 / 8) ** (i / 120) for i in range(121)]
-        pts = [(d, need / absorbed_photons(o["wavelength"], 1.0, contact_area(d), f_abs)) for d in ds]
-        s.polyline([(right.px(a), right.py(b)) for a, b in pts if 1 <= b <= 1000], col, 2.2, dash=dash)
-    s.circle(right.px(o["diameter"]), right.py(_O["dose_for_target"]), 5, fill="blue", stroke="surface", sw=1.5)
-    s.text(right.px(o["diameter"]) + 9, right.py(_O["dose_for_target"]) - 8, f"{_O['dose_for_target']:.1f} mJ/cm²", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.swatch_legend(76, 392, [("orange", "14 nm", "line"), ("blue", "20 nm", "line"), ("violet", "28 nm", "line"),
-                              ("blue", "normal approximation, 20 nm", "dash")], size=K.SMALL, gap=16)
-    s.swatch_legend(560, 392, [("blue", "f_abs 0.16", "line"), ("green", "f_abs 0.41", "dash")], size=K.SMALL, gap=16)
-    s.text(76, 418, "Photon shot noise only; the failure rule (at most 0.8 × the mean count) is an assumption, not resist physics.",
-           size=K.SMALL, anchor="start", color="muted")
+    s.heading(416, 1, 384, "Dose for the target")
+    s.rich(416, 44, "mJ/cm² for 10⁻¹² per contact: it scales as 1/d²")
+    right = P.Panel(s, 454, 88, 334, 232, (8, 50), (1, 1000), xlog=True, ylog=True)
+    right.frame([8, 10, 14, 20, 28, 40, 50], [1, 10, 100, 1000], "contact diameter (nm)", "mJ/cm², log scale", left=416,
+                yfmt=lambda v: f"{v:,g}")
+    right.pointer(o["diameter"])
+    ds = [8 * (50 / 8) ** (i / 120) for i in range(121)]
+    for f_abs, slot, dash in ((o["f_abs"], 1, None), (TIN_F_ABS, 3, "6 4")):
+        right.curve([(d, _O["need"] / absorbed_photons(o["wavelength"], 1.0, contact_area(d), f_abs)) for d in ds], c[slot], 2.2, dash=dash)
+    right.dot(o["diameter"], _O["dose_for_target"], c[1])
+    right.name(o["diameter"], _O["dose_for_target"], f"**{_O['dose_for_target']:.1f}** at 20 nm", dx=9, dy=-9)
+    right.name(10.5, _O["dose_for_target"] * (20 / 10.5) ** 2, "f_{abs} 0.16", dx=8, dy=-8)
+    right.name(10.5, 14, "f_{abs} 0.41", anchor="middle")
+    s.rich(0, 386, "Photon shot noise only; the failure rule (at most 0.8 × the mean count) is an assumption, not resist physics.", color="muted")
     return s.render()
 
 

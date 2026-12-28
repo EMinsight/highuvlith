@@ -155,7 +155,7 @@ def test_source_landscape_rows_are_live_and_labelled():
 def test_wafer_throughput_auto_preset():
     lpp = huv.wafer_throughput(huv.SourceConfig.lpp_sn_13nm5())
     assert lpp["preset"] == "euv" and lpp["status"] == "🔶"
-    assert lpp["wafers_per_hour"] == pytest.approx(153.87, abs=0.05)  # WP-C notes: 153.9
+    assert lpp["wafers_per_hour"] == pytest.approx(153.87, abs=0.05)
     f2 = huv.SourceConfig.f2_laser()
     auto = huv.wafer_throughput(f2)
     assert auto["preset"] == "refractive"

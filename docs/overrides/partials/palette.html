@@ -1,0 +1,26 @@
+{#- The colour-scheme switch: Dark | Light | Auto as one radio group, every choice visible, in place of
+    Material's icon that cycles. It keeps the theme's contract (partials/javascripts/palette.html and the
+    palette component of its bundle):
+    * each radio carries data-md-color-media / -scheme / -primary / -accent; the first one whose media query
+      matches applies until the reader chooses, and an empty query always matches, so dark is the default;
+    * the choice is stored under __palette and survives instant navigation; the last lines tick the stored
+      choice, which Material itself never does (its own labels do not need it);
+    * for Auto the script looks up the entry whose data-md-color-media names the system's preference: the two
+      inert spans answer that lookup;
+    * the script hides an input's next sibling unless it is selected, so the visible label comes before the input.
+    Choices come from theme.palette in mkdocs.yml (toggle.name, toggle.icon, optional toggle.title). -#}
+<form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    {%- for option in config.theme.palette %}
+    <label class="huv-scheme__choice" title="{{ option.toggle.title | d(option.toggle.name) }}">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true">{% include ".icons/" ~ option.toggle.icon ~ ".svg" %}</span>
+      <span class="huv-scheme__name">{{ option.toggle.name }}</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_{{ loop.index0 }}" data-md-color-media="{{ option.media }}" data-md-color-scheme="{{ option.scheme }}" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    {%- endfor %}
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>

@@ -1,0 +1,41 @@
+{#- The site header, one row from 76.25em up (Material puts the tabs in a second row): wordmark, sections,
+    search, colour scheme, repository. Based on Material 9.7.7's partial; it keeps every data-md-component the
+    theme's script binds (header, header-title, header-topic, logo, palette, search, tabs). Three differences:
+    * the outer element is a div, so the section tabs are the one navigation landmark in the header;
+    * on a small window real buttons open the sections and the search (layout.js), so that the keyboard reaches them;
+      Material's labels stay for a page without scripts;
+    * the repository link is a plain icon link: Material's own asks api.github.com for stars on every visit.
+    Re-check against material/templates/partials/header.html when the pinned Material version changes. -#}
+<header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a{{ {'href': config.extra.homepage | d(nav.homepage.url, true) | url} | xmlattr }} title="{{ config.site_name | e }}" class="md-header__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {% set icon = config.theme.icon.menu or "material/menu" %}
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false">{% include ".icons/" ~ icon ~ ".svg" %}</button>
+    <label class="md-header__button md-icon" for="__drawer">{% include ".icons/" ~ icon ~ ".svg" %}</label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">{{ config.site_name }}</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">{{ page.meta.title if page.meta and page.meta.title else (page.title or config.site_name) }}</span>
+        </div>
+      </div>
+    </div>
+    {% include "partials/tabs.html" %}
+    {% set icon = config.theme.icon.search or "material/magnify" %}
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false">{% include ".icons/" ~ icon ~ ".svg" %}</button>
+    <label class="md-header__button md-icon" for="__search">{% include ".icons/" ~ icon ~ ".svg" %}</label>
+    {% include "partials/search.html" %}
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    {% if config.repo_url %}
+      <a{{ {'href': config.repo_url} | xmlattr }} class="md-header__button md-icon huv-repo" title="{{ lang.t('source') }}" aria-label="{{ config.site_name }} on GitHub">
+        {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+        {% include ".icons/" ~ icon ~ ".svg" %}
+      </a>
+    {% endif %}
+  </div>
+</header>

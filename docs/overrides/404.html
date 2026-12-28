@@ -1,46 +1,63 @@
-{#- The not-found page (dark-mode pass, D-F17): an H1, a lead line, the home page's four reading
-    paths as the kit's cards (same words as docs/index.md, no new claims), a search prompt and the
-    spectrum rule. It extends main.html, so header, palette and footer are the site's own. The
+{#- The not-found page: an H1, a lead line, the home page's four reading
+    paths as the kit's cards (no claims docs/index.md does not make) and a search prompt. It extends main.html, so header, palette and footer are the site's own. The
     content block is replaced, so the section marker is repeated here (home hue: the 404 belongs
     to no section). Links go through the url filter (MkDocs gives error pages an absolute base) and
     xmlattr, so the raw template holds no relative href for lychee to resolve against docs/overrides/. -#}
 {% extends "main.html" %}
+{% block site_meta %}{{ super() }}{% include "partials/legacy-redirect.html" %}{% endblock %}
 
 {#- A title that says what happened (WCAG 2.4.2): the error page has no page.title, so base.html would print the bare site name. -#}
 {% block htmltitle %}<title>Page not found - {{ config.site_name }}</title>{% endblock %}
 
+{#- Material draws the skip link from a page's contents list, and the error page has none. -#}
+{% block header %}
+  <a{{ {'href': '#page-not-found'} | xmlattr }} class="md-skip">{{ lang.t("action.skip") }}</a>
+  {{ super() }}
+{% endblock %}
+
 {% block content %}
   <span class="huv-section" data-huv-section="home" hidden></span>
-  <h1 id="page-not-found">Page not found</h1>
-  <p class="huv-lead">Nothing lives at this address; the page may have moved when the documentation was reorganised. Pick one of the four ways in, or search.</p>
-  <div class="huv-spectrum-rule" aria-hidden="true"></div>
+  <h1 id="page-not-found">Nothing printed here</h1>
+  <p class="huv-lead">There is no page at this address; it may have moved when the documentation was reorganised. Four ways back in, or search.</p>
   <div class="grid cards huv-cards">
     <ul>
       <li>
         <p><strong>Learn</strong></p>
         <hr>
-        <p><span class="huv-swatch huv-swatch--history"></span>How chips have been printed, from the printing stone to High-NA EUV, with sourced tool data and the physics of every step.</p>
+        <p>How chips have been printed, from the printing stone to High-NA EUV, with sourced tool data and the physics of every step.</p>
         <p><a{{ {'href': 'history/' | url} | xmlattr }}>Start the tour →</a></p>
       </li>
       <li>
         <p><strong>Try</strong></p>
         <hr>
-        <p><span class="huv-swatch huv-swatch--euv"></span>Three closed-form calculators in your browser: resolution and depth of focus, photon statistics, a 1-D aerial toy.</p>
+        <p>Twelve explorers that run in your browser: resolution and focus, masks, resist, shot noise, mirrors, throughput.</p>
         <p><a{{ {'href': 'playground/' | url} | xmlattr }}>Open the playground →</a></p>
       </li>
       <li>
         <p><strong>Run</strong></p>
         <hr>
-        <p><span class="huv-swatch huv-swatch--f2"></span>Build the Python package from source and run a first aerial image from Python, the CLI or the GUI.</p>
+        <p>Build the Python package from source and run a first aerial image from Python, the CLI or the GUI.</p>
         <p><a{{ {'href': 'getting-started/' | url} | xmlattr }}>Getting started →</a></p>
       </li>
       <li>
         <p><strong>Check</strong></p>
         <hr>
-        <p><span class="huv-swatch huv-swatch--xray"></span>Every capability graded in one table; nothing on the site claims more than it.</p>
+        <p>Every capability graded in one table; nothing on the site claims more than it.</p>
         <p><a{{ {'href': 'capability-matrix/' | url} | xmlattr }}>Capability matrix →</a></p>
       </li>
     </ul>
   </div>
   <p>Looking for one topic? <a{{ {'href': ('index.html' | url) | replace('index.html', '') ~ '?q='} | xmlattr }}>Search the documentation</a> (the home page opens with the search box focused), or press <kbd>/</kbd> anywhere on the site.</p>
+{% endblock %}
+
+{#- The plugin of the figure viewer starts it on every page but this one, which is no Markdown page. So the page after
+    this one is loaded, not swapped in: the browser gets the click before the theme does. -#}
+{% block scripts %}
+  {{ super() }}
+  <script>
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (a && /^http/.test(a.href)) e.stopPropagation();
+    }, true);
+  </script>
 {% endblock %}

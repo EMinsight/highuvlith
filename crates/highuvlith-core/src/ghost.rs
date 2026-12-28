@@ -5189,8 +5189,7 @@ mod tests {
         }
         // Small quotas: M = 1 is exactly 1, and the t^N cusp of P at t → 0 is
         // integrated in u = t^N. Exact M = 2 values 1 + Γ(N + ½)/(√π Γ(N + 1))
-        // (math.lgamma); others by NumPy quadrature in u (fixtures3.py; the
-        // independent re-review's 3.3429588289 for N = 0.7, M = 10), checked
+        // (math.lgamma); others by NumPy quadrature in u, checked
         // by Monte Carlo (3.340 ± 0.005, 38.64 ± 0.03, 8.591 ± 0.006).
         for n in [0.01, 0.1, 0.5, 0.999] {
             assert_eq!(quota_fill_time_factor(n, 1.0).unwrap(), 1.0);
@@ -5291,7 +5290,7 @@ mod tests {
     /// exact noise ratio of the pixel-binned lattice, `1 − (1 − F_px)·S²`
     /// with `S = Σ_d (K⋆K)(d)(B⋆B)(d) / (B⋆B)(0)` from the transfer kernels
     /// K (address blur) and B (resist blur), computed with NumPy by
-    /// midpoint quadrature (`fixtures.py` of the ghost-fix work package),
+    /// midpoint quadrature,
     /// for F_px = 1 − q²/(q + a·(μ_a + ρ)). Without the open fraction all
     /// three rows of a channel would be predicted alike.
     #[test]

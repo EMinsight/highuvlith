@@ -4,26 +4,13 @@ description: "Quantum (NOON-state) lithography, the entangled two-photon absorpt
 
 # Quantum and exotic lithography
 
-<p class="huv-lead">Four proposals would change the physics of exposure itself: entangled photons that write finer than the diffraction limit, entangled two-photon absorption that works at low flux, photons that announce each electron of an electron-beam writer, and EUV or X-ray light from free electrons or table-top lasers. All are real physics; none has written a pattern into a resist or come within a factor of ten thousand of a production source, and the simulator's models put numbers on those gaps.</p>
+<p class="huv-lead">Four proposals would change the physics of exposure itself. All are real physics, and the simulator's models put numbers on how far each is from a production tool. They are entangled photons that write finer than the diffraction limit, entangled two-photon absorption that works at low flux, photons that announce each electron of an electron-beam writer, and EUV or X-ray light from free electrons or table-top lasers.</p>
 
-**Verdict (September 2026; electron–photon rows December 2026, marked †):** nothing has been written into a resist, by entangled light or by the entangled electron–photon pairs that have so far only imaged a mask in an electron microscope; the entangled two-photon cross-section is disputed by four orders of magnitude or more; and every exotic compact source sits 10⁴ to 10¹¹ below production power.
-
-<figure markdown="span">
-
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
-</figure>
+**Verdict (September 2026; electron–photon rows December 2026, marked †).** Nothing has been written into a resist by entangled light, nor by the entangled electron–photon pairs, which have so far only imaged a mask in an electron microscope. The entangled two-photon cross-section is disputed by four orders of magnitude or more. Every exotic compact source sits 10⁴ to 10¹¹ below production power.
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
 
-**Everything on this page is at least one of: not demonstrated as lithography, disputed in the literature, or many orders of magnitude short of production needs — the readiness labels and the 🧪 Theoretical grades are deliberate. Where a number is a simulator preset rather than a measurement, the text says so.**
-
-!!! note "Presets are not measurements"
-    highuvlith's models of these ideas carry the 🧪 Theoretical grade unless a section
-    says otherwise. Where a number is a simulator preset rather than a measurement, the
-    text says so.
+Everything on this page is at least one of three things: not demonstrated as lithography, disputed in the literature, or many orders of magnitude short of production needs. The readiness labels are deliberate, and so is the 🧪 Theoretical grade that highuvlith's models of these ideas carry unless a section says otherwise. Where a number is a simulator preset rather than a measurement, the text says so.
 
 ## Readiness at a glance
 
@@ -31,7 +18,7 @@ description: "Quantum (NOON-state) lithography, the entangled two-photon absorpt
 | Technology | Readiness (Sep 2026; † Dec 2026) | highuvlith model |
 |---|---|---|
 | NOON-state (entangled-photon) interferometric lithography | **Speculative** (λ/N fringes seen only in coincidence counts, never in a resist) | 🧪 [quantum module](../research-modules.md) and [entangled-photon source](../sources/entangled-photon.md): classical Iᴺ sharpening plus the ideal NOON (λ/N) model |
-| Classical multiphoton sub-Rayleigh recording (phase-shifted gratings) | **Demonstrated** (2× beyond the Rayleigh limit in PMMA, 2006) | partly: 🧪 `n_photon_absorption_image` applies the same Iᴺ nonlinearity; the multi-exposure scheme is not modelled |
+| Classical multiphoton sub-Rayleigh recording (phase-shifted gratings) | **Demonstrated** (2× beyond the Rayleigh limit in PMMA, 2006) | Partly: 🧪 `n_photon_absorption_image` applies the same Iᴺ nonlinearity; the multi-exposure scheme is not modelled |
 | Entangled two-photon absorption (ETPA) as an exposure mechanism | **Speculative** (cross-section disputed by four orders of magnitude or more) | 🧪 [entangled-photon source](../sources/entangled-photon.md): exposure time for the claimed and the bounded cross-sections |
 | Entangled electron–photon pairs and ghost imaging in an electron microscope † | **Demonstrated** (as imaging: ghost images since 2025, entanglement published December 2026; nothing written) | 🧪 [heralded ghost lithography](../processes/ghost-lithography.md): the published correlations and count rates |
 | Heralded (counted) electron-beam writing † | **Proposed** (model analysis, 2025; no experiment) | 🧪 [heralded ghost lithography](../processes/ghost-lithography.md): the counting statistics of a gated quota |
@@ -40,35 +27,41 @@ description: "Quantum (NOON-state) lithography, the entangled two-photon absorpt
 | Table-top soft-X-ray lasers (46.9 nm down to 6.85 nm) | **Demonstrated**, including interference and Talbot printing | ✅ [soft-X-ray laser source](../sources/soft-xray-laser.md) (🔶 assumed splits, no gain) |
 | High-harmonic generation (HHG) at 13.5 nm | **Demonstrated** as an interference-exposure source in the laboratory; table-top systems in actinic metrology | ✅ [HHG source](../sources/hhg.md) (🔶 harmonic intensities) |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). They grade the *simulator's model*, not the technology.
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). They grade the simulator's model, not the technology.*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
 
 | Technology | Evidence for the rung |
 |---|---|
-| NOON-state lithography | two-, four- and five-photon fringes detected by coincidence or centroid measurement [2–6]; no sub-Rayleigh pattern written by entangled photons found [11, 12] |
-| Classical multiphoton recording | a two-fold gain over the Rayleigh limit in PMMA with classical light and an N-photon absorber [9] |
-| ETPA as exposure | early claims of σ<sub>E</sub> ≈ 10⁻¹⁷ cm² [17]; independent bounds four to five orders lower and several signals traced to artifacts [24–31]; positive reports continue [23] |
-| Electron–photon pairs and ghost imaging | position–momentum entanglement and ghost images of a grating at 200 keV [51]; path–polarization entanglement at 80 keV [52]; a two-dimensional ghost image [53] |
-| Heralded electron-beam writing | a model of a heralded source with a multi-pass exposure [61]; counted electrons named as an outlook for lithography [62]; no exposure reported |
-| Ghost writing with pairs | no proposal found in the literature searched (arXiv abstracts, December 2026); the nearest ideas are the heralding of shaped electron states through a spatial filter in the photon arm, named as an outlook in [51], classical ghost projection [64] and heralded ion beams [63] |
+| NOON-state lithography | Two-, four- and five-photon fringes detected by coincidence or centroid measurement [2–6]; no sub-Rayleigh pattern written by entangled photons found [11, 12] |
+| Classical multiphoton recording | A two-fold gain over the Rayleigh limit in PMMA with classical light and an N-photon absorber [9] |
+| ETPA as exposure | Early claims of σ<sub>E</sub> ≈ 10⁻¹⁷ cm² [17]; independent bounds four to five orders lower and several signals traced to artifacts [24–31]; positive reports continue [23] |
+| Electron–photon pairs and ghost imaging | Position–momentum entanglement and ghost images of a grating at 200 keV [51]; path–polarization entanglement at 80 keV [52]; a two-dimensional ghost image [53] |
+| Heralded electron-beam writing | A model of a heralded source with a multi-pass exposure [61]; counted electrons named as an outlook for lithography [62]; no exposure reported |
+| Ghost writing with pairs | No proposal found in the literature searched (arXiv abstracts, December 2026); the nearest ideas are the heralding of shaped electron states through a spatial filter in the photon arm, named as an outlook in [51], classical ghost projection [64] and heralded ion beams [63] |
 | Free-electron nanophotonic sources | Smith–Purcell emission down to 230 nm [37]; water-window X-rays from van der Waals crystals [38, 39] |
-| Table-top soft-X-ray lasers | discharge-pumped lasing since 1994 [41]; 6.85 nm gain-saturated [45]; Talbot printing with a 18.9 nm laser [44] |
+| Table-top soft-X-ray lasers | Discharge-pumped lasing since 1994 [41]; 6.85 nm gain-saturated [45]; Talbot printing with a 18.9 nm laser [44] |
 | HHG at 13.5 nm | 0.4–1 µW measured at 92 eV [46, 47]; sub-22 nm pitches printed by interference at imec's AttoLab [35 on the alternatives page] |
 
 </details>
 
 ## Quantum lithography: the NOON-state proposal
 
+The proposal is to write with entangled photons, which can form fringes finer than classical
+light of the same wavelength allows.
+
 ### The idea
 
 Classical interferometric lithography writes fringes by overlapping two coherent beams.
-Two plane waves meeting at half-angle θ produce an intensity pattern
+Two plane waves meeting at half-angle $\theta$ produce an intensity pattern
 
 ```math
-I(x) \propto 1 + \cos\varphi(x), \qquad \varphi(x) = 2kx\sin\theta, \qquad
-\Lambda = \frac{\lambda}{2\sin\theta} \;\ge\; \frac{\lambda}{2}.
+\begin{aligned}
+I(x) &\propto 1 + \cos\varphi(x), \\
+\varphi(x) &= 2kx\sin\theta, \\
+\Lambda &= \frac{\lambda}{2\sin\theta} \ge \frac{\lambda}{2}.
+\end{aligned}
 ```
 
 In 2000, Boto and co-workers showed that this limit is not absolute. They considered
@@ -79,11 +72,14 @@ N photons shared between the two arms in a *NOON state*:
 ```
 
 All N photons are in arm *a* or all are in arm *b*. The N-photon amplitude then picks up
-the phase Nφ where one photon picks up φ. The rate at which an **N-photon absorber**
+the phase $N\varphi$ where one photon picks up $\varphi$. The rate at which an *N-photon absorber*
 records the pattern is
 
 ```math
-P_N(x) \propto 1 + \cos\big(N\varphi(x)\big), \qquad \Lambda_N = \frac{\Lambda}{N}.
+\begin{aligned}
+P_N(x) &\propto 1 + \cos\big(N\varphi(x)\big), \\
+\Lambda_N &= \frac{\Lambda}{N}.
+\end{aligned}
 ```
 
 The fringe period shrinks by N without shortening the wavelength. Boto et al. put it in
@@ -94,19 +90,19 @@ mean printing as if at ~79 nm, through the same optics.
 
 ### Sharper is not finer
 
-Any N-photon absorber sharpens a classical fringe. Its response goes as Iᴺ, which makes
-the bright lines narrower and the dark gaps wider. **But Iᴺ keeps the classical period.**
-Raising 1 + cos φ to the N-th power adds harmonics up to Nφ, but the fundamental at φ
-always remains, so the pattern still repeats every Λ. Only the NOON state removes the
-lower harmonics and leaves 1 + cos Nφ. Agarwal, Chan, Boyd, Cable and Dowling made the
+Any N-photon absorber sharpens a classical fringe. Its response goes as $I^N$, which makes
+the bright lines narrower and the dark gaps wider. But $I^N$ keeps the classical period.
+Raising $1 + \cos\varphi$ to the N-th power adds harmonics up to $N\varphi$, but the fundamental at
+$\varphi$ always remains, so the pattern still repeats every $\Lambda$. Only the NOON state removes the
+lower harmonics and leaves $1 + \cos N\varphi$. Agarwal, Chan, Boyd, Cable and Dowling made the
 same point for bright light from a high-gain optical parametric amplifier recorded by an
 N-photon absorber. Contrast and the sharpness of the fringe maxima grow with N, but "the
 density of fringes and thus the limiting resolution does not increase with N" [10].
 
 <figure markdown="span">
 
-![Three curves over two classical fringe periods: the one-photon classical fringe (raised cosine, period one), the classical two-photon exposure I squared with the same period but narrower peaks, and the ideal N = 2 NOON pattern whose period is halved.](../assets/images/future/noon-fringes-light.svg#gh-light-mode-only)
-![Three curves over two classical fringe periods: the one-photon classical fringe (raised cosine, period one), the classical two-photon exposure I squared with the same period but narrower peaks, and the ideal N = 2 NOON pattern whose period is halved.](../assets/images/future/noon-fringes-dark.svg#gh-dark-mode-only)
+![Three curves over two classical fringe periods, filled strongly above half their peak: the one-photon classical fringe (raised cosine, period one), the classical two-photon exposure I squared with the same period but narrower peaks, and the ideal N = 2 NOON pattern whose period is halved.](../assets/images/future/noon-fringes-light.svg#gh-light-mode-only)
+![Three curves over two classical fringe periods, filled strongly above half their peak: the one-photon classical fringe (raised cosine, period one), the classical two-photon exposure I squared with the same period but narrower peaks, and the ideal N = 2 NOON pattern whose period is halved.](../assets/images/future/noon-fringes-dark.svg#gh-dark-mode-only)
 
 <figcaption><strong>Sharper is not finer.</strong> Classical one-photon exposure I = (1 + cos φ)/2, classical two-photon exposure I² (exactly what quantum_aerial_image returns for N = 2 and fidelity 1: narrower lines at the classical period) and the ideal N = 2 NOON pattern (1 + cos 2φ)/2, which alone halves the period; all three are closed forms. <em>Model: Quantum lithography (N-photon / N00N) 🧪 (closed forms drawn here, not the engine).</em></figcaption>
 </figure>
@@ -133,19 +129,19 @@ The [quantum module](../research-modules.md) (`quantum.rs`, 🧪) keeps the two 
 apart.
 
 - **Classical N-photon absorption**, $E = I^N$ of a *classical* aerial image
-  (`n_photon_absorption_image`). This is the orange curve above: sharper, at the
+  (`n_photon_absorption_image`). This is the second row of the figure: sharper, at the
   classical period. The older `quantum_aerial_image` call returns exactly this for
   any fidelity F.
-- **The ideal NOON pattern.** `TwoBeamNPhoton` gives the green curve in closed form,
+- **The ideal NOON pattern.** `TwoBeamNPhoton` gives the third row in closed form,
   period Λ/N. For general masks, `noon_ideal_image` images the same system at λ/N
   with the same NA and pupil fill. This is Boto et al.'s ideal limit, and it presumes
   that the entangled states can be prepared for the pattern.
 
 The fidelity F is the share of the exposure from the ideal NOON component. The rest is
-classical N-photon absorption of the same light, not linear absorption:
+classical N-photon absorption of the same light, not linear absorption. For general masks
 
 ```math
-E = F\,I_{\lambda/N} + (1 - F)\,I_\lambda^{\,N} \quad \text{(general masks)}
+E = F\,I_{\lambda/N} + (1 - F)\,I_\lambda^{\,N} .
 ```
 
 The flux budget comes from the entangled-photon source's constants. These are the
@@ -181,7 +177,7 @@ the fringes with photon counters:
   also showed that classical super-resolution fringes lose visibility exponentially with
   N, while the NOON fringes keep theirs [6].
 
-The only sub-Rayleigh fringes *written into a material* used **classical** light.
+The only sub-Rayleigh fringes *written into a material* used classical light.
 Bentley and Boyd proposed recording several phase-shifted exposures in an N-photon
 absorber [7], and Hemmer et al. proposed another classical-light route [8]. In 2006,
 Chang, Shin, O'Sullivan-Hale and Boyd implemented the phase-shifted-grating method in
@@ -192,6 +188,9 @@ status reviews make instructive reading [11, 12].
 
 ## The flux problem
 
+Even if a resist could record the finer fringes, the light would be missing. A scanner puts
+about 0.7 W on the wafer, and entangled pairs keep their advantage only in beams of microwatts.
+
 ### What a scanner puts on the wafer
 
 A production EUV scanner is a photon firehose. ASML specifies the NXE:3400C at
@@ -199,8 +198,10 @@ A production EUV scanner is a photon firehose. ASML specifies the NXE:3400C at
 (π × 15² ≈ 707 cm²) as exposed gives an upper-end estimate (derived, not a vendor figure):
 
 ```math
-P_{\text{wafer}} \approx \frac{170 \times 707\ \text{cm}^2 \times 20\ \text{mJ/cm}^2}{3600\ \text{s}}
-\approx 0.67\ \text{W}.
+\begin{aligned}
+P_\text{wafer} &\approx \frac{170 \times 707\ \text{cm}^2 \times 20\ \text{mJ/cm}^2}{3600\ \text{s}} \\
+&\approx 0.67\ \text{W}.
+\end{aligned}
 ```
 
 At 13.5 nm, where a photon carries 91.84 eV, that is about 4.5 × 10¹⁶ photons per second.
@@ -210,7 +211,7 @@ arithmetic behind these numbers is worked through in
 
 ### How much entangled light can exist
 
-The quantum advantage belongs to **isolated** photon pairs. Once pairs overlap in time
+The quantum advantage belongs to *isolated* photon pairs. Once pairs overlap in time
 within the same optical mode, down-converted light behaves like a bright, classical-like
 squeezed field. N-photon absorption then scales with the square of the flux, as it does for
 ordinary light. Agarwal et al. found the two-photon excitation rate is linear in intensity
@@ -230,30 +231,29 @@ near-infrared photons. And all of this assumes the entangled light exists at a
 lithographic wavelength. SPDC splits a pump photon of wavelength λ/2
 into two photons at λ, so 157 nm pairs need a 79 nm pump and a nonlinear crystal that is
 transparent there. Lithium fluoride, the standard vacuum-ultraviolet window material, is
-specified to transmit only from about 120 nm [14].
+specified to transmit only from about 120 nm [14]. Nearly every step of such an exposure meets an
+obstacle of its own:
 
 <!-- huv-table: stack -->
 | Step | What it needs | What stands in the way |
 |---|---|---|
-| Pump at λ/2 | 79 nm for 157 nm pairs | no suitable crystal known; LiF windows are specified only from ~120 nm |
-| Down-conversion | entangled pairs at λ | pairs stay "entangled" only below ~1 photon per mode: ≲ µW, against ~0.7 W needed on the wafer |
-| NOON-state preparation | all N photons in one arm or the other | detection efficiency fell exponentially with N in most schemes |
-| Interferometric exposure | the N-photon phase Nφ | — |
-| N-photon resist | records 1 + cos Nφ | no such resist; the ETPA cross-section is disputed |
+| Pump at λ/2 | 79 nm for 157 nm pairs | No suitable crystal known; LiF windows are specified only from ~120 nm |
+| Down-conversion | Entangled pairs at λ | Pairs stay "entangled" only below ~1 photon per mode: ≲ µW, against ~0.7 W needed on the wafer |
+| NOON-state preparation | All N photons in one arm or the other | Detection efficiency fell exponentially with N in most schemes |
+| Interferometric exposure | The N-photon phase Nφ | — |
+| N-photon resist | Records 1 + cos Nφ | No such resist; the ETPA cross-section is disputed |
 
-**Quantum lithography swaps a diffraction limit for a flux limit, and each exposure event consumes N photons, so stochastic effects get worse, not better.**
-
-!!! warning "Myth: quantum lithography beats the diffraction limit for free"
-    It swaps a diffraction limit for a flux limit. The resolution gain N arrives only if
-    every photon arrives in an N-photon bundle, and bundles are exactly what cannot be
-    made bright. Each exposure event would also consume N photons, so a given photon dose
-    yields N times fewer events to average over. Stochastic effects get *worse*, not better
-    (see [the stochastic frontier](stochastic-frontier.md)).
+> **Myth: quantum lithography beats the diffraction limit for free.** It swaps a diffraction
+> limit for a flux limit. The resolution gain N arrives only if every photon arrives in an
+> N-photon bundle, and bundles are exactly what cannot be made bright. Each exposure event
+> would also consume N photons, so a given photon dose yields N times fewer events to average
+> over. Stochastic effects get *worse*, not better (see
+> [the stochastic frontier](stochastic-frontier.md)).
 
 ## Entangled two-photon absorption: the cross-section controversy
 
 Even with the flux ceiling, one version of the idea would matter: a resist that absorbed
-**entangled pairs** efficiently at low flux would combine two-photon confinement with a
+entangled pairs efficiently at low flux would combine two-photon confinement with a
 dose that scales linearly with exposure time. The absorption rate per molecule is usually
 written as
 
@@ -261,26 +261,27 @@ written as
 R = \sigma_E\,\phi \;+\; \delta\,\phi^2 ,
 ```
 
-where φ is the photon-pair flux density (cm⁻² s⁻¹), δ the classical two-photon
-cross-section (cm⁴ s; 1 GM = 10⁻⁵⁰ cm⁴ s), and σ_E the *entangled* two-photon absorption
-(ETPA) cross-section (cm²). The linear term wins below a crossover flux σ_E/δ. The value of
-σ_E decides everything, and it is disputed.
+where $\phi$ is the photon-pair flux density (cm⁻² s⁻¹), $\delta$ the classical two-photon
+cross-section (cm⁴ s; 1 GM = 10⁻⁵⁰ cm⁴ s), and $\sigma_E$ the *entangled* two-photon absorption
+(ETPA) cross-section (cm²). The linear term wins below a crossover flux $\sigma_E/\delta$. The value
+of $\sigma_E$ decides everything, and it is disputed.
 
-Early experiments reported large values. Lee and Goodson measured σ_E ≈ 10⁻¹⁷ cm² at
-800 nm in a porphyrin dendrimer and contrasted it with a classical δ of about
+Early experiments reported large values. Lee and Goodson measured $\sigma_E \approx 10^{-17}$ cm² at
+800 nm in a porphyrin dendrimer and contrasted it with a classical $\delta$ of about
 10⁻⁴⁸ cm⁴ s [17]. Later work reported entangled two-photon fluorescence microscopy at
 excitation levels six orders of magnitude below classical two-photon imaging [18], and
 linear ETPA signals in Rhodamine 6G [19, 20]. Since 2020 several independent groups have
 tried to reproduce such signals under controlled conditions:
 
+<!-- huv-table: stack -->
 | Year | Study | System / method | Reported result | Reading |
 |---|---|---|---|---|
-| 2006 | Lee & Goodson [17] | Porphyrin dendrimer, 800 nm | σ_E ≈ 10⁻¹⁷ cm² | Claim |
+| 2006 | Lee & Goodson [17] | Porphyrin dendrimer, 800 nm | σ<sub>E</sub> ≈ 10⁻¹⁷ cm² | Claim |
 | 2020 | Varnavski & Goodson [18] | Entangled two-photon fluorescence microscopy | Images at excitation six orders of magnitude below classical two-photon imaging | Claim |
-| 2021 | Tabakaev et al. [19] | Rhodamine 6G, fluorescence | Linear rate against pair flux; first concentration-dependent σ_E estimates | Claim |
+| 2021 | Tabakaev et al. [19] | Rhodamine 6G, fluorescence | Linear rate against pair flux; first concentration-dependent σ<sub>E</sub> estimates | Claim |
 | 2022 | Tabakaev et al. [20] | Rhodamine 6G, beam-waist (Z-scan) dependence | ETPA shares the beam-waist dependence of classical two-photon absorption | Claim |
 | 2021 | Landes et al. [24] | Rhodamine 6G against sum-frequency generation, isolated pairs | Upper bound on the enhancement "well below previously reported values" | Bound |
-| 2021 | Parzuchowski et al. [25] | Six fluorophores, fluorescence | Upper bounds up to four orders of magnitude below the smallest published σ_E; four and five orders below prior values for Rhodamine 6G and 9R-S | Bound |
+| 2021 | Parzuchowski et al. [25] | Six fluorophores, fluorescence | Upper bounds up to four orders of magnitude below the smallest published σ<sub>E</sub>; four and five orders below prior values for Rhodamine 6G and 9R-S | Bound |
 | 2022 | Mikhaylov et al. [26] | Rhodamine 6G, LDS798 at 1060 nm | Hot-band (one-photon) absorption gives a linear signal that mimics ETPA and can overestimate the advantage by orders of magnitude | Artifact |
 | 2022 | Corona-Aquino et al. [27] | Rhodamine B, ZnTPP, transmission | Reproduced earlier signals, but they persist at delays far beyond the pair correlation time: linear losses, not ETPA | Artifact |
 | 2022 | Hickam et al. [28] | Rhodamine 6G, full state characterization | Any entangled interaction is no larger than classical single-photon scattering, which can explain the spread of reported values | Artifact |
@@ -290,7 +291,7 @@ tried to reproduce such signals under controlled conditions:
 | 2025 | Parzuchowski et al. [32] | Liquid-core fibre waveguide | No evidence of ETPA; bound consistent with the recent reports | Null |
 | 2026 | Kasamatsu, Hisamatsu & Toida [23] | Fluorescence at µW and mW pump power, high-gain down-conversion | Increased absorption rate with a linear rate–power relation in both ranges | Claim |
 | 2026 | Pollmann et al. [33] | Method paper | A single sensitivity figure (in GM) that says whether a given setup could detect ETPA at all | Method |
-| 2026 | Hedse et al. [34] (preprint) | Rhodamine 6G, Franson interferometry | Model-derived effective σ_E ≈ 2.1 × 10⁻²¹ cm², but systematics prevent a definitive assignment; presented as a bound | Open |
+| 2026 | Hedse et al. [34] (preprint) | Rhodamine 6G, Franson interferometry | Model-derived effective σ<sub>E</sub> ≈ 2.1 × 10⁻²¹ cm², but systematics prevent a definitive assignment; presented as a bound | Open |
 
 On the theory side, Raymer and co-workers argue that the enhancement is "tightly bounded by
 the physics of photonic entanglement and nonlinear response" [21], and their tutorial
@@ -307,15 +308,16 @@ scattering or hot-band absorption.
 
 For lithography the arithmetic is decisive either way. The entangled-photon source in
 highuvlith turns its pair rate into the time needed to clear a resist,
-t = p_clear / (σ_E φ), with an *assumed* 10 % of molecules that must react. It reports the
-result for the disputed range of σ_E (defaults: N = 2, 10⁶ pairs per second, 1 cm²):
+$t = p_\text{clear}/(\sigma_E \phi)$, with an *assumed* 10 % of molecules that must react. It
+reports the result for the disputed range of $\sigma_E$ (defaults: N = 2, 10⁶ pairs per second,
+1 cm²):
 
-| σ_E scenario (simulator constant) | Clearing fluence | Time to clear 1 cm² at 10⁶ pairs/s |
+| σ<sub>E</sub> scenario (simulator constant) | Clearing fluence (pairs/cm²) | Time to clear 1 cm² at 10⁶ pairs/s |
 |---|---|---|
-| Largest early claim, 10⁻¹⁷ cm² | 10¹⁶ pairs/cm² | 10¹⁰ s, about 320 years |
-| Smallest early claim, 10⁻²¹ cm² | 10²⁰ pairs/cm² | 10¹⁴ s, about 3 million years |
-| Loosest independent bound, 10⁻²³ cm² (default) | ≥ 10²² pairs/cm² | ≥ 10¹⁶ s, about 300 million years |
-| Tightest independent bound, 10⁻²⁵ cm² | ≥ 10²⁴ pairs/cm² | ≥ 10¹⁸ s, longer than the age of the Universe (≈ 4.4 × 10¹⁷ s [35]) |
+| Largest early claim, 10⁻¹⁷ cm² | 10¹⁶ | 10¹⁰ s, about 320 years |
+| Smallest early claim, 10⁻²¹ cm² | 10²⁰ | 10¹⁴ s, about 3 million years |
+| Loosest independent bound, 10⁻²³ cm² (default) | ≥ 10²² | ≥ 10¹⁶ s, about 300 million years |
+| Tightest independent bound, 10⁻²⁵ cm² | ≥ 10²⁴ | ≥ 10¹⁸ s, longer than the age of the Universe (≈ 4.4 × 10¹⁷ s [35]) |
 
 The times scale inversely with pair rate. Even at the entangled-regime ceiling of about
 5 × 10¹² pairs per second, the default bound scenario needs roughly 2 × 10⁹ s (about
@@ -323,21 +325,24 @@ The times scale inversely with pair rate. Even at the entangled-regime ceiling o
 
 <figure markdown="span">
 
-![Log-time bars for clearing 1 cm² with entangled pairs under four cross-section scenarios at 10⁶ and 10⁹ pairs/s: 320 years for the largest disputed claim, at least 10¹⁶ s for the independent bound and beyond the age of the Universe for the tightest, against 45 ms classically.](../assets/images/sim/sources-noon-exposure-ladder-light.png#gh-light-mode-only)
-![Log-time bars for clearing 1 cm² with entangled pairs under four cross-section scenarios at 10⁶ and 10⁹ pairs/s: 320 years for the largest disputed claim, at least 10¹⁶ s for the independent bound and beyond the age of the Universe for the tightest, against 45 ms classically.](../assets/images/sim/sources-noon-exposure-ladder-dark.png#gh-dark-mode-only)
+![Marks on a log time axis for clearing 1 cm² with entangled pairs under four cross-section scenarios at 10⁶ and 10⁹ pairs/s: 320 years for the largest disputed claim, at least 10¹⁶ s for the independent bound and beyond the age of the Universe for the tightest, against 45 ms classically.](../assets/images/sim/sources-noon-exposure-ladder-light.png#gh-light-mode-only)
+![Marks on a log time axis for clearing 1 cm² with entangled pairs under four cross-section scenarios at 10⁶ and 10⁹ pairs/s: 320 years for the largest disputed claim, at least 10¹⁶ s for the independent bound and beyond the age of the Universe for the tightest, against 45 ms classically.](../assets/images/sim/sources-noon-exposure-ladder-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Exposure time from the pair rate: years at best, longer than the Universe at the bounds.</strong> <code>entangled_noon(pair_rate_hz=…).derived_quantities()</code> gives the time to clear 1 cm² with an assumed 10 % of molecules reacting; bound scenarios use independent <i>upper</i> bounds on the cross-section, so their bars are lower bounds on time, and hollow bars rest on disputed claims. Dashed: 30 mJ/cm² at the derived 0.67 W wafer power. <em>Model: Entangled-photon (NOON) source 🧪.</em></figcaption>
+<figcaption><strong>Exposure time from the pair rate: months at best, longer than the age of the Universe at worst.</strong> The best case needs a hypothetical pair rate and a disputed cross-section. Upper bounds on the cross-section are lower bounds on the time (arrows). The times are for 1 cm², with an assumed 10 % of molecules reacting; the classical exposure is 30 mJ/cm² at 0.67 W. <em>Model: Entangled-photon (NOON) source 🧪.</em></figcaption>
 </figure>
 
 ## Heralded electrons and ghost images
+
+The newest idea on this page writes with electrons, not with light: a photon that announces its
+electron would let a writer count its dose.
 
 ### What was demonstrated in December 2026
 
 A fast electron that crosses a thin membrane sometimes leaves one photon behind, and the
 two are correlated. On 9 December 2026 two groups reported in *Nature Physics* that such
 pairs are entangled: in Vienna in position and momentum, shown through ghost images of a
-mask, and in Göttingen in path and polarization. **Neither proposes lithography, and neither
-wrote anything: in Vienna the photon met the mask and the electron was imaged.**
+mask, and in Göttingen in path and polarization. Neither proposes lithography, and neither
+wrote anything: in Vienna the photon met the mask and the electron was imaged.
 
 <details markdown="1">
 <summary>The two experiments, and what came before them</summary>
@@ -360,8 +365,8 @@ on 200 keV electrons [54].
   image of the mask — a *ghost image*, formed by particles that never met it — first with
   both arms imaging the membrane (positions) and then with both in the far field
   (momenta). The widths of the two images bound the pair correlations: the rms spread of
-  the difference of the two positions, Δx₋ = Δ(x_e − x_γ) ≤ 1.164 ± 0.044 µm, and of the
-  sum of the two transverse wavenumbers, Δk₊ = Δ(k_e + k_γ) ≤ 0.487 ± 0.009 µm⁻¹. Their product,
+  the difference of the two positions, Δx₋ = Δ(x<sub>e</sub> − x<sub>γ</sub>) ≤ 1.164 ± 0.044 µm, and of the
+  sum of the two transverse wavenumbers, Δk₊ = Δ(k<sub>e</sub> + k<sub>γ</sub>) ≤ 0.487 ± 0.009 µm⁻¹. Their product,
   Δx₋²·Δk₊² ≤ 0.321 ± 0.027, lies below the value 1 that every separable state must
   reach, by more than 24 standard deviations. Each image holds about 10⁵ coincidences,
   collected at about 7 per second for more than four hours. (The April 2025 preprint
@@ -386,7 +391,7 @@ spectroscopy [66].
 ![Three electron columns: a beam crosses an emitter; the photon born there reaches a detector whose click opens a gate for the partner electron, which passes an energy filter and a lens to the resist. Photon arms: mask and bucket detector; camera and quota; chip and fibre. Gate, filter, lens: assumed.](../assets/images/diagrams/ghost-writer-schemes-light.svg#gh-light-mode-only)
 ![Three electron columns: a beam crosses an emitter; the photon born there reaches a detector whose click opens a gate for the partner electron, which passes an energy filter and a lens to the resist. Photon arms: mask and bucket detector; camera and quota; chip and fibre. Gate, filter, lens: assumed.](../assets/images/diagrams/ghost-writer-schemes-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Three photon arms, three ways a heralded electron could write.</strong> A fast electron that crosses a thin membrane sometimes leaves one photon behind; the experiments only detected such pairs in coincidence and imaged with them, but here the detected photon (the herald) opens a gate for its partner electron on its way to the resist. (a) Behind an optical mask and a detector without spatial resolution, the gated electrons would print a demagnified image of a mask they never touch, at a Poisson dose; (b) a camera in the photon arm (the experiment's camera recorded the electrons) locates each electron, and a quota per address pixel counts the dose, without a mask; (c) a photonic-chip source heralds through a fibre and a scanned, counted probe writes the pattern. <em>Schematic, not to scale; dashed parts are assumed and no such writer exists.</em></figcaption>
+<figcaption><strong>Three photon arms, three ways a heralded electron could write.</strong> Each detected photon, the herald, would open a gate for its partner electron. Behind a mask (a) only the field's total would be counted, leaving each pixel its Poisson noise; a camera (b) or scanned probe (c) would count pixel by pixel. The experiments only detected such pairs in coincidence and imaged with them. <em>Schematic, not to scale; dashed parts are assumed and no such writer exists.</em></figcaption>
 </figure>
 
 ### Why writing with them is an extrapolation
@@ -396,31 +401,27 @@ at low doses, the shot noise of the electrons themselves. A photon that announce
 offers a count: a writer could open a gate for each heralded electron and stop each address
 after a quota. A heralded electron source for lithography has been analysed and counted
 electrons named as an outlook [61, 62], but we found no published proposal to write with
-electron–photon pairs, and nothing has been written with them. The three writers of
-highuvlith's [heralded ghost lithography](../processes/ghost-lithography.md) module (a mask in
-the photon arm, a camera with a quota per pixel, or a scanned probe from a single-mode source)
-are this project's extrapolation, at assumed design points. Entanglement is certified, not
-exploited: a near-field ghost image needs only the position correlation. The module treats each
-electron as one counted quantum in a Gaussian blur, with no scattering, secondary electrons or
-resist chemistry, and does not model far-field ghost patterning; its Poisson roughness is a floor
-and its counted-to-Poisson ratio a best case.
+electron–photon pairs, and nothing has been written with them. Entanglement is certified, not
+exploited: a near-field ghost image needs only the position correlation.
 
-The pairs are rare, so the count is paid for in current. At the assumed design points a
-1 nA beam delivers 6.5 pA to 11 fA to the resist, a factor of 1.5 × 10² to 9 × 10⁴; with the
-pair sources as published the factor is 3.8 × 10⁴ to 4.5 × 10⁶. What it buys is a best case
-for primary counting, worth 1.4 to 1.6 times the dose, and about 1.05 times once the energy
-each electron deposits scatters (CV² = 5). The [process page](../processes/ghost-lithography.md) works through the source,
-the gate, the counting statistics, the current and the write times.
+The three writers of highuvlith's [heralded ghost lithography](../processes/ghost-lithography.md)
+module (a mask in the photon arm, a camera with a quota per pixel, or a scanned probe from a
+single-mode source) are this project's extrapolation, at assumed design points. The pairs are
+rare, so the count is paid for in current. At the assumed design points a 1 nA beam delivers
+6.5 pA to 11 fA to the resist, a factor of 1.5 × 10² to 9 × 10⁴; with the pair sources as
+published the factor is 3.8 × 10⁴ to 4.5 × 10⁶. What it buys is a best case for primary
+counting, worth 1.4 to 1.6 times the dose, and about 1.05 times once the energy each electron
+deposits scatters (CV² = 5). The [process page](../processes/ghost-lithography.md) works through
+the source, the gate, the counting statistics, the current and the write times.
 
-**Entangled electrons do not write finer lines; what a heralded electron offers is its count.**
+**What highuvlith models here.** The module treats each electron as one counted quantum in a Gaussian blur, with no scattering, secondary electrons or resist chemistry, and does not model far-field ghost patterning. Its Poisson roughness is a floor and its counted-to-Poisson ratio a best case.
 
-!!! warning "Myth: entangled electrons write finer lines"
-    They do not. An electron beam is not limited by its wavelength, 2.5 pm at 200 keV,
-    and a ghost image is no sharper than the optics of its photon arm, demagnified. The
-    entanglement that was demonstrated is not even needed for a near-field ghost image.
-    What a heralded electron offers is its count, which at best reduces the Poisson noise
-    of the primaries (to 0.72 of its variance at the membrane design point), not the
-    scatter of the energy they deposit.
+> **Myth: entangled electrons write finer lines.** They do not. An electron beam is not limited
+> by its wavelength, 2.5 pm at 200 keV, and a ghost image is no sharper than the optics of its
+> photon arm, demagnified. The entanglement that was demonstrated is not even needed for a
+> near-field ghost image. What a heralded electron offers is its count, which at best reduces
+> the Poisson noise of the primaries (to 0.72 of its variance at the membrane design point), not
+> the scatter of the energy they deposit.
 
 ## Exotic compact sources
 
@@ -432,36 +433,33 @@ of them is anywhere near exposure-class power.
 ![Average power versus wavelength for 51 sourced light-source rows from 5 to 250 nm: tin plasma in production at 13.5 nm near the shaded 250 W to 1 kW need, accelerator designs above it, synchrotron, FEL, HHG and soft-X-ray lasers far below, ArF and KrF lasers at 30–120 W.](../assets/images/future/source-landscape-light.svg#gh-light-mode-only)
 ![Average power versus wavelength for 51 sourced light-source rows from 5 to 250 nm: tin plasma in production at 13.5 nm near the shaded 250 W to 1 kW need, accelerator designs above it, synchrotron, FEL, HHG and soft-X-ray lasers far below, ArF and KrF lasers at 30–120 W.](../assets/images/future/source-landscape-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Reported and projected average power of lithography-relevant light sources.</strong> Every point is a sourced row of source_power_vs_wavelength.csv (51 rows); EUV values are in-band power at intermediate focus unless marked into 2π at the source, DUV values are laser output; the band is the 250 W → 1 kW need at 13.5 nm. <em>Data chart from source_power_vs_wavelength.csv; no model badge.</em></figcaption>
+<figcaption><strong>Reported and projected average power of lithography-relevant light sources.</strong> Every point is a sourced row of source_power_vs_wavelength.csv (51 rows); EUV values are in-band power at intermediate focus unless marked into 2π at the source, DUV values are laser output; the band is the 250 W → 1 kW need at 13.5 nm. <em>Reported values from source_power_vs_wavelength.csv, not simulated.</em></figcaption>
 </figure>
 
 ### Free electrons and nanostructures: Smith–Purcell and van der Waals X-rays
 
 An electron passing a periodic structure radiates at every period. The contributions add in
-phase only at the **Smith–Purcell** wavelength [36]:
+phase only at the Smith–Purcell wavelength [36]:
 
 ```math
 \lambda = \frac{a}{m}\left(\frac{1}{\beta} - \cos\theta\right),
 ```
 
-where a is the period, m the diffraction order, β = v/c and θ the observation angle. A
+where $a$ is the period, $m$ the diffraction order, $\beta = v/c$ and $\theta$ the observation angle. A
 single device is tunable by angle, beam energy or period, with no resonator and no
 population inversion. The catch is how far the electron's field reaches. The evanescent
-interaction height is about h ≈ βγλ/4π, which is only 0.37 nm at 13.5 nm for a 30 keV
-beam. A 13.5 nm Smith–Purcell source at 90° needs a period of a = βλ ≈ 4.4 nm, and the
+interaction height is about $h \approx \beta\gamma\lambda/4\pi$, which is only 0.37 nm at 13.5 nm for a 30 keV
+beam. A 13.5 nm Smith–Purcell source at 90° needs a period of $a = \beta\lambda \approx 4.4$ nm, and the
 electrons must pass within a fraction of a nanometre of it. The shortest Smith–Purcell
 emission we found reported is 230 nm, from electrons threaded through 30 nm slots in an
 aluminium grating (Ye et al., 2019) [37].
 
 A different route uses the atomic planes of crystals as the "grating". Free electrons
-crossing **van der Waals** crystals generate X-rays whose photon energy can be tuned [38].
+crossing van der Waals crystals generate X-rays whose photon energy can be tuned [38].
 Later work reached the biologically important "water window" between the carbon and
 oxygen absorption edges (roughly 2.3–4.4 nm), with a predictive model and a projected
 path to "over 10⁸ photons per second on sample" [39]. At ~400 eV that is about 6 nW. A
-broad review covers the whole field of free-electron nanophotonics [40]. highuvlith's
-[Smith–Purcell source](../sources/smith-purcell.md) (🧪) computes the kinematics exactly
-and labels its power an order-of-magnitude estimate. The default 13.5 nm preset (30 keV,
-10 nA, assumed coupling ε = 10⁻³) gives about 0.7 nW, some 10¹¹ times below 250 W.
+broad review covers the whole field of free-electron nanophotonics [40].
 
 ### Table-top soft-X-ray lasers
 
@@ -470,15 +468,14 @@ by the ion, not by a machine parameter. Rocca and co-workers demonstrated the fi
 discharge-pumped table-top soft-X-ray laser in 1994: Ne-like argon at 46.9 nm [41]. By 1999
 their capillary amplifier delivered 0.88 mJ pulses at 4 Hz [42], about 3.5 mW average
 (derived). A 2005 desk-top version produced ~13 µJ pulses at up to 12 Hz [43], about
-0.16 mW. At shorter wavelengths, a diode-pumped system ran a Ni-like molybdenum laser at
+0.16 mW.
+
+At shorter wavelengths, a diode-pumped system ran a Ni-like molybdenum laser at
 18.9 nm and 100 Hz for an hour at "about 0.1 mW" average. The authors used it to
 lithographically print nanoscale arrays by coherent Talbot self-imaging [44]. Gain-saturated
 table-top lasers now reach 6.85 nm [45]. Their narrow lines and partial coherence make them
 natural tools for interference and Talbot lithography (see
-[alternatives to projection lithography](alternative-patterning.md)). highuvlith's
-[soft-X-ray laser source](../sources/soft-xray-laser.md) (✅, with simplified pulse and linewidth parameters) uses the exact atomic
-lines, with order-of-magnitude output presets: 10 µJ × 10 Hz at 46.9 nm, 2 µJ × 10 Hz at
-13.9 nm.
+[alternatives to projection lithography](alternative-patterning.md)).
 
 ### High-harmonic generation at 13.5 nm
 
@@ -490,10 +487,13 @@ tiny. A KMLabs/JILA system reported about 2.9 × 10¹⁰ photons per second at 9
 (832 ± 204) µW at 21.7 eV (57 nm) [48] and (12.9 ± 3.9) mW in a single line at 26.5 eV
 (47 nm) [49]. At 13.5 nm, HHG's
 lithographic role is actinic metrology and coherent imaging, such as subwavelength
-coherent diffractive imaging of periodic samples [50]. highuvlith's
-[HHG source](../sources/hhg.md) (✅ Implemented (🔶 harmonic intensities)) computes the cutoff law and comb exactly. Its
-neon 13.5 nm preset derives 0.90 µW from an assumed driver power, against about 1 µW measured.
+coherent diffractive imaging of periodic samples [50].
 
+### The gap to production
+
+The best reported powers of the sources above, against 250 W:
+
+<!-- huv-table: stack -->
 | Source (best reported) | λ (nm) | Average power | Below 250 W by | Reference |
 |---|---|---|---|---|
 | Capillary-discharge Ar laser (1999) | 46.9 | ≈ 3.5 mW | ~7 × 10⁴ | [42] |
@@ -503,19 +503,23 @@ neon 13.5 nm preset derives 0.90 µW from an assumed driver power, against about
 | Entangled pairs, isolated-pair regime | visible / near-IR | ≲ µW | not an EUV source | [23] |
 
 The comparison is deliberately crude: 250 W is the in-band power at the intermediate focus
-of a 13.5 nm scanner, and most rows are at other wavelengths. It shows the scale. The
-[accelerator light sources](accelerator-light-sources.md) page plots these and many more
-sources against the production requirement.
+of a 13.5 nm scanner, and most rows are at other wavelengths. It shows the scale. The chart
+[above](#exotic-compact-sources) sets these and many more sources against the production
+requirement, and the [accelerator light sources](accelerator-light-sources.md) page takes
+up the larger machines.
+
+**What highuvlith models here.** The [Smith–Purcell source](../sources/smith-purcell.md) (🧪) computes the kinematics exactly and labels its power an order-of-magnitude estimate: the default 13.5 nm preset (30 keV, 10 nA, assumed coupling ε = 10⁻³) gives about 0.7 nW, some 10¹¹ times below 250 W. The [soft-X-ray laser source](../sources/soft-xray-laser.md) (✅, with simplified pulse and linewidth parameters) uses the exact atomic lines, with order-of-magnitude output presets: 13 µJ × 12 Hz at 46.9 nm, 10 µJ × 10 Hz at 13.9 nm. The [HHG source](../sources/hhg.md) (✅, with simplified harmonic intensities) computes the cutoff law and comb exactly; its neon 13.5 nm preset derives 0.90 µW from an assumed driver power, against about 1 µW measured.
 
 ## Try it in highuvlith
+
+The examples follow the page: sharpening against resolution, the entangled-photon budget, the
+compact sources against a scanner, and the heralded electrons counted.
 
 ### Sharpening without a finer period
 
 Image 120 nm lines on a 240 nm pitch at 157.63 nm (NA 0.75), then apply classical
 N = 2 photon absorption, I². Contrast rises, but the strongest spatial frequency, and so the
-period, is unchanged. The field is 128 × 3.75 nm = 480 nm, exactly two pitches. (With
-the current engine this prints contrast 0.881 → 0.992 and a 240 nm period for both
-images; exact contrasts can shift slightly between engine versions.)
+period, is unchanged. The field is 128 × 3.75 nm = 480 nm, exactly two pitches.
 
 <!-- verify-example -->
 ```python
@@ -532,7 +536,8 @@ def period_nm(img):
     return row.size * PIXEL / k
 
 print(f"contrast: classical {r.classical_contrast:.3f}, I^2 model {r.quantum_contrast:.3f}")
-print(f"period:   classical {period_nm(r.classical):.0f} nm, I^2 model {period_nm(r.quantum):.0f} nm")
+print(f"period:   classical {period_nm(r.classical):.0f} nm, "
+      f"I^2 model {period_nm(r.quantum):.0f} nm")
 ```
 
 ???+ success "Output"
@@ -547,7 +552,7 @@ print(f"period:   classical {period_nm(r.classical):.0f} nm, I^2 model {period_n
 ![Classical and two-photon (I squared) exposure profiles of a 240 nm pitch grating: the I squared profile is sharper, but its Fourier spectrum still peaks at the 240 nm period; no finer period appears.](../assets/images/sim/site/site-quantum-i2-period-light.png#gh-light-mode-only)
 ![Classical and two-photon (I squared) exposure profiles of a 240 nm pitch grating: the I squared profile is sharper, but its Fourier spectrum still peaks at the 240 nm period; no finer period appears.](../assets/images/sim/site/site-quantum-i2-period-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Sharpening without a finer period.</strong> The classical aerial image (F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7) and the N = 2 post-step I² at fidelity 1 — the quantum page's example: contrast rises, but the dominant Fourier component of both images is the 240 nm mask period, so the I² model is a sharpening proxy, not λ/N resolution. <em>Model: quantum lithography 🧪 (classical N-photon absorption; the ideal N00N limit is a separate model).</em></figcaption>
+<figcaption><strong>Sharpening without a finer period.</strong> The classical aerial image (F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7) and the N = 2 post-step I² at fidelity 1: contrast rises, but the dominant Fourier component of both images is the 240 nm mask period, so the I² model is a sharpening proxy, not λ/N resolution. <em>Model: quantum lithography 🧪 (classical N-photon absorption; the ideal NOON limit is a separate model).</em></figcaption>
 </figure>
 
 ### The entangled-photon budget
@@ -567,7 +572,7 @@ for name, value, unit, _note in src.derived_quantities():
 print("one year = 3.16e7 s")
 ```
 
-??? success "Output"
+???+ success "Output"
 
     ```text
     effective_wavelength                      78.8 nm
@@ -589,7 +594,7 @@ print("one year = 3.16e7 s")
 
 ### Exotic sources against 250 W
 
-Average power of three compact sources, from the simulator's presets (the Smith–Purcell
+Average power of the compact sources, from the simulator's presets (the Smith–Purcell
 number is an order-of-magnitude estimate with an assumed coupling), compared with
 250 W in band at intermediate focus.
 
@@ -634,17 +639,17 @@ writers = {
     "membrane, mask and bucket": huv.HeraldedWriter.membrane_writer("mask_bucket"),
     "chip-fed scanned probe": huv.HeraldedWriter.chip_probe(),
 }
-print(f"{'writer, 1 nA at the emitter':27s} {'at resist':>10s} {'Fano':>5s} {'edge 3 sigma, nm':>17s} "
-      f"{'s/um^2':>7s} {'wafer, yr':>10s}")
+print(f"{'writer, 1 nA at the emitter':27s} {'at resist':>10s} {'Fano':>5s} "
+      f"{'edge 3 sigma, nm':>17s} {'s/um^2':>7s} {'wafer, yr':>10s}")
 for name, writer in writers.items():
-    d = {n: v for n, v, _unit, _note in
-         writer.derived_quantities(open_fraction=0.5, dose_uc_cm2=100.0, resist_blur_nm=3.0)}
+    d = {n: v for n, v, _unit, _note in writer.derived_quantities(
+        open_fraction=0.5, dose_uc_cm2=100.0, resist_blur_nm=3.0)}
     print(f"{name:27s} {d['delivered_current']:7.3g} pA {d['fano_factor']:5.2f} "
           f"{d['ler_poisson_3sigma']:8.2f} -> {d['ler_writer_3sigma']:4.2f} "
           f"{d['time_per_um2']:7.3g} {d['wafer_time_years']:10.3g}")
 ```
 
-??? success "Output"
+???+ success "Output"
 
     ```text
     writer, 1 nA at the emitter  at resist  Fano  edge 3 sigma, nm  s/um^2  wafer, yr
@@ -655,7 +660,6 @@ for name, writer in writers.items():
 
 ## Key takeaways
 
-- **The verdict:** nothing on this page has written a pattern into a resist, with entangled light or with heralded electrons, and no exotic source is within a factor of ten thousand of a scanner.
 - **NOON-state lithography is real physics without a lithography demonstration.** Fringes
   at λ/(2N) have been observed only by counting photon coincidences. The only
   sub-Rayleigh patterns written into a material used classical light and an N-photon
@@ -688,7 +692,7 @@ for name, writer in writers.items():
   below production power. They are valuable for metrology and for interference or Talbot
   printing, not for high-volume exposure.
 
-**Where next:** ← [Alternatives to projection](alternative-patterning.md) · [The future of lithography](index.md) · Related: [entangled-photon source](../sources/entangled-photon.md) · [heralded ghost lithography](../processes/ghost-lithography.md) · [quantum module](../research-modules.md) · [Smith–Purcell](../sources/smith-purcell.md) · [soft-X-ray laser](../sources/soft-xray-laser.md) · [HHG](../sources/hhg.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [Alternatives to projection](alternative-patterning.md) · [The Future](index.md) · Related: [Entangled photons](../sources/entangled-photon.md) · [Heralded ghost lithography](../processes/ghost-lithography.md) · [Optimization & research](../research-modules.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 
@@ -779,4 +783,4 @@ for name, writer in writers.items():
 71. C. Klein, E. Platzgummer, "MBMW-101: world's 1st high-throughput multi-beam mask writer," *Proc. SPIE* **9985**, 998505 (2016), [doi:10.1117/12.2243638](https://doi.org/10.1117/12.2243638).
 72. T. Malis, S. C. Cheng, R. F. Egerton, "EELS log-ratio technique for specimen-thickness measurement in the TEM," *J. Electron Microsc. Tech.* **8**, 193 (1988), [doi:10.1002/jemt.1060080206](https://doi.org/10.1002/jemt.1060080206).
 
-References 57–60, 65 and 67–72 are cited where their material now lives, on the [heralded ghost lithography](../processes/ghost-lithography.md) page; they stay listed here as sources for the summary in "Why writing with them is an extrapolation".
+References 57–60, 65 and 67–72 are cited on the [heralded ghost lithography](../processes/ghost-lithography.md) page; they are listed here as sources for the summary in "Why writing with them is an extrapolation".

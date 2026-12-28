@@ -1,0 +1,5883 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The materials database: CXRO/Henke optical constants, NIST X-ray attenuation, Sellmeier and VUV tables with their stated ranges, EUV/BEUV multilayer mirrors, and the diamond module.">
+      
+      
+        <meta name="author" content="highuvlith contributors">
+      
+      
+        <link rel="canonical" href="https://sonoransun.github.io/highuvlith/materials/">
+      
+      
+        <link rel="prev" href="../metrics-and-process-window/">
+      
+      
+        <link rel="next" href="../sources/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Materials - highuvlith</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../stylesheets/chrome.css">
+    
+      <link rel="stylesheet" href="../stylesheets/explore.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="preload" href="../assets/fonts/huv-serif.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="../assets/fonts/huv-sans.woff2" as="font" type="font/woff2" crossorigin="">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="highuvlith">
+  <meta property="og:title" content="Materials - highuvlith">
+  <meta property="og:description" content="The materials database: CXRO/Henke optical constants, NIST X-ray attenuation, Sellmeier and VUV tables with their stated ranges, EUV/BEUV multilayer mirrors, and the diamond module.">
+  <meta property="og:url" content="https://sonoransun.github.io/highuvlith/materials/">
+  <meta property="og:image" content="https://sonoransun.github.io/highuvlith/assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: none; }
+            .glightbox-clean .gslide-media { -webkit-box-shadow: none; box-shadow: none; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#materials" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a href=".." title="highuvlith" class="md-header__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+    <label class="md-header__button md-icon" for="__drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">highuvlith</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">Materials</span>
+        </div>
+      </div>
+    </div>
+    
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../history/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  History
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../nodes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Process Nodes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../future/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  The Future
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../simulator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulator
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../extending/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Develop
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../playground/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Playground
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></button>
+    <label class="md-header__button md-icon" for="__search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></label>
+    <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden="" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden="" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    <label class="huv-scheme__choice" title="Dark">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg></span>
+      <span class="huv-scheme__name">Dark</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_0" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Light">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"></path></svg></span>
+      <span class="huv-scheme__name">Light</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_1" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Follow the system setting">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"></path></svg></span>
+      <span class="huv-scheme__name">Auto</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_2" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+      <a href="https://github.com/sonoransun/highuvlith" class="md-header__button md-icon huv-repo" title="Go to repository" aria-label="highuvlith on GitHub">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+      </a>
+    
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="highuvlith" class="md-nav__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    highuvlith
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sonoransun/highuvlith" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">sonoransun/highuvlith</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../history/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0"><span class="huv-sr-only">History</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    History
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/origins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From stone to silicon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/projection-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The projection era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/excimer-duv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer lasers &amp; deep UV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/157nm-detour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The 157 nm detour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/immersion-multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immersion &amp; multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The road to EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/parallel-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/tool-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tool data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../nodes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Nodes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0"><span class="huv-sr-only">Process Nodes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process Nodes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/90-to-28nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90 nm to 28 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/22-to-10nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/7-and-5nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 nm and 5 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/3nm-and-2nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 nm and 2 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/angstrom-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Ångström era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/litho-math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithography arithmetic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../future/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Future
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0"><span class="huv-sr-only">The Future</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Future
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/high-na-and-hyper-na/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-NA and Hyper-NA EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/beyond-euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Beyond EUV (6.x nm and X-rays)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/accelerator-light-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator light sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/stochastic-frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/alternative-patterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternatives to projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/quantum-and-exotic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum and exotic lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../simulator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex=""><span class="huv-sr-only">Simulator</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../optics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vector-imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector imaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metrics-and-process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics &amp; process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#the-five-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The five layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#x-ray-euv-and-beuv-optical-constants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        X-ray, EUV and BEUV optical constants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="X-ray, EUV and BEUV optical constants, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provenance-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Provenance and validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refractive-index-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refractive-index coverage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Refractive-index coverage, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#range-policy-no-silent-extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Range policy (no silent extrapolation)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-default-resist-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The default resist stack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sellmeier-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sellmeier models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabulated-n--ik-in-the-vuv-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabulated n + ik in the VUV band
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#euv-and-beuv-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EUV and BEUV entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#x-ray-attenuation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        X-ray attenuation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="X-ray attenuation, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compounds
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multilayer-mirrors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multilayer mirrors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multilayer mirrors, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#computed-mirrors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computed mirrors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ideal-versus-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ideal versus measured
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-mirror-in-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mirror in code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diamond-substrate-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diamond substrate module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-add-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to add a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Usage, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex=""><span class="huv-sr-only">Sources</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_2" id="__nav_5_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer &amp; lamp lines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Excimer &amp; lamp lines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/duv-heritage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DUV/UV heritage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/vuv-excimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VUV excimer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_3">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_3" id="__nav_5_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plasma EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plasma EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/lpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laser-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/dpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discharge-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_4" id="__nav_5_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator EUV concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accelerator EUV concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/synchrotron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Synchrotron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/xfel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XFEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/lpa-fel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LPA-FEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/ssmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSMB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/inverse-compton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Compton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/smith-purcell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smith–Purcell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_5" id="__nav_5_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table-top coherent EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Table-top coherent EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/hhg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-harmonic generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/soft-xray-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soft X-ray laser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_6">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_6" id="__nav_5_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab white-beam (LIGA)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab white-beam (LIGA)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/xray-tube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X-ray tube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/betatron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Betatron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_7">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_7" id="__nav_5_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quantum
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/entangled-photon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entangled photons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../processes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_10" id="__nav_5_10_label" tabindex=""><span class="huv-sr-only">Processes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thin film
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/resist-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/volumetric-exposure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Volumetric exposure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/liga-deep-xray/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIGA deep X-ray
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/grayscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grayscale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/interference-volumetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interference &amp; two-photon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/talbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/ghost-lithography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heralded ghost lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization &amp; research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0"><span class="huv-sr-only">Reference</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../capability-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TOML configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Develop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Develop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending highuvlith
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../playground/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0"><span class="huv-sr-only">Playground</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playground
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2">
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imaging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Imaging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resolution and depth of focus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/aerial-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aerial image (1D)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/phase-shift-masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-shift masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/talbot-carpet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot carpet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3">
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light and dose
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Light and dose
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/shot-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photon shot noise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/stochastic-failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stochastic failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/throughput/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dose and throughput
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/euv-mirrors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EUV mirrors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4">
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and resist
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and resist
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standing waves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/resist-blur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist blur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5">
+        
+          
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Patterning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#the-five-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The five layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#x-ray-euv-and-beuv-optical-constants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        X-ray, EUV and BEUV optical constants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="X-ray, EUV and BEUV optical constants, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#provenance-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Provenance and validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refractive-index-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refractive-index coverage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Refractive-index coverage, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#range-policy-no-silent-extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Range policy (no silent extrapolation)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-default-resist-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The default resist stack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sellmeier-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sellmeier models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabulated-n--ik-in-the-vuv-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabulated n + ik in the VUV band
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#euv-and-beuv-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EUV and BEUV entries
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#x-ray-attenuation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        X-ray attenuation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="X-ray attenuation, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compounds
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multilayer-mirrors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multilayer mirrors
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Multilayer mirrors, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#computed-mirrors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computed mirrors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ideal-versus-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ideal versus measured
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-mirror-in-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mirror in code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diamond-substrate-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diamond substrate module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-add-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to add a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Usage, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../simulator/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Simulator
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <span class="huv-section" data-huv-section="simulator" hidden=""></span>
+  
+                  
+
+
+
+<h1 id="materials">Materials<a class="headerlink" href="#materials" title="Link to this section">¶</a></h1>
+<p class="huv-lead">Optical constants set everything downstream of the aerial image: standing waves, resist coupling, mirror reflectance, LIGA depth dose. This page says where each number comes from and how far to trust&nbsp;it.</p>
+<p class="huv-lead__rest">Trust an entry inside its stated range, the VUV entries only roughly; outside it a lookup falls back to Henke data or fails, never extrapolating silently.</p>
+<p class="huv-status huv-status--simplified" data-huv-grade="simplified"><strong>Status<span class="huv-sr-only">:</span></strong> <span class="huv-status__grade"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span> <span class="huv-quals"><span class="huv-sr-only">(</span><span class="huv-qual"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;constants,</span> attenuation, mirrors</span><span class="huv-sr-only">)</span></span></span><span class="huv-sr-only">&nbsp;— </span> <span class="huv-status__text"><abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> tables are approximate transcriptions and <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> resist entries are stand-ins; every entry has a stated range and nothing extrapolates silently</span> <span class="huv-status__links"><a href="../capability-matrix/#materials-and-film-optics">matrix</a></span></p>
+
+<div class="huv-physics">
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/anim/materials-bragg-anim-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img class="huv-anim" alt="Animated cross-section of eight Mo/Si bilayers with one reflected ray each, the eight reflections summed as rotating phasors that line up at the Bragg peak, and the computed reflectance against wavelength near 13.5 nm and against incidence angle for s and p polarization." src="../assets/images/sim/anim/materials-bragg-anim-light.svg#gh-light-mode-only" width="804" height="404" data-huv-still="../assets/images/sim/anim/materials-bragg-still-light.svg"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/anim/materials-bragg-anim-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img class="huv-anim" alt="Animated cross-section of eight Mo/Si bilayers with one reflected ray each, the eight reflections summed as rotating phasors that line up at the Bragg peak, and the computed reflectance against wavelength near 13.5 nm and against incidence angle for s and p polarization." src="../assets/images/sim/anim/materials-bragg-anim-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="804" height="404" data-huv-still="../assets/images/sim/anim/materials-bragg-still-dark.svg"></a>
+
+<button class="huv-motion" type="button" aria-pressed="false">Pause animations</button><figcaption><span class="huv-eyebrow">In the engine</span><strong>A 13.5&nbsp;nm mirror is a Bragg stack: the partial reflections add up only near the peak.</strong> The bilayers and the sum of their amplitudes are a schematic with equal amplitudes and no absorption; the reflectance is computed, for ideal interfaces. The sweep tunes the wavelength at normal incidence, then the angle, where the peak walks to shorter wavelengths and s and p separate. <em>Model: EUV/BEUV multilayer <span class="huv-nb">mirrors&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;(Parratt</span> recursion, CXRO/Henke constants; measured Mo/Si mirrors reach ~70&nbsp;%).</em></figcaption>
+</figure>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-multilayer-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Three reflectance charts: a Mo/Si multilayer peaking near 73 percent at 13.5 nm with a 0.6 nm bandwidth; La/B4C and La/B multilayers near 6.7 nm with much narrower peaks; and Mo/Si reflectance falling with angle of incidence, faster for p polarization." src="../assets/images/sim/materials-multilayer-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="406"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-multilayer-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Three reflectance charts: a Mo/Si multilayer peaking near 73 percent at 13.5 nm with a 0.6 nm bandwidth; La/B4C and La/B multilayers near 6.7 nm with much narrower peaks; and Mo/Si reflectance falling with angle of incidence, faster for p polarization." src="../assets/images/sim/materials-multilayer-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="406"></a>
+
+<figcaption><span class="huv-eyebrow">In the engine</span><strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> The Parratt recursion uses CXRO/Henke constants and leaves out interdiffusion and roughness. The records are the best reported measured reflectances, for La/B from Opt. Lett. 40, 3778 (2015). <em>Model: EUV/BEUV multilayer <span class="huv-nb">mirrors&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;(matches</span> the CXRO calculator within 3·10⁻³; no interdiffusion layers by default).</em></figcaption>
+</figure>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">What is modelled</th>
+<th role="columnheader">Grade</th>
+<th role="columnheader">Dominant approximation</th>
+<th role="columnheader">Details</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="What is modelled" role="cell"><span class="huv-nb">X-ray</span>/EUV/<abbr title="Beyond-EUV lithography, around 6.5–6.7 nm">BEUV</abbr> optical constants (<abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr>/Henke)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+<td data-label="Dominant approximation" role="cell">independent atoms, bulk default densities</td>
+<td data-label="Details" role="cell"><a href="#x-ray-euv-and-beuv-optical-constants">Optical constants</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell"><span class="huv-nb">X-ray</span> attenuation (<abbr title="National Institute of Standards and Technology (US)">NIST</abbr>)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+<td data-label="Dominant approximation" role="cell">mixture rule for compounds; Henke photoabsorption below 1&nbsp;keV</td>
+<td data-label="Details" role="cell"><a href="#x-ray-attenuation">Attenuation</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell">Materials database</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Dominant approximation" role="cell">VUV tables approximate; resist entries are stand-ins; no lookup outside an entry’s stated range</td>
+<td data-label="Details" role="cell"><a href="#refractive-index-coverage">Coverage</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell">EUV/BEUV multilayer mirrors</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+<td data-label="Dominant approximation" role="cell">abrupt layers at bulk densities, one roughness per interface</td>
+<td data-label="Details" role="cell"><a href="#multilayer-mirrors">Multilayer mirrors</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="huv-elsewhere"><p class="huv-kicker">Same thing elsewhere</p><dl><div><dt>Python</dt><dd><code><span class="huv-name">api.<wbr>xray_<wbr>optical_<wbr>constants("Mo",</span> [13.5])</code></dd></div><div><dt>CLI</dt><dd><code>highuvlith materials <span class="huv-nb">--wavelength</span> 13.5</code></dd></div><div><dt>TOML</dt><dd><span class="huv-name"><code>[optics.<wbr>multilayer_<wbr>pupil]</code>,</span> <code>[deep] <span class="huv-nb">mode =</span> "volumetric"</code></dd></div><div><dt>GUI</dt><dd>Optics panel (multilayer pupil)</dd></div><div><dt>Physics</dt><dd><a href="../processes/thin-film/">Thin film</a></dd></div></dl></div>
+</div>
+<h2 id="the-five-layers">The five layers<a class="headerlink" href="#the-five-layers" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Layer</th>
+<th role="columnheader">Code</th>
+<th role="columnheader">What it holds</th>
+<th role="columnheader">Used by</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Layer" role="cell"><code>MaterialsDatabase</code></td>
+<td data-label="Code" role="cell"><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/database.rs">database.rs</a></td>
+<td data-label="What it holds" role="cell">complex index n&nbsp;+&nbsp;ik by name and wavelength: Sellmeier fits (<a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/dispersion.rs">dispersion.rs</a>) for transparent crystals, tabulated <abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> points, Henke-computed <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>/<abbr title="Beyond-EUV lithography, around 6.5–6.7 nm">BEUV</abbr> entries; every entry has a data range</td>
+<td data-label="Used by" role="cell">the <abbr title="Command-line interface">CLI</abbr> <code>materials</code> command, Python <code>refractive_index</code>, the CLI <code>deep</code> volumetric mode&nbsp;<span class="huv-name">(<code>resist_<wbr>on_<wbr>silicon_<wbr>stack</code>)</span></td>
+</tr>
+<tr role="row">
+<td data-label="Layer" role="cell">Henke/<abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> scattering factors</td>
+<td data-label="Code" role="cell"><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/henke.rs">henke.rs</a></td>
+<td data-label="What it holds" role="cell"><code>f1</code>, <code>f2</code> for 24 elements; δ, β for any formula and density</td>
+<td data-label="Used by" role="cell">the database’s EUV/BEUV entries, the multilayer module, the <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr> absorber phase</td>
+</tr>
+<tr role="row">
+<td data-label="Layer" role="cell"><span class="huv-nb">X-ray</span> attenuation</td>
+<td data-label="Code" role="cell"><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/attenuation.rs">attenuation.rs</a></td>
+<td data-label="What it holds" role="cell"><span class="huv-nb">μ/ρ</span> and μ<sub>en</sub>/ρ, 30&nbsp;eV&nbsp;– 20&nbsp;MeV, with a mixture-rule&nbsp;<code>Compound</code></td>
+<td data-label="Used by" role="cell">the <a href="../processes/liga-deep-xray/">LIGA</a> module</td>
+</tr>
+<tr role="row">
+<td data-label="Layer" role="cell">Multilayer mirrors</td>
+<td data-label="Code" role="cell"><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/multilayer.rs">multilayer.rs</a></td>
+<td data-label="What it holds" role="cell">periodic EUV/BEUV Bragg reflectors</td>
+<td data-label="Used by" role="cell">the opt-in multilayer pupil of the optics</td>
+</tr>
+<tr role="row">
+<td data-label="Layer" role="cell">Diamond</td>
+<td data-label="Code" role="cell"><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/diamond.rs">diamond.rs</a></td>
+<td data-label="What it holds" role="cell">Sellmeier index, thermal properties, film-stack presets, <span class="huv-nb">X-ray</span> window transmission</td>
+<td data-label="Used by" role="cell">film stacks, <span class="huv-nb">X-ray</span> windows</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>FilmStack::default()</code> still carries fixed 157&nbsp;nm values (resist 1.65&nbsp;+&nbsp;0.015i on Si
+0.88&nbsp;+&nbsp;2.10i) and should only be used near 157&nbsp;nm.</p>
+<details>
+<summary>Flowchart<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">how the five layers connect</span></summary>
+<pre class="mermaid"><code>flowchart LR
+    H["henke.rs&lt;br/&gt;CXRO f₁, f₂&lt;br/&gt;24 elements, 30 eV–30 keV"] --&gt; N["n = 1 − δ + iβ&lt;br/&gt;any formula + density"]
+    N --&gt; DB["MaterialsDatabase&lt;br/&gt;*_euv / *_beuv entries,&lt;br/&gt;henke:&amp;lt;formula&amp;gt;"]
+    N --&gt; ML["multilayer.rs&lt;br/&gt;Mo/Si, La/B₄C mirrors"]
+    N --&gt; LIGA["deep_xray.rs&lt;br/&gt;Au absorber phase δ"]
+    H --&gt; A["attenuation.rs&lt;br/&gt;μ/ρ below 1 keV"]
+    NIST["NIST Hubbell–Seltzer&lt;br/&gt;μ/ρ, μ&lt;sub&gt;en&lt;/sub&gt;/ρ, 1 keV–20 MeV"] --&gt; A
+    A --&gt; LIGA
+    S["Sellmeier + VUV tables"] --&gt; DB
+    DB --&gt; TF["thinfilm / volumetric"]</code></pre>
+</details>
+<h2 id="x-ray-euv-and-beuv-optical-constants"><span class="huv-nb">X-ray</span>, <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> and <abbr title="Beyond-EUV lithography, around 6.5–6.7 nm">BEUV</abbr> optical constants<a class="headerlink" href="#x-ray-euv-and-beuv-optical-constants" title="Link to this section">¶</a></h2>
+<p class="huv-graded"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span><span class="huv-sr-only">&nbsp;— </span> <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/henke.rs">henke.rs</a>, for any formula and density.</p>
+<p>In the independent-atom model every material has, between ~30&nbsp;eV and 30&nbsp;keV,</p>
+<div class="arithmatex" style="--huv-formula:6.0em;--huv-formula-narrow:10.78em" data-huv-narrow="\begin{aligned} n &amp; = 1 - \delta + i\beta, \\[.7em] n_q &amp; = \frac{\rho N_A x_q}{\sum_p x_p A_p}, \\[.7em] \delta &amp; = \frac{r_e\lambda^2}{2\pi}\sum_q n_q f_{1,q}(E), \\[.7em] \beta &amp; = \frac{r_e\lambda^2}{2\pi}\sum_q n_q f_{2,q}(E), \end{aligned}">\[
+\begin{aligned}
+n &amp;= 1 - \delta + i\beta, &amp;\qquad n_q &amp;= \frac{\rho N_A x_q}{\sum_p x_p A_p},\\[.7em]
+\delta &amp;= \frac{r_e\lambda^2}{2\pi}\sum_q n_q f_{1,q}(E), &amp;\qquad \beta &amp;= \frac{r_e\lambda^2}{2\pi}\sum_q n_q f_{2,q}(E),
+\end{aligned}
+\]</div>
+<p>with <span class="huv-nb"><span class="arithmatex">\(r_e = 2.8179403262 \times 10^{-15}\)</span> m</span>, formula counts <span class="huv-nb"><span class="arithmatex">\(x_q\)</span>,</span> standard atomic weights <span class="arithmatex">\(A_p\)</span> and density <span class="huv-nb"><span class="arithmatex">\(\rho\)</span>.</span> Photoabsorption is&nbsp;<span class="huv-nb"><span class="arithmatex">\(\mu_a = 4\pi\beta/\lambda = 2r_e\lambda\sum_q n_q f_{2,q}\)</span>.</span></p>
+<ul>
+<li><strong>Convention.</strong> <code>Material::new("B4C", <span class="huv-name">2.52)?.refractive_<wbr>index(6.7)</span></code> returns <code class="huv-nb">n + ik</code> with k&nbsp;≥&nbsp;0, as the thin-film code expects.</li>
+<li><strong>Between tabulated energies.</strong> f2 is interpolated log-log&nbsp;and f1 linearly in ln&nbsp;E, because it changes sign near some edges. Edges are duplicated rows; an energy exactly on an edge takes the above-edge value.</li>
+<li><strong>Range.</strong> Energies outside 30&nbsp;eV&nbsp;– 30&nbsp;keV <span class="huv-nb">(0.0413–41.3</span>&nbsp;nm) are rejected, not extrapolated.</li>
+</ul>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-optical-constants-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Henke optical constants delta and beta of seven materials on log axes from 30 eV to 30 keV, with the Si, B and Mo edges and the 13.5 and 6.7 nm lines; below them the refractive index of five VUV crystals from 100 to 300 nm, each drawn only inside its range and dashed where extrapolated." src="../assets/images/sim/materials-optical-constants-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="694"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-optical-constants-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Henke optical constants delta and beta of seven materials on log axes from 30 eV to 30 keV, with the Si, B and Mo edges and the 13.5 and 6.7 nm lines; below them the refractive index of five VUV crystals from 100 to 300 nm, each drawn only inside its range and dashed where extrapolated." src="../assets/images/sim/materials-optical-constants-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="694"></a>
+
+<figcaption><strong>The database spans the bands: CXRO/Henke constants from 30&nbsp;eV to 30&nbsp;keV, Sellmeier fits in the VUV.</strong> Above, δ and β of Si, Mo, Ru, Ta, La, B₄C and Au (triangles: the Si L, B K and Mo M edges); below, n(λ) of the VUV crystals inside each entry’s accepted range, with dots for the tabulated VUV coatings and the resist stand-in (approximate transcriptions, never measured resist data). <em>Model: <span class="huv-nb">X-ray</span>/EUV/BEUV optical constants <span class="huv-nb">(CXRO/Henke)&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;·</span> materials <span class="huv-nb">database&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(Sellmeier</span> fits extrapolated into the VUV; VUV tables approximate).</em></figcaption>
+</figure>
+<h3 id="provenance-and-validation">Provenance and validation<a class="headerlink" href="#provenance-and-validation" title="Link to this section">¶</a></h3>
+<p>The per-element files in <a href="https://github.com/sonoransun/highuvlith/tree/main/crates/highuvlith-core/src/materials/henke_data"><code class="huv-nb">materials/henke_data/</code></a> are the <abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> tables <span class="huv-name"><code>https://<wbr>henke.lbl.gov/<wbr>optical_constants/<wbr>sf/&lt;el&gt;.nff</code>,</span> retrieved <span class="huv-nb">2026-09-30</span> and stored byte for byte except <span class="huv-nb">CR-LF</span>&nbsp;→ LF line endings <span class="huv-name">(<code>test_<wbr>embedded_<wbr>tables_<wbr>unmodified</code></span> pins an <span class="huv-nb">FNV-1a</span> hash of each stored file).</p>
+<p>They are the Henke, Gullikson &amp; Davis compilation as maintained by CXRO, including CXRO’s updates. In the words of the file headers: “Cr from F.&nbsp;Delmotte et al, J.&nbsp;Appl. Phys. 124, 035107 (2018)”, “Pt from R.&nbsp;Soufli et al, J.&nbsp;Appl. Phys. 125, 085106 (2019)”, and for Ta “updated with ALS measurements from 2008”.</p>
+<details>
+<summary>Provenance hashes<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more"><span class="huv-nb">SHA-256</span> of every CXRO download</span></summary>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th><span class="huv-nb">SHA-256</span>, first 16 digits</th>
+<th>Element</th>
+<th><span class="huv-nb">SHA-256</span>, first 16 digits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H</td>
+<td><span class="huv-name"><code>470dd808<wbr>7b9893e7</code></span></td>
+<td>Cu</td>
+<td><span class="huv-name"><code>fd6252d2<wbr>5ab3ee51</code></span></td>
+</tr>
+<tr>
+<td>Be</td>
+<td><span class="huv-name"><code>3faa000d<wbr>53c7e974</code></span></td>
+<td>Zr</td>
+<td><span class="huv-name"><code>e0d500b4<wbr>0dfcae2b</code></span></td>
+</tr>
+<tr>
+<td>B</td>
+<td><span class="huv-name"><code>d83807d0<wbr>f87dfdab</code></span></td>
+<td>Mo</td>
+<td><span class="huv-name"><code>fb8ccfa0<wbr>bac4e49c</code></span></td>
+</tr>
+<tr>
+<td>C</td>
+<td><span class="huv-name"><code>bcf593b5<wbr>9cee89ef</code></span></td>
+<td>Ru</td>
+<td><span class="huv-name"><code>3c1e8cc8<wbr>e6068914</code></span></td>
+</tr>
+<tr>
+<td>N</td>
+<td><span class="huv-name"><code>06024c69<wbr>974137e7</code></span></td>
+<td>Sn</td>
+<td><span class="huv-name"><code>111495ca<wbr>907dfb72</code></span></td>
+</tr>
+<tr>
+<td>O</td>
+<td><span class="huv-name"><code>adb1540b<wbr>11008383</code></span></td>
+<td>Te</td>
+<td><span class="huv-name"><code>eb275632<wbr>720494c0</code></span></td>
+</tr>
+<tr>
+<td>Al</td>
+<td><span class="huv-name"><code>ed07171a<wbr>6500b307</code></span></td>
+<td>La</td>
+<td><span class="huv-name"><code>2c134f07<wbr>074d1af4</code></span></td>
+</tr>
+<tr>
+<td>Si</td>
+<td><span class="huv-name"><code>2bbd2aef<wbr>0292aa39</code></span></td>
+<td>Hf</td>
+<td><span class="huv-name"><code>3e41104e<wbr>4001de94</code></span></td>
+</tr>
+<tr>
+<td>Ti</td>
+<td><span class="huv-name"><code>f3e3c7c0<wbr>1ec8dfff</code></span></td>
+<td>Ta</td>
+<td><span class="huv-name"><code>a4486da2<wbr>6b8ecf48</code></span></td>
+</tr>
+<tr>
+<td>Cr</td>
+<td><span class="huv-name"><code>401c30b4<wbr>f97740f7</code></span></td>
+<td>W</td>
+<td><span class="huv-name"><code>dd11d293<wbr>86952edd</code></span></td>
+</tr>
+<tr>
+<td>Co</td>
+<td><span class="huv-name"><code>c2cd72ca<wbr>d01bb4d2</code></span></td>
+<td>Pt</td>
+<td><span class="huv-name"><code>04126c0d<wbr>32ecc24f</code></span></td>
+</tr>
+<tr>
+<td>Ni</td>
+<td><span class="huv-name"><code>d8a5f70f<wbr>81c14fbf</code></span></td>
+<td>Au</td>
+<td><span class="huv-name"><code>684ff0d7<wbr>0ad266f5</code></span></td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>Against the CXRO calculator <span class="huv-name">(<code>henke.lbl.gov/<wbr>cgi-bin/<wbr>getdb.pl</code>,</span> <span class="huv-nb">2026-09-30,</span> 30 materials at 13.5 and 6.7&nbsp;nm plus wavelength scans), δ and β agree to&nbsp;≤&nbsp;3&nbsp;×&nbsp;10⁻⁴ relative wherever δ is not near a zero crossing, and to&nbsp;≤&nbsp;2&nbsp;×&nbsp;10⁻⁶ absolute otherwise. The residual comes from the atomic weights: CXRO uses slightly older values, for example Mo 95.94 against the IUPAC 95.95 used here.</p>
+<p><code>default_density(formula)</code> returns the density the CXRO calculator uses by default. These are bulk values, for example Mo 10.22, Ru 12.41, Ta 16.65, La 6.166, B₄C 2.52, Si₃N₄ 3.44 and SiO₂ 2.2 g/cm³; H, N and O have none. Thin films are often <span class="huv-nb">5–10</span>&nbsp;% less dense, so pass a measured density when you have&nbsp;one.</p>
+<h2 id="refractive-index-coverage">Refractive-index coverage<a class="headerlink" href="#refractive-index-coverage" title="Link to this section">¶</a></h2>
+<p><code><span class="huv-name">MaterialsDatabase::<wbr>refractive_<wbr>index(<wbr>name,</span> λ_nm)</code> looks a name up in this order:</p>
+<ol>
+<li>the Sellmeier fits (k&nbsp;=&nbsp;0);</li>
+<li>the <abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> tables, with linear interpolation in n and&nbsp;k;</li>
+<li>the named <span class="huv-nb">X-ray</span>, <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> and <abbr title="Beyond-EUV lithography, around 6.5–6.7 nm">BEUV</abbr> entries, computed at&nbsp;λ;</li>
+<li><code class="huv-nb">"henke:&lt;formula&gt;"</code> at the <abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> default density, or <code class="huv-nb">"henke:&lt;formula&gt;@&lt;density&gt;"</code>.</li>
+</ol>
+<p>An unknown name returns <code>MaterialNotFound</code>. <span class="huv-name"><code>wavelength_<wbr>ranges_nm(<wbr>name)</code></span> returns the accepted ranges of an entry.</p>
+<h3 id="range-policy-no-silent-extrapolation">Range policy (no silent extrapolation)<a class="headerlink" href="#range-policy-no-silent-extrapolation" title="Link to this section">¶</a></h3>
+<p><strong>Every entry has an accepted range.</strong> A lookup outside it either falls back to Henke data
+or fails with a typed error, never with a silently extrapolated number.</p>
+<ul>
+<li><strong>Fallback.</strong> It applies when the name is itself a formula of embedded Henke elements
+  with a CXRO default density (<code>"Si"</code> 2.33, <code>"Cr"</code> 7.19, <code>"SiO2"</code> 2.2 g/cm³) and λ is in
+  <span class="huv-nb">0.0413–41.3</span>&nbsp;nm. The value is identical to <code class="huv-nb">"henke:&lt;name&gt;"</code>, so <code>"Si"</code> at 13.5&nbsp;nm equals
+ &nbsp;<code>"Si_euv"</code>.</li>
+<li><strong>Error.</strong> Otherwise the lookup fails with <span class="huv-name"><code>LithographyError::<wbr>Wavelength<wbr>OutOfRange</code>,</span>
+  whose fields are <code>material</code>, <code>wavelength_nm</code>, <code>range_nm</code> and <code>hint</code>. The hint names the
+  alternative key: <code>"henke:Si"</code> for <code>"Si"</code> at <span class="huv-nb">41.3–125</span>&nbsp;nm, the <code>_euv</code> and <code>_beuv</code> entries
+  and <code>henke:</code> for fluorides at EUV (no fluorine table), <code>'Si'</code> for <code>"Si_euv"</code> in the&nbsp;VUV.</li>
+<li><strong>Front ends.</strong> Python raises <code>ValueError</code> with the same text. The <abbr title="Command-line interface">CLI</abbr>
+  <code class="huv-nb">materials --name</code> exits <span class="huv-nb">non-zero</span> with it, and the listing prints the data range in
+  place of a value.</li>
+</ul>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Entry</th>
+<th role="columnheader">Source</th>
+<th role="columnheader">Range (nm)</th>
+<th role="columnheader">Outside the range</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Entry" role="cell"><code>CaF2</code></td>
+<td data-label="Source" role="cell">Sellmeier fit</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">125–2000</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>MgF2</code></td>
+<td data-label="Source" role="cell">Sellmeier fit</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">115–2000</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>LiF</code></td>
+<td data-label="Source" role="cell">Sellmeier fit</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">105–2000</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>BaF2</code></td>
+<td data-label="Source" role="cell">Sellmeier fit</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">135–2000</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>SiO2</code></td>
+<td data-label="Source" role="cell">Sellmeier fit</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">165–2000</span></td>
+<td data-label="Outside the range" role="cell">Henke (amorphous SiO₂, 2.2 g/cm³) at <span class="huv-nb">0.0413–41.3</span>&nbsp;nm, else error</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Entry" role="cell"><code>Cr</code>, <code>Si</code></td>
+<td data-label="Source" role="cell">VUV tables</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">125–161</span></td>
+<td data-label="Outside the range" role="cell">Henke at <span class="huv-nb">0.0413–41.3</span>&nbsp;nm, else error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>AlF3</code>, <code>Na3AlF6</code>, <code>LaF3</code>, <code>GdF3</code></td>
+<td data-label="Source" role="cell">VUV tables</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">125–158</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>VUV_resist</code>, <code>VUV_BARC</code></td>
+<td data-label="Source" role="cell">VUV tables</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">125–158</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>*_euv</code>, <code>*_beuv</code>, resist stand-ins, <code>henke:</code></td>
+<td data-label="Source" role="cell">Henke</td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">0.0413–41.3</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell">Diamond</td>
+<td data-label="Source" role="cell"><code>diamond_index</code></td>
+<td data-label="Range (nm)" role="cell"><span class="huv-nb">226.7–2000</span></td>
+<td data-label="Outside the range" role="cell">error</td>
+</tr>
+</tbody>
+</table></div></div>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-coverage-bands-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="One row per materials-database entry on a log wavelength axis from 0.03 to 3000 nm, in four groups by source, each with its grade: a band where a refractive-index lookup returns a value, nothing where it raises an error, a dashed outline where a fit is extrapolated, hatching for the Henke fallback." src="../assets/images/sim/materials-coverage-bands-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="804" height="583"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/sim/materials-coverage-bands-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="One row per materials-database entry on a log wavelength axis from 0.03 to 3000 nm, in four groups by source, each with its grade: a band where a refractive-index lookup returns a value, nothing where it raises an error, a dashed outline where a fit is extrapolated, hatching for the Henke fallback." src="../assets/images/sim/materials-coverage-bands-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="804" height="583"></a>
+
+<figcaption><strong>Every entry has a stated range; outside it the lookup fails.</strong> One row per database entry on a log&nbsp;wavelength axis: a band where <code>refractive_index</code> returns a value, empty where it raises <code>WavelengthOutOfRange</code>, grouped by the source of the value. Probed from the compiled module and asserted against the page’s range table, not transcribed from it. <em>Model: materials <span class="huv-nb">database&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(no</span> extrapolation; VUV tables approximate; resist entries are stand-ins)&nbsp;· <span class="huv-nb">X-ray</span>/EUV/BEUV optical constants <span class="huv-nb">(CXRO/Henke)&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>.</span></em></figcaption>
+</figure>
+<p>One hold remains, on purpose: the VUV tables return their end value up to 1&nbsp;nm (<code>TABLE_EDGE_HOLD_NM</code>) beyond their first and last node, so that the F₂ line (157.63&nbsp;nm) can use the 157&nbsp;nm node of the two-point tables. Over 1&nbsp;nm the tabulated dispersion (Si: about 0.011 per nm between 140 and 157&nbsp;nm) moves n by less than the tables’ transcription accuracy.</p>
+<p>The Sellmeier lower limits are the approximate VUV transmission edges of the crystals (SiO₂: its ~165&nbsp;nm absorption onset). The 2000&nbsp;nm upper limit covers every lithography and drive-laser wavelength in the code and stays far below the infrared resonances.</p>
+<h3 id="the-default-resist-stack">The default resist stack<a class="headerlink" href="#the-default-resist-stack" title="Link to this section">¶</a></h3>
+<p><code><span class="huv-name">MaterialsDatabase::<wbr>resist_<wbr>on_<wbr>silicon_<wbr>stack(<wbr>t,</span> λ)</code> builds the default single-resist-on-Si stack from the database:</p>
+<ul>
+<li>in the VUV range, <code>VUV_resist</code> on <code>Si</code>;</li>
+<li>at <span class="huv-nb">0.0413–41.3</span>&nbsp;nm, the <code>EUV_resist</code> stand-in on Si (Henke);</li>
+<li>elsewhere an error, for example at 193 or 248&nbsp;nm, where the database has no resist entry.</li>
+</ul>
+<p>The CLI <code>deep</code> volumetric mode uses it, so volumetric runs at EUV wavelengths do not reuse the 157&nbsp;nm constants, and runs at other wavelengths stop with the error.</p>
+<h3 id="sellmeier-models">Sellmeier models<a class="headerlink" href="#sellmeier-models" title="Link to this section">¶</a></h3>
+<p>A Sellmeier fit is dispersive and has no absorption (k&nbsp;=&nbsp;0):</p>
+<div class="arithmatex" style="--huv-formula:2.65em">\[
+n^2(\lambda) = 1 + \sum_i \frac{B_i\, \lambda^2}{\lambda^2 - C_i} \qquad (\lambda\ \text{in}\ \mu\mathrm{m})
+\]</div>
+<p><code class="huv-nb">dispersion(name, λ)</code> also returns <span class="huv-nb">dn/dλ</span> analytically; the CLI <code>materials</code> command prints it. It quantifies CaF₂’s steep VUV dispersion, the physical reason for the large axial chromatic defocus at 157&nbsp;nm. The 15&nbsp;nm/pm default in <code>ProjectionOptics</code> is an independent hardcoded constant, not derived from this function at runtime.</p>
+<p>Resonance (λ²&nbsp;→ C<sub>i</sub>) and unphysical n²&nbsp;&lt;&nbsp;0 are rejected as <code>NumericalError</code> rather than returning&nbsp;NaN.</p>
+<p>CaF₂, MgF₂, LiF and BaF₂ are fitted on UV–IR data and extrapolated into the VUV, where only CaF₂ is checked against a measurement; fused silica and diamond stop at their absorption edges.</p>
+<details>
+<summary>Sellmeier provenance<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">fit source, accepted range and grade per crystal</span></summary>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Material</th>
+<th role="columnheader">Accepted range</th>
+<th role="columnheader">Provenance</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Material" role="cell">CaF₂</td>
+<td data-label="Accepted range" role="cell">125&nbsp;nm&nbsp;– 2&nbsp;µm</td>
+<td data-label="Provenance" role="cell">Malitson’s fit, <em>Appl. Opt.</em> 2, 1103 (1963), measured <span class="huv-nb">0.23–9.7</span>&nbsp;µm (earlier docs credited Daimon &amp; Masumura 2002; the coefficients are Malitson’s)</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;above</span> 230&nbsp;nm; <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;VUV</span> (extrapolated fit: 1.5570 at 157.63&nbsp;nm vs ~1.559 measured)</td>
+</tr>
+<tr role="row">
+<td data-label="Material" role="cell">MgF₂ (ordinary ray)</td>
+<td data-label="Accepted range" role="cell">115&nbsp;nm&nbsp;– 2&nbsp;µm</td>
+<td data-label="Provenance" role="cell">Dodge, <em>Appl. Opt.</em> 23, 1980 (1984)</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;UV–IR;</span> <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;VUV</span> (extrapolated, not checked)</td>
+</tr>
+<tr role="row">
+<td data-label="Material" role="cell">LiF</td>
+<td data-label="Accepted range" role="cell">105&nbsp;nm&nbsp;– 2&nbsp;µm</td>
+<td data-label="Provenance" role="cell">Li, <em>J.&nbsp;Phys. Chem. Ref. Data</em> 5, 329 (1976)</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;UV–IR;</span> <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;VUV</span> (extrapolated, not checked)</td>
+</tr>
+<tr role="row">
+<td data-label="Material" role="cell">BaF₂</td>
+<td data-label="Accepted range" role="cell">135&nbsp;nm&nbsp;– 2&nbsp;µm</td>
+<td data-label="Provenance" role="cell">standard Sellmeier fit</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;UV–IR;</span> <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;VUV</span> (extrapolated, not checked)</td>
+</tr>
+<tr role="row">
+<td data-label="Material" role="cell">SiO₂ (fused silica)</td>
+<td data-label="Accepted range" role="cell">165&nbsp;nm&nbsp;– 2&nbsp;µm&nbsp;— absorbs below; <abbr title="Deep ultraviolet: KrF (248 nm) and ArF (193 nm) lithography">DUV</abbr> reference</td>
+<td data-label="Provenance" role="cell">Malitson’s fit, <em>J.&nbsp;Opt. Soc. Am.</em> 55, 1205 (1965)</td>
+<td data-label="Status" role="cell"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span></td>
+</tr>
+<tr role="row">
+<td data-label="Material" role="cell">Diamond (type IIa)</td>
+<td data-label="Accepted range" role="cell">226.7&nbsp;nm (bandgap)&nbsp;– 2&nbsp;µm</td>
+<td data-label="Provenance" role="cell">Peter (1923); in <code>diamond.rs</code>, not the database map</td>
+<td data-label="Status" role="cell"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span></td>
+</tr>
+</tbody>
+</table></div></div>
+</details>
+<h3 id="tabulated-n--ik-in-the-vuv-band">Tabulated n&nbsp;+&nbsp;ik in the <abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> band<a class="headerlink" href="#tabulated-n--ik-in-the-vuv-band" title="Link to this section">¶</a></h3>
+<p class="huv-graded"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span><span class="huv-sr-only">&nbsp;— </span> Two-to-four-point tables between 126 and 160&nbsp;nm, approximate transcriptions.</p>
+<p>These are the materials of the F₂ and Ar₂ thin-film stacks. The tables are interpolated linearly and accepted from 1&nbsp;nm below the first node to 1&nbsp;nm above the last (see the range policy).</p>
+<table>
+<thead>
+<tr>
+<th>Material</th>
+<th>Role</th>
+<th>Nodes (nm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cr</td>
+<td>mask absorber</td>
+<td>126, 140, 157, 160</td>
+</tr>
+<tr>
+<td>Si</td>
+<td>substrate</td>
+<td>126, 140, 157, 160</td>
+</tr>
+<tr>
+<td>AlF₃, Na₃AlF₆ (cryolite)</td>
+<td><span class="huv-nb">low-n</span> anti-reflection coatings</td>
+<td>126, 157</td>
+</tr>
+<tr>
+<td class="huv-nb">LaF₃, GdF₃</td>
+<td><span class="huv-nb">high-n</span> high-reflection coatings</td>
+<td>126, 157</td>
+</tr>
+<tr>
+<td><code>VUV_resist</code></td>
+<td>generic fluoropolymer resist</td>
+<td>126, 157</td>
+</tr>
+<tr>
+<td><code>VUV_BARC</code></td>
+<td>bottom anti-reflection coating</td>
+<td>126, 157</td>
+</tr>
+</tbody>
+</table>
+<p>All VUV metal and coating values are approximate transcriptions, marked so in the source. They are physically ordered (Cr strongly absorbing, fluorides near-transparent) and adequate for standing-wave and reflectance studies.</p>
+<h3 id="euv-and-beuv-entries"><abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> and <abbr title="Beyond-EUV lithography, around 6.5–6.7 nm">BEUV</abbr> entries<a class="headerlink" href="#euv-and-beuv-entries" title="Link to this section">¶</a></h3>
+<p class="huv-graded"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span><span class="huv-sr-only">&nbsp;— </span> Computed from the CXRO tables; the resist entries are <span class="huv-nb"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span>.</span></p>
+<p>Each entry is a formula and a density, evaluated with the Henke tables at the requested wavelength, so it is dispersive across the band. At these energies all condensed matter has n slightly below&nbsp;1.</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Name</th>
+<th role="columnheader">Formula</th>
+<th role="columnheader">g/cm³</th>
+<th role="columnheader">n&nbsp;+&nbsp;ik</th>
+<th role="columnheader">at λ (nm)</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Name" role="cell"><code>Si_euv</code></td>
+<td data-label="Formula" role="cell">Si</td>
+<td data-label="g/cm³" role="cell">2.33</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.99900&nbsp;+&nbsp;0.00183i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>Mo_euv</code></td>
+<td data-label="Formula" role="cell">Mo</td>
+<td data-label="g/cm³" role="cell">10.22</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.92380&nbsp;+&nbsp;0.00644i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>Ru_euv</code></td>
+<td data-label="Formula" role="cell">Ru</td>
+<td data-label="g/cm³" role="cell">12.41</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.88636&nbsp;+&nbsp;0.01707i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>Ta_euv</code></td>
+<td data-label="Formula" role="cell">Ta</td>
+<td data-label="g/cm³" role="cell">16.65</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.95669&nbsp;+&nbsp;0.03433i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>La_beuv</code></td>
+<td data-label="Formula" role="cell">La</td>
+<td data-label="g/cm³" role="cell">6.166</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.98390&nbsp;+&nbsp;0.00136i</td>
+<td data-label="at λ (nm)" role="cell">6.7</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>B4C_beuv</code></td>
+<td data-label="Formula" role="cell">B₄C</td>
+<td data-label="g/cm³" role="cell">2.52</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.99897&nbsp;+&nbsp;0.00053i</td>
+<td data-label="at λ (nm)" role="cell">6.7</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;CXRO</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>EUV_resist</code></td>
+<td data-label="Formula" role="cell">C₅H₈O₂</td>
+<td data-label="g/cm³" role="cell">1.19</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.97569&nbsp;+&nbsp;0.00563i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;representative</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>MOx_resist</code></td>
+<td data-label="Formula" role="cell">Sn₁₂C₄₈H₁₁₆O₂₂</td>
+<td data-label="g/cm³" role="cell">2.0 (assumed)</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.97258&nbsp;+&nbsp;0.01551i</td>
+<td data-label="at λ (nm)" role="cell">13.5</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;representative</span></td>
+</tr>
+<tr role="row">
+<td data-label="Name" role="cell"><code>BEUV_resist</code></td>
+<td data-label="Formula" role="cell">C₅H₈O₂</td>
+<td data-label="g/cm³" role="cell">1.19</td>
+<td data-label="n&nbsp;+&nbsp;ik" role="cell">0.99410&nbsp;+&nbsp;0.00061i</td>
+<td data-label="at λ (nm)" role="cell">6.7</td>
+<td data-label="Status" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;representative</span></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The resist entries are <strong>stand-ins, not measured resist data</strong>. For anything else use&nbsp;<code class="huv-nb">"henke:&lt;formula&gt;@&lt;density&gt;"</code>.</p>
+<ul>
+<li><strong>Organic</strong> (<code>EUV_resist</code>, <code>BEUV_resist</code>): <abbr title="Poly(methyl methacrylate)">PMMA</abbr> stoichiometry for the organic backbone of EUV chemically amplified resists. Photo-acid generators and quenchers containing S, F or I raise the real absorption by roughly <span class="huv-nb">10–40</span>&nbsp;%.</li>
+<li><strong>Metal oxide</strong> (<code>MOx_resist</code>): the butyltin-oxo “Sn12” cage stoichiometry, with hydroxide counter-ions, at an assumed density.</li>
+</ul>
+<p>They absorb α&nbsp;=&nbsp;5.2 /µm (<code>EUV_resist</code>) and 14.4 /µm (<code>MOx_resist</code>) at 13.5&nbsp;nm, but only 1.15 /µm (<code>BEUV_resist</code>) at 6.7&nbsp;nm: below the carbon K edge organic resists are nearly transparent, which is the BEUV resist-absorption problem.</p>
+<p>Two material pairs anchor the physics:</p>
+<ul>
+<li><strong>Mo/Si.</strong> Mo has 3.5×&nbsp;the absorption and 76×&nbsp;the index decrement of Si, the contrast that makes Mo/Si multilayers reflect&nbsp;<span class="huv-name">(<code>test_<wbr>euv_<wbr>mo_<wbr>si_<wbr>multilayer_<wbr>pair</code>).</span></li>
+<li><strong>La/B₄C.</strong> 6.7&nbsp;nm sits just below the boron K edge (188&nbsp;eV), where B₄C is nearly transparent&nbsp;<span class="huv-name">(<code>test_<wbr>beuv_<wbr>boron_<wbr>transparency</code>).</span></li>
+</ul>
+<h2 id="x-ray-attenuation"><span class="huv-nb">X-ray</span> attenuation<a class="headerlink" href="#x-ray-attenuation" title="Link to this section">¶</a></h2>
+<p class="huv-graded"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span><span class="huv-sr-only">&nbsp;— </span> 15 elements and their compounds, 30&nbsp;eV to 20&nbsp;MeV; the data behind <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr>.</p>
+<p><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/attenuation.rs">attenuation.rs</a> carries two coefficients per element. The total mass attenuation coefficient <span class="huv-nb">μ/ρ</span> (photoabsorption, coherent and incoherent scattering) attenuates the beam. The mass energy-absorption coefficient μ<sub>en</sub>/ρ counts the energy that stays local, and sets the dose.</p>
+<ul>
+<li><strong>1&nbsp;keV&nbsp;– 20&nbsp;MeV:</strong> the <abbr title="National Institute of Standards and Technology (US)">NIST</abbr> <em>X-Ray Mass Attenuation Coefficients</em> tables of J.&nbsp;H.&nbsp;Hubbell and S.&nbsp;M.&nbsp;Seltzer (element pages <code class="huv-nb">ElemTab/zNN.html</code>&nbsp;<a class="huv-cite" href="#ref-2" title="J.&nbsp;H.&nbsp;Hubbell &amp; S.&nbsp;M.&nbsp;Seltzer, X-Ray Mass Attenuation Coefficients (NIST), physics.nist.gov/PhysRefData/XrayMassCoef.">[2]</a>, retrieved <span class="huv-nb">2026-09-30</span>), transcribed verbatim: every row, 4 significant figures, edges as duplicated rows. Interpolation is log-log&nbsp;within edge-free segments.</li>
+<li><strong>30&nbsp;eV&nbsp;– 1&nbsp;keV:</strong> the NIST tables stop at 1&nbsp;keV. Below it both <span class="huv-nb">μ/ρ</span> and μ<sub>en</sub>/ρ are the Henke photoabsorption <span class="huv-nb"><span class="arithmatex">\(2r_e\lambda f_2N_A/A\)</span>;</span> scattering is negligible there.</li>
+<li><strong>Elements:</strong> H, Be, B, C, N, O, Al, Si, Ti, Cr, Ni, Cu, Mo, W,&nbsp;Au.</li>
+</ul>
+<p>The two data sets do not join perfectly at 1&nbsp;keV:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Henke / NIST at 1&nbsp;keV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Be, B, C, N, O, Al, Ti, Cr, Cu</td>
+<td>within 1.5&nbsp;% of 1</td>
+</tr>
+<tr>
+<td>Si</td>
+<td>1.02</td>
+</tr>
+<tr>
+<td class="huv-nb">Ni, Mo,&nbsp;W</td>
+<td><span class="huv-nb">1.05–1.07</span></td>
+</tr>
+<tr>
+<td>Au</td>
+<td>1.16</td>
+</tr>
+<tr>
+<td>H</td>
+<td>0.94 (NIST includes Compton)</td>
+</tr>
+</tbody>
+</table>
+<p>Every path that takes a caller’s energy checks it first with&nbsp;<code>check_energy_kev</code>:</p>
+<ul>
+<li><strong>LIGA <code>energy_range_kev</code>:</strong> <code>shadow_image</code>, <code>expose_volumetric</code> and the 1D Fresnel tools reject a window outside the data; <code>expose_depth</code> truncates it to the data range with a warning.</li>
+<li><strong><span class="huv-name"><code>diamond::<wbr>xray_transmission</code>:</span></strong> returns a <code>Result</code>.</li>
+<li><strong>The infallible accessors</strong> (<code>mu_over_rho</code>, <code>mu_per_um</code>, …) clamp to the end values, as an internal guard only.</li>
+</ul>
+<h3 id="compounds">Compounds<a class="headerlink" href="#compounds" title="Link to this section">¶</a></h3>
+<p>Compounds follow the mixture rule by mass fraction; the fractions must sum to 1 within 1&nbsp;%:</p>
+<div class="arithmatex" style="--huv-formula:6.2em;--huv-formula-narrow:9.26em" data-huv-narrow="\begin{aligned} \left(\frac{\mu}{\rho}\right)_{\!\mathrm{comp}} &amp; = \sum_i w_i \left(\frac{\mu}{\rho}\right)_{\!i}, \\[.7em] \left(\frac{\mu_{en}}{\rho}\right)_{\!\mathrm{comp}} &amp; \approx \sum_i w_i \left(\frac{\mu_{en}}{\rho}\right)_{\!i}, \\[.7em] \mu\,[1/\mu\mathrm{m}] &amp; = \frac{(\mu/\rho)\,\rho}{10^4} \end{aligned}">\[
+\begin{aligned}
+\left(\frac{\mu}{\rho}\right)_{\!\mathrm{comp}} &amp;= \sum_i w_i \left(\frac{\mu}{\rho}\right)_{\!i}, \qquad \left(\frac{\mu_{en}}{\rho}\right)_{\!\mathrm{comp}} \approx \sum_i w_i \left(\frac{\mu_{en}}{\rho}\right)_{\!i}, \\[.7em]
+\mu\,[1/\mu\mathrm{m}] &amp;= \frac{(\mu/\rho)\,\rho}{10^4}
+\end{aligned}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Constructor</th>
+<th>Composition</th>
+<th>Density (g/cm³)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pmma()</code></td>
+<td>C₅H₈O₂</td>
+<td>1.19</td>
+</tr>
+<tr>
+<td><code>su8()</code></td>
+<td>C₂₂H₂₂O₄, <strong>approximate</strong></td>
+<td>1.19</td>
+</tr>
+<tr>
+<td><code>kapton()</code></td>
+<td>C₂₂H₁₀N₂O₅</td>
+<td>1.42</td>
+</tr>
+<tr>
+<td><code>diamond()</code></td>
+<td>C</td>
+<td>3.515</td>
+</tr>
+<tr>
+<td><code>gold(ρ)</code>, <code>beryllium(ρ)</code>, <code>titanium(ρ)</code>, <code>silicon(ρ)</code>, <code>aluminum(ρ)</code>, <code>nickel(ρ)</code>, <code>copper(ρ)</code>, <code>tungsten(ρ)</code></td>
+<td>the element</td>
+<td>you pass it</td>
+</tr>
+<tr>
+<td><code>from_formula(name, "Si3N4", 3.44)</code></td>
+<td>any formula of the elements above</td>
+<td>you pass it</td>
+</tr>
+</tbody>
+</table>
+<p>The front ends take a compound as text and parse it with <code>Compound::from_spec</code>: <code>"Be"</code>, <code>"Kapton"</code>, <code>"Au@17.5"</code> or&nbsp;<code>"C22H10N2O5@1.42"</code>.</p>
+<p>The mixture rule reproduces NIST’s own <abbr title="Poly(methyl methacrylate)">PMMA</abbr> compound table to its printed precision <span class="huv-name">(<code>test_<wbr>pmma_<wbr>matches_<wbr>nist_<wbr>compound_<wbr>table</code>).</span> The LIGA dose uses μ<sub>en</sub>, not μ: for PMMA the ratio μ<sub>en</sub>/μ is 0.94 at 8&nbsp;keV, 0.76 at 15&nbsp;keV and 0.58 at 20&nbsp;keV.</p>
+<h2 id="multilayer-mirrors">Multilayer mirrors<a class="headerlink" href="#multilayer-mirrors" title="Link to this section">¶</a></h2>
+<p class="huv-graded"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span><span class="huv-sr-only">&nbsp;— </span> <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/multilayer.rs">multilayer.rs</a>, periodic Bragg reflectors at any wavelength and angle.</p>
+<p>The Parratt recursion with Névot–Croce interface roughness&nbsp;<span class="huv-cite">[<a href="#ref-4" title="L.&nbsp;G.&nbsp;Parratt, “Surface studies of solids by total reflection of X-rays,” Phys. Rev.&nbsp;95, 359 (1954).">4</a>, <a href="#ref-5" title="L.&nbsp;Névot &amp; P.&nbsp;Croce, “Caractérisation des surfaces par réflexion rasante de rayons X,” Rev. Phys. Appl. 15, 761 (1980).">5</a>]</span> runs for s and p separately, with the angle taken from the surface normal and wavelength-dependent Henke constants for every layer. The two figures at the top of this page animate the mechanism and draw the computed curves.</p>
+<div class="arithmatex" style="--huv-formula:4.9em;--huv-formula-narrow:9.97em" data-huv-narrow="\begin{aligned} q_j &amp; = \sqrt{n_j^2 - \sin^2\theta_0}, \\[.7em] \eta_j &amp; = q_j\ (s)\ \text{or}\ n_j^2/q_j\ (p), \\[.7em] \tilde r_{jk} &amp; = \frac{\eta_j-\eta_k}{\eta_j+\eta_k}\,e^{-2k_0^2 q_j q_k\sigma^2}, \\[.7em] R_{j-1} &amp; = \frac{\tilde r_{j-1,j} + R_j e^{2ik_0q_jd_j}}{1 + \tilde r_{j-1,j}R_je^{2ik_0q_jd_j}} . \end{aligned}">\[
+\begin{aligned}
+q_j &amp;= \sqrt{n_j^2 - \sin^2\theta_0}, &amp;\qquad \eta_j &amp;= q_j\ (s)\ \text{or}\ n_j^2/q_j\ (p),\\[.7em]
+\tilde r_{jk} &amp;= \frac{\eta_j-\eta_k}{\eta_j+\eta_k}\,e^{-2k_0^2 q_j q_k\sigma^2}, &amp;\qquad R_{j-1} &amp;= \frac{\tilde r_{j-1,j} + R_j e^{2ik_0q_jd_j}}{1 + \tilde r_{j-1,j}R_je^{2ik_0q_jd_j}} .
+\end{aligned}
+\]</div>
+<p>Without roughness the recursion equals the independent characteristic-matrix solution of the <a href="../processes/thin-film/">thin-film stack</a> to ~10⁻¹². Against the <abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> multilayer calculator (<code>multi2.html</code>, <span class="huv-nb">2026-09-30</span>) reflectance agrees to better than 3&nbsp;×&nbsp;10⁻³ across wavelength and angle scans, with and without roughness. The amplitude phase is the complex conjugate of CXRO’s, which uses the opposite sign convention&nbsp;<span class="huv-name">(<code>test_<wbr>s_<wbr>phase_<wbr>is_<wbr>conjugate_<wbr>of_<wbr>cxro</code>).</span></p>
+<h3 id="computed-mirrors">Computed mirrors<a class="headerlink" href="#computed-mirrors" title="Link to this section">¶</a></h3>
+<p>Ideal interfaces, CXRO bulk densities, normal incidence; the first material fills 0.4 of the period in every&nbsp;row.</p>
+<table>
+<thead>
+<tr>
+<th>Mirror</th>
+<th>Peak</th>
+<th>Where and how wide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mo/Si, 40 periods of 6.9&nbsp;nm on SiO₂</td>
+<td><strong>73.0&nbsp;%</strong></td>
+<td>at 13.48&nbsp;nm, <abbr title="Full width at half maximum">FWHM</abbr> 0.63&nbsp;nm (4.7&nbsp;%); CXRO also gives 73.0&nbsp;%</td>
+</tr>
+<tr>
+<td>with a 2&nbsp;nm Ru cap</td>
+<td>74.2&nbsp;%</td>
+<td>at 13.48&nbsp;nm</td>
+</tr>
+<tr>
+<td>with 0.3&nbsp;nm roughness</td>
+<td>71.9&nbsp;%</td>
+<td></td>
+</tr>
+<tr>
+<td>La/B₄C, 100 periods of 3.372&nbsp;nm</td>
+<td>57.5&nbsp;%</td>
+<td>tuned to 6.7&nbsp;nm</td>
+</tr>
+<tr>
+<td>La/B₄C, 200 periods of 3.370&nbsp;nm</td>
+<td><strong>68.9&nbsp;%</strong></td>
+<td>tuned to 6.7&nbsp;nm, FWHM 0.061&nbsp;nm (0.9&nbsp;%)</td>
+</tr>
+<tr>
+<td>with 0.3&nbsp;nm roughness</td>
+<td>63.9&nbsp;%</td>
+<td></td>
+</tr>
+<tr>
+<td>La/B₄C, 300 periods</td>
+<td>69.6&nbsp;%</td>
+<td>tuned to 6.7&nbsp;nm</td>
+</tr>
+<tr>
+<td>La/B, 200 periods of 3.329&nbsp;nm</td>
+<td><strong>80.3&nbsp;%</strong></td>
+<td>tuned to 6.65&nbsp;nm, FWHM 0.067&nbsp;nm (1.0&nbsp;%); 2&nbsp;% at 6.5&nbsp;nm, above the boron K edge in energy</td>
+</tr>
+<tr>
+<td>La/B, 200 periods</td>
+<td>75.3&nbsp;%</td>
+<td>tuned to 6.7&nbsp;nm</td>
+</tr>
+</tbody>
+</table>
+<p class="huv-table-note"><em>La/B is pure boron at 2.34 g/cm³.</em></p>
+<p>The Mo/Si mirror at 13.5&nbsp;nm loses reflectance with the angle of incidence, measured from the normal, p faster than s. Its symmetric angular acceptance is&nbsp;≈&nbsp;22° for&nbsp;s.</p>
+<table>
+<thead>
+<tr>
+<th>Angle</th>
+<th>0°</th>
+<th>5°</th>
+<th>10°</th>
+<th>15°</th>
+<th>20°</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s</td>
+<td>72.9&nbsp;%</td>
+<td>72.2&nbsp;%</td>
+<td>53.2&nbsp;%</td>
+<td>15.8&nbsp;%</td>
+<td>4.2&nbsp;%</td>
+</tr>
+<tr>
+<td>p</td>
+<td>72.9&nbsp;%</td>
+<td>71.5&nbsp;%</td>
+<td>44.0&nbsp;%</td>
+<td>10.2&nbsp;%</td>
+<td>1.5&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+<p class="huv-labelled huv-labelled--line"><strong>Explore it<span class="huv-sr-only">:</span></strong> In the playground’s <a href="../playground/euv-mirrors/?calc=multilayer&amp;scenario=ten">EUV mirror explorer</a>,
+vary the number of bilayers, the roughness and the tilt, and see what a train of mirrors passes. It
+is a browser teaching toy that uses this module’s Mo/Si constants and is checked against it on its
+page.</p>
+<h3 id="ideal-versus-measured">Ideal versus measured<a class="headerlink" href="#ideal-versus-measured" title="Link to this section">¶</a></h3>
+<p><strong>These are ideal sharp-interface values at bulk densities; real mirrors fall below them, La/B₄C far more than Mo/Si.</strong> Add <code>with_roughness(σ)</code> or explicit interlayers to approach real mirrors.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Mo/Si at 13.5&nbsp;nm</th>
+<th>La/B at 6.65&nbsp;nm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This module, ideal</td>
+<td>73.0&nbsp;% for 40 bilayers</td>
+<td>80.3&nbsp;%; La/B₄C 68.9&nbsp;% at 6.7&nbsp;nm</td>
+</tr>
+<tr>
+<td>Measured</td>
+<td>~70&nbsp;% (“~70&nbsp;percent reflective” with over 100 layers, ~50 bilayers&nbsp;<a class="huv-cite" href="#ref-11" title="ASML, “Lenses and mirrors” (lithography principles)&nbsp;— EUV mirrors with over 100 layers, asml.com.">[11]</a>); records rose from 67.5&nbsp;% (1998) to 70.15&nbsp;% (2007)</td>
+<td>64.1&nbsp;% at 6.65&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-14" title="Opt. Lett. 40, 3778 (2015)">[14]</a>; La/B₄C/C and LaN/B variants <span class="huv-nb">57–61</span>&nbsp;%</td>
+</tr>
+<tr>
+<td class="huv-nb">Bandwidth, ideal</td>
+<td>0.63&nbsp;nm</td>
+<td>0.067&nbsp;nm</td>
+</tr>
+<tr>
+<td>Bandwidth, measured</td>
+<td>≈&nbsp;0.55&nbsp;nm (~4&nbsp;%)</td>
+<td>≈&nbsp;0.06&nbsp;nm (~0.9&nbsp;%)</td>
+</tr>
+<tr>
+<td class="huv-nb">Why they differ</td>
+<td>interdiffusion and roughness at the interfaces, oxidized&nbsp;caps</td>
+<td>interdiffusion and roughness at the <span class="huv-nb">~0.3–0.5</span>&nbsp;nm scale matter far more for a 3.4&nbsp;nm period</td>
+</tr>
+</tbody>
+</table>
+<p class="huv-table-note"><em>Published ideal estimates for La/B are <span class="huv-nb">~70–80</span>&nbsp;%, depending on the optical constants. The first Mo/Si reduction imaging, at 14&nbsp;nm, used ~40&nbsp;% mirrors&nbsp;<a class="huv-cite" href="#ref-10" title="J.&nbsp;E.&nbsp;Bjorkholm et&nbsp;al., “Reduction imaging at 14&nbsp;nm using multilayer-coated optics,” J.&nbsp;Vac. Sci. Technol. B 8(6), 1509 (1990)">[10]</a>.</em></p>
+<ul>
+<li><strong>Why <span class="huv-nb">6.63–6.65</span>&nbsp;nm.</strong> Model and measurements share this working point, just longward of the boron K edge (188&nbsp;eV&nbsp;=&nbsp;6.595&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-12" title="X-Ray Data Booklet, Lawrence Berkeley National Laboratory, Table&nbsp;1-1 (electron binding energies; B K&nbsp;=&nbsp;188&nbsp;eV), xdb.lbl.gov.">[12]</a>,&nbsp;<a class="huv-cite" href="#ref-13" title="J.&nbsp;Micro/Nanolithogr. MEMS MOEMS 11(4), 040501">[13]</a>). There boron’s δ turns negative (anomalous dispersion) and its absorption is ~25×&nbsp;lower than just above the edge.</li>
+<li><strong>Why La/B₄C is lower and far narrower than Mo/Si.</strong> At 6.7&nbsp;nm the index contrast per interface is ~5×&nbsp;smaller (<span class="huv-nb">|Δn|&nbsp;≈&nbsp;0.015</span> vs 0.075), so hundreds of periods are needed. Absorption (La β&nbsp;=&nbsp;0.0014) then caps the saturated reflectance, and the many periods make the bandwidth ~5×&nbsp;narrower in relative terms.</li>
+</ul>
+<h3 id="the-mirror-in-code">The mirror in code<a class="headerlink" href="#the-mirror-in-code" title="Link to this section">¶</a></h3>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Call</th>
+<th role="columnheader">What it gives</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Call" role="cell"><code>mo_si</code>, <code>la_b4c</code>, <code>la_b</code> <code>(periods, period_nm, gamma)</code></td>
+<td data-label="What it gives" role="cell">the three ready-made pairs</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>periodic(top, bottom, n, substrate)</code></td>
+<td data-label="What it gives" role="cell">any two layers, repeated n times</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.with_<wbr>capping(<wbr>material, t)</code></td>
+<td data-label="What it gives" role="cell">one more layer on top</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.with_roughness(σ)</code></td>
+<td data-label="What it gives" role="cell">the RMS roughness of every interface</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.amplitude(λ, θ, pol)</code>, <code>.reflectance(λ, θ, pol)</code></td>
+<td data-label="What it gives" role="cell">complex amplitude, reflectance</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.pupil_response(λ, θ)</code></td>
+<td data-label="What it gives" role="cell">s and p amplitudes, unpolarized reflectance, phases</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.peak</code>, <code>.bandwidth_fwhm_nm</code></td>
+<td data-label="What it gives" role="cell">the peak in a wavelength window, and its width</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><span class="huv-name"><code>.angular_<wbr>acceptance_<wbr>fwhm_deg</code></span></td>
+<td data-label="What it gives" role="cell">the full width in angle</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>.to_film_stack(λ)</code></td>
+<td data-label="What it gives" role="cell">the equivalent film stack at one wavelength</td>
+</tr>
+<tr role="row">
+<td data-label="Call" role="cell"><code>tune_<wbr>period_nm(<wbr>build, target, θ, pol, d0)</code></td>
+<td data-label="What it gives" role="cell">the period that puts the peak at a target wavelength</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The opt-in <a href="../optics/#multilayer-pupil">multilayer pupil</a> <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;of</span> the Schwarzschild and <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> projection optics evaluates this response at each pupil ray’s incidence angle on each mirror, from user-supplied angle maps. It multiplies the amplitudes (apodization) and adds the phases (wavefront) of the mirrors in sequence, with one coating and one s/p basis for all mirrors, polarization-averaged even in vector mode.</p>
+<h2 id="diamond-substrate-module">Diamond substrate module<a class="headerlink" href="#diamond-substrate-module" title="Link to this section">¶</a></h2>
+<p class="huv-graded"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span><span class="huv-sr-only">&nbsp;— </span> <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/diamond.rs">diamond.rs</a>; the film-stack presets are <span class="huv-nb"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span>.</span></p>
+<p>Diamond can be a substrate, a membrane or an <span class="huv-nb">X-ray</span> window:</p>
+<ul class="huv-terms huv-terms--wide">
+<li><strong>Index<span class="huv-sr-only">:</span></strong> <span><code>diamond_sellmeier()</code> (Peter 1923; n&nbsp;≈&nbsp;2.417 at 589&nbsp;nm). <code>diamond_index(λ)</code> accepts 226.7&nbsp;nm (the 5.47&nbsp;eV bandgap cutoff) to 2000&nbsp;nm. Shorter wavelengths return <code>WavelengthOutOfRange</code>, because diamond absorbs strongly above its gap and no absorbing-regime n&nbsp;+&nbsp;ik is carried.</span></li>
+<li><strong>Thermal<span class="huv-sr-only">:</span></strong> <span><code>DiamondProperties</code> (2200&nbsp;W/m·K, α&nbsp;=&nbsp;<span class="huv-nb">1e-6</span>/K, ρ&nbsp;=&nbsp;3.515 g/cm³) with a simple max-dose-before-distortion estimate&nbsp;(<code>max_dose_mj_cm2</code>).</span></li>
+<li><strong>Film stacks<span class="huv-sr-only">:</span></strong> <span><code>resist_on_diamond(t, λ, resist_n)</code> and <code>diamond_on_silicon(t, λ, silicon_n)</code> return <code>Result&lt;FilmStack&gt;</code>. The resist and Si indices are explicit arguments.</span></li>
+<li><strong><span class="huv-nb">X-ray</span> window<span class="huv-sr-only">:</span></strong> <span><code><span class="huv-name">xray_<wbr>transmission(<wbr>thickness,</span> E)</code> uses the <abbr title="National Institute of Standards and Technology (US)">NIST</abbr> carbon <span class="huv-nb">μ/ρ</span> of the attenuation module; 100&nbsp;µm at 10&nbsp;keV transmits 0.920. Outside 0.03&nbsp;keV&nbsp;– 20&nbsp;MeV it returns an error.</span></li>
+</ul>
+<h2 id="how-to-add-a-material">How to add a material<a class="headerlink" href="#how-to-add-a-material" title="Link to this section">¶</a></h2>
+<ul>
+<li><strong>Transparent crystal (dispersive):</strong> add a <code>SellmeierCoefficients</code> constructor in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/dispersion.rs">dispersion.rs</a> with a literature citation, register it in <code>MaterialsDatabase::new()</code> via <code>sellmeier.insert(...)</code>, and add a test pinning n at a published wavelength (see&nbsp;<code>test_caf2_at_157nm</code>).</li>
+<li><strong>EUV or <span class="huv-nb">X-ray</span> material:</strong> there is nothing to transcribe. Use <code><span class="huv-name">henke::<wbr>Material::<wbr>new(formula,</span> density)</code> or the database name&nbsp;<code class="huv-nb">"henke:&lt;formula&gt;@&lt;density&gt;"</code>.</li>
+<li><strong>New element in the Henke tables:</strong> download <span class="huv-name"><code>https://<wbr>henke.lbl.gov/<wbr>optical_constants/<wbr>sf/&lt;el&gt;.nff</code></span> into <code class="huv-nb">materials/henke_data/</code> with LF line endings. Add a <code>spec!</code> row (symbol, Z, IUPAC atomic weight, file, <span class="huv-nb">FNV-1a</span> hash) in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/henke.rs">henke.rs</a>, record the <span class="huv-nb">SHA-256</span> on this page, and add a <abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> fixture.</li>
+<li><strong>Named EUV/BEUV entry:</strong> add <code class="huv-nb">(name, formula, density)</code> to the <span class="huv-nb">X-ray</span> list in <code>MaterialsDatabase::new()</code> with a comment on the density’s origin, and a CXRO fixture test.</li>
+<li><strong>LIGA attenuation element:</strong> transcribe every row of the <abbr title="National Institute of Standards and Technology (US)">NIST</abbr> <code class="huv-nb">ElemTab/zNN.html</code> table into a <code>[[E keV, <span class="huv-nb">μ/ρ,</span> <span class="huv-nb">μ_en/ρ];</span> N]</code> array in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/attenuation.rs">attenuation.rs</a>. Add an <code>element_static!</code> line and the <code>ELEMENTS</code> entry, and pin a NIST value in a test. The element also needs a Henke table for the sub-keV branch.</li>
+</ul>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Link to this section">¶</a></h2>
+<h3 id="python">Python<a class="headerlink" href="#python" title="Link to this section">¶</a></h3>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># optical constants at the CXRO default density</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">delta</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">xray_optical_constants</span><span class="p">(</span><span class="s2">"Mo"</span><span class="p">,</span> <span class="p">[</span><span class="mf">13.0</span><span class="p">,</span> <span class="mf">13.5</span><span class="p">,</span> <span class="mf">14.0</span><span class="p">])</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mo at 13.5 nm: delta </span><span class="si">{</span><span class="n">delta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">, beta </span><span class="si">{</span><span class="n">beta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># a capped mirror, and the period that puts a La/B4C peak at 6.7 nm</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">mirror</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">MultilayerMirror</span><span class="o">.</span><span class="n">mo_si</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mf">6.9</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span><span class="o">.</span><span class="n">with_capping</span><span class="p">(</span><span class="s2">"Ru"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">lam</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">mirror</span><span class="o">.</span><span class="n">peak</span><span class="p">(</span><span class="mf">13.0</span><span class="p">,</span> <span class="mf">14.0</span><span class="p">)</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mo/Si + 2 nm Ru cap: peak </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">lam</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> nm"</span><span class="p">)</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">d</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">tune_multilayer_period</span><span class="p">(</span><span class="s2">"la_b4c"</span><span class="p">,</span> <span class="mf">6.7</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"La/B4C period for 6.7 nm: </span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> nm"</span><span class="p">)</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># "Si" is a VUV entry; at 13.5 nm the lookup falls back to Henke data</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">n_si</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">refractive_index</span><span class="p">(</span><span class="s2">"Si"</span><span class="p">,</span> <span class="mf">13.5</span><span class="p">)</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Si at 13.5 nm: n = </span><span class="si">{</span><span class="n">n_si</span><span class="o">.</span><span class="n">real</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">n_si</span><span class="o">.</span><span class="n">imag</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">i"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Mo at 13.5 nm: delta 0.07620, beta 0.00644
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Mo/Si + 2 nm Ru cap: peak 0.742 at 13.48 nm
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>La/B4C period for 6.7 nm: 3.370 nm
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Si at 13.5 nm: n = 0.999001 + 0.001826i
+</span></code></pre></div>
+</details>
+<h3 id="cli"><abbr title="Command-line interface">CLI</abbr><a class="headerlink" href="#cli" title="Link to this section">¶</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># the built-in entries at a wavelength (the EUV ones below 41.3 nm)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>highuvlith<span class="w"> </span>materials<span class="w"> </span>--wavelength<span class="w"> </span><span class="m">157</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>highuvlith<span class="w"> </span>materials<span class="w"> </span>--wavelength<span class="w"> </span><span class="m">13</span>.5
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># one entry; the second falls back to Henke data: n = 0.999001, k = 0.001826</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>highuvlith<span class="w"> </span>materials<span class="w"> </span>--wavelength<span class="w"> </span><span class="m">6</span>.7<span class="w"> </span>--name<span class="w"> </span><span class="s2">"henke:B4C@2.52"</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>highuvlith<span class="w"> </span>materials<span class="w"> </span>--wavelength<span class="w"> </span><span class="m">13</span>.5<span class="w"> </span>--name<span class="w"> </span>Si
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># an error (exit 1): no Si data between 41.3 and 125 nm</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>highuvlith<span class="w"> </span>materials<span class="w"> </span>--wavelength<span class="w"> </span><span class="m">80</span><span class="w"> </span>--name<span class="w"> </span>Si
+</span></code></pre></div>
+<p>The <a href="../cli/">CLI reference</a> lists the <code>materials</code> flags; the <code>[deep] <span class="huv-nb">mode =</span> "volumetric"</code>
+run of <a href="../configuration/">TOML configuration</a> takes its film stack from this database.</p>
+<details>
+<summary>Rust</summary>
+<div class="language-rust highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">use</span><span class="w"> </span><span class="n">highuvlith_core</span><span class="p">::</span><span class="n">materials</span><span class="p">::{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="n">attenuation</span><span class="p">::</span><span class="n">Compound</span><span class="p">,</span><span class="w"> </span><span class="n">database</span><span class="p">::</span><span class="n">MaterialsDatabase</span><span class="p">,</span><span class="w"> </span><span class="n">henke</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="n">multilayer</span><span class="p">::</span><span class="n">MultilayerMirror</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">};</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">use</span><span class="w"> </span><span class="n">highuvlith_core</span><span class="p">::</span><span class="n">types</span><span class="p">::</span><span class="n">Polarization</span><span class="p">;</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="kd">let</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MaterialsDatabase</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="kd">let</span><span class="w"> </span><span class="n">n_mo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">refractive_index</span><span class="p">(</span><span class="s">"Mo_euv"</span><span class="p">,</span><span class="w"> </span><span class="mf">13.5</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w">    </span><span class="c1">// 0.92380 + 0.00644i</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="kd">let</span><span class="w"> </span><span class="n">n_b4c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">henke</span><span class="p">::</span><span class="n">Material</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"B4C"</span><span class="p">,</span><span class="w"> </span><span class="mf">2.52</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="n">refractive_index</span><span class="p">(</span><span class="mf">6.7</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="kd">let</span><span class="w"> </span><span class="n">mu_en</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Compound</span><span class="p">::</span><span class="n">pmma</span><span class="p">().</span><span class="n">mu_en_per_um</span><span class="p">(</span><span class="mf">8.0</span><span class="p">);</span><span class="w">     </span><span class="c1">// deposited energy, 1/um</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="kd">let</span><span class="w"> </span><span class="n">mirror</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MultilayerMirror</span><span class="p">::</span><span class="n">mo_si</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mf">6.9</span><span class="p">,</span><span class="w"> </span><span class="mf">0.4</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mirror</span><span class="p">.</span><span class="n">reflectance</span><span class="p">(</span><span class="mf">13.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">Polarization</span><span class="p">::</span><span class="n">TE</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span></code></pre></div>
+</details>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Link to this section">¶</a></h2>
+<ul>
+<li>Henke constants are isolated-atom values: no chemical shifts or solid-state near-edge structure (XANES/EXAFS) except where <abbr title="Center for X-Ray Optics, Berkeley Lab: source of the EUV and X-ray optical constants used here">CXRO</abbr> replaced an element’s table with measured data; results are only as good as the density supplied.</li>
+<li>The <abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> tables are two-to-four-point approximate transcriptions; the resist entries at every wavelength are representative stand-ins, never measured resist data.</li>
+<li>The Sellmeier fits are extrapolated below ~230&nbsp;nm (CaF₂: 1.5570 at 157.63&nbsp;nm against ~1.559 measured); diamond carries no absorbing-regime n&nbsp;+&nbsp;ik below its 226.7&nbsp;nm&nbsp;gap.</li>
+<li>Multilayers are abrupt layers at bulk densities with one roughness for every interface: no interdiffusion layers (add MoSi₂-like layers explicitly), no thickness errors, no oxidized cap, scalar plane waves per polarization.</li>
+<li>Attenuation data stop at 20&nbsp;MeV and 30&nbsp;eV; the Henke and <abbr title="National Institute of Standards and Technology (US)">NIST</abbr> sets join imperfectly at 1&nbsp;keV (up to 1.16 for&nbsp;Au).</li>
+<li><code>FilmStack::default()</code> is a fixed 157&nbsp;nm stack; the 15&nbsp;nm/pm chromatic-defocus constant in <code>ProjectionOptics</code> is not derived from the Sellmeier dispersion at runtime.</li>
+</ul>
+<details>
+<summary>Validation<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">75 named Rust tests plus the Python and CLI suites</span></summary>
+<ul>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/henke.rs">henke.rs</a>: <span class="huv-name"><code>test_<wbr>matches_<wbr>cxro_<wbr>calculator</code></span> (24 CXRO <span class="huv-nb">δ/β</span> fixtures at 13.5 and 6.7&nbsp;nm), <span class="huv-name"><code>test_<wbr>matches_<wbr>cxro_<wbr>scan_<wbr>between_<wbr>nodes</code>,</span> <span class="huv-name"><code>test_<wbr>au_<wbr>hard_<wbr>xray_<wbr>fixture</code></span> (Au at 8&nbsp;keV), <span class="huv-name"><code>test_<wbr>delta_<wbr>beta_<wbr>fixture_<wbr>by_<wbr>hand</code>,</span> <span class="huv-name"><code>test_<wbr>number_<wbr>density_<wbr>fixture</code>,</span> <span class="huv-name"><code>test_<wbr>embedded_<wbr>tables_<wbr>unmodified</code>,</span> <span class="huv-name"><code>test_<wbr>tables_<wbr>parse_<wbr>sorted_<wbr>and_<wbr>cover_<wbr>range</code>,</span> <span class="huv-name"><code>test_<wbr>interpolation_<wbr>exact_<wbr>at_<wbr>nodes_<wbr>and_<wbr>log_<wbr>log_<wbr>between</code>,</span> <span class="huv-name"><code>test_<wbr>high_<wbr>energy_<wbr>f1_<wbr>approaches_z</code>,</span> <span class="huv-name"><code>test_<wbr>delta_<wbr>scales_<wbr>with_<wbr>density_<wbr>and_<wbr>lambda_<wbr>squared_<wbr>far_<wbr>from_<wbr>edges</code>,</span> <span class="huv-name"><code>test_<wbr>mass_<wbr>fraction_<wbr>route_<wbr>matches_<wbr>formula_<wbr>route</code>,</span> <span class="huv-name"><code>test_<wbr>attenuation_<wbr>length_<wbr>and_<wbr>photoabsorption</code>,</span> <code>test_formula_parsing</code>, <span class="huv-name"><code>test_<wbr>out_<wbr>of_<wbr>range_<wbr>rejected</code></span> (typed <code>WavelengthOutOfRange</code>, exact range end points).</li>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/attenuation.rs">attenuation.rs</a>: <span class="huv-name"><code>test_<wbr>nist_<wbr>nodes_<wbr>reproduced_<wbr>exactly</code>,</span> <code>test_nist_fixture_values</code>, <span class="huv-name"><code>test_<wbr>pmma_<wbr>matches_<wbr>nist_<wbr>compound_<wbr>table</code>,</span> <code>test_edges_resolved</code>, <span class="huv-name"><code>test_<wbr>log_<wbr>log_<wbr>between_<wbr>nodes</code>,</span> <span class="huv-name"><code>test_<wbr>mu_<wbr>en_<wbr>never_<wbr>exceeds_mu</code>,</span> <span class="huv-name"><code>test_<wbr>compton_<wbr>dominates_<wbr>hydrogen_<wbr>but_<wbr>not_<wbr>gold</code>,</span> <span class="huv-name"><code>test_<wbr>henke_<wbr>branch_<wbr>below_<wbr>1kev</code>,</span> <code>test_clamp_outside_range</code>, <code>test_element_anchors</code>, <code>test_pmma_anchor_8kev</code>, <code>test_pmma_anchor_3kev</code>, <span class="huv-name"><code>test_<wbr>mixture_<wbr>rule_<wbr>sum_<wbr>validation</code>,</span> <span class="huv-name"><code>test_<wbr>from_<wbr>formula_<wbr>matches_<wbr>pmma_<wbr>preset</code>,</span> <span class="huv-name"><code>test_<wbr>from_<wbr>spec_<wbr>presets_<wbr>and_<wbr>formulas</code>,</span>&nbsp;<code>test_mu_per_um_units</code>.</li>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/multilayer.rs">multilayer.rs</a>: <span class="huv-name"><code>test_<wbr>parratt_<wbr>matches_<wbr>characteristic_<wbr>matrix</code>,</span> <span class="huv-name"><code>test_<wbr>mo_<wbr>si_<wbr>matches_<wbr>cxro_<wbr>wavelength_<wbr>scan</code>,</span> <span class="huv-name"><code>test_<wbr>mo_<wbr>si_<wbr>roughness_<wbr>matches_<wbr>cxro</code>,</span> <span class="huv-name"><code>test_<wbr>mo_<wbr>si_<wbr>matches_<wbr>cxro_<wbr>angle_<wbr>scans</code>,</span> <span class="huv-name"><code>test_<wbr>s_<wbr>phase_<wbr>is_<wbr>conjugate_<wbr>of_<wbr>cxro</code>,</span> <code>test_la_b4c_matches_cxro</code>, <span class="huv-name"><code>test_<wbr>bare_<wbr>substrate_<wbr>is_<wbr>fresnel</code>,</span> <span class="huv-name"><code>test_<wbr>peak_<wbr>follows_<wbr>refraction_<wbr>corrected_<wbr>bragg_law</code>,</span> <span class="huv-name"><code>test_<wbr>reflectance_<wbr>saturates_<wbr>with_<wbr>periods</code>,</span> <span class="huv-name"><code>test_<wbr>polarization_<wbr>and_<wbr>angular_<wbr>behaviour</code>,</span> <span class="huv-name"><code>test_<wbr>bandwidth_<wbr>and_<wbr>angular_<wbr>acceptance_<wbr>are_<wbr>sensible</code>,</span> <span class="huv-name"><code>test_<wbr>ru_<wbr>capping_<wbr>and_<wbr>period_<wbr>tuning</code>,</span>&nbsp;<code>test_invalid_inputs</code>.</li>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/database.rs">database.rs</a>: <span class="huv-name"><code>test_<wbr>vuv_<wbr>names_<wbr>fall_<wbr>back_<wbr>to_<wbr>henke_<wbr>in_euv</code></span> (Si/Cr/SiO₂ at 13.5&nbsp;nm vs CXRO), <span class="huv-name"><code>test_<wbr>out_<wbr>of_<wbr>range_<wbr>errors_<wbr>name_<wbr>the_<wbr>alternative</code>,</span> <code>test_table_edge_hold</code>, <code>test_sellmeier_ranges</code>, <span class="huv-name"><code>test_<wbr>resist_<wbr>on_<wbr>silicon_<wbr>stack</code>,</span> <span class="huv-name"><code>test_<wbr>euv_<wbr>entries_<wbr>match_<wbr>cxro</code>,</span> <span class="huv-name"><code>test_<wbr>euv_<wbr>entries_<wbr>are_<wbr>dispersive_<wbr>and_<wbr>bounded</code>,</span> <code>test_henke_prefix_lookup</code>, <code>test_caf2_lookup</code>, <code>test_cr_lookup</code>, <code>test_unknown_material</code>, <code>test_interpolation</code>, <span class="huv-name"><code>test_<wbr>euv_<wbr>mo_<wbr>si_<wbr>multilayer_<wbr>pair</code>,</span> <span class="huv-name"><code>test_<wbr>euv_<wbr>resist_<wbr>absorption_<wbr>ordering</code>,</span>&nbsp;<span class="huv-name"><code>test_<wbr>beuv_<wbr>boron_<wbr>transparency</code>.</span></li>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/dispersion.rs">dispersion.rs</a>: <code>test_caf2_at_157nm</code>, <code>test_caf2_at_visible</code>, <code>test_dispersion_negative</code>, <span class="huv-name"><code>test_<wbr>caf2_<wbr>dispersion_<wbr>steeper_<wbr>at_vuv</code>,</span> <span class="huv-name"><code>test_<wbr>mgf2_<wbr>reasonable_<wbr>index</code>,</span> <span class="huv-name"><code>test_<wbr>sellmeier_<wbr>resonance_<wbr>error</code>.</span></li>
+<li><a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/materials/diamond.rs">diamond.rs</a>: <span class="huv-name"><code>test_<wbr>diamond_<wbr>refractive_<wbr>index</code>,</span> <code>test_diamond_uv_cutoff</code>, <span class="huv-name"><code>test_<wbr>diamond_<wbr>thermal_<wbr>capacity</code>,</span> <span class="huv-name"><code>test_<wbr>xray_<wbr>transmission_<wbr>nist_<wbr>fixture</code>,</span> <span class="huv-name"><code>test_<wbr>xray_<wbr>transmission_<wbr>high_<wbr>energy</code>,</span> <span class="huv-name"><code>test_<wbr>xray_<wbr>transmission_<wbr>low_<wbr>energy</code>,</span> <span class="huv-name"><code>test_<wbr>resist_<wbr>on_<wbr>diamond_<wbr>stack</code>,</span> <code>test_diamond_index_range</code>.</li>
+<li>Python: <span class="huv-name"><code>tests/<wbr>python/<wbr>test_liga.py::<wbr>test_<wbr>xray_<wbr>optical_<wbr>constants_<wbr>match_<wbr>cxro</code>,</span> <span class="huv-name"><code>test_<wbr>mo_<wbr>si_<wbr>multilayer_<wbr>matches_<wbr>cxro</code>,</span> <span class="huv-name"><code>test_<wbr>la_<wbr>b4c_<wbr>period_<wbr>tuning</code>;</span> <span class="huv-name"><code>tests/<wbr>python/<wbr>test_<wbr>materials_<wbr>range.py</code></span> (Henke fallback vs CXRO, <code>ValueError</code> messages naming the alternative key, unchanged <span class="huv-nb">in-range</span> values).</li>
+<li><abbr title="Command-line interface">CLI</abbr>: <span class="huv-name"><code>commands::<wbr>deep::<wbr>example_tests::<wbr>test_<wbr>every_<wbr>example_<wbr>config_<wbr>validates</code></span> (every <code class="huv-nb">examples/*.toml</code> parses with strict keys and validates for its subcommand), <span class="huv-name"><code>test_<wbr>volumetric_<wbr>default_<wbr>stack_<wbr>is_<wbr>wavelength_<wbr>checked</code>.</span> <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr>:&nbsp;<span class="huv-name"><code>deep_xray::<wbr>tests::<wbr>test_<wbr>energy_<wbr>window_<wbr>outside_<wbr>data_<wbr>range</code>.</span></li>
+</ul>
+</details>
+<details>
+<summary>Change history</summary>
+<ul>
+<li><strong><span class="huv-nb">2026-10-01</span>&nbsp;— range policy.</strong> Before it the VUV tables clamped silently at their ends and the Sellmeier fits were evaluated at any wavelength: <code>refractive_index("Si", 13.5)</code> returned the 126&nbsp;nm value 0.55&nbsp;+&nbsp;1.75i (the correct <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> value is 0.99900&nbsp;+&nbsp;0.00183i) and <code>"CaF2"</code> at 13.5&nbsp;nm returned 0.973. Every entry now has an accepted range (“Silent material extrapolation” in the <a href="../capability-matrix/#audit-log">capability matrix</a> audit log). The CLI <code>deep</code> volumetric mode used to reuse the 157&nbsp;nm constants at EUV wavelengths; it now takes <code>resist_on_silicon_stack</code> at the run’s wavelength or stops with the error.</li>
+<li><strong><span class="huv-nb">2026-10-01</span>&nbsp;— diamond.</strong> Until then the presets substituted a fixed n&nbsp;=&nbsp;2.7, k&nbsp;=&nbsp;0 below the gap, and <code>resist_on_diamond</code> / <code>diamond_on_silicon</code> hard-coded the 157&nbsp;nm VUV resist (1.65&nbsp;+&nbsp;0.015i) and Si (0.88&nbsp;+&nbsp;2.10i) values, which do not apply anywhere in diamond’s transparent range; <span class="huv-name"><code>diamond::<wbr>xray_transmission</code></span> now returns&nbsp;<code>Result</code>.</li>
+<li><strong><span class="huv-nb">2026-09-30</span>&nbsp;— attenuation (behaviour change for every LIGA result).</strong> The previous hand-transcribed <span class="huv-nb">17-node</span> table had <strong>Au ~1.9×&nbsp;too transparent at <span class="huv-nb">4–20</span>&nbsp;keV</strong> (111 instead of 207&nbsp;cm²/g at 8&nbsp;keV) and approximate sub-keV values; the LIGA module also took μ<sub>en</sub>&nbsp;≈&nbsp;μ, which overstates the dose from hard photons in low-Z resists. Both are replaced by the verbatim NIST tables and the Henke branch below 1&nbsp;keV.</li>
+<li><strong><span class="huv-nb">2026-09-30</span>&nbsp;— EUV/BEUV entries.</strong> The single-point EUV values were replaced by Henke-computed, dispersive entries; the table below records what changed (Ta, La and B₄C were off). The VUV tables were left unchanged by that pass.</li>
+<li>The CaF₂ Sellmeier coefficients were credited to Daimon &amp; Masumura 2002 in earlier docs; they are Malitson’s (1963).</li>
+</ul>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Entry</th>
+<th role="columnheader">Until <span class="huv-nb">2026-09-30</span></th>
+<th role="columnheader">Computed since</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Entry" role="cell"><code>Si_euv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.99901&nbsp;+&nbsp;0.00182i</td>
+<td data-label="Computed since" role="cell">0.99900&nbsp;+&nbsp;0.00183i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>Mo_euv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.92380&nbsp;+&nbsp;0.00644i</td>
+<td data-label="Computed since" role="cell">0.92380&nbsp;+&nbsp;0.00644i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>Ru_euv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.886&nbsp;+&nbsp;0.017i</td>
+<td data-label="Computed since" role="cell">0.88636&nbsp;+&nbsp;0.01707i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>Ta_euv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.943&nbsp;+&nbsp;0.041i (was off)</td>
+<td data-label="Computed since" role="cell">0.95669&nbsp;+&nbsp;0.03433i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>La_beuv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.988&nbsp;+&nbsp;0.0027i (was off)</td>
+<td data-label="Computed since" role="cell">0.98390&nbsp;+&nbsp;0.00136i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>B4C_beuv</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.9947&nbsp;+&nbsp;0.0004i (δ 5×&nbsp;too large)</td>
+<td data-label="Computed since" role="cell">0.99897&nbsp;+&nbsp;0.00053i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>EUV_resist</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.976&nbsp;+&nbsp;0.0054i</td>
+<td data-label="Computed since" role="cell">0.97569&nbsp;+&nbsp;0.00563i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>MOx_resist</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.935&nbsp;+&nbsp;0.021i</td>
+<td data-label="Computed since" role="cell">0.97258&nbsp;+&nbsp;0.01551i</td>
+</tr>
+<tr role="row">
+<td data-label="Entry" role="cell"><code>BEUV_resist</code></td>
+<td data-label="Until 2026-09-30" role="cell">0.994&nbsp;+&nbsp;0.002i</td>
+<td data-label="Computed since" role="cell">0.99410&nbsp;+&nbsp;0.00061i</td>
+</tr>
+</tbody>
+</table></div></div>
+</details>
+<h2 id="references">References<a class="headerlink" href="#references" title="Link to this section">¶</a></h2>
+<ol class="huv-refs">
+<li id="ref-1">B.&nbsp;L.&nbsp;Henke, E.&nbsp;M.&nbsp;Gullikson &amp; J.&nbsp;C.&nbsp;Davis, “<span class="huv-nb">X-ray</span> interactions: photoabsorption, scattering, transmission, and reflection at E&nbsp;=&nbsp;<span class="huv-nb">50–30,000</span>&nbsp;eV, Z&nbsp;=&nbsp;<span class="huv-nb">1–92,</span>” <em>At. Data Nucl. Data Tables</em> <strong>54</strong>, 181 (1993)&nbsp;— the CXRO tables, <a class="huv-external" href="https://henke.lbl.gov/optical_constants/">henke.lbl.gov</a>.</li>
+<li id="ref-2">J.&nbsp;H.&nbsp;Hubbell &amp; S.&nbsp;M.&nbsp;Seltzer, <em>X-Ray Mass Attenuation Coefficients</em> (NIST), <a class="huv-external" href="https://physics.nist.gov/PhysRefData/XrayMassCoef/">physics.nist.gov/PhysRefData/XrayMassCoef</a>.</li>
+<li id="ref-3">CXRO <span class="huv-nb">on-line</span> calculators (“Index of Refraction”, “Multilayer Reflectivity”), henke.lbl.gov/optical_constants&nbsp;— used only to generate independent test fixtures.</li>
+<li id="ref-4">L.&nbsp;G.&nbsp;Parratt, “Surface studies of solids by total reflection of <span class="huv-nb">X-rays</span>,” <em>Phys. Rev.</em>&nbsp;<strong>95</strong>, 359 (1954).</li>
+<li id="ref-5">L.&nbsp;Névot &amp; P.&nbsp;Croce, “Caractérisation des surfaces par réflexion rasante de rayons X,” <em>Rev. Phys. Appl.</em> <strong>15</strong>, 761 (1980).</li>
+<li id="ref-6">I.&nbsp;H.&nbsp;Malitson, “A redetermination of some optical properties of calcium fluoride,” <em>Appl. Opt.</em> <strong>2</strong>, 1103 (1963)&nbsp;— the CaF₂ Sellmeier coefficients; I.&nbsp;H.&nbsp;Malitson, “Interspecimen comparison of the refractive index of fused silica,” <em>J.&nbsp;Opt. Soc. Am.</em> <strong>55</strong>, 1205 (1965)&nbsp;— the SiO₂ coefficients.</li>
+<li id="ref-7">M.&nbsp;J.&nbsp;Dodge, “Refractive properties of magnesium fluoride,” <em>Appl. Opt.</em> <strong>23</strong>, 1980 (1984).</li>
+<li id="ref-8">H.&nbsp;H.&nbsp;Li, “Refractive index of alkali halides…,” <em>J.&nbsp;Phys. Chem. Ref. Data</em> <strong>5</strong>, 329 (1976).</li>
+<li id="ref-9">F.&nbsp;Peter, “Über Brechungsindizes und Absorptionskonstanten des Diamanten,” <em>Z.&nbsp;Phys.</em> <strong>15</strong>, 358 (1923).</li>
+<li id="ref-10">J.&nbsp;E.&nbsp;Bjorkholm et&nbsp;al., “Reduction imaging at 14&nbsp;nm using multilayer-coated optics,” <em>J.&nbsp;Vac. Sci. Technol. B</em> <strong>8</strong>(6), 1509 (1990), <a href="https://doi.org/10.1116/1.585106">doi:10.1116/1.585106</a>. Early multilayer <span class="huv-nb">X-ray</span> mirror work: E.&nbsp;Spiller, <em>Appl. Phys. Lett.</em> <strong>20</strong>, 365 (1972), <a href="https://doi.org/10.1063/1.1654189">doi:10.1063/1.1654189</a>; J.&nbsp;H.&nbsp;Underwood &amp; T.&nbsp;W.&nbsp;Barbee, <em>Appl. Opt.</em> <strong>20</strong>, 3027 (1981), <a href="https://doi.org/10.1364/AO.20.003027">doi:10.1364/AO.20.003027</a>; T.&nbsp;W.&nbsp;Barbee, S.&nbsp;Mrowka &amp; M.&nbsp;C.&nbsp;Hettrick, <em>Appl. Opt.</em> <strong>24</strong>, 883 (1985), <a href="https://doi.org/10.1364/AO.24.000883">doi:10.1364/AO.24.000883</a> (Mo/Si measured at <span class="huv-nb">16–23</span>&nbsp;nm, not 13.5&nbsp;nm).</li>
+<li id="ref-11">ASML, “Lenses and mirrors” (lithography principles)&nbsp;— EUV mirrors with over 100 layers, <a class="huv-external" href="https://www.asml.com/en/technology/lithography-principles/lenses-and-mirrors">asml.com</a>.</li>
+<li id="ref-12"><em>X-Ray Data Booklet</em>, Lawrence Berkeley National Laboratory, Table&nbsp;<span class="huv-nb">1-1</span> (electron binding energies; B K&nbsp;=&nbsp;188&nbsp;eV), <a class="huv-external" href="https://xdb.lbl.gov/Section1/Table_1-1.pdf">xdb.lbl.gov</a>.</li>
+<li id="ref-13"><em>J.&nbsp;Micro/Nanolithogr. MEMS MOEMS</em> <strong>11</strong>(4), 040501, <a href="https://doi.org/10.1117/1.JMM.11.4.040501">doi:10.1117/1.JMM.11.4.040501</a>&nbsp;— La/B reflectance peak at <span class="huv-nb">6.63–6.65</span>&nbsp;nm.</li>
+<li id="ref-14"><em>Opt. Lett.</em> <strong>40</strong>, 3778 (2015), <a href="https://doi.org/10.1364/OL.40.003778">doi:10.1364/OL.40.003778</a>&nbsp;— La/B multilayer, 64.1&nbsp;% at 6.65&nbsp;nm.</li>
+</ol>
+<p class="huv-next"><strong>Related<span class="huv-sr-only">:</span></strong> <span><a href="../architecture/">Architecture</a>&nbsp;· <a href="../processes/thin-film/">Thin film</a>&nbsp;· <a href="../processes/liga-deep-xray/">LIGA deep <span class="huv-nb">X-ray</span></a>&nbsp;· <a href="../optics/">Optical systems</a>&nbsp;· <a href="../cli/">CLI</a>&nbsp;· <a href="../future/beyond-euv/">Beyond EUV</a>&nbsp;· <a href="../history/157nm-detour/">The 157&nbsp;nm detour</a>&nbsp;· <a href="../capability-matrix/#materials-and-film-optics">matrix&nbsp;rows</a></span></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../metrics-and-process-window/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Metrics &amp; process window">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Metrics &amp; process window
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../sources/" class="md-footer__link md-footer__link--next" aria-label="Next: Sources">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Sources
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <nav class="huv-footer-links" aria-label="Site links">
+    <ul>
+      <li><a href="../reference/glossary/">Glossary</a></li>
+      <li><a href="../reference/accessibility/">Accessibility</a></li>
+      <li><a href="../capability-matrix/">Capability matrix</a></li>
+      <li><a href="../playground/">Playground</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith">GitHub</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/edit/main/docs/materials.md" rel="edit">Edit this page</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/raw/main/docs/materials.md">Page source</a></li>
+    </ul>
+  </nav>
+  <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    Copyright © 2026 the highuvlith authors · MIT License · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.footnote.tooltips", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="../javascripts/diagrams.js"></script>
+      
+        <script src="../javascripts/layout.js"></script>
+      
+        <script src="../javascripts/matrix-filter.js"></script>
+      
+        <script src="../javascripts/glossary.js"></script>
+      
+        <script src="../javascripts/explore-loader.js"></script>
+      
+        <script src="../javascripts/bench.js"></script>
+      
+    
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        var fade = document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
+      }, true);
+    })();
+  </script>
+
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": false, "loop": false, "zoomable": true, "draggable": false, "openEffect": "fade", "closeEffect": "fade", "slideEffect": "fade"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

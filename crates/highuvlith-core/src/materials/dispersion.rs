@@ -73,8 +73,8 @@ impl SellmeierCoefficients {
 
 /// CaF2 Sellmeier coefficients: Malitson's fit (I. H. Malitson, Appl. Opt. 2,
 /// 1103 (1963); measured 0.23-9.7 um; resonances at 50.3 nm, 100.4 nm and
-/// 34.6 um). Earlier repo text attributed these to Daimon & Masumura (2002);
-/// the numbers are Malitson's (n = 1.43381 at 589.3 nm). Use in the VUV is an
+/// 34.6 um), not the one of Daimon & Masumura (2002);
+/// n = 1.43381 at 589.3 nm. Use in the VUV is an
 /// extrapolation of the fit - it gives 1.5570 at 157.63 nm against ~1.559
 /// measured. The materials database accepts 125-2000 nm.
 pub fn caf2_sellmeier() -> SellmeierCoefficients {

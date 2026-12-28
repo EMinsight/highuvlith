@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""D6 — the generated grade legend (DESIGN §4.7, §5.1).
+"""The generated grade legend.
 
-Prints the four-cell GFM table that ``docs/index.md``, ``docs/capability-matrix.md``
-and ``README.md`` carry between ``<!-- huv-legend:start -->`` / ``<!-- huv-legend:end -->``:
+Prints the four-cell GFM table that ``docs/index.md`` and ``README.md`` carry between
+``<!-- huv-legend:start -->`` / ``<!-- huv-legend:end -->`` (the matrix itself has the definitions
+in its taxonomy table and the counts in its map):
 the header row is ``<glyph> <Word> · <row count>`` per grade (the hook renders the glyph +
 word as a chip), the body row is the taxonomy's one-line definition, copied verbatim
 from the matrix. Counts are headline grades of the parsed matrix rows. The table is led by
-``<!-- huv-table: stack -->`` (DESIGN §4.5): on phones the four grades stack as four labelled
+``<!-- huv-table: stack -->``: on phones the four grades stack as four labelled
 cards instead of a 500 px row that hides the fourth grade behind a sideways scroll; on GitHub
 the comment is invisible.
 
-    python docs/figures/reference/make_legend.py            # print hint + table (page groups paste it)
-    python docs/figures/reference/make_legend.py --check    # the three copies equal the generated text
-    python docs/figures/reference/make_legend.py --write    # replace in place (INT and the nightly only)
+    python docs/figures/reference/make_legend.py            # print hint + table, to paste between the markers
+    python docs/figures/reference/make_legend.py --check    # both copies equal the generated text
+    python docs/figures/reference/make_legend.py --write    # replace in place (the nightly run regenerates it so)
 
 A file whose markers are absent is a warning (tolerant) / error (strict) for ``--check``
 and is skipped with a warning by ``--write``; a block that is present but differs is an
-error in every mode (DESIGN §9.0 rule 4).
+error in every mode.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ REPO = matrix_parse.REPO
 MARK_START = "<!-- huv-legend:start -->"
 MARK_END = "<!-- huv-legend:end -->"
 TABLE_HINT = "<!-- huv-table: stack -->"  # page_kit.py stacks the four cells on phones
-LEGEND_FILES = ("docs/index.md", "docs/capability-matrix.md", "README.md")
+LEGEND_FILES = ("docs/index.md", "README.md")
 
 
 def table(path: Path | str | None = None) -> str:
@@ -68,7 +69,7 @@ def _find_block(text: str) -> tuple[int, int] | None:
 
 
 def check(strict: bool = False, path: Path | str | None = None) -> tuple[list[str], list[str]]:
-    """``(errors, warnings)`` over the three legend files."""
+    """``(errors, warnings)`` over the legend files."""
     errors: list[str] = []
     warnings: list[str] = []
     want = block(path)
@@ -84,7 +85,7 @@ def check(strict: bool = False, path: Path | str | None = None) -> tuple[list[st
             continue
         have = text[span[0]:span[1]]
         if have.strip() != want.strip():
-            errors.append(f"legend: the block in {rel} differs from make_legend.py output (paste it again, or INT runs --write)")
+            errors.append(f"legend: the block in {rel} differs from make_legend.py output (run make_legend.py --write)")
     return errors, warnings
 
 

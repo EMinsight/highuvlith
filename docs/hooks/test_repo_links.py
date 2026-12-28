@@ -8,9 +8,11 @@ import pytest
 
 from repo_links import (
     branch_from_edit_uri,
+    index_page_for,
     mark_external_links,
     repo_url_for,
     rewrite_markdown_links,
+    rewrite_page_links,
 )
 
 REPO_URL = "https://github.com/example/highuvlith"
@@ -222,3 +224,43 @@ def test_mark_external_links() -> None:
     assert '<a class="md-button huv-external" href="http://example.org" title="t">' in out
     assert "<a class=\"huv-external\" href='https://example.org/a'>" in out
     assert mark_external_links(out, "site.example.io") == out  # idempotent
+
+
+def test_a_link_that_names_its_address_is_not_marked() -> None:
+    for whole in (
+        '<a href="https://github.com/o/r/blob/main/src/x.rs"><code>x.rs::run</code></a>',
+        '<a href="https://github.com/o/r/blob/main/examples/a.toml">examples/a.toml</a>',
+        '<a href="https://doi.org/10.1116/1.584507">doi:10.1116/1.584507</a>',
+        '<a href="https://doi.org/10.1002/1521%28200108%2913%3C1152%3E3.0">doi:10.1002/1521(200108)13&lt;1152&gt;3.0</a>',
+    ):
+        assert mark_external_links(whole, "site.example.io") == whole
+    for words in ('<a href="https://example.org/en/history/">company history</a>', '<a href="https://example.org/report.pdf">the <em>report</em></a>',
+                  '<a href="https://example.org/en/lenses">example.org</a>'):
+        assert 'class="huv-external"' in mark_external_links(words, "site.example.io")
+
+
+def test_a_folder_with_an_index_page_is_that_page() -> None:
+    published = {"index.md", "pipeline.md", "processes/index.md"}.__contains__
+
+    def index(url: str, page: str) -> str | None:
+        return index_page_for(url, page_src_uri=page, is_published=published)
+
+    assert index("../docs", "capability-matrix.md") == "index.md"
+    assert index("../processes/#model-status", "history/euv.md") == "../processes/index.md#model-status"
+    assert index("..", "history/euv.md") == "../index.md"
+    assert index("../crates", "pipeline.md") is None  # not in docs/
+    assert index("figures/", "pipeline.md") is None  # no index page there
+    assert index("pipeline.md", "index.md") is None and index("https://example.org/", "index.md") is None and index("#top", "index.md") is None
+
+
+def test_raw_html_links_get_the_address_of_their_page() -> None:
+    missing: list[str] = []
+    pages = {"pipeline.md": "../pipeline/", "history/157nm-detour.md": "../history/157nm-detour/"}
+    html = (
+        '<p>read the <a href="pipeline.md">pipeline</a>, <a class="x" href=\'history/157nm-detour.md#lenses\'>157 nm</a>'
+        ' and <a href="gone.md">this</a>; <a href="https://example.org/README.md">there</a>, <a href="#a.md">here</a></p>'
+    )
+    out = rewrite_page_links(html, pages.get, missing.append)
+    assert '<a href="../pipeline/">' in out and "<a class=\"x\" href='../history/157nm-detour/#lenses'>" in out
+    assert '<a href="gone.md">' in out and missing == ["gone.md"]
+    assert '<a href="https://example.org/README.md">' in out and '<a href="#a.md">' in out

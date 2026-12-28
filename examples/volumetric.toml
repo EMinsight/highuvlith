@@ -31,14 +31,14 @@
 # T-topped / rounded profiles; g(t) is optional developer ageing / loading
 # (depletion = "exponential" | "loading" | "local_loading", level set only).
 #
-# This run: latent CD 265.5 nm at the top (not measurable at mid/bottom),
+# This run: latent CD 263.8 nm at the top (not measurable at mid/bottom),
 # developed CD 75.0 / 112.5 / 112.5 nm (top / mid / bottom) with a 93.6°
 # sidewall and a mean remaining height of 98 nm (the lines stand with eroded,
 # rounded tops). Both CDs are the width of the resist LINE at the field centre,
-# but the latent CD is the PAC m = 0.5 contour (the PAC only dips to ≈ 0.48 at
-# the top of the spaces at this dose), whereas the 20 s development front
-# stops where m ≈ 0.87–0.91 — so they are not comparable; the developed CD is
-# the print prediction.
+# but the latent CD is the PAC m = 0.5 contour (at this dose the PAC dips only
+# to ≈ 0.46–0.51 at the antinodes of the standing wave), whereas the 20 s
+# development front stops where m ≈ 0.75–0.91 — so they are not comparable; the
+# developed CD is the print prediction.
 # ~5 s in a release build (minutes in debug: the level set dominates).
 #
 # Reference: Dill et al., IEEE Trans. Electron Devices 22, 445 (1975);

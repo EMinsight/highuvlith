@@ -1,8 +1,8 @@
-"""The matrix grammar of ``docs/figures/reference/matrix_parse.py`` (DESIGN §8.3, M4).
+"""The matrix grammar of ``docs/figures/reference/matrix_parse.py``.
 
 (a) today's matrix parses to 11 domains, the row count the legend prints and the
-documented split forms; (b) a fixture in the restyled form of DESIGN §7.9 — linked
-Capability and Code cells, Appendix C split forms, ``<!-- huv-table: grid -->`` lines,
+documented split forms; (b) the same matrix in every other form the grammar allows — linked
+Capability and Code cells, split forms written out, ``<!-- huv-table: grid -->`` lines,
 the generated legend block, the changelog inside ``<details>`` under ``## Audit log`` —
 parses to identical ``(domain, name, headline)`` triples.
 """
@@ -56,8 +56,8 @@ def test_status_cell_grammar():
     assert h == "🔶" and q[0][0] == "✅"
 
 
-def _restyle(text: str) -> str:
-    """Today's matrix rewritten in the P8a form (same rows, same grades)."""
+def _decorate(text: str) -> str:
+    """Today's matrix with links, split forms, legend and audit log added (same rows, same grades)."""
     out = []
     in_table = False
     changelog: list[str] = []
@@ -85,7 +85,7 @@ def _restyle(text: str) -> str:
             if len(cells) >= 4:
                 name = cells[0].strip()
                 slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-                if not name.startswith("["):  # idempotent once P8a has linked the cell
+                if not name.startswith("["):  # a cell that is a link already stays as it is
                     cells[0] = f"[{name}](pipeline.md#{slug})"
                 status = cells[1].strip()
                 m = re.fullmatch(r"([✅🔶🧪🗺]️?)/([✅🔶🧪🗺]️?)", status)
@@ -94,7 +94,7 @@ def _restyle(text: str) -> str:
                 status = re.sub(r"\((Ar₂) (🧪)\)", r"(\2 \1)", status)
                 cells[1] = status
                 codes = re.findall(r"`([^`]+)`", cells[3])
-                if codes and "](" not in cells[3]:  # idempotent once P8a has linked the cell
+                if codes and "](" not in cells[3]:  # a cell that is a link already stays as it is
                     cells[3] = ", ".join(f"[{c}](../crates/highuvlith-core/src/{c})" for c in codes)
                 line = "| " + " | ".join(cells) + " |"
             out.append(line)
@@ -121,13 +121,13 @@ def _restyle(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def test_restyled_matrix_parses_identically(tmp_path):
+def test_decorated_matrix_parses_identically(tmp_path):
     text = MATRIX.read_text(encoding="utf-8")
     fixture = tmp_path / "capability-matrix.md"
-    fixture.write_text(_restyle(text), encoding="utf-8")
+    fixture.write_text(_decorate(text), encoding="utf-8")
     today = [(r.domain, r.name, r.headline) for r in matrix_parse.rows(MATRIX)]
-    restyled = [(r.domain, r.name, r.headline) for r in matrix_parse.rows(fixture)]
-    assert restyled == today
+    decorated = [(r.domain, r.name, r.headline) for r in matrix_parse.rows(fixture)]
+    assert decorated == today
     assert matrix_parse.counts(fixture) == matrix_parse.counts(MATRIX)
     assert all(r.link for r in matrix_parse.rows(fixture))
 

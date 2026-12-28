@@ -1,0 +1,5 @@
+# What git must not give Windows line endings:
+# - shell scripts, which bash cannot read then;
+# - the X-ray tables, which test_embedded_tables_unmodified compares byte for byte with the original download.
+*.sh text eol=lf
+crates/highuvlith-core/src/materials/henke_data/*.nff -text

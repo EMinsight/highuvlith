@@ -1,4 +1,4 @@
-/* explore-loader.js: the one explorer script on every page (≤ 5 KB; KIT.md §2). Exports (window.HUVExplore,
+/* explore-loader.js: the one explorer script on every page (≤ 5 KB). Exports (window.HUVExplore,
  * node): install(win, { base, load, manual }), scan(), scriptsFor(names), redirect(), CORE, PAGES. Loads the kit
  * and explorer scripts once, only on pages with [data-huv-calc]; an old ?calc= link goes to its explorer's page. */
 (function (root, factory) {

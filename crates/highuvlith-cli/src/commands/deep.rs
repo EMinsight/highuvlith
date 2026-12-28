@@ -1683,8 +1683,8 @@ fn parse_lateral_boundary(
 /// Build the post-exposure-bake model from `[deep]`.
 /// Default volumetric bake. Gaussian, like Python's `simulate_volumetric`
 /// (σ = the resist's `peb_diffusion_nm` = 30 nm on both axes): without a bake
-/// the standing-wave nodes of the default stack stall a development front
-/// about 23 nm below the top.
+/// each standing-wave node of the default stack (16, 64 and 112 nm deep) holds
+/// a development front up.
 const DEFAULT_PEB: &str = "gaussian";
 /// Default volumetric resist thickness (nm): the core film-stack default.
 const DEFAULT_RESIST_THICKNESS_NM: f64 = 150.0;
@@ -3193,8 +3193,8 @@ mod tests {
         assert_eq!(dx.absorber.compound.density_g_cm3, 17.5);
         // The flux-density table is an absolute spectrum.
         assert!(exposure.exposure_time_estimate.is_some());
-        // Giving another spectrum as well is an error (it used to be
-        // silently overridden by the table).
+        // Giving another spectrum as well is an error; the table does not
+        // silently override it.
         let both = toml_str.replace(
             "mode = \"liga\"\n",
             "mode = \"liga\"\ncritical_energy_kev = 6.23\n",

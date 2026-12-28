@@ -5,8 +5,7 @@
 //! - **Sellmeier** (dispersive, `k = 0`) for the VUV-transparent crystals,
 //!   each with an accepted wavelength range (see the table below).
 //! - **Tabulated VUV** `(lambda, n + ik)` points (126-160 nm), linearly
-//!   interpolated; approximate transcriptions (unchanged by the 2026-09-30
-//!   EUV/BEUV pass).
+//!   interpolated; approximate transcriptions.
 //! - **X-ray / EUV / BEUV** entries (`*_euv`, `*_beuv`, the resist stand-ins)
 //!   computed at the requested wavelength from the Henke/CXRO scattering
 //!   factors ([`crate::materials::henke`]): `n = 1 - delta + i beta` for a
@@ -604,7 +603,7 @@ mod tests {
 
     #[test]
     fn test_vuv_names_fall_back_to_henke_in_euv() {
-        // The P1 bug: "Si" at 13.5 nm used to return the 126 nm table value
+        // "Si" at 13.5 nm must not return the 126 nm table value
         // 0.55 + 1.75i. CXRO calculator (henke.lbl.gov getdb, 2026-09-30,
         // default densities Si 2.33, Cr 7.19, SiO2 2.2): (name, delta, beta).
         let db = MaterialsDatabase::new();

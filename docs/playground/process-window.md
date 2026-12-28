@@ -6,28 +6,33 @@ description: "A browser explorer for the process window: Bossung curves, the foc
 
 # Process window
 
-**Status:** 🔶 Simplified — a 1-D scalar Abbe image of a line/space grating read by a constant-threshold resist, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
+**Status:** 🔶 Simplified — a 1D scalar Abbe image of a line/space grating read by a constant-threshold resist, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">A line prints on size only inside a region of focus and dose. Focus error blurs the image, dose error moves the level the resist reads it at, and both change the printed width. How much focus range you get at a given dose margin is what a process engineer buys. Move the k₁ slider and watch the window shrink. A teaching toy built on the <a href="aerial-image.md">aerial-image toy</a>; the <a href="../metrics-and-process-window.md">engine's process window</a> uses the same definitions.</p>
+<p class="huv-lead">A line prints on size only inside a region of focus and dose. Focus error blurs the image, dose error moves the level the resist reads it at, and both change the printed width.</p>
 
 <figure markdown="span">
 
 ![The toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 93.4 nm lines on a 186.8 nm pitch: left, Bossung curves of line width against focus for doses 0.85 to 1.15, the dose-to-size curve flat; right, the focus–dose window, 24.7 % exposure latitude in focus, and the 5 % latitude rectangle, 376 nm wide.](../assets/images/playground/playground-window-light.svg#gh-light-mode-only)
 ![The toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 93.4 nm lines on a 186.8 nm pitch: left, Bossung curves of line width against focus for doses 0.85 to 1.15, the dose-to-size curve flat; right, the focus–dose window, 24.7 % exposure latitude in focus, and the 5 % latitude rectangle, 376 nm wide.](../assets/images/playground/playground-window-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The process-window toy's opening state.</strong> ArF 193 nm, NA 0.93, conventional σ 0.7, 93.4 nm lines on a 186.8 nm pitch (k₁ 0.45), a constant-threshold resist and a ±10 % CD tolerance: (a) Bossung curves at doses 0.85 to 1.15 of the dose-to-size; (b) the in-spec window, 24.7 % exposure latitude at best focus, and the widest rectangle with 5 % exposure latitude, 376 nm of focus. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The process-window toy's opening state.</strong> ArF 193 nm, NA 0.93, conventional σ 0.7, 93.4 nm lines on a 186.8 nm pitch (k₁ 0.45), a constant-threshold resist and a ±10 % CD tolerance: (a) Bossung curves at doses 0.85 to 1.15 of the dose-to-size; (b) the in-spec window, 24.7 % exposure latitude at best focus, and the widest rectangle with 5 % exposure latitude, 376 nm of focus. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="window">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
 
+How much focus range you get at a given dose margin is what a process engineer buys. Move the k₁
+slider and watch the window shrink. This is a teaching toy built on the
+[aerial-image toy](aerial-image.md); the [engine's process window](../metrics-and-process-window.md)
+uses the same definitions.
+
 ## What to try
 
 The opening state is ArF 193 nm at NA 0.93 with a conventional σ 0.7 source, 93.4 nm lines on a
 186.8 nm pitch (k₁ 0.45) and a ±10 % CD tolerance. Its window is 24.7 % of the dose tall in
 focus, from 0.890 to 1.141 times the dose-to-size, and a rectangle with 5 % exposure latitude (EL)
-fits 376 nm of focus. The buttons above the explorer start each of these.
+fits 376 nm of focus. The scenarios along the top of the explorer start each of these.
 
 1. **Read the two plots together.** In the Bossung plot each curve is one dose. Where a curve
    leaves the shaded band, that dose stops printing on size, and that focus is a corner of the
@@ -81,9 +86,10 @@ matters when defocus raises a bump at the line centre. The exposure latitude of 
 and the depth of focus at a required latitude are the engine's definitions:
 
 ```math
-\mathrm{EL} = \frac{E_\mathrm{hi} - E_\mathrm{lo}}{\tfrac12\,(E_\mathrm{hi} + E_\mathrm{lo})},
-\qquad
-\mathrm{DOF}(\mathrm{EL}^\ast) = \max\bigl\{\, z_2 - z_1 : \mathrm{EL}\bigl(\max_{[z_1, z_2]} E_\mathrm{lo},\ \min_{[z_1, z_2]} E_\mathrm{hi}\bigr) \ge \mathrm{EL}^\ast \bigr\}.
+\begin{aligned}
+\mathrm{EL} &= \frac{E_\mathrm{hi} - E_\mathrm{lo}}{\tfrac12\,(E_\mathrm{hi} + E_\mathrm{lo})}, \\
+\mathrm{DOF}(\mathrm{EL}^\ast) &= \max\bigl\{\, z_2 - z_1 : \mathrm{EL}\bigl(\max_{[z_1, z_2]} E_\mathrm{lo},\ \min_{[z_1, z_2]} E_\mathrm{hi}\bigr) \ge \mathrm{EL}^\ast \bigr\}.
+\end{aligned}
 ```
 
 The DOF is the width of the widest rectangle that fits inside the window with at least the
@@ -234,12 +240,12 @@ process window uses the same constant threshold.
 
 | What the toy leaves out | In the engine | Grade |
 |---|---|---|
-| A 2-D source | illumination pupil fills | ✅ Implemented |
+| A 2D source | illumination pupil fills | ✅ Implemented |
 | Aberrations, which move best focus and tilt the Bossung curves | Zernike aberrations | ✅ Implemented |
 | Flare | a uniform zeroth-order fraction | 🔶 Simplified |
 | Polarization at high NA | vector imaging | ✅ Implemented |
 | Resist blur and acid diffusion | post-exposure bake (Gaussian); chemically amplified bake | ✅ Implemented; 🔶 Simplified |
-| Development and resist contrast | 2-D development (Mack or threshold) | 🔶 Simplified |
+| Development and resist contrast | 2D development (Mack or threshold) | 🔶 Simplified |
 | Stochastic edge roughness | LER/LWR Monte Carlo | 🔶 Simplified |
 | A resist model inside the window | the process window itself uses a constant threshold | 🔶 Simplified |
 

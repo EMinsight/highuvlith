@@ -4,27 +4,19 @@ description: "Why the step from 13.5 nm to 6.x nm 'beyond EUV' is so hard (gadol
 
 # Beyond EUV (6.x nm and X-rays)
 
-<p class="huv-lead">Almost every generation of lithography has shrunk its pitch with a shorter wavelength, and the obvious next rung after 13.5 nm is 6.5–6.7 nm "beyond EUV" (BEUV), studied for well over a decade. Every part of the optical chain has to be reinvented there — plasma, mirrors, resist and the photon statistics that set the dose — against real rewards in depth of focus and polarization. The page then follows the two other short-wavelength paths: the 11.2 nm alternative on a national roadmap, and the X-ray proximity lithography that lost the race for chips around 2000 and lives on as LIGA.</p>
+<p class="huv-lead">Almost every generation of lithography has shrunk its pitch with a shorter wavelength. The obvious next rung after 13.5 nm is 6.5–6.7 nm, "beyond EUV" (BEUV), studied for well over a decade. Every part of the optical chain has to be reinvented there: plasma, mirrors, resist and the photon statistics that set the dose. Against that stand real rewards in depth of focus and polarization. The page then follows the two other short-wavelength paths: the 11.2 nm alternative on a national roadmap, and the X-ray proximity lithography that lost the race for chips around 2000 and lives on as LIGA.</p>
 
-**Verdict (as of September 2026):** no scanner maker has announced a 6.x nm exposure tool; gadolinium sources and La/B mirrors exist at laboratory scale, the 11.2 nm programme is announced and undemonstrated, and X-ray lithography survives only as LIGA.
+**Verdict (as of September 2026).** No scanner maker has announced a 6.x nm exposure tool. Gadolinium sources and La/B mirrors exist at laboratory scale, the 11.2 nm programme is announced and undemonstrated, and X-ray lithography survives only as LIGA.
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: EUV to X-rays', the rest is dimmed."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: EUV to X-rays', the rest is dimmed."></picture>
 
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
 </figure>
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
-
-<figure markdown="span">
-
-![A ladder of exposure wavelengths from 436 nm down to 1 nm with photon energy on a second scale, the optic below each rung and a readiness rung word where a page states one: 11.2 nm announced, 6.x nm speculative.](../assets/images/diagrams/spectrum-strip-ladder-light.svg#gh-light-mode-only)
-![A ladder of exposure wavelengths from 436 nm down to 1 nm with photon energy on a second scale, the optic below each rung and a readiness rung word where a page states one: 11.2 nm announced, 6.x nm speculative.](../assets/images/diagrams/spectrum-strip-ladder-dark.svg#gh-dark-mode-only)
-
-<figcaption><strong>Each step down the ladder needed a new optic.</strong> Photon energy rises as the wavelength falls; rung words are the Future section's readiness ladder as of September 2026. <em>Data chart from litho_tools.csv and the readiness table; no model badge.</em></figcaption>
-</figure>
 
 The 2023 edition of the International Roadmap for Devices and Systems (IRDS) says shorter wavelengths "(6 nm < λ < 7 nm) are also being assessed" alongside hyper-NA optics, and warns that "changing to a shorter wavelength would be a much bigger change than increased NA and be much more challenging" [1]. For a review of EUV lithography itself, see [11].
 
@@ -42,7 +34,7 @@ The 2023 edition of the International Roadmap for Devices and Systems (IRDS) say
 | Deep X-ray lithography (LIGA) | **In production** (niche; KIT's three LIGA beamlines) [31] | ✅ [LIGA](../processes/liga-deep-xray.md) with ✅ [synchrotron](../sources/synchrotron.md), 🔶 [X-ray tube](../sources/xray-tube.md), 🧪 [betatron](../sources/betatron.md) |
 | Accelerator-driven X-ray lithography start-up (Substrate) | **Announced** (company claims, publicly disputed) [34, 35] | not modelled |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md).
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md).*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
@@ -51,20 +43,20 @@ Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are t
 
 | Technology | Evidence for the rung | What the model leaves out |
 |---|---|---|
-| 6.x nm projection scanner | assessed by IRDS 2023 [1]; no exposure tool announced by any scanner maker | no BEUV lens design exists; the pupil is the generic, unobscured `euv_projection` |
-| Gd/Tb plasma | conversion efficiency 0.54 % in a 0.6 % band with a dual-pulse low-density target [3]; up to 0.8 % in-band with twelve-beam irradiation of Gd microspheres [41, 43]; we found no report of watt-level in-band power | the power at intermediate focus is a projection (13.6 W for the Gd preset) |
-| kW-class 6.x nm sources | Endo's 2012 kW concept [4] and KEK's ERL-FEL design point [17] are paper studies | the FEL physics lives in the XFEL model; the ERL preset is at 13.5 nm |
-| La/B mirrors | 64.1 % measured at 6.65 nm, 1.5° off normal [5] | the ideal model has no interdiffusion and no roughness unless asked |
-| 11.2 nm lithography | three tool generations announced for 2026–2036 [19]; none independently demonstrated | — |
-| X-ray proximity lithography | IBM's program from 1980 and Japan's ASET project ran pilot lines; SEMATECH narrowed funding in 1998 and Japan's program wound down around 2000–2001 [27, 32] | shadow printing only; photoelectron transport beyond a crude blur, fluorescence and mask heating are not modelled |
-| LIGA | KIT runs three LIGA beamlines at KARA for production microfabrication [31] | electroforming and molding end the simulation at the developed resist |
-| Substrate | company claims of October 2025 [34], questioned within a week by an analyst report [35]; nothing peer-reviewed | — |
+| 6.x nm projection scanner | Assessed by IRDS 2023 [1]; no exposure tool announced by any scanner maker | No BEUV lens design exists; the pupil is the generic, unobscured `euv_projection` |
+| Gd/Tb plasma | Conversion efficiency 0.54 % in a 0.6 % band with a dual-pulse low-density target [3]; up to 0.8 % in-band with twelve-beam irradiation of Gd microspheres [41, 43]; we found no report of watt-level in-band power | The power at intermediate focus is a projection (13.6 W for the Gd preset) |
+| kW-class 6.x nm sources | Endo's 2012 kW concept [4] and KEK's ERL-FEL design point [17] are paper studies | The FEL physics lives in the XFEL model; the ERL preset is at 13.5 nm |
+| La/B mirrors | 64.1 % measured at 6.65 nm, 1.5° off normal [5] | The ideal model has no interdiffusion and no roughness unless asked |
+| 11.2 nm lithography | Three tool generations announced for 2026–2036 [19]; none independently demonstrated | — |
+| X-ray proximity lithography | IBM's programme from 1980 and Japan's ASET project ran pilot lines; SEMATECH narrowed funding in 1998 and Japan's programme wound down around 2000–2001 [27, 32] | Shadow printing only; photoelectron transport beyond a crude blur, fluorescence and mask heating are not modelled |
+| LIGA | KIT runs three LIGA beamlines at KARA for production microfabrication [31] | Electroforming and moulding end the simulation at the developed resist |
+| Substrate | Company claims of October 2025 [34], questioned within a week by an analyst report [35]; nothing peer-reviewed | — |
 
 </details>
 
 ## Why "6.x" nm? The boron K edge
 
-EUV lithography has no lenses. Every optic is a **multilayer mirror**: a stack of a few
+EUV lithography has no lenses. Every optic is a *multilayer mirror*: a stack of a few
 dozen to a few hundred bilayers of a strongly scattering material and a nearly transparent
 spacer. ASML's EUV mirrors carry over 100 layers each [10]. The partial reflections from
 the interfaces add in phase when the period $d$ satisfies a Bragg condition, to first order
@@ -78,16 +70,27 @@ where $\bar\delta$ is the period-averaged index decrement ($n = 1-\delta+i\beta$
 simulator's multilayer module tunes Mo/Si to $d = 6.91$ nm for 13.5 nm and La/B$_4$C to
 $d = 3.37$ nm for 6.7 nm.
 
+<figure markdown="span">
+
+![Nine wavelength steps from the 436 nm g-line to X-rays near 1 nm, each with a bar for its photon energy (2.8 to 1240 eV, log scale), its optic and how far it got: first tool years for lamp lines and KrF, ArF and EUV in production, 11.2 nm announced, 6.x nm speculative, X-ray proximity demonstrated.](../assets/images/diagrams/spectrum-strip-ladder-light.svg#gh-light-mode-only)
+![Nine wavelength steps from the 436 nm g-line to X-rays near 1 nm, each with a bar for its photon energy (2.8 to 1240 eV, log scale), its optic and how far it got: first tool years for lamp lines and KrF, ArF and EUV in production, 11.2 nm announced, 6.x nm speculative, X-ray proximity demonstrated.](../assets/images/diagrams/spectrum-strip-ladder-dark.svg#gh-dark-mode-only)
+
+<figcaption><strong>Each step down the ladder needed a new optic.</strong> Photon energy rises as the wavelength falls; the readiness words are the Future section's readiness ladder as of September 2026 and the years are first tool models. <em>Reported values from litho_tools.csv and the readiness table, not simulated.</em></figcaption>
+</figure>
+
 The whole trick is finding a spacer that barely absorbs. For Mo/Si that is silicon, just
-longward of its L absorption edge near 100 eV. The 6.x nm analogue is **boron**. Its K edge
+longward of its L absorption edge near 100 eV. The 6.x nm analogue is boron. Its K edge
 lies at 188 eV [14], which is $1239.84/188 = 6.595$ nm. Just longward of the edge boron is
 nearly transparent, and lanthanum supplies the optical contrast. La/B multilayers therefore
-peak at **6.63–6.65 nm**, just on the long-wavelength side of the edge [7]. That fixes the
+peak at 6.63–6.65 nm, just on the long-wavelength side of the edge [7]. That fixes the
 famous "6.x": the working wavelength is set by boron, not by any convenient light source.
 Photons there carry
 
 ```math
-E_\gamma = \frac{hc}{\lambda} = \frac{1239.84\ \text{eV·nm}}{6.7\ \text{nm}} = 185\ \text{eV},
+\begin{aligned}
+E_\gamma = \frac{hc}{\lambda} &= \frac{1239.84\ \text{eV·nm}}{6.7\ \text{nm}} \\
+&= 185\ \text{eV},
+\end{aligned}
 ```
 
 twice the 91.8 eV of a 13.5 nm photon. That doubling, as we will see, cuts both ways.
@@ -95,19 +98,19 @@ twice the 91.8 eV of a 13.5 nm photon. That doubling, as we will see, cuts both 
 ## The source problem: gadolinium and terbium plasmas
 
 Production EUV light comes from tin droplets hit by a CO₂ laser. Tin ions emit an
-**unresolved transition array (UTA)**: many overlapping lines merge into a narrow band that
+*unresolved transition array* (UTA): many overlapping lines merge into a narrow band that
 happens to sit on the Mo/Si mirror band (see [LPP sources](../sources/lpp.md) and the
 [accelerator page](accelerator-light-sources.md) for the power race). The rare earths
 gadolinium (Z = 64) and terbium (Z = 65) have an analogous UTA near 6.5–6.7 nm.
 
-- **First demonstrations.** Otsuka *et al.* (2010) demonstrated a laser-produced-plasma
+- **First demonstrations.** Otsuka et al. (2010) demonstrated a laser-produced-plasma
   source "operating in the 6.5–6.7 nm region based on rare-earth targets of Gd and Tb".
   Multiply charged ions "produce strong resonance emission lines, which combine to yield an
   intense unresolved transition array". Increasing the plasma volume maximized the in-band
   emission at an electron temperature of about 50 eV [2].
 - **Best conversion efficiency.** Using low-density Gd targets and a dual laser pulse,
-  Higashiguchi *et al.* (2011) measured a maximum EUV conversion efficiency (CE) of
-  **0.54 % for a 0.6 % bandwidth (1.8 % for a 2 % bandwidth)**. That was 1.6× better than
+  Higashiguchi et al. (2011) measured a maximum EUV conversion efficiency (CE) of
+  0.54 % for a 0.6 % bandwidth (1.8 % for a 2 % bandwidth). That was 1.6× better than
   the 0.33 % they got from solid-density targets [3]. The often-quoted "1.8 %" is therefore
   not comparable to the 6.x nm mirror band. A 2014 experiment that irradiated Gd
   microspheres with twelve laser beams, limiting plasma expansion, reported a maximum
@@ -120,7 +123,7 @@ gadolinium (Z = 64) and terbium (Z = 65) have an analogous UTA near 6.5–6.7 nm
   than 1 % [17]. The gadolinium UTA is wider than what the optics accept, so only a
   fraction of the emitted light is usable.
 - **The kilowatt concept.** In 2012 Akira Endo sketched a BEUV "kW HVM source": 1 kW at
-  intermediate focus (IF) from a **160 kW CO₂ laser**, a CE of 1.5 % in a 0.6 % band
+  intermediate focus (IF) from a 160 kW CO₂ laser, a CE of 1.5 % in a 0.6 % band
   (marked "very probable") and 40 % collection [4]. Checking the arithmetic:
   $160\ \text{kW} \times 0.015 \times 0.40 \approx 0.96$ kW. With the *measured* CEs
   of 0.54–0.8 %, the same laser and collector would give about 350–510 W. The drive
@@ -132,35 +135,34 @@ Accelerators are the other candidate. KEK's energy-recovery-linac FEL study was 
 in a 2019 overview: 12.7 kW (25.4 kW) of FEL power at 6.x nm with 9.75 mA (19.5 mA) of beam
 current at 1131 MeV, with 2 % undulator tapering [17]. That is a design point, not a
 demonstration. So are the Waseda inverse-Compton designs, which reach only 13 µW to 1 mW
-per 2 % bandwidth at 6.7 nm [18]. The [accelerator page](accelerator-light-sources.md)
-compares all of these against the power that high-volume manufacturing needs.
+per 2 % bandwidth at 6.7 nm [18]. The chart of
+[average power against wavelength](quantum-and-exotic.md#exotic-compact-sources) sets all of
+these against the power that high-volume manufacturing needs.
 
-**The simulator's Gd and Tb power at intermediate focus is an optimistic projection built on laboratory conversion efficiencies, not a measured source.**
-
-!!! note "What the simulator does with Gd and Tb"
-    `LppSource` models BEUV with the same power chain as tin: drive power × CE × transport to
-    IF, with the in-band spectrum as a Gaussian inside the mirror band (40 pm for Gd, 39 pm for
-    Tb). The Gd preset assumes a 10 kW, 1 µm drive laser, 0.7 % CE and tin-calibrated
-    collection, which gives about **13.6 W at IF**. That is an optimistic projection, not a
-    measured source. Plasma hydrodynamics, UTA structure and debris are out of scope
-    ([LPP page](../sources/lpp.md)).
+**What highuvlith models here.** `LppSource` models BEUV with the same power chain as tin:
+drive power × CE × transport to IF, with the in-band spectrum as a Gaussian inside the mirror
+band (40 pm for Gd, 39 pm for Tb). The Gd preset assumes a 10 kW, 1 µm drive laser, 0.7 % CE
+and tin-calibrated collection, which gives about 13.6 W at IF. That is an optimistic projection
+built on laboratory conversion efficiencies, not a measured source. Plasma hydrodynamics, UTA
+structure and debris are out of scope ([LPP page](../sources/lpp.md)).
 
 ## The mirror problem: La/B and the 64 % record
 
-Mirrors are where BEUV has made the most measurable progress. Here are the headline
-numbers, with measured records set against the simulator's *ideal* calculation:
+Mirrors are where BEUV has made the most measurable progress. The chart shows the measured
+records; the data below it set them against the simulator's *ideal* calculation.
 
 <figure markdown="span">
 
 ![Two bar charts: best measured peak reflectance of one multilayer mirror — Mo/Si 70.15 % at 13.5 nm, Ru/Be 72.2 % at 11.4 nm, Mo/Be 68.7 % at 11.3 nm, La/B 64.1 % at 6.65 nm, LaN/B 57.3 % at 6.6 nm — and the fraction left after 11 reflections, from 2.8 % down to 0.22 %.](../assets/images/future/multilayer-reflectance-light.svg#gh-light-mode-only)
 ![Two bar charts: best measured peak reflectance of one multilayer mirror — Mo/Si 70.15 % at 13.5 nm, Ru/Be 72.2 % at 11.4 nm, Mo/Be 68.7 % at 11.3 nm, La/B 64.1 % at 6.65 nm, LaN/B 57.3 % at 6.6 nm — and the fraction left after 11 reflections, from 2.8 % down to 0.22 %.](../assets/images/future/multilayer-reflectance-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>A few points less per mirror becomes 3–9× less light at the wafer.</strong> Best measured normal-incidence peak reflectance per paper abstract (Mo/Si 70.15 %, Ru/Be 72.2 %, Mo/Be 68.7 %, La/B 64.1 %, LaN/B 57.3 %) and the fraction left after 11 reflections, a representative count rather than a specific scanner. <em>Data chart from the cited abstracts; no model badge.</em></figcaption>
+<figcaption><strong>A few points less per mirror becomes 3–9× less light at the wafer.</strong> Best measured normal-incidence peak reflectance per paper abstract (Mo/Si 70.15 %, Ru/Be 72.2 %, Mo/Be 68.7 %, La/B 64.1 %, LaN/B 57.3 %) and the fraction left after 11 reflections, a representative count rather than a specific scanner. <em>Reported values from the cited abstracts, not simulated.</em></figcaption>
 </figure>
 
 <details markdown="1">
 <summary>Data: multilayer mirror records and ideal values</summary>
 
+<!-- huv-table: stack -->
 | Multilayer | λ (nm) | Measured peak R | Source | highuvlith ideal (`MultilayerMirror`) |
 |---|---|---|---|---|
 | Mo/Si with B₄C interface barriers (50 periods) | 13.5 | 70.15 % (70.5 % at 13.3 nm); 70 % with 0.545 nm peak width in an earlier LLNL result | [39, 40] | 73.0 % at 13.48 nm, 40 bilayers, FWHM 0.63 nm |
@@ -193,10 +195,10 @@ Three things make BEUV mirrors harder than Mo/Si.
 
 <figure markdown="span">
 
-![A staircase of twelve light bars shrinking by 30 percent at each multilayer reflection, from the collector through four illuminator mirrors, the mask and six projection mirrors, ending at 1.4 percent; a dotted line shows the 64 percent La/B record falling to 0.5 percent.](../assets/images/history/mirror-staircase-light.svg#gh-light-mode-only)
-![A staircase of twelve light bars shrinking by 30 percent at each multilayer reflection, from the collector through four illuminator mirrors, the mask and six projection mirrors, ending at 1.4 percent; a dotted line shows the 64 percent La/B record falling to 0.5 percent.](../assets/images/history/mirror-staircase-dark.svg#gh-dark-mode-only)
+![A staircase of twelve light bars shrinking by 30 percent at each multilayer reflection, from the collector through four illuminator mirrors, the mask and six projection mirrors, ending at 1.4 percent; grey bars beside them show the 64 percent La/B record falling to 0.5 percent.](../assets/images/history/mirror-staircase-light.svg#gh-light-mode-only)
+![A staircase of twelve light bars shrinking by 30 percent at each multilayer reflection, from the collector through four illuminator mirrors, the mask and six projection mirrors, ending at 1.4 percent; grey bars beside them show the 64 percent La/B record falling to 0.5 percent.](../assets/images/history/mirror-staircase-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Twelve reflections at 70 %: 1.4 % of the light left.</strong> 70 % is the cited best case and twelve is the count the EUV chapter and this staircase use; the Beyond-EUV reflectance chart and the throughput model's chain count eleven, ten mirrors and the mask (the throughput model also takes the mask at 0.65, a stated assumption); the dotted line is the 64.1 % La/B record at 6.7 nm. <em>Model: EUV/BEUV multilayer mirrors ✅.</em></figcaption>
+<figcaption><strong>Twelve reflections at 70 %: 1.4 % of the light left.</strong> 70 % is the cited best case and twelve is the count the EUV chapter and this staircase use; the Beyond-EUV reflectance chart and the throughput model's chain count eleven, ten mirrors and the mask (the throughput model also takes the mask at 0.65, a stated assumption); the grey bars are the 64.1 % La/B record at 6.7 nm. <em>Model: EUV/BEUV multilayer mirrors ✅.</em></figcaption>
 </figure>
 
 Scattered light gets worse too. The fraction a mirror scatters from mid-spatial-frequency
@@ -208,10 +210,13 @@ times higher than at 13.5 nm for the same mirror finish [17].
 ![Three reflectance charts: a Mo/Si multilayer peaking near 73 percent at 13.5 nm with a 0.6 nm bandwidth; La/B4C and La/B multilayers near 6.7 nm with much narrower peaks; and Mo/Si reflectance falling with angle of incidence, faster for p polarization.](../assets/images/sim/materials-multilayer-light.png#gh-light-mode-only)
 ![Three reflectance charts: a Mo/Si multilayer peaking near 73 percent at 13.5 nm with a 0.6 nm bandwidth; La/B4C and La/B multilayers near 6.7 nm with much narrower peaks; and Mo/Si reflectance falling with angle of incidence, faster for p polarization.](../assets/images/sim/materials-multilayer-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> Parratt recursion with CXRO/Henke constants: (a) Mo/Si, 40 × 6.9 nm, against the best reported measured reflectance; (b) La/B<sub>4</sub>C and La/B tuned to 6.7 / 6.65 nm, well above the 64.1 % La/B record (Opt. Lett. 40, 3778, 2015) with interdiffusion and roughness off; (c) Mo/Si at 13.5 nm against the angle of incidence, s and p. <em>Model: EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; no interdiffusion layers by default).</em></figcaption>
+<figcaption><strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> The Parratt recursion uses CXRO/Henke constants and leaves out interdiffusion and roughness. The records are the best reported measured reflectances, for La/B from Opt. Lett. 40, 3778 (2015). <em>Model: EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; no interdiffusion layers by default).</em></figcaption>
 </figure>
 
 ## Photons, focus and polarization: the case for and against a shorter wavelength
+
+A shorter wavelength buys depth of focus and polarization contrast, and pays for them in
+photons.
 
 ### The case for: depth of focus and polarization
 
@@ -223,46 +228,46 @@ Eliminate NA:
 \mathrm{DOF} \;=\; \frac{k_2}{k_1^2}\,\frac{R^2}{\lambda}.
 ```
 
-**At a fixed resolution, depth of focus grows as the wavelength shrinks.** Halving $\lambda$
+At a fixed resolution, depth of focus grows as the wavelength shrinks: halving $\lambda$
 doubles the DOF at the same $k_1$ and $k_2$. IRDS makes the same point: shorter-wavelength
 lithography "would have larger depths-of-focus than hyper-NA at λ = 13.5 nm for the same
 resolution" [1]. The lower NA also keeps the interfering orders at modest angles, where
 TM-polarized light still interferes well (see the
 [High-NA page](high-na-and-hyper-na.md) and
-[vector imaging](../vector-imaging.md)). Here is the arithmetic for two targets at
-$k_1 = 0.30$:
+[vector imaging](../vector-imaging.md)). The chart does the arithmetic for two targets at
+$k_1 = 0.30$.
 
 <figure markdown="span">
 
-![Three dumbbells: a 13.5 nm high-NA route against a 6.7 nm BEUV route to 6.0 and 5.4 nm half-pitch at k1 = 0.30 — lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, 734 vs 364 and 595 vs 295 photons; every system hollow (hypothetical).](../assets/images/future/two-routes-light.svg#gh-light-mode-only)
-![Three dumbbells: a 13.5 nm high-NA route against a 6.7 nm BEUV route to 6.0 and 5.4 nm half-pitch at k1 = 0.30 — lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, 734 vs 364 and 595 vs 295 photons; every system hollow (hypothetical).](../assets/images/future/two-routes-dark.svg#gh-dark-mode-only)
+![Paired marks in three columns set 13.5 nm high-NA routes against 6.7 nm BEUV at 6.0 and 5.4 nm half-pitch, k1 = 0.30: lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, photons 734 vs 364 and 595 vs 295; every mark hollow (hypothetical).](../assets/images/future/two-routes-light.svg#gh-light-mode-only)
+![Paired marks in three columns set 13.5 nm high-NA routes against 6.7 nm BEUV at 6.0 and 5.4 nm half-pitch, k1 = 0.30: lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, photons 734 vs 364 and 595 vs 295; every mark hollow (hypothetical).](../assets/images/future/two-routes-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Two routes to 5–6 nm half-pitch at k₁ = 0.30.</strong> Hyper-NA at 13.5 nm against BEUV at 6.7 nm on three dumbbells — λ/NA² (depth of focus), TM two-beam contrast |cos 2θ| and incident photons per (half-pitch)² at 30 mJ/cm²; the shorter wavelength wins focus and polarization and loses photons. Hollow marks are hypothetical systems. <em>Closed form; not the engine.</em></figcaption>
+<figcaption><strong>Two routes to 5–6 nm half-pitch at k₁ = 0.30.</strong> Hyper-NA at 13.5 nm against BEUV at 6.7 nm on three quantities — λ/NA² (depth of focus), TM two-beam contrast |cos 2θ| and incident photons per (half-pitch)² at 30 mJ/cm²; the shorter wavelength wins focus and polarization and loses photons. Hollow marks are hypothetical systems. <em>Closed form; not the engine.</em></figcaption>
 </figure>
 
-<!-- huv-table: stack -->
-| Target half-pitch | Path | NA needed | λ/NA² | sin θ of the two orders | TM two-beam contrast | Photons per (half-pitch)² at 30 mJ/cm² |
-|---|---|---|---|---|---|---|
-| 6.0 nm | 13.5 nm, high NA | 0.675 | 29.6 nm | 0.56 | 0.37 | 734 |
-| 6.0 nm | 6.7 nm (BEUV) | 0.335 | 59.7 nm | 0.28 | 0.84 | 364 |
-| 5.4 nm | 13.5 nm, hyper-NA | 0.75 | 24.0 nm | 0.63 | 0.22 | 595 |
-| 5.4 nm | 6.7 nm (BEUV) | 0.37 | 48.4 nm | 0.31 | 0.81 | 295 |
+The numbers behind the chart are arithmetic from the formulas above, not a simulation. In the
+table, $\sin\theta = \lambda/(4R)$ for a symmetric two-beam image of pitch $2R$, the TM contrast
+is $|\cos 2\theta|$, and photons are incident, not absorbed.
 
-Here $\sin\theta = \lambda/(4R)$ for a symmetric two-beam image of pitch $2R$, the TM
-contrast is $|\cos 2\theta|$, and photons are incident, not absorbed. Everything in the table
-is arithmetic from the formulas above, not a simulation.
+<!-- huv-table: stack -->
+| Target half-pitch | Wavelength | NA needed | λ/NA² | sin θ of the two orders | TM two-beam contrast | Photons per (half-pitch)² at 30 mJ/cm² |
+|---|---|---|---|---|---|---|
+| 6.0 nm | 13.5 nm | 0.675 | 29.6 nm | 0.56 | 0.37 | 734 |
+| 6.0 nm | 6.7 nm | 0.335 | 59.7 nm | 0.28 | 0.84 | 364 |
+| 5.4 nm | 13.5 nm | 0.75 | 24.0 nm | 0.63 | 0.22 | 595 |
+| 5.4 nm | 6.7 nm | 0.37 | 48.4 nm | 0.31 | 0.81 | 295 |
 
 ### The case against: photons, dose and power
 
 The last column shows the price. A 185 eV photon carries twice the energy, so a given dose
 delivers half as many photons: 0.337 photons/nm² per mJ/cm² at 6.7 nm against 0.680 at
 13.5 nm. At fixed $k_1$ the feature area also shrinks, so photons per feature fall roughly
-as $\lambda^3$:
+as $\lambda^3$. At 30 mJ/cm² about 1,305 photons land on (8 nm)² at the High-NA specification,
+and 154 on (3.9 nm)² in a hypothetical 6.7 nm system at NA 0.55. The
+[stochastic frontier](stochastic-frontier.md#counting-photons) page charts this scaling and
+follows it into resist chemistry.
 
-The chart of incident photons per feature against half-pitch — about 1,305 photons per (8 nm)² at the High-NA spec and 154 per (3.9 nm)² for a hypothetical 6.7 nm system at NA 0.55 — is on the [stochastic frontier](stochastic-frontier.md#counting-photons) page.
-
-The [stochastic frontier](stochastic-frontier.md) page follows this scaling into
-resist chemistry. IRDS draws the consequence: "maintaining the same level of photon shot
+IRDS draws the consequence: "maintaining the same level of photon shot
 noise at the shorter wavelength would require a doubling of light energy delivered to the wafer, which would
 greatly increase the heating of masks and mirrors" [1]. Stacking the effects gives an
 illustrative back-of-envelope estimate. Assume the same mask and illuminator losses and 11
@@ -289,8 +294,8 @@ Institute for Physics of Microstructures (IPM RAS, Nizhny Novgorod) discussed "a
 move to 10.5 and 11.2 nm wavelengths, as an alternative to 6.7 and 13.5 nm". They compared
 ten-mirror systems built from Ru/Be, Mo/Be, Rh/Sr, Mo/Si and La/B multilayers [23]. The
 argument is reflectance: beryllium-based mirrors near 11 nm reflect about as well as the best
-Mo/Si, and much better than La/B. That program now has an announced roadmap of three tool
-generations, **announced, none demonstrated** [19].
+Mo/Si, and much better than La/B. That programme now has a roadmap of three tool generations,
+all announced and none demonstrated [19].
 
 The physics gain is real but modest: $11.2/13.5 = 0.83$, a 17 % shorter wavelength. The cost
 is an entire separate ecosystem of sources, mirrors, masks, resists and metrology, built for
@@ -301,20 +306,24 @@ a wavelength nobody else uses.
 
 The mirror and source records behind the argument:
 
-- Mo/Be reached **68.7 ± 0.2 % at 11.3 nm** as early as 1995 [21];
-- Ru/Be with Mo interlayers reached a record **72.2 % at 11.4 nm** in 2022 [42], and
-  **R > 71 %** "at a wavelength close to 11 nm" with near-zero stress in 2024. The authors note that such mirrors "may be of interest for the
+- Mo/Be reached 68.7 ± 0.2 % at 11.3 nm as early as 1995 [21];
+- Ru/Be with Mo interlayers reached a record 72.2 % at 11.4 nm in 2022 [42], and
+  R > 71 % "at a wavelength close to 11 nm" with near-zero stress in 2024. The authors note that such mirrors "may be of interest for the
   next-generation projection lithography at a wavelength of 11.2 nm" [22];
-- the proposed source is a laser-excited **xenon** plasma, which emits near 11 nm [24] and,
+- the proposed source is a laser-excited xenon plasma, which emits near 11 nm [24] and,
   unlike tin, leaves no droplet debris to contaminate optics and masks [19].
 
-As reported in September 2025, IPM plans three generations of 11.2 nm tools:
+As reported in September 2025, IPM plans three generations of 11.2 nm tools. All three are
+announced; none has been demonstrated.
 
-- **2026–2028 · Announced** — stage 1: a 40 nm-capable tool with a two-mirror objective, 10 nm overlay, a field up to 3 × 3 mm and more than 5 wafers per hour.
-- **2029–2032 · Announced** — stage 2: 28 nm (potentially 14 nm) with four mirrors, 5 nm overlay, a 26 × 0.5 mm field and more than 50 wafers per hour.
-- **2033–2036 · Announced** — stage 3: sub-10 nm with six mirrors, 2 nm overlay, a 26 × 2 mm field and more than 100 wafers per hour.
+<!-- huv-table: stack -->
+| Stage | Years | Resolution | Mirrors | Overlay | Field | Wafers per hour |
+|---|---|---|---|---|---|---|
+| Stage 1 | 2026–2028 | 40 nm | 2 | 10 nm | up to 3 × 3 mm | more than 5 |
+| Stage 2 | 2029–2032 | 28 nm (potentially 14 nm) | 4 | 5 nm | 26 × 0.5 mm | more than 50 |
+| Stage 3 | 2033–2036 | sub-10 nm | 6 | 2 nm | 26 × 2 mm | more than 100 |
 
-Earlier coverage quoted the program's leader, Nikolay Chkhalo, claiming a 20 % resolution
+Earlier coverage quoted the programme's leader, Nikolay Chkhalo, claiming a 20 % resolution
 gain from the shorter wavelength and a throughput roughly 2.7 times lower than ASML's tools,
 aimed at small-volume production [20].
 
@@ -332,21 +341,21 @@ aimed at small-volume production [20].
   consortium", Blue-X, "is exploring whether semiconductor lithography can eventually move to
   an even shorter wavelength" [25]. Its membership, wavelength and budget are behind a
   paywall and are not summarized here.
-- **The building blocks exist at lab scale.** There are 6.x nm plasma sources (CE ≈ 0.5 %),
+- **The building blocks exist at lab scale.** There are 6.x nm plasma sources (CE 0.54–0.8 %),
   La/B mirrors (64 %), and interference-lithography resist screening at 6.x nm [13]. What
   does not exist is a source within an order of magnitude of the needed power.
 
 ## X-ray proximity lithography: the road not taken
 
-Before EUV won, the leading "next-generation lithography" candidate was **proximity X-ray
-lithography (PXL)**. Soft X-rays of about 1 nm (0.8–1.5 nm [28]) pass through a thin
-membrane mask carrying a gold absorber pattern and cast a 1:1 shadow onto resist a few tens of micrometres below. There
-is no projection optic, so there are no aberrations. Resolution is set by Fresnel diffraction
-across the gap $g$ (plus photoelectron range):
+Before EUV won, the leading "next-generation lithography" candidate was *proximity X-ray
+lithography* (PXL). Soft X-rays of about 1 nm (0.8–1.5 nm [28]) pass through a thin
+membrane mask carrying a gold absorber pattern and cast a 1:1 shadow onto resist a few tens
+of micrometres below. There is no projection optic, so there are no aberrations. Resolution is
+set by Fresnel diffraction across the gap $g$ (plus photoelectron range). For λ = 1 nm and
+g = 10 µm
 
 ```math
-\sigma_\text{prox} \;\approx\; \tfrac12\sqrt{\lambda\,g},\qquad
-\lambda = 1\ \text{nm},\ g = 10\ \mu\text{m}\ \Rightarrow\ \sigma \approx 50\ \text{nm}.
+\sigma_\text{prox} \approx \tfrac12\sqrt{\lambda\,g} \approx 50\ \text{nm}.
 ```
 
 Printing ~100 nm features therefore needed gaps of only 10–15 µm [28].
@@ -354,79 +363,76 @@ Printing ~100 nm features therefore needed gaps of only 10–15 µm [28].
 <details markdown="1">
 <summary>X-ray lithography: the road not taken, dated</summary>
 
-- **1972** — Spears and Smith (MIT Lincoln Laboratory) replicate patterns with soft X-rays [26].
-- **1980** — IBM starts synchrotron X-ray lithography on a Brookhaven NSLS port [27].
-- **1986** — Japan's MITI founds SORTEC (1 GeV ring at Tsukuba) [30].
-- **1991** — Oxford Instruments' compact superconducting ring Helios arrives at IBM East Fishkill [27, 29].
-- **1996–2001** — ASET proximity X-ray project hosted at NTT Atsugi [33].
-- **1998** — a SEMATECH workshop recommends narrowing funding to EUV and SCALPEL [32].
+| Year | What happened |
+|---|---|
+| 1972 | Spears and Smith (MIT Lincoln Laboratory) replicate patterns with soft X-rays [26]. |
+| 1980 | IBM starts synchrotron X-ray lithography on a Brookhaven NSLS port [27]. |
+| 1986 | Japan's MITI founds SORTEC, with a 1 GeV ring at Tsukuba. The ring was later transferred to Thailand's Siam Photon Source (agreed 1996) [30]. |
+| 1991 | Helios, a compact 700 MeV, 4.5 T superconducting ring built by Oxford Instruments, reaches IBM East Fishkill in March. It was in routine operation by early 1992 [27, 29]. |
+| 1996–2001 | The ASET proximity X-ray project is hosted at NTT Atsugi [33]. Japan's programme wound down around 2000–2001. |
+| 1998 | In December a SEMATECH workshop recommends narrowing next-generation-lithography funding to EUV and SCALPEL, without stopping X-ray work outright [32]. |
 
-The timeline draws on [26–30]. IBM's program began in 1980 on a Brookhaven port. Helios,
-a 700 MeV, 4.5 T superconducting ring built by Oxford Instruments, reached IBM East Fishkill in
-March 1991 and was in routine operation by early 1992 [27, 29]. Japan's SORTEC ring was later
-transferred to Thailand's Siam Photon Source (agreed 1996) [30]. In December 1998 a SEMATECH
-workshop recommended narrowing next-generation-lithography funding to EUV and SCALPEL, without
-stopping X-ray work outright [32]. Japan's program wound down around 2000–2001.
-
-What killed PXL was the **1× mask**. With no demagnification, every mask feature is
+What killed PXL was the 1× mask. With no demagnification, every mask feature is
 wafer-sized, and it sits on a micrometre-thin membrane that must not distort. Smith and
 Schattenburg wrote in 1993 that "elimination of distortion at the pattern generation stage
 remains the problem of greatest concern" [28]. A 2000 overview of Japan's ASET research
-consortium put it bluntly: "the key issue in PXL technology is the mask writer" [33]. EUV sidestepped the problem
+consortium put it bluntly: "the key issue in PXL technology is the mask writer" [33].
+
+EUV sidestepped the problem
 with 4× reduction optics and thick, reflective masks. In the same 1993 paper, the authors
 asserted that "projection XRL using multilayer mirrors at 13 nm can never match the present
 performance of proximity XRL" [28]. History went the other way.
 
 </details>
 
-**Substrate's accelerator-driven X-ray lithography is announced and unverified: company claims, publicly disputed, nothing peer-reviewed.**
-
-!!! warning "Claims to watch: accelerator-driven X-ray lithography"
-    In October 2025 the US start-up **Substrate** said it is developing X-ray lithography driven
-    by a particle-accelerator light source. It showed images of contact arrays with 12 nm
-    critical dimensions and vias at 30 nm pitch, and claims wafer costs of about USD 10,000 by
-    the end of the decade [34]. Within a week an analyst report questioned the technology, the
-    messaging and the team, likening the venture to a fraud [35]. None of this is peer reviewed.
-    We list it as **announced, unverified**. The underlying idea (accelerator light sources for
-    lithography) is covered on the [accelerator page](accelerator-light-sources.md).
+> **Claims to watch: accelerator-driven X-ray lithography.** In October 2025 the US start-up
+> Substrate said it is developing X-ray lithography driven by a particle-accelerator light
+> source. It showed images of contact arrays with 12 nm critical dimensions and vias at 30 nm
+> pitch, and claims wafer costs of about USD 10,000 by the end of the decade [34]. Within a week
+> an analyst report questioned the technology, the messaging and the team, likening the venture
+> to a fraud [35].
+>
+> None of this is peer reviewed. We list it as announced and unverified. The underlying idea,
+> accelerator light sources for lithography, is covered on the
+> [accelerator page](accelerator-light-sources.md).
 
 ## Where X-rays still pattern: LIGA
 
-X-ray lithography did not disappear. It retreated to the job it does best: **very thick,
-very straight structures**. LIGA (*Lithographie, Galvanoformung, Abformung*) was developed at
+X-ray lithography did not disappear. It retreated to the job it does best: very thick,
+very straight structures. LIGA (*Lithographie, Galvanoformung, Abformung*) was developed at
 the Karlsruhe nuclear research centre in the early 1980s [36]. It uses hard synchrotron
 X-rays to expose hundreds of micrometres of PMMA through a gold-on-membrane mask; the
-developed mold is then electroplated and replicated. The Karlsruhe Institute of Technology
-still runs **three LIGA beamlines** at its KARA storage ring. They cover mask making, deep
+developed mould is then electroplated and replicated. The Karlsruhe Institute of Technology
+still runs three LIGA beamlines at its KARA storage ring. They cover mask making, deep
 X-ray lithography, and ultra-deep lithography with optimized exposure conditions [31].
 
 <figure markdown="span">
 
-![Beam path of LIGA shadow printing from a storage-ring bending magnet through a Be window and filters to a Ti-membrane mask with 20 µm Au absorbers, a gap g and a 10–1000 µm PMMA resist on its substrate, with the spectrum hardening at each station and the scan direction marked.](../assets/images/diagrams/liga-geometry-light.svg#gh-light-mode-only)
-![Beam path of LIGA shadow printing from a storage-ring bending magnet through a Be window and filters to a Ti-membrane mask with 20 µm Au absorbers, a gap g and a 10–1000 µm PMMA resist on its substrate, with the spectrum hardening at each station and the scan direction marked.](../assets/images/diagrams/liga-geometry-dark.svg#gh-dark-mode-only)
+![Beam path of LIGA shadow printing: a storage-ring bending magnet, a Be window and filters, a Ti-membrane mask with 20 µm Au absorbers, a gap g and a 10–1000 µm PMMA resist that scans with the mask; below them the spectrum hardening at each station and the dose falling with depth.](../assets/images/diagrams/liga-geometry-light.svg#gh-light-mode-only)
+![Beam path of LIGA shadow printing: a storage-ring bending magnet, a Be window and filters, a Ti-membrane mask with 20 µm Au absorbers, a gap g and a 10–1000 µm PMMA resist that scans with the mask; below them the spectrum hardening at each station and the dose falling with depth.](../assets/images/diagrams/liga-geometry-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>No optic: a 1:1 shadow cast deep into PMMA.</strong> A bending-magnet white beam passes a Be window and filters that harden its spectrum, then a Ti-membrane mask with Au absorbers casts a 1:1 shadow across a gap g into 10–1000 µm of PMMA while mask and substrate scan through the fan; there is no optic, and the dose at depth z is set by the hardened spectrum at d = g + z. Simulation ends at the developed resist: electroforming and molding are not modelled. <em>Schematic, not to scale.</em></figcaption>
+<figcaption><strong>No optic: a 1:1 shadow cast deep into PMMA.</strong> The shadow's edge blurs by diffraction over the distance d from the mask, least at the top of the resist. Dashed curves: the spectrum at the ring, and the dose without the filters; both doses are scaled to the same top value. Simulation ends at the developed resist: electroforming and moulding are not modelled. <em>Schematic, not to scale.</em></figcaption>
 </figure>
 
 A modern example is grating-based X-ray phase-contrast imaging (Talbot–Lau interferometry).
 It needs absorption gratings with very high aspect ratios, a textbook LIGA product
 [37, 38]. The source side is broadening too. Lab X-ray tubes and laser-wakefield
-**betatron** sources are candidates where a synchrotron is not available, and highuvlith
+betatron sources are candidates where a synchrotron is not available, and highuvlith
 models both as LIGA inputs: the [X-ray tube](../sources/xray-tube.md) with its simplified
 continuum and the theoretical [betatron](../sources/betatron.md), graded in the table above.
 
-**The LIGA module is shadow printing with a polychromatic depth dose and absolute exposure time; the projection pipeline is bypassed entirely.**
-
-!!! note "What the simulator does for X-ray lithography"
-    The [LIGA module](../processes/liga-deep-xray.md) computes the polychromatic depth dose
-    through filters, membrane and resist. It propagates the complex absorber field across the
-    gap and into the resist with scalar Fresnel diffraction by default (the older Gaussian
-    ½√(λg) blur remains as a fast option). It also reports absolute exposure time
-    from ring parameters. It does not model photoelectron transport beyond an optional crude
-    blur, fluorescence, or mask heating. It is shadow printing, so the projection pipeline is
-    bypassed entirely.
+**What highuvlith models here.** The [LIGA module](../processes/liga-deep-xray.md) computes the
+polychromatic depth dose through filters, membrane and resist. It propagates the complex
+absorber field across the gap and into the resist with scalar Fresnel diffraction by default
+(the older Gaussian ½√(λg) blur remains as a fast option), and it reports absolute exposure
+time from ring parameters. It does not model photoelectron transport beyond an optional crude
+blur, fluorescence, or mask heating. It is shadow printing, so the projection pipeline is
+bypassed entirely.
 
 ## Try it in highuvlith
+
+Four examples compare the two wavelengths: the same optics, ideal mirrors, the source, and the
+photons and power that each preset brings.
 
 ### The same optics at 13.5 nm and 6.7 nm
 
@@ -447,7 +453,8 @@ for src in (huv.SourceConfig.lpp_sn_13nm5(0.9), huv.SourceConfig.lpp_gd_6nm7(0.9
     engine = huv.SimulationEngine(src, optics, mask, grid=grid)
     contrast = engine.compute_aerial_image(focus_nm=0.0).image_contrast()
     e_photon = 1239.84193 / src.wavelength_nm
-    print(f"{src.wavelength_nm:4.1f} nm, {e_photon:5.1f} eV/photon: contrast {contrast:.2f}")
+    print(f"{src.wavelength_nm:4.1f} nm, {e_photon:5.1f} eV/photon: "
+          f"contrast {contrast:.2f}")
 ```
 
 ???+ success "Output"
@@ -462,7 +469,7 @@ for src in (huv.SourceConfig.lpp_sn_13nm5(0.9), huv.SourceConfig.lpp_gd_6nm7(0.9
 ![A 20 nm pitch grating through the same ideal NA 0.33 optics at 13.5 nm and at 6.7 nm: flat at 13.5 nm, well modulated at 6.7 nm; contrast versus pitch shows the cut-off halving with the wavelength.](../assets/images/sim/site/site-beuv-20nm-pitch-light.png#gh-light-mode-only)
 ![A 20 nm pitch grating through the same ideal NA 0.33 optics at 13.5 nm and at 6.7 nm: flat at 13.5 nm, well modulated at 6.7 nm; contrast versus pitch shows the cut-off halving with the wavelength.](../assets/images/sim/site/site-beuv-20nm-pitch-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The same optics at 13.5 nm and 6.7 nm.</strong> Sn and Gd plasma presets (conventional σ 0.9) through an ideal, unobscured NA 0.33 <code>euv_projection</code> pupil — the Beyond-EUV page's example. No BEUV projection lens exists; mirror reflectance, flare and mask-3D are not included, and the Gd source power is a projection. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · laser-produced plasma ✅ (🧪 Gd in-band power, a projection).</em></figcaption>
+<figcaption><strong>The same optics at 13.5 nm and 6.7 nm.</strong> Sn and Gd plasma presets (conventional σ 0.9) through an ideal, unobscured NA 0.33 <code>euv_projection</code> pupil, as in the example above. No BEUV projection lens exists; mirror reflectance, flare and mask-3D are not included, and the Gd source power is a projection. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · laser-produced plasma ✅ (🧪 Gd in-band power, a projection).</em></figcaption>
 </figure>
 
 ### Ideal Mo/Si versus La/B multilayers
@@ -539,9 +546,10 @@ sources = {
     "Gd LPP 6.7 nm": huv.SourceConfig.lpp_gd_6nm7(0.9),
 }
 for name, src in sources.items():
-    e_ev = 1239.84193 / src.wavelength_nm                # photon energy
+    e_ev = 1239.84193 / src.wavelength_nm               # photon energy
     per_nm2 = 1e-17 / (e_ev * 1.602176634e-19)          # photons/nm² per mJ/cm²
-    print(f"{name:15s} {e_ev:6.1f} eV {per_nm2:6.2f} /nm² per mJ/cm² {src.average_power_w:7.1f} W")
+    print(f"{name:15s} {e_ev:6.1f} eV {per_nm2:6.2f} /nm² per mJ/cm² "
+          f"{src.average_power_w:7.1f} W")
 ```
 
 ???+ success "Output"
@@ -559,7 +567,6 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
 
 ## Key takeaways
 
-- **The verdict:** no scanner maker has announced a 6.x nm tool; the building blocks exist only at lab scale.
 - **6.x nm is fixed by boron.** La/B mirrors work just longward of the boron K edge
   (188 eV, 6.6 nm), so "beyond EUV" means about 6.6–6.7 nm.
 - **Sources are the biggest gap.** The best published Gd conversion efficiencies are 0.54 %
@@ -569,7 +576,7 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
 - **Mirrors are respectable but not good enough.** The 64.1 % La/B record trails Mo/Si's
   ~70 %, the ~0.06 nm band is about ten times narrower, and a dozen reflections leave under
   1 % of the light instead of ~1.4–2 %.
-- **Physics favors BEUV on focus and polarization.** At a given resolution, DOF ∝ R²/λ
+- **Physics favours BEUV on focus and polarization.** At a given resolution, DOF ∝ R²/λ
   doubles and TM contrast stays high, where hyper-NA at 13.5 nm needs polarized light.
 - **Photon statistics punish it.** Each 185 eV photon counts twice toward the dose, so equal
   shot noise needs about twice the dose, on top of the mirror and source penalties.
@@ -579,17 +586,17 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
   high-aspect-ratio microstructures, which highuvlith models with Fresnel diffraction and
   absolute exposure time.
 
-**Where next:** ← [High-NA and Hyper-NA](high-na-and-hyper-na.md) · [Accelerator light sources](accelerator-light-sources.md) → · Related: [materials](../materials.md) · [LPP sources](../sources/lpp.md) · [LIGA deep X-ray](../processes/liga-deep-xray.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [High-NA and Hyper-NA EUV](high-na-and-hyper-na.md) · [Accelerator light sources](accelerator-light-sources.md) → · Related: [Materials](../materials.md) · [Laser-produced plasma](../sources/lpp.md) · [LIGA deep X-ray](../processes/liga-deep-xray.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 
 1. IEEE IRDS, *International Roadmap for Devices and Systems, 2023 Edition: Lithography*
    ([pdf](https://irds.ieee.org/images/files/pdf/2023/2023IRDS_Litho.pdf)): hyper-NA
    (NA ≥ 0.75) and 6–7 nm "Beyond EUV" under assessment; DOF and shot-noise arguments.
-2. T. Otsuka, D. Kilbane, J. White, T. Higashiguchi, N. Yugami, T. Yatagai *et al.*,
+2. T. Otsuka, D. Kilbane, J. White, T. Higashiguchi, N. Yugami, T. Yatagai et al.,
    "Rare-earth plasma extreme ultraviolet sources at 6.5–6.7 nm," *Appl. Phys. Lett.* **97**,
    111503 (2010), [doi:10.1063/1.3490704](https://doi.org/10.1063/1.3490704).
-3. T. Higashiguchi, T. Otsuka, N. Yugami, W. Jiang, A. Endo, B. Li *et al.*, "Extreme
+3. T. Higashiguchi, T. Otsuka, N. Yugami, W. Jiang, A. Endo, B. Li et al., "Extreme
    ultraviolet source at 6.7 nm based on a low-density plasma," *Appl. Phys. Lett.* **99**,
    191502 (2011), [doi:10.1063/1.3660275](https://doi.org/10.1063/1.3660275).
 4. A. Endo, "Extendability of LPP EUV source technology in higher power (kW) / shorter
@@ -599,7 +606,7 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
    "High-reflectance La/B-based multilayer mirror for 6.x nm wavelength," *Opt. Lett.* **40**,
    3778 (2015), [doi:10.1364/OL.40.003778](https://doi.org/10.1364/OL.40.003778).
 6. I. A. Makhotkin, E. Zoethout, R. van de Kruijs, S. N. Yakunin, E. Louis, A. M. Yakunin
-   *et al.*, "Short period La/B and LaN/B multilayer mirrors for ~6.8 nm wavelength,"
+   et al., "Short period La/B and LaN/B multilayer mirrors for ~6.8 nm wavelength,"
    *Opt. Express* **21**, 29894 (2013),
    [doi:10.1364/OE.21.029894](https://doi.org/10.1364/OE.21.029894).
 7. I. A. Makhotkin, E. Zoethout, E. Louis, A. M. Yakunin, S. Müllender, F. Bijkerk,
@@ -647,7 +654,7 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
     build than ASML's," *Tom's Hardware*, 18 December 2024,
     [link](https://www.tomshardware.com/tech-industry/russia-plans-euv-chipmaking-tools-that-it-says-will-be-cheaper-and-easier-to-build-than-asmls-country-outlines-new-roadmap-to-smaller-chips).
 21. K. M. Skulina, C. S. Alford, R. M. Bionta, D. M. Makowiecki, E. M. Gullikson, R. Soufli
-    *et al.*, "Molybdenum/beryllium multilayer mirrors for normal incidence in the extreme
+    et al., "Molybdenum/beryllium multilayer mirrors for normal incidence in the extreme
     ultraviolet," *Appl. Opt.* **34**, 3727 (1995),
     [doi:10.1364/AO.34.003727](https://doi.org/10.1364/AO.34.003727).
 22. R. M. Smertin, N. I. Chkhalo, S. A. Garakhin, V. N. Polkovnikov, S. Yu. Zuev, "Stress,
@@ -672,7 +679,7 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
 28. H. I. Smith, M. L. Schattenburg, "X-ray lithography from 500 to 30 nm: X-ray
     nanolithography," *IBM J. Res. Dev.* **37**, 319 (1993),
     [doi:10.1147/rd.373.0319](https://doi.org/10.1147/rd.373.0319).
-29. R. J. Anderson *et al.* (Oxford Instruments), "Report on Helios: routine operation,"
+29. R. J. Anderson et al. (Oxford Instruments), "Report on Helios: routine operation,"
     EPAC 1992, p. 187, [pdf](https://proceedings.jacow.org/e92/PDF/EPAC1992_0187.PDF).
 30. SORTEC storage ring (PAC 1989, [pdf](https://proceedings.jacow.org/p89/PDF/PAC1989_0757.PDF));
     its transfer to the Siam Photon Source,
@@ -699,18 +706,18 @@ For X-ray proximity and deep X-ray exposures, start from the runnable examples o
 37. D. Noda, M. Tanaka, K. Shimada, T. Hattori, "Fabrication of diffraction grating with high
     aspect ratio using X-ray lithography technique for X-ray phase imaging," *Jpn. J. Appl.
     Phys.* **46**, 849 (2007), [doi:10.1143/JJAP.46.849](https://doi.org/10.1143/JJAP.46.849).
-38. J. Mohr, T. Grund, D. Kunka, J. Kenntner, J. Leuthold, J. Meiser *et al.*, "High aspect
+38. J. Mohr, T. Grund, D. Kunka, J. Kenntner, J. Leuthold, J. Meiser et al., "High aspect
     ratio gratings for X-ray phase contrast imaging," *AIP Conf. Proc.* (2012), pp. 41–50,
     [doi:10.1063/1.4742267](https://doi.org/10.1063/1.4742267).
 39. A. E. Yakshin, R. W. E. van de Kruijs, I. Nedelcu, E. Zoethout, E. Louis, F. Bijkerk
-    *et al.*, "Enhanced reflectance of interface engineered Mo/Si multilayers produced by
+    et al., "Enhanced reflectance of interface engineered Mo/Si multilayers produced by
     thermal particle deposition," *Proc. SPIE* **6517**, 65170I (2007),
     [doi:10.1117/12.711796](https://doi.org/10.1117/12.711796) (70.15 % at 13.5 nm).
-40. S. Bajt, J. B. Alameda, T. W. Barbee Jr., W. M. Clift, J. A. Folta, B. Kaufmann *et al.*,
+40. S. Bajt, J. B. Alameda, T. W. Barbee Jr., W. M. Clift, J. A. Folta, B. Kaufmann et al.,
     "Improved reflectance and stability of Mo/Si multilayers," *Opt. Eng.* **41**(8),
     1797–1804 (2002), [doi:10.1117/1.1489426](https://doi.org/10.1117/1.1489426) (70 % at
     13.5 nm, peak width 0.545 nm).
-41. K. Yoshida, S. Fujioka, T. Higashiguchi, T. Ugomori, N. Tanaka, H. Ohashi *et al.*,
+41. K. Yoshida, S. Fujioka, T. Higashiguchi, T. Ugomori, N. Tanaka, H. Ohashi et al.,
     "Efficient extreme ultraviolet emission from one-dimensional spherical plasmas produced
     by multiple lasers," *Appl. Phys. Express* **7**, 086202 (2014),
     [doi:10.7567/APEX.7.086202](https://doi.org/10.7567/APEX.7.086202) (maximum in-band CE 0.8 %).

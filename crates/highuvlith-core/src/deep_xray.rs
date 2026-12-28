@@ -63,8 +63,8 @@
 //! Implemented: polychromatic depth dose with spectral hardening and the
 //! `mu` (attenuation) / `mu_en` (deposition) distinction, bending-magnet
 //! photon weights per unit `ln E`, absolute bending-magnet flux from ring
-//! parameters and beamline geometry, absolute flux-density tables (contract
-//! C5, e.g. X-ray tubes), dose rate and exposure time, a complex
+//! parameters and beamline geometry, absolute flux-density tables (e.g.
+//! of X-ray tubes), dose rate and exposure time, a complex
 //! (absorbing + phase-shifting) thin-screen absorber, scalar Fresnel
 //! propagation across the gap and through the resist depth (2D FFT on the
 //! LIGA grid, analytic straight edge, periodic 1D profiles), the legacy
@@ -302,7 +302,7 @@ pub enum XraySpectrum {
         /// Critical photon energy in keV (`E_c = 0.665 E^2[GeV] B[T]`).
         critical_energy_kev: f64,
     },
-    /// ABSOLUTE spectral photon flux density at the mask plane (contract C5):
+    /// ABSOLUTE spectral photon flux density at the mask plane:
     /// photons s^-1 mm^-2 keV^-1 at each energy, before the beam filters and
     /// the membrane. Each table point is a sample carrying the flux of its
     /// Voronoi cell (half-way to its neighbours; the end points use the full
@@ -348,7 +348,7 @@ impl XraySpectrum {
     }
 
     /// ABSOLUTE spectrum from an `(E_keV, photons s^-1 mm^-2 keV^-1)` table
-    /// at the mask plane (contract C5; e.g. `XrayTubeSource::
+    /// at the mask plane (e.g. `XrayTubeSource::
     /// spectral_flux_density`). Errors unless there are >= 2 points with
     /// strictly ascending positive energies and non-negative, finite values.
     pub fn from_flux_density(table: &[(f64, f64)]) -> crate::error::Result<Self> {

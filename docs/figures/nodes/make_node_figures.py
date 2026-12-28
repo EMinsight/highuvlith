@@ -1,37 +1,30 @@
 #!/usr/bin/env python3
-"""Data charts for the "Process Nodes" site section.
+"""Data charts for the "Process Nodes" site section (standard library only).
 
-Writes light and dark SVG variants into ``docs/assets/images/nodes/`` and registers each as
-an :class:`registry.AssetSpec` so ``make_all.py --check`` verifies files, embeds and captions.
+Writes light and dark SVG variants into ``docs/assets/images/nodes/`` and registers each as an
+:class:`registry.AssetSpec`, so ``check_figures.py --check`` verifies files, embeds and captions. Everything is drawn
+with :mod:`plate` and :mod:`svgkit`, so the files are the same bytes on every platform.
 
-matplotlib charts (through ``sim/style.py``'s theme, text outlined; the figure machine renders
-them, DESIGN §8.1):
+* ``pitch-scaling``   -- contacted gate pitch (CPP) and minimum metal pitch (MMP) of leading-edge logic against the year
+  of volume production, with the node *name* for comparison and the "≈ ×8" gap between the name and the pitch. Ranges
+  span the values reported for different companies/sources (see ``PITCH_DATA``). Its phone twin is taller than wide.
+* ``k1-vs-pitch``     -- k1 = (pitch/2)·NA/λ needed to print a line/space pitch in ONE exposure on ArF immersion
+  (NA 1.35), EUV (NA 0.33) and High-NA EUV (NA 0.55); below the k1 = 0.25 floor multipatterning is unavoidable.
+* ``photons-vs-dose`` -- incident photons on a (20 nm)² area against dose at 193 nm and 13.5 nm, and the resulting
+  3σ Poisson dose noise.
+* ``irds-roadmap``    -- IRDS More Moore gate and metal pitch targets, 2022 edition against 2024 edition.
+* ``node-ladder``     -- twenty years of nodes on one ruler: transistor pictograms, the tightest metal pitch per
+  generation, the node names and the tools of the critical layers, 2003-2033; ``node-ladder-<era>`` repeats it with
+  one chapter's years picked out.
+* ``k1-heatmap``      -- the k1 each tool would need, node by node, as a matrix with a hard break at 0.25 (hatched:
+  impossible in one exposure); IRDS rows marked as projections.
 
-* ``pitch-scaling``   -- contacted gate pitch (CPP) and minimum metal pitch (MMP) of leading-edge
-  logic vs. year of volume production, with the node *label* for comparison and the "≈ ×8" gap
-  between the name and the pitch annotated. Ranges span the values reported for different
-  companies/sources (see ``PITCH_DATA``).
-* ``k1-vs-pitch``     -- k1 = (pitch/2)·NA/λ needed to print a line/space pitch in ONE exposure
-  on ArF immersion (NA 1.35), EUV (NA 0.33) and High-NA EUV (NA 0.55); the k1 = 0.25 floor
-  marks where multipatterning becomes unavoidable.
-* ``photons-vs-dose`` -- incident photons on a (20 nm)² area vs. dose at 193 nm and 13.5 nm,
-  and the resulting 3σ Poisson dose noise.
-* ``irds-roadmap``    -- IRDS More Moore gate/metal pitch targets, 2022 edition vs 2024 edition.
+Every number is either arithmetic from physical constants (CODATA: h, c, e) or a value from a public source cited next
+to it.
 
-Scripted SVG (svgkit, standard library only, platform independent):
-
-* ``node-ladder`` (N3) -- twenty years of nodes on one ruler: transistor pictograms, the
-  tightest-metal-pitch range per generation, the node names and the critical-layer tool bands,
-  2003–2033; ``node-ladder-<era>`` repeats it with one chapter's years highlighted.
-* ``k1-heatmap`` (N14) -- the k1 each tool would need, node by node, as a matrix with a hard
-  break at 0.25 (hatched: impossible in one exposure); IRDS rows marked as projections.
-
-Every number is either arithmetic from physical constants (CODATA: h, c, e) or a value from a
-public source cited next to it. Run with the project venv:
-
-    /path/to/.venv/bin/python docs/figures/nodes/make_node_figures.py            # everything
-    /path/to/.venv/bin/python docs/figures/nodes/make_node_figures.py ladder     # names containing "ladder"
-    /path/to/.venv/bin/python docs/figures/nodes/make_node_figures.py --check    # heat-map cells == litho-math table
+    python docs/figures/nodes/make_node_figures.py            # everything
+    python docs/figures/nodes/make_node_figures.py ladder     # names containing "ladder"
+    python docs/figures/nodes/make_node_figures.py --check    # heat-map cells == litho-math table
 """
 
 from __future__ import annotations
@@ -43,21 +36,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent / "sim"))
 
-import matplotlib  # noqa: E402
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-
+import plate as P  # noqa: E402
 import registry  # noqa: E402
-import style  # noqa: E402
 import svgkit as K  # noqa: E402
 import tokens  # noqa: E402
 
 OUT = registry.IMAGES / "nodes"
 GENERATOR = "docs/figures/nodes/make_node_figures.py"
+UV, EUV = "brand:violet600", "brand:cyan700"  #: 193 nm and 13.5 nm light, wherever a line or a band stands for a tool
+PHONE_W = 432  #: a chart's phone twin, shown about 336 px wide: the type sizes of :mod:`plate` are 12 to 14 px there
 
 # --- physical constants (CODATA 2018 exact / recommended values) -----------
 HC_EV_NM = 1239.84193  # h·c in eV·nm
@@ -155,7 +143,7 @@ IRDS_2022 = [(2022, 48, 24), (2025, 45, 20), (2028, 42, 16), (2031, 40, 16), (20
 IRDS_2024 = [(2024, 48, 24), (2025, 48, 22), (2027, 48, 22), (2029, 46, 20), (2031, 44, 18), (2033, 44, 16),
              (2035, 42, 14), (2037, 42, 14), (2039, 42, 14)]
 
-# --- the node ladder (N3): first-volume years from nodes/index.md's generations table -----
+# --- the node ladder: first-volume years from nodes/index.md's generations table -----
 # transistor architecture: (label, first volume-production year, status)
 #   planar: the 90 nm generation (2003–2004); FinFET: Intel 22 nm, manufacturing late 2011;
 #   nanosheet: Samsung 3 nm, 2022; CFET: IRDS 2024 projects about 2031 (imec about 2033).
@@ -170,15 +158,15 @@ TRANSISTORS: list[tuple[str, float, str]] = [
 #   double patterning from TSMC 20 nm (2012–2014) through SADP/SAQP at 14 and 10 nm and N7 (2018–2019);
 #   first EUV processes 2018–2019 (Samsung 7LPP, TSMC N7+); EUV double patterning on TSMC's first N3 (2022);
 #   High-NA on selected Intel 18A layers, reported in 2026 (hatched: reported, selected layers).
-TOOL_BANDS: list[tuple[str, float, float, str, str]] = [
-    ("dry ArF", 2003.0, 2007.5, "blue", "reported"),
-    ("193i, 1 exposure", 2007.5, 2012.0, "aqua", "reported"),
-    ("193i multipatterning", 2012.0, 2019.5, "orange", "reported"),
-    ("EUV, single exposure", 2018.5, 2033.0, "violet", "reported"),
-    ("EUV double patterning", 2022.5, 2033.0, "violet", "reported"),
-    ("High-NA (selected layers)", 2026.0, 2033.0, "magenta", "hatched"),
+TOOL_BANDS: list[tuple[str, float, float, str, float]] = [  # label, from, to, light, strength of the fill (0 = hatched)
+    ("dry ArF", 2003.0, 2007.5, UV, 0.16),
+    ("193i single", 2007.5, 2012.0, UV, 0.28),
+    ("193i multipatterning", 2012.0, 2019.5, UV, 0.42),
+    ("EUV single exposure", 2018.5, 2033.0, EUV, 0.24),
+    ("EUV double patterning", 2022.5, 2033.0, EUV, 0.38),
+    ("High-NA EUV", 2026.0, 2033.0, EUV, 0.0),
 ]
-# the five chapters of the section and the years each covers (the era strips, N3 highlights)
+# the five chapters of the section and the years each covers (the part of the node ladder its era strip lights up)
 ERAS: dict[str, tuple[str, int, int]] = {
     "90-to-28nm": ("nodes/90-to-28nm.md", 2003, 2014),
     "22-to-10nm": ("nodes/22-to-10nm.md", 2011, 2019),
@@ -187,7 +175,7 @@ ERAS: dict[str, tuple[str, int, int]] = {
     "angstrom-era": ("nodes/angstrom-era.md", 2025, 2033),
 }
 
-# --- the k1 table of nodes/litho-math.md (N14) -------------------------------------------------
+# --- the k1 table of nodes/litho-math.md -------------------------------------------------------
 # (generation, tightest metal pitch lo, hi, columns that apply (193i, EUV, High-NA), provenance)
 # "—" in the page's table = the tool was not in production for that generation.
 K1_ROWS: list[tuple[str, float, float, tuple[bool, bool, bool], str]] = [
@@ -218,123 +206,134 @@ def k1_cell(lo: float, hi: float, wavelength_nm: float, na: float) -> tuple[floa
     return a, b, sa if sa == sb else f"{sa}–{sb}"
 
 
-# ---------------------------------------------------------------------------
-# matplotlib: shared save
-# ---------------------------------------------------------------------------
-def save_svg(fig, name: str, theme: style.Theme, title: str, desc: str) -> Path:
-    """Write ``fig`` as an outlined-text SVG and add the ``<title>``/``<desc>`` the registry requires."""
-    path = OUT / f"{name}-{theme.name}.svg"
-    style.save_figure(fig, path, {"Title": title}, fmt="svg")
-    text = path.read_text(encoding="utf-8")
-    ins = f"\n <title>{K.esc(title)}</title>\n <desc>{K.esc(desc)}</desc>"
-    text = re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + ins, text, count=1)
-    path.write_text(text, encoding="utf-8")
-    print("wrote", path.relative_to(registry.REPO))
-    return path
-
-
-def _finish(ax, theme: style.Theme) -> None:
-    style.style_axes(ax, theme, grid="y")
-    ax.tick_params(length=0, pad=6)
+def _write(name: str, draw, **kw) -> list[Path]:
+    paths = K.write_pair(name, draw, OUT, **kw)
+    for p in paths:
+        print("wrote", p.relative_to(registry.REPO))
+    return paths
 
 
 # ---------------------------------------------------------------------------
 # (a) pitch scaling
 # ---------------------------------------------------------------------------
-PITCH_ALT = ("Log-scale chart against year, 2003 to 2033: contacted gate pitch falls from 220 nm (Intel 65 nm) to about "
+def metal_per_name(node: str) -> str:
+    """The tightest metal pitch of a node over its name read as a length."""
+    return f"{next(row[4] for row in PITCH_DATA if row[0] == node) / float(node.split()[0]):.1f}"
+
+
+PITCH_TITLE = "Gate and metal pitch against the node name"
+PITCH_HEAD = "Pitch, or the node name read as a length"
+PITCH_ALT = ("Log-scale chart, 2003 to 2033: contacted gate pitch falls from 220 nm (Intel 65 nm) to about "
              "45–50 nm and flattens; minimum metal pitch falls from 160 nm (2007) to 23 nm (2022), IRDS points reach "
-             "16 nm by 2033; the node name falls from 90 to 1.4 (A14), about eight times below the pitch.")
-PITCH_CAPTION = ("<strong>Gate and metal pitch against the node name.</strong> Before 2014 the points are Intel's "
+             "16 nm by 2033; the node name falls from 90 to 1.4 (A14), at 3 nm about 8 times below the metal pitch.")
+PITCH_CAPTION = (f"<strong>The metal pitch was {metal_per_name('45 nm')} times the node name at 45 nm; at 3 nm it is "
+                 f"{metal_per_name('3 nm')} times.</strong> Before 2014 the points are Intel's "
                  "published pitches; afterwards bars span the values reported for different companies (Intel 4 and 18A "
-                 "labelled separately), and hollow points are IRDS 2024 projections or announced names. The node name "
-                 "sits about eight times below the metal pitch it is named after. "
-                 "<em>Data chart from make_node_figures.py; no model badge.</em>")
+                 "labelled separately), and hollow points are IRDS 2024 projections or announced names. "
+                 "<em>Reported values, not simulated.</em>")
 
 
-def chart_pitch_scaling(theme: style.Theme) -> Path:
-    with style.use(theme):
-        fig, ax = plt.subplots(figsize=(8.4, 4.8))
-        series = (("Contacted gate pitch (CPP)", theme.s(1), -0.16, 2, 3), ("Minimum metal pitch (MMP)", theme.s(2), 0.16, 4, 5))
-        for lab, col, off, lo_i, hi_i in series:
-            hvm_x, hvm_mid = [], []
-            for r in PITCH_DATA:
-                lo, hi = r[lo_i], r[hi_i]
-                if lo is None or hi is None:
-                    continue
-                x, mid, roadmap = r[1] + off, math.sqrt(lo * hi), r[6] == "roadmap"
-                if hi > lo:
-                    ax.plot([x, x], [lo, hi], color=col, lw=2.0, solid_capstyle="round", zorder=3)
-                ax.plot([x], [mid], marker="o", ms=8, ls="none", zorder=4, mfc=theme.surface if roadmap else col,
-                        mec=col if roadmap else theme.surface, mew=2.0)
-                if r[0].startswith("Intel"):  # company-specific point: label it, keep it off the trend line
-                    if lo_i == 4:
-                        ax.annotate(r[0], (x, mid), xytext=(6, 4), textcoords="offset points", fontsize=8.5, color=theme.ink2)
-                elif not roadmap:
-                    hvm_x.append(x)
-                    hvm_mid.append(mid)
-            order = np.argsort(hvm_x)
-            ax.plot(np.array(hvm_x)[order], np.array(hvm_mid)[order], color=col, lw=1.2, alpha=0.45, zorder=2)
-            ax.plot([], [], color=col, marker="o", ms=8, mec=theme.surface, mew=2.0, lw=2.0, label=lab)
-        lx = [n[1] for n in NODE_LABELS]
-        ly = [n[2] for n in NODE_LABELS]
-        ax.plot(lx, ly, color=theme.muted, lw=1.4, ls=(0, (2, 2)), zorder=2)
-        for name, x, y, status in NODE_LABELS:
-            hollow = status != "hvm"
-            ax.plot([x], [y], marker="s", ms=6, ls="none", zorder=3, mfc=theme.surface if hollow else theme.muted,
-                    mec=theme.muted if hollow else theme.surface, mew=1.5)
-            ax.annotate(name, (x, y), xytext=(0, -9), textcoords="offset points", ha="center", va="top", fontsize=9,
-                        color=theme.ink2)
-        ax.plot([], [], color=theme.muted, lw=1.4, ls=(0, (2, 2)), marker="s", ms=6, mfc=theme.muted, mec=theme.surface,
-                label="Node name (the “nm” label)")
-        # the gap between the name and the pitch it is named after (computed, never typed)
-        row3 = next(r for r in PITCH_DATA if r[0] == "3 nm")
-        node3 = next(n for n in NODE_LABELS if n[0] == "3")
-        ratio = row3[4] / node3[2]
-        xg = row3[1] + 0.16
-        ax.annotate("", xy=(xg, row3[4] * 0.86), xytext=(xg, node3[2] * 1.25),
-                    arrowprops=dict(arrowstyle="<->", color=theme.ink2, lw=1.0, shrinkA=0, shrinkB=0), zorder=5)
-        ax.annotate(f"≈ ×{ratio:.0f}: the name\nis not a pitch", (xg, math.sqrt(row3[4] * node3[2])),
-                    xytext=(10, 0), textcoords="offset points", ha="left", va="center", fontsize=9, color=theme.ink,
-                    bbox=dict(boxstyle="round,pad=0.25", fc=theme.surface, ec="none", alpha=0.85))
-        ax.set_yscale("log")
-        ax.set_ylim(0.8, 300)
-        ax.set_yticks([1, 2, 5, 10, 20, 50, 100, 200])
-        ax.set_yticklabels(["1", "2", "5", "10", "20", "50", "100", "200"])
-        ax.tick_params(which="minor", length=0)
-        ax.set_xlim(2003, 2034)
-        ax.set_xlabel("Year of volume production (hollow = IRDS roadmap or announced plan)")
-        ax.set_ylabel("nm (log scale)")
-        _finish(ax, theme)
-        ax.legend(loc="upper right", fontsize=9.5, handlelength=2.2)
-        return save_svg(fig, "pitch-scaling", theme, "Gate and metal pitch vs node name", PITCH_ALT)
+def _pitch_series(ax: P.Axes, shift: float, *, r: float = 5.0, cap: float = 7.0, intel: bool = True) -> None:
+    """The dotted line of the names, then both pitches, ``shift`` years to either side of their generation: the trend, the
+    reported ranges, the marks; ``intel`` names the points of that one company's processes, which stand off the trend."""
+    s = ax.s
+    s.polyline([(ax.px(yr), ax.py(v)) for _n, yr, v, _st in NODE_LABELS], "muted", 1.3, dash="2 4")
+    for color, off, lo_i, hi_i in (("blue", -shift, 2, 3), ("orange", shift, 4, 5)):
+        rows = [(r[0], r[1] + off, r[lo_i], r[hi_i], r[6]) for r in PITCH_DATA if r[lo_i] is not None]
+        trend = sorted((x, math.sqrt(lo * hi)) for name, x, lo, hi, status in rows if status == "hvm" and not name.startswith("Intel"))
+        ax.curve(trend, s.tint(color, 0.55), 1.6)
+        for name, x, lo, hi, status in rows:
+            if hi > lo:
+                ax.range(x, lo, hi, color, cap)
+            ax.mark(x, math.sqrt(lo * hi), color, r=r, hollow=status == "roadmap")
+            if intel and name.startswith("Intel") and lo_i == 4:
+                ax.note(x, lo, name, 10, -9)
+
+
+def _name_gap(ax: P.Axes, shift: float, claim: list[str], dy: float) -> None:
+    """The gap between the 3 nm node's name and the pitch it is named after, computed from the two tables."""
+    pitch3 = next(r for r in PITCH_DATA if r[0] == "3 nm")
+    name3 = next(n for n in NODE_LABELS if n[0] == "3")
+    xg = ax.px(pitch3[1] + shift)
+    ax.s.line(xg, ax.py(pitch3[4]) + 11, xg, ax.py(name3[2]) - 10, "accent", 2.0, arrow="both")
+    ax.note(pitch3[1] + shift, math.sqrt(pitch3[4] * name3[2]), [f"about {pitch3[4] / name3[2]:.0f} times:", *claim], 12, dy, line=False)
+
+
+def draw_pitch_scaling(theme: str) -> str:
+    s = K.Svg(P.W, 500, theme, PITCH_TITLE, PITCH_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 52, 58, 896, 372, (2003, 2034), (1, 300), log="y")
+    P.opening(s, PITCH_HEAD, "nm, log scale")
+    ax.ygrid([1, 3, 10, 30, 100, 300])
+    ax.xaxis(range(2005, 2034, 5))
+    ax.xtitle("Year of volume production; hollow marks are IRDS 2024 projections or announced names")
+
+    _pitch_series(ax, 0.16)
+    for name, yr, v, status in NODE_LABELS:
+        ax.mark(yr, v, "muted", "s", r=4.5, hollow=status != "hvm")
+        dx, dy, anchor = {"A16": (0, -10, "middle"), "A14": (10, 5, "start")}.get(name, (0, 22, "middle"))
+        s.text(ax.px(yr) + dx, ax.py(v) + dy, name, size=P.NOTE, color="ink2", anchor=anchor, halo=True)
+
+    s.text(ax.px(2024.2), ax.py(66), "contacted gate pitch (CPP)", size=P.BODY, anchor="start", weight=600)
+    s.text(ax.px(2024.2), ax.py(11.6), "tightest metal pitch (MMP)", size=P.BODY, anchor="start", weight=600)
+    s.text(ax.px(2005.2), ax.py(15), "the node name", size=P.BODY, anchor="start", weight=600)
+    _name_gap(ax, 0.16, ["the name is not a pitch"], 12)
+    return s.render()
+
+
+def draw_pitch_scaling_narrow(theme: str) -> str:
+    """The phone twin: taller than wide, so that the two pitches stay apart. Each is named beside its first point, the node
+    names stand left of their marks, clear of the steeper line, and one label names both of Intel's points."""
+    x0, x1, shift = 4, PHONE_W - 4, 0.3
+    s = K.Svg(PHONE_W, 536, theme, PITCH_TITLE, PITCH_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 42, 56, x1 - 42, 400, (2003, 2034), (1, 300), log="y")
+    P.heading(s, x0, P.TOP, PITCH_HEAD, "nm, log scale", w=x1 - x0)
+    ax.ygrid([1, 3, 10, 30, 100])
+    ax.xaxis(range(2005, 2034, 5), [str(yr) if yr % 10 == 0 else "" for yr in range(2005, 2034, 5)])
+    P.block(s, x0, ax.y + ax.h + 50, ["Year of volume production; hollow marks are", "IRDS 2024 projections or announced names"])
+
+    _pitch_series(ax, shift, r=4.4, cap=5, intel=False)
+    for col, side, name in ((2, -shift, "contacted gate pitch (CPP)"), (4, shift, "tightest metal pitch (MMP)")):
+        first = next(r for r in PITCH_DATA if r[col] is not None)
+        ax.note(first[1] + side, first[col], name, 11, 0, color="ink", size=P.BODY, line=False, weight=600)
+    intel = next(r for r in PITCH_DATA if r[0] == "Intel 18A")
+    ax.note(intel[1] + shift, intel[4], "Intel 4, 18A", 10, -6, line=False)
+    for name, yr, v, status in NODE_LABELS:
+        ax.mark(yr, v, "muted", "s", r=4.5, hollow=status != "hvm")
+        dx, dy, anchor = {"A16": (6, -8, "start"), "A14": (10, 5, "start")}.get(name, (-4, 17, "end"))
+        s.text(ax.px(yr) + dx, ax.py(v) + dy, name, size=P.NOTE, color="ink2", anchor=anchor, halo=True)
+
+    s.text(ax.px(2004), ax.py(10) + 18, "the node name", size=P.BODY, anchor="start", weight=600)
+    _name_gap(ax, shift, ["the name is", "not a pitch"], -24)  # the 10 nm grid line runs between two of its lines
+    return s.render()
 
 
 IRDS_ALT = ("Two small line charts of IRDS roadmap targets against year, comparing the 2022 and 2024 editions. Gate "
             "pitch: the 2024 edition sits above the 2022 edition at every year. Metal pitch: the 2024 edition reaches "
             "16 nm in 2033 where the 2022 edition had it in 2028.")
 IRDS_CAPTION = ("<strong>IRDS ground-rule targets, 2022 versus 2024 edition.</strong> The roadmap relaxed its pitches "
-                "and leaned on stacking. <em>Data chart from the IRDS More Moore tables; no model badge.</em>")
+                "and leaned on stacking. <em>Values from the IRDS More Moore tables, not simulated.</em>")
 
 
-def chart_irds(theme: style.Theme) -> Path:
-    with style.use(theme):
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 3.6), sharex=True)
-        for data, col, lab in ((IRDS_2022, theme.s(1), "IRDS 2022 edition"), (IRDS_2024, theme.s(2), "IRDS 2024 edition")):
-            yrs = [d[0] for d in data]
-            for ax, idx in ((ax1, 1), (ax2, 2)):
-                ax.plot(yrs, [d[idx] for d in data], color=col, lw=2.0, marker="o", ms=7, mec=theme.surface, mew=2.0, label=lab)
-        ax1.set_ylabel("Contacted gate pitch (nm)")
-        ax2.set_ylabel("Tightest metal pitch (nm)")
-        ax1.set_ylim(34, 50)
-        ax2.set_ylim(10, 26)
-        for ax in (ax1, ax2):
-            ax.set_xlim(2021, 2040)
-            ax.set_xticks([2022, 2025, 2028, 2031, 2034, 2037, 2040])
-            ax.set_xlabel("Roadmap year")
-            _finish(ax, theme)
-        ax2.legend(loc="upper right", fontsize=9.5)
-        fig.tight_layout(w_pad=3.0)
-        return save_svg(fig, "irds-roadmap", theme, "IRDS ground rules, 2022 vs 2024 edition", IRDS_ALT)
+def draw_irds(theme: str) -> str:
+    s = K.Svg(P.W, 362, theme, "IRDS ground rules, 2022 against 2024 edition", IRDS_ALT, generator=GENERATOR)
+    panels = [("Contacted gate pitch, nm", 1, (35, 50), range(35, 51, 5)), ("Tightest metal pitch, nm", 2, (10, 25), range(10, 26, 5))]
+    for (x0, w), (title, col, ylim, ticks) in zip(P.columns(2, 48), panels):
+        P.heading(s, x0, P.TOP, title, w=w)
+        ax = P.Axes(s, x0 + 32, 62, w - 48, 240, (2021, 2040), ylim)
+        ax.ygrid(ticks)
+        ax.xaxis(range(2022, 2041, 3))
+        ax.xtitle("Roadmap year")
+        for data, color, hollow in ((IRDS_2022, "muted", True), (IRDS_2024, "blue", False)):
+            ax.curve([(d[0], d[col]) for d in data], color, 2.2)
+            for d in data:
+                ax.mark(d[0], d[col], color, hollow=hollow)
+        if col == 1:
+            ax.note(2027, 48, "2024 edition", 10, -14, color="ink", line=False)
+            ax.note(2028, 42, "2022 edition", -12, 14, anchor="end", line=False)
+        else:
+            ax.note(2029, 20, "2024 edition", 10, -14, color="ink", line=False)
+            ax.note(2027.25, 17, "2022 edition", -14, 0, anchor="end", line=False)
+    return s.render()
 
 
 # ---------------------------------------------------------------------------
@@ -361,41 +360,36 @@ K1_CAPTION = ("<strong>The k₁ a single exposure needs, pitch by pitch.</strong
               "<em>Closed form; not the engine.</em>")
 
 
-def chart_k1(theme: style.Theme) -> Path:
-    with style.use(theme):
-        fig, ax = plt.subplots(figsize=(8.4, 4.8))
-        pitch = np.linspace(4.0, 100.0, 600)
-        cols = [theme.s(2), theme.s(1), theme.s(3)]
-        ax.axhspan(0.0, K1_FLOOR, color=theme.band, zorder=0, lw=0)
-        ax.axhline(K1_FLOOR, color=theme.muted, lw=1.2, zorder=1)
-        ax.text(99, 0.012, "k₁ < 0.25: a dense grating cannot be imaged in one exposure", ha="right", va="bottom",
-                fontsize=9.5, color=theme.ink2)
-        label_y = (0.33, 0.62, 0.58)  # where each direct label sits along its line
-        for (label, lam, na, res_hp, family), col, ly in zip(TOOLS, cols, label_y):
-            k1 = (pitch / 2.0) * na / lam
-            ax.plot(pitch, k1, color=col, lw=2.0, solid_capstyle="round", zorder=3)
-            pk, kk = 2 * res_hp, res_hp * na / lam  # vendor resolution spec (half-pitch) as a marker on the line
-            ax.plot([pk], [kk], marker="o", ms=8, color=col, mec=theme.surface, mew=2.0, zorder=4)
-            if na > 0.5 and lam < 20:  # High-NA: the dot sits by the axis; label it in the gap between the lines
-                ax.annotate(f"{family} · {res_hp:g} nm HP", (pk, kk), xytext=(56, 0.46), textcoords="data",
-                            fontsize=8.5, color=theme.ink2, va="center", ha="left",
-                            arrowprops=dict(arrowstyle="-", color=theme.muted, lw=0.8, shrinkA=0, shrinkB=5))
-            else:
-                ax.annotate(f"{family} · {res_hp:g} nm HP", (pk, kk), xytext=(9, -5), textcoords="offset points",
-                            fontsize=8.5, color=theme.ink2, va="top", ha="left")
-            ax.annotate(label, (ly * 2 * lam / na, ly), xytext=(-9, 0), textcoords="offset points", ha="right",
-                        va="center", fontsize=9.5, color=theme.ink, fontweight="semibold")
-        # tightest metal pitches of named processes: hairlines with labels on two alternating rows
-        for i, (name, pp) in enumerate(NODE_PITCH_MARKS):
-            ax.axvline(pp, color=theme.grid, lw=1.0, zorder=0)
-            ax.text(pp, 0.775 if i % 2 == 0 else 0.735, name, ha="center", va="center", fontsize=7.5, color=theme.muted,
-                    bbox=dict(boxstyle="round,pad=0.15", fc=theme.surface, ec="none"), zorder=2)
-        ax.set_xlim(4, 100)
-        ax.set_ylim(0, 0.8)
-        ax.set_xlabel("Line/space pitch to print (nm)")
-        ax.set_ylabel("Required k₁ = (pitch/2)·NA/λ")
-        _finish(ax, theme)
-        return save_svg(fig, "k1-vs-pitch", theme, "k1 needed for single exposure vs pitch", K1_ALT)
+def draw_k1(theme: str) -> str:
+    s = K.Svg(P.W, 540, theme, "The k1 a single exposure needs, by pitch", K1_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 52, 56, 880, 372, (4, 100), (0, 0.8))
+    P.opening(s, "k₁ needed for one exposure", "k₁ = (pitch/2)·NA/λ")
+    s.rect(ax.x, ax.py(K1_FLOOR), ax.w, ax.y + ax.h - ax.py(K1_FLOOR), fill=s.tint("accent", 0.13), stroke="none")
+    for _name, pitch in NODE_PITCH_MARKS:
+        s.line(ax.px(pitch), ax.y, ax.px(pitch), ax.y + ax.h, "grid", 1.0)
+    ax.ygrid([0, 0.25, 0.5, 0.75])
+    ax.xaxis(range(10, 101, 10))
+    s.line(ax.x, ax.py(K1_FLOOR), ax.x + ax.w, ax.py(K1_FLOOR), "accent", 1.6)
+    P.block(s, ax.px(82), ax.py(0.125) - 15, ["k₁ below 0.25:", "one exposure cannot", "image a dense grating"], color="ink")
+    #  where each line's name stands: a pitch on the line, the offset from it, the anchor
+    names = (((100, 0), "end"), ((57, 32), "start"), ((35.4, -12), "end"))
+    specs = ((-4, -40, "end"), (15, 13, "start"), (-13, -26, "end"))
+    for (label, lam, na, half, family), ((at, dx), anchor), (sx, sy, sanchor) in zip(TOOLS, names, specs):
+        color = UV if lam > 100 else EUV
+        top = min(100.0, 1.6 * lam / na)
+        ax.curve([(4, k1_of(4, lam, na)), (top, k1_of(top, lam, na))], color, 2.4)
+        ax.mark(2 * half, k1_of(2 * half, lam, na), color)
+        ax.note(2 * half, k1_of(2 * half, lam, na), f"{family}, {half:g} nm half-pitch" if half == 13.0 else [family, f"{half:g} nm half-pitch"], sx, sy, anchor=sanchor, line=False)
+        ax.note(at, k1_of(at, lam, na), label, dx, -6 if lam < 100 else -20, anchor=anchor, size=P.BODY, color="ink", line=False, weight=600)
+    # the tightest metal pitch of named processes, on two rows under the axis
+    y0 = ax.y + ax.h
+    for i, (name, pitch) in enumerate(NODE_PITCH_MARKS):
+        x, low = ax.px(pitch), name in ("Intel 10 nm", "TSMC N3E")
+        s.line(x, y0 + 30, x, y0 + (62 if low else 40), "muted", 0.9)
+        dx = 8 if name == "TSMC N7" else 0  # clear of the Intel 10 nm line beside it
+        s.text(x + dx, y0 + (76 if low else 54), name, size=P.NOTE, color="ink2")
+    s.text(P.X0, y0 + 104, "Line/space pitch, nm; the names stand at the tightest metal pitch of each process", size=P.NOTE, anchor="start", color="ink2")
+    return s.render()
 
 
 # ---------------------------------------------------------------------------
@@ -409,199 +403,222 @@ PHOTONS_CAPTION = ("<strong>Photon shot noise at ArF and EUV doses.</strong> Inc
                    "<em>Closed form; not the engine.</em>")
 
 
-def chart_photons(theme: style.Theme) -> Path:
-    with style.use(theme):
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.3, 3.9))
-        dose = np.linspace(10, 100, 400)
-        area = 20.0 * 20.0
-        series = [("EUV 13.5 nm", 13.5, theme.s(1)), ("ArF 193 nm", 193.0, theme.s(2))]
-        for label, lam, col in series:
-            n = dose * photons_per_nm2_per_mj_cm2(lam) * area
-            ax1.plot(dose, n, color=col, lw=2.0, label=label)
-            ax2.plot(dose, 300.0 / np.sqrt(n), color=col, lw=2.0, label=label)
-            ax1.annotate(label, (100, n[-1]), xytext=(-4, 7), textcoords="offset points", ha="right", fontsize=9.5, color=theme.ink)
-        for d, tag in ((30.0, "NXE spec dose"), (50.0, "EXE spec dose")):  # vendor throughput-spec doses (ASML)
-            n = d * photons_per_nm2_per_mj_cm2(13.5) * area
-            for ax, y in ((ax1, n), (ax2, 300.0 / math.sqrt(n))):
-                ax.plot([d], [y], marker="o", ms=8, color=theme.s(1), mec=theme.surface, mew=2.0, zorder=4)
-            ax1.annotate(f"{tag}\n{d:g} mJ/cm²: {n:,.0f}", (d, n), xytext=(6, -8), textcoords="offset points",
-                         fontsize=8.5, color=theme.ink2, va="top")
-            ax2.annotate(f"{300.0 / math.sqrt(n):.1f} %", (d, 300.0 / math.sqrt(n)), xytext=(6, 4),
-                         textcoords="offset points", fontsize=8.5, color=theme.ink2)
-        ax1.set_yscale("log")
-        ax1.set_ylim(1e3, 1e6)
-        ax1.set_yticks([1e3, 1e4, 1e5, 1e6])
-        ax1.set_yticklabels(["1,000", "10,000", "100,000", "1,000,000"])
-        ax1.tick_params(which="minor", length=0)
-        ax1.set_xlabel("Dose (mJ/cm²)")
-        ax1.set_ylabel("Incident photons on a (20 nm)² area")
-        ax2.set_ylim(0, 6)
-        ax2.set_xlabel("Dose (mJ/cm²)")
-        ax2.set_ylabel("3σ photon-count noise (%)")
-        for ax in (ax1, ax2):
-            ax.set_xlim(10, 100)
-            _finish(ax, theme)
-        ax2.legend(loc="upper right", fontsize=9.5)
-        fig.tight_layout(w_pad=3.0)
-        return save_svg(fig, "photons-vs-dose", theme, "Photon shot noise at ArF and EUV doses", PHOTONS_ALT)
+def draw_photons(theme: str) -> str:
+    s = K.Svg(P.W, 404, theme, "Photon shot noise at ArF and EUV doses", PHOTONS_ALT, generator=GENERATOR)
+    area = 20.0 * 20.0
+    (xl, w), (xr, _) = P.columns(2, 48)
+    P.heading(s, xl, P.TOP, "Incident photons on a (20 nm)² area", w=w)
+    P.heading(s, xr, P.TOP, "3σ photon-count noise, %", w=w)
+    left = P.Axes(s, xl + 84, 62, w - 100, 282, (10, 100), (1e3, 1e6), log="y")
+    left.ygrid([1e3, 1e4, 1e5, 1e6], ["1,000", "10,000", "100,000", "1,000,000"])
+    right = P.Axes(s, xr + 20, 62, w - 36, 282, (10, 100), (0, 6))
+    right.ygrid([0, 2, 4, 6])
+    doses = [10 + 90 * i / 90 for i in range(91)]
+    for lam, color, name in ((193.0, UV, "ArF, 193 nm"), (13.5, EUV, "EUV, 13.5 nm")):
+        n = [d * photons_per_nm2_per_mj_cm2(lam) * area for d in doses]
+        left.curve(list(zip(doses, n)), color, 2.4)
+        right.curve([(d, 300.0 / math.sqrt(v)) for d, v in zip(doses, n)], color, 2.4)
+        left.note(100, n[-1], name, 0, -20, anchor="end", size=P.BODY, color="ink", line=False, weight=600)
+        right.note(100, 300.0 / math.sqrt(n[-1]), name, 0, -26 if lam < 100 else -20, anchor="end", size=P.BODY, color="ink", line=False, weight=600)
+    for d in (30.0, 50.0):  # the doses at which ASML quotes NXE and EXE throughput
+        n = d * photons_per_nm2_per_mj_cm2(13.5) * area
+        left.mark(d, n, EUV)
+        right.mark(d, 300.0 / math.sqrt(n), EUV)
+        left.note(d, n, f"{n:,.0f} at {d:g} mJ/cm²", 5, 22, line=False)
+        right.note(d, 300.0 / math.sqrt(n), f"{300.0 / math.sqrt(n):.1f} %", 7, -14, line=False)
+    for ax in (left, right):
+        ax.xaxis(range(20, 101, 20))
+        ax.xtitle("Dose, mJ/cm²")
+    return s.render()
 
 
 # ---------------------------------------------------------------------------
-# N3 · the node ladder (svgkit)
+# The node ladder
 # ---------------------------------------------------------------------------
-LADDER_W, LADDER_H = 960, 500
-X0, X1 = 130, 930
 Y0, Y1 = 2003.0, 2033.0
+LX0, LX1 = 172.0, 940.0  #: the ruler; the lanes' names stand left of it
 
 
-def _xy(year: float) -> float:
-    return X0 + (year - Y0) / (Y1 - Y0) * (X1 - X0)
+def _xy(year: float, x0: float = LX0, x1: float = LX1) -> float:
+    return x0 + (year - Y0) / (Y1 - Y0) * (x1 - x0)
 
 
-def _mark(s: K.Svg, x: float, y: float, r: float, color: str, provenance: str, shape: str = "dot") -> None:
-    """A data mark in the tokens.PROVENANCE vocabulary: filled (reported), hollow (announced), hollow dashed (roadmap)."""
-    hollow = provenance in ("announced", "roadmap", "projection")
-    dash = "3 2" if provenance in ("roadmap", "projection") else None
-    if shape == "dot":
-        if hollow:
-            s.circle(x, y, r, fill="surface", stroke=color, sw=1.6, dash=dash)
-        else:
-            s.circle(x, y, r, fill=color, stroke="surface", sw=1.4)
-    else:
-        if hollow:
-            s.rect(x - r, y - r, 2 * r, 2 * r, fill="surface", stroke=color, sw=1.4, dash=dash, rx=1.5)
-        else:
-            s.rect(x - r, y - r, 2 * r, 2 * r, fill=color, stroke="surface", sw=1.2, rx=1.5)
+def _lit(chapter: tuple[int, int] | None):
+    """Whether a year, or a span of years, touches the chapter; without a chapter everything does."""
+    ya, yb = (Y0, Y1 + 1) if chapter is None else (chapter[0], chapter[1] + 1)  # to the end of the last year
+    return lambda a, b=None: a < yb and (a if b is None else b) > ya
 
 
-def _transistor_icon(s: K.Svg, kind: str, x: float, y: float, hollow: bool = False) -> None:
-    """A 44 x 36 cross-section pictogram centred at ``x`` with its baseline at ``y``."""
-    si = s.tint("blue", 0.30)
-    gate = s.tint("orange", 0.45)
-    hk = s.c("magenta")
-    if hollow:
-        si = gate = "none"
-    stroke_si, stroke_g = s.c("blue"), s.c("orange")
-    dash = "3 2" if hollow else None
-    s.rect(x - 22, y - 8, 44, 8, fill=si, stroke=stroke_si, sw=0.8, dash=dash)  # substrate
-    if kind == "planar":
-        s.rect(x - 11, y - 24, 22, 15, fill=gate, stroke=stroke_g, sw=0.8, rx=1)
-        s.line(x - 11, y - 9, x + 11, y - 9, hk, 1.6)
-    elif kind == "FinFET":
-        s.rect(x - 16, y - 30, 32, 22, fill=gate, stroke=stroke_g, sw=0.8, rx=1)
-        for fx in (x - 9, x + 3):
-            s.rect(fx, y - 26, 6, 18, fill=si, stroke=stroke_si, sw=0.8)
-    elif kind == "nanosheet":
-        s.rect(x - 16, y - 34, 32, 26, fill=gate, stroke=stroke_g, sw=0.8, rx=1)
-        for sy in (y - 29, y - 21, y - 13):
-            s.rect(x - 9, sy, 18, 4, fill=si, stroke=stroke_si, sw=0.7)
-    else:  # CFET: two tiers in one gate
-        s.rect(x - 16, y - 40, 32, 32, fill=gate, stroke=stroke_g, sw=0.8, rx=1, dash=dash)
-        for sy in (y - 36, y - 30):
-            s.rect(x - 9, sy, 18, 3.5, fill="none" if hollow else s.tint("violet", 0.3), stroke="violet", sw=0.7, dash=dash)
-        for sy in (y - 20, y - 14):
-            s.rect(x - 9, sy, 18, 3.5, fill=si, stroke=stroke_si, sw=0.7, dash=dash)
+def _ink(on: bool, strong: str = "ink2") -> str:
+    return strong if on else "muted"
 
 
-def draw_node_ladder(theme: str, highlight: tuple[int, int] | None = None) -> str:
-    title = "Twenty years of nodes on one ruler"
-    desc = LADDER_ALT if highlight is None else f"The node ruler with the years {highlight[0]}–{highlight[1]} highlighted and the rest dimmed."
-    s = K.Svg(LADDER_W, LADDER_H, theme, title, desc, generator=GENERATOR)
-    lanes = [("transistor", 34, 110), ("tightest metal pitch", 124, 258), ("node name", 272, 334), ("critical-layer tool", 348, 452)]
-    for name, ya, yb in lanes:
-        s.line(X0 - 6, yb + 4, X1, yb + 4, "grid", 1.0)
-        s.eyebrow(14, ya + 12, name, size=K.SMALL, color="muted")
-    # year grid
-    for yr in range(2005, 2034, 5):
-        x = _xy(yr)
-        s.line(x, 34, x, 452, "grid", 0.8, dash="2 4")
-    # lane 1: transistor pictograms at first-volume year
-    for label, yr, prov in TRANSISTORS:
-        x = _xy(yr)
-        _transistor_icon(s, label, x, 84, hollow=(prov == "roadmap"))
-        txt = f"{label} {int(yr)}" if label != "planar" else "planar"
-        if prov == "roadmap":
-            txt = f"{label} {int(yr)}+ (roadmap)"
-        s.text(x, 104, txt, size=K.SMALL, color="ink2", halo=True)
-    # lane 2: tightest metal pitch, log scale 12–200 nm
-    la, lb = 134, 246
+def _ruler(s: K.Svg, x, y: float, chapter: tuple[int, int] | None, size: float) -> None:
+    """The axis of years with, for a chapter, a bar over its years and a tint from there to the drawing's end."""
+    lit = _lit(chapter)
+    if chapter is not None:
+        xa, xb = x(chapter[0]), x(min(chapter[1] + 1, Y1))
+        s.rect(xa, y, xb - xa, s.h - y, fill=s.tint("accent", 0.13), stroke="none")
+    for yr in range(int(Y0), int(Y1) + 1):
+        s.line(x(yr), y, x(yr), y + 5, "axis", 1.0)
+        if yr % 5 == 0:
+            s.text(x(yr), y - 10, str(yr), size=size, color=_ink(lit(yr)))
+    s.line(x(Y0), y, x(Y1), y, "axis", 1.4)
+    if chapter is not None:
+        s.line(xa, y, xb, y, "accent", 5)
 
-    def ypitch(nm: float) -> float:
-        return lb - (math.log10(nm) - math.log10(12)) / (math.log10(200) - math.log10(12)) * (lb - la)
 
-    for nm in (20, 50, 100):
-        s.line(X0 - 6, ypitch(nm), X1, ypitch(nm), "grid", 0.8)
-        s.text(X0 - 10, ypitch(nm) + 4, f"{nm} nm", size=K.SMALL, anchor="end", color="muted")
-    col = s.c("orange")
-    for label, yr, _c0, _c1, lo, hi, status in PITCH_DATA:
+def _pitch_marks(s: K.Svg, ax: P.Axes, y_name: float, lit, r: float = 4.6) -> None:
+    """The tightest metal pitch of each generation, a stem down to the generation's name where it has one."""
+    names = {yr for _n, yr, _v, _s in NODE_LABELS}
+    for _label, yr, _c0, _c1, lo, hi, status in PITCH_DATA:
         if lo is None or hi is None:
             continue
-        x = _xy(yr)
-        prov = "roadmap" if status == "roadmap" else "reported"
-        if hi > lo:
-            s.line(x, ypitch(hi), x, ypitch(lo), col, 2.2, opacity=0.6)
-        _mark(s, x, ypitch(math.sqrt(lo * hi)), 4.2, col, prov)
-        if label.startswith("IRDS"):
-            continue
-        anchor, dx = ("end", -8) if label in ("3 nm", "10 nm") else ("start", 8)
-        s.text(x + dx, ypitch(math.sqrt(lo * hi)) + 4, label, size=K.SMALL, anchor=anchor, color="ink2", halo=True)
-    s.text(_xy(2030), ypitch(12.6), "IRDS 2024 roadmap", size=K.SMALL, color="ink2", halo=True)
-    # lane 3: node names on their own log scale (100 → 1 nm) as a descending dotted line of squares
-    na_, nb_ = 294, 326  # below the lane's eyebrow, so the 100 tick never meets NODE NAME
+        mid = math.sqrt(lo * hi)
+        if yr in names:
+            s.line(ax.px(yr), ax.py(mid) + 7, ax.px(yr), y_name - 16, "axis", 1.0)
+        ax.mark(yr, mid, s.c("ink") if lit(yr) else s.tint("ink", 0.5), r=r, hollow=status == "roadmap")
 
-    def yname(nm: float) -> float:
-        return nb_ - (math.log10(nm) - 0) / 2 * (nb_ - na_)
 
-    pts = [(_xy(yr), yname(v)) for _n, yr, v, _st in NODE_LABELS]
-    s.polyline(pts, "muted", 1.2, dash="2 3")
-    for name, yr, v, status in NODE_LABELS:
-        x, y = _xy(yr), yname(v)
-        _mark(s, x, y, 4, s.c("muted"), "announced" if status != "hvm" else "reported", shape="square")
-        s.text(x, y + 15 if v > 3.5 else y - 8, name, size=K.SMALL, color="ink2", halo=True)
-    s.text(X0 - 10, na_ + 5, "100", size=K.SMALL, anchor="end", color="muted")
-    s.text(X0 - 10, nb_ + 4, "1", size=K.SMALL, anchor="end", color="muted")
-    # lane 4: critical-layer tool bands
-    rows = [366, 388, 410, 432]
-    for i, (label, a, b, ck, prov) in enumerate(TOOL_BANDS):
-        row = [0, 0, 0, 1, 2, 3][i]
-        y = rows[row]
-        xa, xb = _xy(a), _xy(b)
-        if prov == "hatched":
-            fill = s.hatch("hna", s.c(ck), 5, 1.0)
-            s.rect(xa, y, xb - xa, 18, fill=fill, stroke=ck, sw=1.0, rx=4)
+def _pitch_label(s: K.Svg, ax: P.Axes, lit, size: float) -> None:
+    """Intel's two points stand off the row of names, so one label beside the later point names both."""
+    yr, nm = next((r[1], r[5]) for r in PITCH_DATA if r[0] == "Intel 18A")
+    s.text(ax.px(yr) + 11, ax.py(nm) + size / 3, "Intel 4, 18A", size=size, anchor="start", color=_ink(lit(yr)))
+
+
+def _tool_band(s: K.Svg, x, y: float, a: float, b: float, light: str, strength: float, on: bool) -> None:
+    """The years a tool prints critical layers, in the colour of its light; hatched where it is used on selected layers only."""
+    fill = s.tint(light, strength * (1 if on else 0.5)) if strength else s.hatch("selected", s.tint(light, 0.45 if on else 0.25), 6, 1.2)
+    s.rect(x(a) + 1, y, x(b) - x(a) - 2, 20, fill=fill, stroke=light if on else s.tint(light, 0.45), sw=1.0, rx=3)
+
+
+def _transistor_icon(s: K.Svg, kind: str, x: float, y: float) -> None:
+    """A cross-section 48 units wide, centred at ``x`` on the baseline ``y``, in the materials of ``transistor-evolution``."""
+    si, gate, film = (s.tint("blue", 0.30), "blue"), (s.tint("gray", 0.45), "gray"), s.c("accent")
+    dash = "3 2" if kind == "CFET" else None  # a projection: outlines only
+
+    def box(bx: float, by: float, w: float, h: float, paint: tuple[str, str], sw: float = 0.9) -> None:
+        s.rect(bx, by, w, h, fill="none" if dash else paint[0], stroke=paint[1], sw=sw, dash=dash)
+
+    box(x - 24, y - 8, 48, 8, si)
+    if kind == "planar":
+        box(x - 14, y - 27, 28, 16, gate)
+        s.rect(x - 14, y - 11, 28, 3, fill=film, stroke="none")
+    elif kind == "FinFET":
+        box(x - 18, y - 36, 36, 28, gate)
+        for fx in (x - 10, x + 3):
+            s.rect(fx - 2, y - 32, 11, 24, fill=film, stroke="none")
+            s.rect(fx, y - 30, 7, 22, fill=si[0], stroke="none")
+    elif kind == "nanosheet":
+        box(x - 18, y - 42, 36, 34, gate)
+        for sy in (y - 37, y - 27, y - 17):
+            s.rect(x - 12, sy - 1.5, 24, 8, fill=film, stroke="none")
+            s.rect(x - 10, sy + 0.5, 20, 4, fill=si[0], stroke="none")
+    else:
+        box(x - 18, y - 46, 36, 38, gate)
+        for sy in (y - 42, y - 34, y - 23, y - 15):
+            box(x - 11, sy, 22, 4, si, 0.8)
+
+
+def _ladder(theme: str, chapter: tuple[int, int] | None, w: float, h: float) -> K.Svg:
+    desc = LADDER_ALT if chapter is None else f"The node ruler with the years {chapter[0]}–{chapter[1]} picked out and the rest quieter."
+    return K.Svg(w, h, theme, "Twenty years of nodes on one ruler", desc, generator=GENERATOR)
+
+
+def draw_node_ladder(theme: str, chapter: tuple[int, int] | None = None) -> str:
+    """Four lanes under one ruler; with ``chapter`` its years are tinted and everything outside them steps back."""
+    s, lit = _ladder(theme, chapter, P.W, 400), _lit(chapter)
+    y_rule, y_icon, y_cut1, y_name, y_cut2, y_tool = 28.0, 94.0, 130.0, 272.0, 286.0, 300.0
+    _ruler(s, _xy, y_rule, chapter, P.NOTE)
+    for yr in range(2005, 2031, 5):  # guides, broken wherever a row of labels stands
+        s.line(_xy(yr), y_rule, _xy(yr), y_icon + 5, "grid", 1.0)
+        s.line(_xy(yr), y_cut1 + 36, _xy(yr), y_name - 16, "grid", 1.0)
+    for y in (y_cut1, y_cut2):
+        P.rule(s, y, P.X0, LX1)
+    for y, rows in ((y_icon - 12, ["Transistor"]), (y_cut1 + 22, ["Tightest metal pitch"]), (y_name, ["Node name"]), (y_tool + 15, ["Tool for the", "critical layers"])):
+        P.block(s, P.X0, y, rows, size=P.BODY, color="ink", weight=600)
+
+    for kind, yr, status in TRANSISTORS:
+        x, on = _xy(yr), lit(yr)
+        with s.group(opacity=None if on else 0.5):
+            _transistor_icon(s, kind, x, y_icon)
+        text = {"planar": "planar", "CFET": f"CFET {yr:.0f}, projected"}.get(kind, f"{kind} {int(yr)}")
+        end = kind == "CFET"
+        s.text(P.X1 if end else x, y_icon + 22, text, size=P.NOTE, color=_ink(on), anchor="end" if end else "middle")
+
+    s.text(P.X0, y_cut1 + 43, "log scale", size=P.NOTE, anchor="start", color="muted")
+    pitch = P.Axes(s, LX0, y_cut1 + 16, LX1 - LX0, 104, (Y0, Y1), (15, 200), log="y")
+    for nm in (20, 50, 100):
+        s.line(LX0, pitch.py(nm), LX1, pitch.py(nm), "grid", 1.0)
+        s.text(LX0 - 8, pitch.py(nm) + 5, f"{nm} nm" if nm == 100 else str(nm), size=P.NOTE, anchor="end", color="muted")
+    _pitch_marks(s, pitch, y_name, lit)
+    _pitch_label(s, pitch, lit, P.NOTE)
+    P.key(s, _xy(2013.4), y_cut1 + 25, [("dot", "ink", "reported; midpoint where companies differ"), ("dot-open", "ink", "IRDS 2024 projection")])
+
+    for name, yr, _v, status in NODE_LABELS:
+        s.text(_xy(yr), y_name, name, size=P.NOTE if status != "hvm" else P.BODY, color=_ink(lit(yr), "ink"), weight=600 if status == "hvm" else 400)
+    s.text(_xy(2028.0) + 20, y_name, "announced", size=P.NOTE, anchor="start", color="muted")
+
+    for i, (label, a, b, light, strength) in enumerate(TOOL_BANDS):
+        y, on = y_tool + max(0, i - 2) * 24, lit(a, b)
+        _tool_band(s, _xy, y, a, b, light, strength, on)
+        s.text(_xy(a) + 10, y + 15, label, size=P.NOTE, anchor="start", color=_ink(on, "ink"), halo=0 if strength else True)
+        if not strength:
+            s.text(_xy(a) - 8, y + 15, "reported on selected layers", size=P.NOTE, anchor="end", color=_ink(on))
+    return s.render()
+
+
+def draw_node_ladder_narrow(theme: str, chapter: tuple[int, int] | None = None) -> str:
+    """The phone twin: the lanes' names stand over them, and every tool has a line of its own with its name beside the band."""
+    s, lit, f = _ladder(theme, chapter, P.NW, 694), _lit(chapter), P.NNOTE
+    x0, x1 = 16.0, 584.0
+
+    def x(year: float) -> float:
+        return _xy(year, x0, x1)
+
+    y_icon, y_cut1, y_name, y_cut2, y_tool = 132.0, 190.0, 424.0, 466.0, 512.0
+    _ruler(s, x, 34, chapter, f)
+    for y in (y_cut1, y_cut2):
+        P.rule(s, y, P.NX0, P.NX1)
+    for y, text in ((66, "Transistor"), (y_cut1 + 30, "Tightest metal pitch"), (y_cut2 + 30, "Tool for the critical layers")):
+        s.text(P.NX0, y, text, size=P.NBODY, anchor="start", weight=600)
+    s.text(P.NX1, y_cut1 + 30, "log scale; the node’s name below", size=f, anchor="end", color="muted")
+
+    for kind, yr, _status in TRANSISTORS:
+        on, xi = lit(yr), max(x(yr), P.NX0 + 24)
+        with s.group(opacity=None if on else 0.5):
+            _transistor_icon(s, kind, xi, y_icon)
+        if kind == "CFET":
+            P.block(s, P.NX1, y_icon + 24, [f"CFET {yr:.0f},", "projected"], size=f, color=_ink(on), anchor="end", lead=1.15)
         else:
-            s.rect(xa, y, xb - xa, 18, fill=s.tint(ck, 0.28), stroke=ck, sw=1.0, rx=4)
-        tx = (xa + xb) / 2
-        s.text(tx, y + 13, label, size=K.SMALL, color="ink", halo=True)
-    # the year axis
-    s.line(X0 - 6, 456, X1, 456, "axis", 1.2)
-    for yr in range(2003, 2034, 2):
-        x = _xy(yr)
-        s.line(x, 456, x, 460 if yr % 10 else 463, "axis", 1.0)
-        if yr % 5 == 0 or yr == 2033:
-            s.text(x, 476, str(yr), size=K.SMALL, color="ink2")
-    # the era highlight: dim everything outside the span (not the legend), bracket it at the top
-    if highlight is not None:
-        ya, yb = highlight
-        xa, xb = _xy(ya), _xy(yb)
-        s.rect(0, 0, xa, 482, fill="surface", stroke="none", opacity=0.62)
-        s.rect(xb, 0, LADDER_W - xb, 482, fill="surface", stroke="none", opacity=0.62)
-        s.rect(xa, 30, xb - xa, 428, fill="none", stroke="hue:nodes", sw=1.2, rx=4)
-        s.line(xa, 22, xb, 22, "hue:nodes", 2.0)
-        s.text((xa + xb) / 2, 14, f"You are here: {ya}–{yb}", size=K.LABEL, weight=600, color="ink", halo=True)
-    # legend
-    lx, ly = X0 - 6, 494
-    s.circle(lx + 6, ly - 4, 4.2, fill=col, stroke="surface", sw=1.2)
-    s.text(lx + 16, ly, "reported pitch (rounded; bars span companies)", size=K.SMALL, anchor="start", color="ink2")
-    lx += 16 + K.text_width("reported pitch (rounded; bars span companies)", K.SMALL) + 18
-    s.circle(lx + 6, ly - 4, 4.2, fill="surface", stroke=col, sw=1.4, dash="3 2")
-    s.text(lx + 16, ly, "IRDS projection", size=K.SMALL, anchor="start", color="ink2")
-    lx += 16 + K.text_width("IRDS projection", K.SMALL) + 18
-    s.rect(lx, ly - 10, 12, 12, fill="surface", stroke="muted", sw=1.2, rx=1.5)
-    s.text(lx + 18, ly, "announced name", size=K.SMALL, anchor="start", color="ink2")
-    lx += 18 + K.text_width("announced name", K.SMALL) + 18
-    s.rect(lx, ly - 10, 14, 12, fill=s.hatch("hna2", s.c("magenta"), 4, 0.9), stroke="magenta", sw=0.9, rx=2)
-    s.text(lx + 20, ly, "selected layers, reported", size=K.SMALL, anchor="start", color="ink2")
+            s.text(P.NX0 if kind == "planar" else xi, y_icon + 24, kind if kind == "planar" else f"{kind} {int(yr)}", size=f, color=_ink(on),
+                   anchor="start" if kind == "planar" else "middle")
+
+    pitch = P.Axes(s, x0, y_cut1 + 52, x1 - x0, 156, (Y0, Y1), (15, 200), log="y")
+    for nm in (20, 50, 100):
+        s.line(74, pitch.py(nm), x1, pitch.py(nm), "grid", 1.0)
+        s.text(P.NX0, pitch.py(nm) + 6, f"{nm} nm" if nm == 100 else str(nm), size=f, anchor="start", color="muted")
+    _pitch_marks(s, pitch, y_name, lit, r=5.2)
+    _pitch_label(s, pitch, lit, f)
+    P.key(s, 226, y_cut1 + 62, [("dot", "ink", "reported; midpoint where companies differ")], size=f)
+    P.key(s, 226, y_cut1 + 86, [("dot-open", "ink", "IRDS 2024 projection")], size=f)
+
+    for name, yr, _v, status in NODE_LABELS:
+        if status == "hvm":
+            s.text(x(yr), y_name, name, size=P.NBODY, color=_ink(lit(yr), "ink"), weight=600)
+    s.text(P.NX1, y_name + 25, "announced", size=f, anchor="end", color="muted")  # too close for the row above
+    xn = P.NX1 - K.text_width("announced", f) - 6
+    for name, yr, _v, status in reversed(NODE_LABELS):
+        if status != "hvm":
+            s.text(xn, y_name + 25, name, size=f, anchor="end", color=_ink(lit(yr), "ink"))
+            xn -= K.text_width(name, f) + 8
+
+    for i, (label, a, b, light, strength) in enumerate(TOOL_BANDS):
+        y, on = y_tool + i * 30, lit(a, b)
+        _tool_band(s, x, y, a, b, light, strength, on)
+        left = x(a) - x0 > x1 - x(b)  # the side with more room
+        s.text(x(a) - 9 if left else x(b) + 9, y + 16, label if strength else f"{label}, reported on selected layers", size=f,
+               anchor="end" if left else "start", color=_ink(on, "ink"))
     return s.render()
 
 
@@ -610,21 +627,21 @@ LADDER_ALT = ("Four lanes against the years 2003 to 2033: transistor type (plana
               "projections to 16 nm, node names 90 to A14, and the critical-layer tool from dry ArF to High-NA EUV.")
 LADDER_CAPTION = ("<strong>Twenty years of nodes on one ruler.</strong> A node name is a label, the pitch is the "
                   "dimension, and the tool follows the pitch; rounded reported values for the tightest layers, "
-                  "company-specific where sources differ; hollow and hatched marks are announced or roadmap items. "
-                  "<em>Data chart from make_node_figures.py; no model badge.</em>")
+                  "company-specific where sources differ; hollow marks are projections, and the hatched band covers "
+                  "selected layers only. "
+                  "<em>Reported values, not simulated.</em>")
 
 
 def gen_node_ladder() -> list[Path]:
-    paths = K.write_pair("node-ladder", lambda t: draw_node_ladder(t), OUT)
+    paths = _write("node-ladder", draw_node_ladder, narrow=draw_node_ladder_narrow)
     for era, (_page, ya, yb) in ERAS.items():
-        paths += K.write_pair(f"node-ladder-{era}", lambda t, ya=ya, yb=yb: draw_node_ladder(t, (ya, yb)), OUT)
-    for p in paths:
-        print("wrote", p.relative_to(registry.REPO))
+        paths += _write(f"node-ladder-{era}", lambda t, years=(ya, yb): draw_node_ladder(t, years),
+                        narrow=lambda t, years=(ya, yb): draw_node_ladder_narrow(t, years))
     return paths
 
 
 # ---------------------------------------------------------------------------
-# N14 · the k1 heat-map (svgkit)
+# The k1 heat map
 # ---------------------------------------------------------------------------
 HEAT_ALT = ("A matrix of the k1 each tool would need for the tightest metal pitch of eleven generations, 32 nm to the "
             "IRDS 2035 row, on 193i at NA 1.35, EUV at NA 0.33 and High-NA EUV at NA 0.55; cells below 0.25 are "
@@ -632,119 +649,108 @@ HEAT_ALT = ("A matrix of the k1 each tool would need for the tightest metal pitc
 HEAT_CAPTION = ("<strong>The k₁ each tool would need, node by node.</strong> k₁ = (pitch/2)·NA/λ for the tightest "
                 "reported metal pitch on 193i (NA 1.35), EUV (NA 0.33) and High-NA EUV (NA 0.55); hatched cells sit "
                 "below the 0.25 floor, where one exposure cannot print the pitch. Pitches are reported and rounded; "
-                "IRDS rows are projections. <em>Data chart from make_node_figures.py; no model badge.</em>")
+                "IRDS rows are projections. <em>Reported values, not simulated.</em>")
 HEAT_BINS = (0.50, 0.40, 0.33, 0.28, K1_FLOOR)  # k1 at or above the i-th value -> ramp step i (0 = lightest)
 
 
 def _heat_step(k1: float) -> int:
-    for i, edge in enumerate(HEAT_BINS):
-        if k1 >= edge:
-            return i
-    return -1
+    """The ramp step of a cell at or above the floor, from the number it prints: equal numbers share a shade, as in the key."""
+    return next(i for i, edge in enumerate(HEAT_BINS) if round(k1, 2) >= edge)
 
 
-#: Dark theme: the ramp step is mixed into the page surface at a strength that grows with the step (the chip-tint
-#: grammar of the matrix map, graded so the cells still read as a heat-map), with a border in the step colour and the
-#: value in the strong ink — 4.7–12.9:1 on every fill instead of near-black type on full-strength blue.
-HEAT_TINT_DARK = (0.16, 0.22, 0.29, 0.36, 0.44)
-HEAT_BORDER_DARK = 0.75
+#: Dark theme: one blue mixed into the page surface, stronger towards the floor, so that the tightest cells stand out as
+#: they do on white. The value keeps the strong ink, at 4.8:1 or better on every step.
+HEAT_STRENGTH_DARK = (0.16, 0.31, 0.46, 0.61, 0.76)
 
 
-def _heat_paint(s: K.Svg, theme: str, step: int) -> tuple[str, str | None, str]:
-    """(fill, stroke, text colour) of a heat-map cell of ramp ``step`` in ``theme``."""
+def _heat_paint(s: K.Svg, theme: str, step: int) -> tuple[str, str]:
+    """(fill, text colour) of a heat-map cell of ramp ``step`` in ``theme``."""
     ramp = tokens.ORDINAL[theme]
     if theme == "dark":
-        surf = s.t["surface"]
-        return (tokens.mix(ramp[step], surf, HEAT_TINT_DARK[step]), tokens.mix(ramp[step], surf, HEAT_BORDER_DARK),
-                s.c("ink"))
-    return ramp[step], None, tokens.text_on(ramp[step])
+        return tokens.mix(ramp[1], s.t["surface"], HEAT_STRENGTH_DARK[step]), s.c("ink")
+    return ramp[step], tokens.text_on(ramp[step])
 
 
 def draw_k1_heatmap(theme: str) -> str:
-    s = K.Svg(960, 494, theme, "The k1 each tool would need, node by node", HEAT_ALT, generator=GENERATOR)
-    x_label, x_cols, cw, rh = 20, (360, 555, 750), 190, 27
-    y_head = 50
-    s.text(x_label, 24, "Required k₁ for the tightest metal pitch, one exposure", size=15.5, anchor="start", weight=600)
-    s.text(x_label, y_head + 18, "Generation (tightest metal pitch)", size=K.SMALL, anchor="start", color="muted", weight=600)
-    for (label, _lam, _na), x in zip(K1_COLUMNS, x_cols):
-        s.text(x + cw / 2, y_head + 18, label, size=K.LABEL, weight=600, color="ink")
-    y = y_head + 30
+    s = K.Svg(P.W, 0, theme, "The k1 each tool would need, node by node", HEAT_ALT, generator=GENERATOR)
+    rh, cw, x_pitch = 31, 168, 384
+    cells = [P.X1 - (3 - i) * cw - (2 - i) * 12 for i in range(3)]
+    P.heading(s, P.X0, P.TOP, "Generation", "and its tightest metal pitch", w=x_pitch - P.X0)
+    for (label, _lam, _na), x in zip(K1_COLUMNS, cells):
+        P.heading(s, x, P.TOP, *label.split(", "), w=cw)
     hatch = s.hatch("floor", s.c("muted"), 5, 0.9)
+    y, projections, used = 72.0, False, set()
     for gen, lo, hi, cols, prov in K1_ROWS:
-        roadmap = prov == "roadmap"
-        if roadmap:
-            s.rect(x_label - 6, y, x_cols[-1] + cw - x_label + 12, rh, fill="none", stroke="muted", sw=0.9, dash="4 3", rx=3)
-        ptxt = f"{lo:g} nm" if lo == hi else f"{lo:g}–{hi:g} nm"
-        s.text(x_label, y + 18, f"{gen}  ·  {ptxt}", size=K.LABEL, anchor="start", color="ink2" if roadmap else "ink",
-               italic=roadmap)
-        for (_label, lam, na), x, applies in zip(K1_COLUMNS, x_cols, cols):
+        if prov == "roadmap" and not projections:
+            projections = True
+            y += 34
+            s.text(P.X0, y - 10, "Projections", size=P.NOTE, anchor="start", color="muted")
+        s.text(P.X0, y + 21, re.sub(r'"(.+?)"', r"“\1”", gen), size=P.BODY, anchor="start")  # straight quotes on the page's source
+        s.text(x_pitch, y + 21, f"{lo:g} nm" if lo == hi else f"{lo:g}–{hi:g} nm", size=P.BODY, anchor="end", color="ink2")
+        for (_label, lam, na), x, applies in zip(K1_COLUMNS, cells, cols):
             if not applies:
-                s.rect(x + 2, y + 2, cw - 4, rh - 4, fill="none", stroke="grid", sw=0.8, rx=3)
-                s.text(x + cw / 2, y + 18, "—", size=K.LABEL, color="muted")
+                s.text(x + cw / 2, y + 21, "—", size=P.BODY, color="muted")
                 continue
-            a, b, txt = k1_cell(lo, hi, lam, na)
+            a, _b, txt = k1_cell(lo, hi, lam, na)
             if a < K1_FLOOR:
-                s.rect(x + 2, y + 2, cw - 4, rh - 4, fill=hatch, stroke="axis", sw=0.8, rx=3)
-                s.text(x + cw / 2, y + 18, txt, size=K.LABEL, color="ink2", halo=True)
+                s.rect(x, y + 1, cw, rh - 2, fill=hatch, stroke="axis", sw=0.8, rx=2)
+                s.text(x + cw / 2, y + 21, txt, size=P.BODY, color="ink2", halo=5)
             else:
-                fill, stroke, ink = _heat_paint(s, theme, _heat_step(a))
-                s.rect(x + 2, y + 2, cw - 4, rh - 4, fill=fill, stroke=stroke or "none", sw=1.0, rx=3)
-                s.text(x + cw / 2, y + 18, txt, size=K.LABEL, color=ink, weight=600)
+                used.add(step := _heat_step(a))
+                fill, ink = _heat_paint(s, theme, step)
+                s.rect(x, y + 1, cw, rh - 2, fill=fill, rx=2)
+                s.text(x + cw / 2, y + 21, txt, size=P.BODY, color=ink, weight=600)
         y += rh
-    # legend: the ramp and the floor on one line, the projection box and the dash note under it
-    ly = y + 28
-    s.text(x_label, ly, "k₁ needed", size=K.SMALL, anchor="start", color="ink2")
-    lx = x_label + K.text_width("k₁ needed", K.SMALL) + 12
-    labels = ("≥ 0.50", "0.40", "0.33", "0.28", "0.25")
-    for i, lab in enumerate(labels):
-        fill, stroke, ink = _heat_paint(s, theme, i)
-        s.rect(lx, ly - 13, 54, 18, fill=fill, stroke=stroke or "none", sw=1.0, rx=2)
-        s.text(lx + 27, ly + 1, lab, size=K.SMALL, color=ink, weight=600)
-        lx += 57
-    lx += 16
-    s.rect(lx, ly - 13, 30, 18, fill=hatch, stroke="axis", sw=0.8, rx=2)
-    s.text(lx + 38, ly, "below 0.25: impossible in one exposure", size=K.SMALL, anchor="start", color="ink2")
-    ly2 = ly + 26
-    s.rect(x_label, ly2 - 13, 30, 18, fill="none", stroke="muted", sw=0.9, dash="4 3", rx=2)
-    s.text(x_label + 38, ly2, "IRDS rows: projections, not announcements", size=K.SMALL, anchor="start", color="ink2")
-    s.text(x_label, ly2 + 24, "— : the tool was not in production for that generation. "
-           "Pitches are rounded reported values; sources on the litho-math page.", size=K.SMALL, anchor="start", color="muted")
+    # the key: the steps in the picture with their lower bounds, the floor, the missing tool
+    y += 34
+    s.text(P.X0, y, "k₁ from", size=P.NOTE, anchor="start", color="ink2")
+    x = P.X0 + 62.0
+    for i in sorted(used):
+        fill, ink = _heat_paint(s, theme, i)
+        s.rect(x, y - 15, 50, 21, fill=fill, rx=2)
+        s.text(x + 25, y, f"{HEAT_BINS[i]:.2f}", size=P.NOTE, color=ink, weight=600)
+        x += 53
+    s.rect(x + 25, y - 15, 32, 21, fill=hatch, stroke="axis", sw=0.8, rx=2)
+    s.text(x + 65, y, "below 0.25: impossible in one exposure", size=P.NOTE, anchor="start", color="ink2")
+    s.text(P.X1, y, "—  tool not in production", size=P.NOTE, anchor="end", color="ink2")
+    s.h = y + 12
     return s.render()
 
 
 def gen_k1_heatmap() -> list[Path]:
-    paths = K.write_pair("k1-heatmap", draw_k1_heatmap, OUT)
-    for p in paths:
-        print("wrote", p.relative_to(registry.REPO))
-    return paths
+    return _write("k1-heatmap", draw_k1_heatmap)
 
 
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
-def _gen_chart(fn):
+def _gen(name: str, draw, narrow=None):
     def gen() -> list[Path]:
-        return [fn(t) for t in style.THEMES]
+        return _write(name, draw, narrow=narrow)
 
-    gen.__name__ = f"gen_{fn.__name__}"
+    gen.__name__ = f"gen_{name.replace('-', '_')}"
     return gen
 
 
-for _name, _fn, _alt, _cap, _pages, _extra in (
-    ("pitch-scaling", chart_pitch_scaling, PITCH_ALT, PITCH_CAPTION, ("nodes/index.md",), {}),
-    ("k1-vs-pitch", chart_k1, K1_ALT, K1_CAPTION, ("nodes/litho-math.md",), {}),
-    ("photons-vs-dose", chart_photons, PHOTONS_ALT, PHOTONS_CAPTION, ("nodes/litho-math.md",), {}),
-    ("irds-roadmap", chart_irds, IRDS_ALT, IRDS_CAPTION, ("nodes/angstrom-era.md",), {}),
+#: name -> (drawing, phone twin or None)
+CHARTS = {"pitch-scaling": (draw_pitch_scaling, draw_pitch_scaling_narrow), "k1-vs-pitch": (draw_k1, None),
+          "photons-vs-dose": (draw_photons, None), "irds-roadmap": (draw_irds, None)}
+
+for _name, _alt, _cap, _page in (
+    ("pitch-scaling", PITCH_ALT, PITCH_CAPTION, "nodes/index.md"),
+    ("k1-vs-pitch", K1_ALT, K1_CAPTION, "nodes/litho-math.md"),
+    ("photons-vs-dose", PHOTONS_ALT, PHOTONS_CAPTION, "nodes/litho-math.md"),
+    ("irds-roadmap", IRDS_ALT, IRDS_CAPTION, "nodes/angstrom-era.md"),
 ):
     registry.register(registry.AssetSpec(
-        name=_name, kind="figure", group="nodes", subdir="nodes", fmt="svg", alt=_alt, caption=_cap, pages=_pages,
-        generator=_gen_chart(_fn), platform_independent=False, extra=_extra,
+        name=_name, kind="figure", group="nodes", subdir="nodes", fmt="svg", alt=_alt, caption=_cap, pages=(_page,),
+        generator=_gen(_name, *CHARTS[_name]), narrow=CHARTS[_name][1] is not None, platform_independent=True,
     ), module="make_node_figures.py")
 
 registry.register(registry.AssetSpec(
     name="node-ladder", kind="schematic", group="nodes", subdir="nodes", fmt="svg", alt=LADDER_ALT, caption=LADDER_CAPTION,
-    pages=("nodes/index.md", "README.md"), hero_on=("nodes/index.md",), generator=gen_node_ladder,
-    platform_independent=True, extra={"width": {"README.md": 300}},
+    pages=("nodes/index.md",), hero_on=("nodes/index.md",), generator=gen_node_ladder, narrow=True,
+    platform_independent=True,
 ), module="make_node_figures.py")
 
 for _era, (_page, _ya, _yb) in ERAS.items():
@@ -753,8 +759,8 @@ for _era, (_page, _ya, _yb) in ERAS.items():
         alt=f"The node ruler of the section index with the years {_ya}–{_yb} highlighted and the rest dimmed: "
             "transistor type, tightest metal pitch, node name and critical-layer tool against the year.",
         caption=f"<strong>You are here: {_ya}–{_yb}.</strong> This chapter's years on the node ruler of the "
-                "section index. <em>Data chart from make_node_figures.py; no model badge.</em>",
-        pages=(_page,), generator=gen_node_ladder, platform_independent=True,
+                "section index. <em>Reported values, not simulated.</em>",
+        pages=(_page,), generator=gen_node_ladder, narrow=True, platform_independent=True,
     ), module="make_node_figures.py")
 
 registry.register(registry.AssetSpec(
@@ -801,14 +807,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"make_node_figures --check: {len(errs)} error(s)")
         return 1 if errs else 0
     OUT.mkdir(parents=True, exist_ok=True)
-    jobs = {
-        "pitch-scaling": lambda: [chart_pitch_scaling(t) for t in style.THEMES],
-        "k1-vs-pitch": lambda: [chart_k1(t) for t in style.THEMES],
-        "photons-vs-dose": lambda: [chart_photons(t) for t in style.THEMES],
-        "irds-roadmap": lambda: [chart_irds(t) for t in style.THEMES],
-        "node-ladder": gen_node_ladder,
-        "k1-heatmap": gen_k1_heatmap,
-    }
+    jobs = {name: _gen(name, *draws) for name, draws in CHARTS.items()}
+    jobs |= {"node-ladder": gen_node_ladder, "k1-heatmap": gen_k1_heatmap}
     for name, job in jobs.items():
         if not argv or any(a in name for a in argv):
             job()

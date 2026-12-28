@@ -2,8 +2,8 @@
 
 Fixtures prove the four always-on rules and the page-form rules in both modes, the CLI
 (modes, --pages, exit codes, the allowlist file), that the lint's output acceptance is the
-runner's own ``find_output``, and that the committed mermaid allowlist and the documentation
-tree hold what DESIGN §9.2 (G0c) requires.
+runner's own ``find_output``, and that the committed mermaid allowlist lists exactly the expected
+fences and the documentation tree has no always-on error.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # --- fixture pages ----------------------------------------------------------------------------
 
 SITE_PAGE = """---
-description: A fixture page in the DESIGN §3 form.
+description: A fixture page in the form CONTRIBUTING.md describes.
 ---
 # Thin film
 
@@ -41,7 +41,7 @@ description: A fixture page in the DESIGN §3 form.
 <figcaption><strong>In the engine.</strong> Standing waves at 157.63 nm. <em>Model: thin-film transfer matrix ✅ · volumetric exposure 🔶 (separable I·S(z)).</em></figcaption>
 </figure>
 
-| What is modeled | Grade | Dominant approximation | Details |
+| What is modelled | Grade | Dominant approximation | Details |
 |---|---|---|---|
 | Stack reflectance | ✅ Implemented | plane waves | [below](#usage) |
 | In-film intensity | ✅ (🔶 oblique TM) | documented approximation | [below](#usage) |
@@ -138,10 +138,10 @@ def rules(text: str, **kw) -> list[tuple[int, str, str]]:
     return [(f.line, f.level, f.rule) for f in findings(text, **kw)]
 
 
-# --- the §3 form passes strict; the baseline forms do not -----------------------------------
+# --- the documented form passes strict; other forms do not ----------------------------------
 
 
-def test_design_form_page_is_clean_in_strict_mode():
+def test_documented_form_page_is_clean_in_strict_mode():
     assert findings(SITE_PAGE, "docs/processes/thin-film.md", strict=True) == []
 
 
@@ -149,7 +149,7 @@ def test_readme_form_is_clean_with_its_allowlist_line():
     assert findings(README_PAGE, "README.md", strict=True, allowlist={"README.md": 1}) == []
 
 
-def test_baseline_style_page_fails_strict_and_passes_tolerant():
+def test_other_form_page_fails_strict_and_passes_tolerant():
     src = (
         "# Optics ✅\n\n"
         "**Status:** ✅ Implemented — refractive optics ✅/🔶 with caveats.\n\n"
@@ -438,6 +438,7 @@ def test_bare_glyphs_per_sentence():
     assert rules("| ✅ | 🔶 | 🧪 | x |\n|---|---|---|---|\n") == [(1, "warning", "split-grade")]
     assert rules("**Status:** ✅ Implemented — ranges from ✅ to 🧪 · [matrix](capability-matrix.md#x)\n") == []
     assert rules("- bullet with ✅ and ✅ twice.\n") == [(1, "warning", "glyphs-per-sentence")]
+    assert rules("- **[LPP](a.md)** · ✅ Implemented (🔶 étendue; 🧪 Gd power) · 13.5 nm\n") == [], "one grade with two qualifiers"
 
 
 def test_collapsed_admonitions_other_than_output_warn_on_site_pages():
@@ -470,7 +471,7 @@ def test_cli_modes_and_exit_codes(tmp_path, capsys, monkeypatch):
     _tree(tmp_path)
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv(cdb.STRICT_ENV, raising=False)
-    # --tolerant: the pre-INT default (STRICT_DEFAULT is True since INT flipped it)
+    # --tolerant overrides STRICT_DEFAULT (True): the always-on error still fails the run
     assert cdb.main(["--tolerant", "--allowlist", "allow.txt", "docs", "README.md"]) == 1
     out = capsys.readouterr().out
     assert "docs/bad.md:3: error: [details-form]" in out
@@ -516,24 +517,13 @@ def test_page_key_is_repository_relative(tmp_path, monkeypatch):
 
 # --- the committed allowlist and the documentation tree ------------------------------------
 
-DESIGN_4_11_TABLE = {  # rows (a) and (b) of DESIGN §4.11: path -> allowed categories
-    "docs/history/origins.md": {"loop"},
-    "docs/processes/resist-models.md": {"loop"},
-    "docs/processes/volumetric-exposure.md": {"loop", "decision-tree"},
-    "docs/processes/liga-deep-xray.md": {"loop"},
-    "docs/processes/grayscale.md": {"loop"},
-    "docs/processes/interference-volumetric.md": {"loop"},
-    "docs/reference/index.md": {"loop"},
+MERMAID_PAGES = {  # the process loops and decision trees that stand open: path -> categories
     "docs/extending.md": {"loop"},
     "CONTRIBUTING.md": {"loop"},
-    "docs/nodes/index.md": {"decision-tree"},
-    "docs/future/alternative-patterning.md": {"decision-tree"},
-    "docs/masks.md": {"decision-tree"},
-    "docs/processes/index.md": {"decision-tree"},
 }
 
 
-def test_committed_allowlist_holds_the_design_table_and_valid_categories():
+def test_committed_allowlist_holds_exactly_the_expected_fences_and_valid_categories():
     path = cdb.ALLOWLIST_PATH
     assert path.exists(), "scripts/mermaid_allowlist.txt is committed"
     entries = []
@@ -544,15 +534,15 @@ def test_committed_allowlist_holds_the_design_table_and_valid_categories():
             entries.append((page.strip(), category.strip()))
     assert all(c in cdb.CATEGORIES for _, c in entries)
     kept = {(p, c) for p, c in entries if c != "legacy"}
-    expected = {(p, c) for p, cats in DESIGN_4_11_TABLE.items() for c in cats}
-    assert kept == expected, "non-legacy lines are exactly DESIGN §4.11 rows (a) and (b)"
+    expected = {(p, c) for p, cats in MERMAID_PAGES.items() for c in cats}
+    assert kept == expected, "the loop and decision-tree lines are exactly those of MERMAID_PAGES"
     assert ("docs/roadmap.md", "loop") not in entries and not any(p == "docs/roadmap.md" for p, _ in entries)
     counts = cdb.load_allowlist(path)
-    assert counts["docs/processes/volumetric-exposure.md"] == 2 and counts["docs/architecture.md"] in (0, 3)
+    assert counts["docs/extending.md"] == 1 and counts["docs/processes/volumetric-exposure.md"] == 0
 
 
 def test_documentation_tree_has_no_always_on_errors():
-    """The four always-on rules hold on the tree (0 errors in tolerant mode, DESIGN §9.2 G0c)."""
+    """The four always-on rules hold on the tree (0 errors in tolerant mode)."""
     docs, readme = ROOT / "docs", ROOT / "README.md"
     if not docs.is_dir() or not readme.exists():
         pytest.skip("documentation tree not present")

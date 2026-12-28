@@ -19,7 +19,7 @@ use crate::sources::{
     describe_illumination, gas_label, preset_info, Family, IllumMode, LambdaOrigin, Route,
     HHG_GASES, SXRL_SCHEMES, XRAY_ANODES,
 };
-use crate::widgets::{badge_chip, fmt_num, kv_table, warning_line};
+use crate::widgets::{badge_chip, dim, fmt_num, kv_table, warning_line};
 
 fn slider(ui: &mut egui::Ui, v: &mut f64, range: RangeInclusive<f64>, text: &str) {
     ui.add(egui::Slider::new(v, range).text(text));
@@ -39,7 +39,7 @@ fn slider_int(ui: &mut egui::Ui, v: &mut usize, range: RangeInclusive<usize>, te
 }
 
 fn note(ui: &mut egui::Ui, text: &str) {
-    ui.label(RichText::new(text).small().weak());
+    ui.label(dim(ui, text).small());
 }
 
 impl LithApp {
@@ -208,9 +208,9 @@ impl LithApp {
                         name.on_hover_text(&q.note);
                     }
                     ui.label(RichText::new(fmt_num(q.value)).monospace());
-                    ui.label(RichText::new(&q.unit).weak());
+                    ui.label(dim(ui, &q.unit));
                     if with_notes {
-                        ui.label(RichText::new(&q.note).small().weak());
+                        ui.label(dim(ui, &q.note).small());
                     }
                     ui.end_row();
                 }

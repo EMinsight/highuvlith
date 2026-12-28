@@ -1,0 +1,5450 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Why the limit of lithography is now counting statistics: photons, electrons and molecules at EUV doses, the resolution–roughness–dose trade-off, stochastic failures, what dose costs in throughput, the new resists, and exactly which parts highuvlith models.">
+      
+      
+        <meta name="author" content="highuvlith contributors">
+      
+      
+        <link rel="canonical" href="https://sonoransun.github.io/highuvlith/future/stochastic-frontier/">
+      
+      
+        <link rel="prev" href="../accelerator-light-sources/">
+      
+      
+        <link rel="next" href="../alternative-patterning/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>The stochastic frontier - highuvlith</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/chrome.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/explore.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="preload" href="../../assets/fonts/huv-serif.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="../../assets/fonts/huv-sans.woff2" as="font" type="font/woff2" crossorigin="">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="highuvlith">
+  <meta property="og:title" content="The stochastic frontier - highuvlith">
+  <meta property="og:description" content="Why the limit of lithography is now counting statistics: photons, electrons and molecules at EUV doses, the resolution–roughness–dose trade-off, stochastic failures, what dose costs in throughput, the new resists, and exactly which parts highuvlith models.">
+  <meta property="og:url" content="https://sonoransun.github.io/highuvlith/future/stochastic-frontier/">
+  <meta property="og:image" content="https://sonoransun.github.io/highuvlith/assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: none; }
+            .glightbox-clean .gslide-media { -webkit-box-shadow: none; box-shadow: none; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-stochastic-frontier" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a href="../.." title="highuvlith" class="md-header__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+    <label class="md-header__button md-icon" for="__drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">highuvlith</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">The stochastic frontier</span>
+        </div>
+      </div>
+    </div>
+    
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../history/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  History
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../nodes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Process Nodes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  The Future
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulator
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../extending/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Develop
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../playground/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Playground
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></button>
+    <label class="md-header__button md-icon" for="__search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></label>
+    <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden="" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden="" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    <label class="huv-scheme__choice" title="Dark">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg></span>
+      <span class="huv-scheme__name">Dark</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_0" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Light">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"></path></svg></span>
+      <span class="huv-scheme__name">Light</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_1" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Follow the system setting">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"></path></svg></span>
+      <span class="huv-scheme__name">Auto</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_2" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+      <a href="https://github.com/sonoransun/highuvlith" class="md-header__button md-icon huv-repo" title="Go to repository" aria-label="highuvlith on GitHub">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+      </a>
+    
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="highuvlith" class="md-nav__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    highuvlith
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sonoransun/highuvlith" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">sonoransun/highuvlith</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../history/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0"><span class="huv-sr-only">History</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    History
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/origins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From stone to silicon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/projection-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The projection era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/excimer-duv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer lasers &amp; deep UV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/157nm-detour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The 157 nm detour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/immersion-multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immersion &amp; multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The road to EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/parallel-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/tool-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tool data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../nodes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Nodes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0"><span class="huv-sr-only">Process Nodes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process Nodes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/90-to-28nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90 nm to 28 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/22-to-10nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/7-and-5nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 nm and 5 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/3nm-and-2nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 nm and 2 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/angstrom-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Ångström era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/litho-math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithography arithmetic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Future
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex=""><span class="huv-sr-only">The Future</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Future
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../high-na-and-hyper-na/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-NA and Hyper-NA EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../beyond-euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Beyond EUV (6.x nm and X-rays)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accelerator-light-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator light sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#readiness-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readiness at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#counting-photons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting photons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Counting photons, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#incident-is-not-absorbed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incident is not absorbed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-photons-to-electrons-to-acids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From photons to electrons to acids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chemical-stochastics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical stochastics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-resolutionlersensitivity-trade-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The resolution–LER–sensitivity trade-off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-roughness-becomes-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When roughness becomes failure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dose-throughput-and-money" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dose, throughput and money
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-resists-and-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New resists and processes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-highuvlith-models-and-what-it-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What highuvlith models, and what it does not
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Try it in highuvlith, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#absorbed-photons-per-feature-car-versus-metal-oxide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Absorbed photons per feature, CAR versus metal-oxide
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-dose-costs-in-wafers-per-hour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What dose costs in wafers per hour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pulse-jitter-averages-out-power-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pulse jitter averages out, power does not
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../alternative-patterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternatives to projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quantum-and-exotic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum and exotic lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../simulator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0"><span class="huv-sr-only">Simulator</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../optics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vector-imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector imaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../metrics-and-process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics &amp; process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex="0"><span class="huv-sr-only">Sources</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_2" id="__nav_5_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer &amp; lamp lines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Excimer &amp; lamp lines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/duv-heritage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DUV/UV heritage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/vuv-excimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VUV excimer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_3">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_3" id="__nav_5_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plasma EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plasma EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laser-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/dpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discharge-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_4" id="__nav_5_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator EUV concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accelerator EUV concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/synchrotron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Synchrotron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xfel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XFEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpa-fel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LPA-FEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/ssmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSMB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/inverse-compton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Compton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/smith-purcell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smith–Purcell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_5" id="__nav_5_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table-top coherent EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Table-top coherent EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/hhg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-harmonic generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/soft-xray-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soft X-ray laser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_6">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_6" id="__nav_5_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab white-beam (LIGA)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab white-beam (LIGA)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xray-tube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X-ray tube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/betatron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Betatron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_7">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_7" id="__nav_5_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quantum
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/entangled-photon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entangled photons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../processes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_10" id="__nav_5_10_label" tabindex="0"><span class="huv-sr-only">Processes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thin film
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/resist-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/volumetric-exposure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Volumetric exposure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/liga-deep-xray/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIGA deep X-ray
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/grayscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grayscale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/interference-volumetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interference &amp; two-photon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/talbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/ghost-lithography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heralded ghost lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization &amp; research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0"><span class="huv-sr-only">Reference</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../capability-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TOML configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Develop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Develop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending highuvlith
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../playground/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0"><span class="huv-sr-only">Playground</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playground
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2">
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imaging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Imaging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resolution and depth of focus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/aerial-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aerial image (1D)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/phase-shift-masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-shift masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/talbot-carpet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot carpet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3">
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light and dose
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Light and dose
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/shot-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photon shot noise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/stochastic-failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stochastic failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/throughput/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dose and throughput
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/euv-mirrors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EUV mirrors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4">
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and resist
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and resist
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standing waves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resist-blur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist blur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5">
+        
+          
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Patterning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#readiness-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readiness at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#counting-photons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting photons
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Counting photons, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#incident-is-not-absorbed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incident is not absorbed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-photons-to-electrons-to-acids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From photons to electrons to acids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chemical-stochastics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemical stochastics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-resolutionlersensitivity-trade-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The resolution–LER–sensitivity trade-off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-roughness-becomes-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When roughness becomes failure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dose-throughput-and-money" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dose, throughput and money
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new-resists-and-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New resists and processes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-highuvlith-models-and-what-it-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What highuvlith models, and what it does not
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Try it in highuvlith, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#absorbed-photons-per-feature-car-versus-metal-oxide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Absorbed photons per feature, CAR versus metal-oxide
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-dose-costs-in-wafers-per-hour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What dose costs in wafers per hour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pulse-jitter-averages-out-power-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pulse jitter averages out, power does not
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    The Future
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <span class="huv-section" data-huv-section="future" hidden=""></span>
+  
+                  
+
+
+
+<h1 id="the-stochastic-frontier">The stochastic frontier<a class="headerlink" href="#the-stochastic-frontier" title="Link to this section">¶</a></h1>
+<p class="huv-lead">For most of lithography’s history an aerial image was a smooth function: intensity in, dose out, a threshold, an edge. That picture fails when the discrete events behind each edge become&nbsp;few.</p>
+<p class="huv-lead__rest">A 16&nbsp;nm EUV line edge is written by a few thousand photons. Only a fraction of them are absorbed, and each of those launches a short cascade of electrons and a handful of reactions. Counting statistics now set roughness, local CD variation and rare printing failures. This page follows the chain from photon to edge, puts numbers on each link, and says which links the simulator models.</p>
+
+<p class="huv-labelled huv-labelled--verdict"><strong>Verdict <span class="huv-labelled__when">as of September 2026</span><span class="huv-sr-only">.</span></strong> Counting statistics, not optics, now set the practical resolution of <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>. Metal-oxide and dry resists are in production, <span class="huv-nb">500–600</span>&nbsp;W sources pay for dose, and this simulator does not model the electron and molecular noise that sets the failure floor.</p>
+<figure class="huv-locator">
+
+<picture><source media="(max-width: 600px)" srcset="../../assets/images/diagrams/spectrum-strip-ribbon-stochastic-narrow-light.svg" width="404" height="106"><img class="huv-no-zoom" src="../../assets/images/diagrams/spectrum-strip-ribbon-stochastic-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 193 to 6.7 nm', the rest is dimmed." width="804" height="106"></picture>
+<picture><source media="(max-width: 600px)" srcset="../../assets/images/diagrams/spectrum-strip-ribbon-stochastic-narrow-dark.svg" width="404" height="106"><img class="huv-no-zoom" src="../../assets/images/diagrams/spectrum-strip-ribbon-stochastic-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 193 to 6.7 nm', the rest is dimmed." loading="lazy" decoding="async" width="804" height="106"></picture>
+
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
+</figure>
+<p class="huv-strip"><strong>Five limits<span class="huv-sr-only">:</span></strong> <a href="../#diffraction-and-the-resolution-floor">k₁&nbsp;≥&nbsp;0.25</a>&nbsp;· <a href="../#photons-and-shot-noise">photons&nbsp;∝&nbsp;<span class="huv-nb">λ³/NA²</span></a>&nbsp;· <a href="../#resolution-roughness-and-dose"><span class="huv-nb">Z-factor</span></a>&nbsp;· <a href="../#electron-blur">electron blur</a>&nbsp;· <a href="../#throughput-and-cost">throughput</a></p>
+<p>The basic photon arithmetic for each node generation (incident photons per contact, the 14×&nbsp;gap between <abbr title="Argon fluoride excimer laser, 193 nm">ArF</abbr> and EUV) is worked in <a href="../../nodes/litho-math/">Lithography arithmetic</a>, and today’s stochastic defects and pellicles appear in <a href="../../nodes/7-and-5nm/">7&nbsp;nm and 5&nbsp;nm</a>. This page is the forward-looking view: what happens as the <span class="huv-nb">half-pitch</span> keeps shrinking, and what the proposed remedies cost.</p>
+<h2 id="readiness-at-a-glance">Readiness at a glance<a class="headerlink" href="#readiness-at-a-glance" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Technology or effect</th>
+<th role="columnheader">Readiness (Sep&nbsp;2026)</th>
+<th role="columnheader">highuvlith model</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Chemically amplified resists (<abbr title="Chemically amplified resist">CAR</abbr>) at <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> doses</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong></td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;Dill</span> exposure plus a deterministic acid/quencher bake (<a href="../../processes/resist-models/">resist models</a>)</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Photon shot noise and pulse-to-pulse dose jitter</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong> (every EUV exposure)</td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;Poisson</span> photon counts and Gamma-distributed jitter in an <abbr title="Line-edge roughness">LER</abbr>/<abbr title="Line-width roughness">LWR</abbr> Monte Carlo <span class="huv-nb">(<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;LER/LWR)</span> (<a href="../../research-modules/">research modules</a>)</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Secondary-electron blur and electron “strings”</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong> (the physics of every EUV resist)</td>
+<td data-label="highuvlith model" role="cell">not modelled</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Spin-on metal-oxide resists (tin-oxo clusters)</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong> (<abbr title="International Roadmap for Devices and Systems">IRDS</abbr> 2024; fabs and layers not public)</td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;generic</span> Dill parameters and a representative EUV resist n, k (<a href="../../materials/">materials</a>)</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Vapour-deposited “dry” metal-organic resist</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong> (company-reported <abbr title="Dynamic random-access memory">DRAM</abbr> tool of record, 2025)</td>
+<td data-label="highuvlith model" role="cell">not modelled</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Higher source power to pay for dose</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">In production</strong> <span class="huv-nb">(500–600</span>&nbsp;W); <strong class="huv-rung">Demonstrated</strong> (1&nbsp;kW)</td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;dose-limited</span> throughput, <span class="huv-name"><code>SourceConfig.<wbr>wafer_<wbr>throughput</code></span> (<a href="../../sources/">sources</a>)</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Stochastic-failure predictors in <abbr title="Optical proximity correction">OPC</abbr> verification</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">Demonstrated</strong></td>
+<td data-label="highuvlith model" role="cell">not modelled</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">5&nbsp;nm <span class="huv-nb">half-pitch</span> by EUV interference lithography</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">Demonstrated</strong></td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;</span><a href="../../processes/interference-volumetric/">multi-beam interference</a> <span class="huv-nb">(<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;two-photon,</span> scalar absorption); <span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;photon</span> statistics</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Stochastic budgets at <span class="huv-nb">Hyper-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span> or 6.x&nbsp;nm</td>
+<td data-label="Readiness (Sep&nbsp;2026)" role="cell"><strong class="huv-rung">Speculative</strong></td>
+<td data-label="highuvlith model" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;photon</span> arithmetic only</td>
+</tr>
+</tbody>
+</table></div></div>
+<p class="huv-table-note"><em>Rung words follow the <a href="../#readiness-ladder">readiness ladder</a>; chips are the simulator’s grades from the <a href="../../capability-matrix/">capability matrix</a>. “Not modelled” means no code exists and none is planned&nbsp;yet.</em></p>
+<details>
+<summary>Why these rungs</summary>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Technology or effect</th>
+<th role="columnheader">Evidence for the rung</th>
+<th role="columnheader">What the model leaves out</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td class="huv-nb" data-label="Technology or effect" role="cell">CAR at EUV doses</td>
+<td data-label="Evidence for the rung" role="cell">The production resist family at tens of mJ/cm²</td>
+<td data-label="What the model leaves out" role="cell">Molecule-number noise</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Shot noise and dose jitter</td>
+<td data-label="Evidence for the rung" role="cell">Present in every EUV exposure; Schottky’s 1918 shot noise</td>
+<td data-label="What the model leaves out" role="cell">The Poisson draw is of incident, not absorbed, photons</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Secondary-electron blur</td>
+<td data-label="Evidence for the rung" role="cell">The radiation chemistry of every EUV resist&nbsp;<span class="huv-cite">[<a href="#ref-1" title="T.&nbsp;Kozawa and S.&nbsp;Tagawa, “Radiation chemistry in chemically amplified resists,” Jpn. J.&nbsp;Appl. Phys. 49, 030001 (2010)">1</a>, <a href="#ref-2" title="J.&nbsp;Torok et&nbsp;al., “Secondary electrons in EUV lithography,” J.&nbsp;Photopolym. Sci. Technol. 26(5), 625–634 (2013)">2</a>]</span></td>
+<td data-label="What the model leaves out" role="cell">Everything</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Spin-on metal-oxide resists</td>
+<td data-label="Evidence for the rung" role="cell">IRDS 2024: <abbr title="Metal-oxide resist">MOR</abbr> “have started to be used in production”&nbsp;<a class="huv-cite" href="#ref-19" title="IEEE IRDS, International Roadmap for Devices and Systems, 2024 Edition: Lithography (report, tables): Table LITH-1 (metal half-pitch and metal LER targets) and LITH-2 (EUV key challenges).">[19]</a>; which fabs and layers is not public</td>
+<td data-label="What the model leaves out" role="cell">MOR chemistry</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Technology or effect" role="cell">Dry resist</td>
+<td data-label="Evidence for the rung" role="cell">Lam reports a leading memory manufacturer’s “production tool of record for the most advanced DRAM processes” (January 2025)&nbsp;<a class="huv-cite" href="#ref-24" title="Lam Research, “Breakthrough EUV Dry Photoresist Technology from Lam Research Adopted by Leading Memory Manufacturer,” 29&nbsp;January 2025, press release.">[24]</a>; company statements</td>
+<td data-label="What the model leaves out" role="cell">Everything</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Higher source power</td>
+<td data-label="Evidence for the rung" role="cell">500&nbsp;W stated for the NXE:3800E; 600&nbsp;W in production and 1&nbsp;kW demonstrated per Reuters, February 2026&nbsp;<a class="huv-cite" href="#ref-21" title="Reuters, “ASML unveils EUV light source advance that could yield 50% more chips by 2030,” 23&nbsp;February 2026, via Investing.com.">[21]</a></td>
+<td data-label="What the model leaves out" role="cell">Stage-speed limits; the overheads are illustrative defaults</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">Failure predictors in OPC verification</td>
+<td data-label="Evidence for the rung" role="cell">imec’s NOK metric and failure cliffs&nbsp;<span class="huv-cite">[<a href="#ref-14" title="P.&nbsp;De Bisschop, “Stochastic effects in EUV lithography: random, local CD variability, and printing failures,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 16(4), 041013 (2017)">14</a>–<a href="#ref-17" title="P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “On the dependencies of the stochastic patterning-failure cliffs in EUVL lithography,” Proc. SPIE, Extreme Ultraviolet (EUV) Lithography XI (2020)">17</a>]</span>; IBM’s inspection work&nbsp;<a class="huv-cite" href="#ref-18" title="L.&nbsp;Meli et&nbsp;al., “Defect detection strategies and process partitioning for single-expose EUV patterning,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 18(1), 011006 (2018)">[18]</a></td>
+<td data-label="What the model leaves out" role="cell">Failure probabilities of any kind</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell">5&nbsp;nm by EUV interference</td>
+<td data-label="Evidence for the rung" role="cell">PSI, 2024 [25c]</td>
+<td data-label="What the model leaves out" role="cell">The resist</td>
+</tr>
+<tr role="row">
+<td data-label="Technology or effect" role="cell"><span class="huv-nb">Hyper-NA</span> / 6.x&nbsp;nm budgets</td>
+<td data-label="Evidence for the rung" role="cell">Nothing exists to measure</td>
+<td data-label="What the model leaves out" role="cell">All but the <span class="huv-nb">λ³/NA²</span> arithmetic</td>
+</tr>
+</tbody>
+</table></div></div>
+</details>
+<h2 id="counting-photons">Counting photons<a class="headerlink" href="#counting-photons" title="Link to this section">¶</a></h2>
+<p>A dose <span class="arithmatex">\(D\)</span> is energy per area; the number of photons it contains depends on the photon
+energy&nbsp;<span class="huv-nb"><span class="arithmatex">\(E_\gamma = hc/\lambda\)</span>:</span></p>
+<div class="arithmatex" style="--huv-formula:2.65em">\[
+n_\gamma = \frac{D}{E_\gamma} = \frac{D\,\lambda}{hc} .
+\]</div>
+<p>At 13.5&nbsp;nm a photon carries 91.84&nbsp;eV, so each mJ/cm² brings 0.680 photons per nm². At 193&nbsp;nm
+the same dose brings 9.72 photons per nm², 14.3&nbsp;times more. The count
+that matters is the number landing in the area that defines one edge or one feature. Taking a
+square of side equal to the <span class="huv-nb">half-pitch</span>,&nbsp;<span class="huv-nb"><span class="arithmatex">\(\mathrm{HP} = k_1 \lambda / \mathrm{NA}\)</span>:</span></p>
+<div class="arithmatex" style="--huv-formula:5.8em">\[
+\begin{aligned}
+N &amp;= n_\gamma\,\mathrm{HP}^2 = \frac{D\,k_1^2}{hc}\,\frac{\lambda^{3}}{\mathrm{NA}^{2}}, \\
+\frac{\sigma_N}{N} &amp;= \frac{1}{\sqrt{N}} .
+\end{aligned}
+\]</div>
+<p>The <span class="arithmatex">\(\lambda^3\)</span> is the whole story in one symbol. Shortening the wavelength shrinks the
+feature area as <span class="arithmatex">\(\lambda^2\)</span> and the photon count per unit dose as <span class="huv-nb"><span class="arithmatex">\(\lambda\)</span>,</span> so at a fixed
+dose and a fixed <span class="arithmatex">\(k_1\)</span> every wavelength step removes photons faster than it removes
+nanometres. Raising <abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr> shrinks the feature too, at the same dose, which is why <span class="huv-nb">High-NA</span> is
+no escape from the counting problem.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/future/photons-per-feature-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Photons incident on a (half-pitch)² square at 30 mJ/cm² versus half-pitch for 193, 13.5 and 6.7 nm light: about 420,890 at ArF immersion 38 nm, 3,446 at EUV 13 nm, 1,305 at High-NA 8 nm, and hypothetical 676 at 5.8 nm and 154 at 3.9 nm; a line at 900 photons marks 10 % three-sigma noise." src="../../assets/images/future/photons-per-feature-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="588"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/future/photons-per-feature-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Photons incident on a (half-pitch)² square at 30 mJ/cm² versus half-pitch for 193, 13.5 and 6.7 nm light: about 420,890 at ArF immersion 38 nm, 3,446 at EUV 13 nm, 1,305 at High-NA 8 nm, and hypothetical 676 at 5.8 nm and 154 at 3.9 nm; a line at 900 photons marks 10 % three-sigma noise." src="../../assets/images/future/photons-per-feature-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="588"></a>
+
+<figcaption><strong>At fixed dose and k₁, photons per feature fall as λ³.</strong> Incident photons on a (<span class="huv-nb">half-pitch</span>)² square at 30&nbsp;mJ/cm²: filled points are ASML resolution specs (38, 13, 8&nbsp;nm&nbsp;— about 420,890, 3,446 and 1,305 photons), hollow points hypothetical systems at k₁&nbsp;=&nbsp;0.32; the <span class="huv-nb">900-photon</span> line marks 10&nbsp;% three-sigma noise, and the absorbed fraction depends on the resist. <em>Closed form; not the engine.</em></figcaption>
+</figure>
+<details>
+<summary>Data behind the chart</summary>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">System</th>
+<th role="columnheader">λ (nm)</th>
+<th role="columnheader"><span class="huv-nb">Half-pitch</span> (nm)</th>
+<th role="columnheader">Photons per (HP)² at 30&nbsp;mJ/cm²</th>
+<th role="columnheader">3σ count noise</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="System" role="cell"><abbr title="Argon fluoride excimer laser, 193 nm">ArF</abbr> immersion, NA&nbsp;1.35 (vendor spec)</td>
+<td data-label="λ (nm)" role="cell">193</td>
+<td data-label="Half-pitch (nm)" role="cell">38</td>
+<td data-label="Photons per (HP)² at 30&nbsp;mJ/cm²" role="cell">420,890</td>
+<td data-label="3σ count noise" role="cell">0.46&nbsp;%</td>
+</tr>
+<tr role="row">
+<td data-label="System" role="cell"><abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>, NA&nbsp;0.33 (vendor spec)</td>
+<td data-label="λ (nm)" role="cell">13.5</td>
+<td data-label="Half-pitch (nm)" role="cell">13</td>
+<td data-label="Photons per (HP)² at 30&nbsp;mJ/cm²" role="cell">3,446</td>
+<td data-label="3σ count noise" role="cell">5.1&nbsp;%</td>
+</tr>
+<tr role="row">
+<td data-label="System" role="cell"><span class="huv-nb">High-NA</span> EUV, NA&nbsp;0.55 (vendor spec)</td>
+<td data-label="λ (nm)" role="cell">13.5</td>
+<td data-label="Half-pitch (nm)" role="cell">8</td>
+<td data-label="Photons per (HP)² at 30&nbsp;mJ/cm²" role="cell">1,305</td>
+<td data-label="3σ count noise" role="cell">8.3&nbsp;%</td>
+</tr>
+<tr role="row">
+<td data-label="System" role="cell"><span class="huv-nb">Hyper-NA</span>, NA&nbsp;0.75 (hypothetical, k₁&nbsp;0.32)</td>
+<td data-label="λ (nm)" role="cell">13.5</td>
+<td data-label="Half-pitch (nm)" role="cell">5.8</td>
+<td data-label="Photons per (HP)² at 30&nbsp;mJ/cm²" role="cell">676</td>
+<td data-label="3σ count noise" role="cell">11.5&nbsp;%</td>
+</tr>
+<tr role="row">
+<td data-label="System" role="cell">6.7&nbsp;nm, NA&nbsp;0.55 (hypothetical, k₁&nbsp;0.32)</td>
+<td data-label="λ (nm)" role="cell">6.7</td>
+<td data-label="Half-pitch (nm)" role="cell">3.9</td>
+<td data-label="Photons per (HP)² at 30&nbsp;mJ/cm²" role="cell">154</td>
+<td data-label="3σ count noise" role="cell">24&nbsp;%</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Real doses are not fixed at 30&nbsp;mJ/cm²: ASML quotes NXE:3400C throughput at 20 and 30&nbsp;mJ/cm² and EXE:5000 throughput at 50&nbsp;mJ/cm². The chart isolates the geometry.</p>
+</details>
+<h3 id="incident-is-not-absorbed">Incident is not absorbed<a class="headerlink" href="#incident-is-not-absorbed" title="Link to this section">¶</a></h3>
+<p>A photon only matters if the resist absorbs it. Organic chemically amplified resists are
+nearly transparent at 13.5&nbsp;nm. With an absorption coefficient of roughly 5&nbsp;µm⁻¹, a 35&nbsp;nm film
+takes up only about <span class="arithmatex">\(1 - e^{-0.175} \approx 0.16\)</span> (16&nbsp;%) of the light. Resists built around tin
+absorb more: Fallica and <span class="huv-nb">co-workers</span> measured tin-cage films with EUV absorption “up to three
+times higher than conventional organic-based photoresists”&nbsp;<a class="huv-cite" href="#ref-7" title="R.&nbsp;Fallica, J.&nbsp;Haitjema, L.&nbsp;Wu, S.&nbsp;Castellanos Ortega, A.&nbsp;M.&nbsp;Brouwer and Y.&nbsp;Ekinci, “Absorption coefficient of metal-containing photoresists in the extreme ultraviolet,” J.&nbsp;Micro/Nanolith. MEMS MOEMS&nbsp;…">[7]</a>. With
+<span class="huv-nb"><span class="arithmatex">\(f_\text{abs} = 1 - e^{-\alpha t}\)</span>,</span> a threefold <span class="arithmatex">\(\alpha\)</span> (about 15&nbsp;µm⁻¹) lifts the absorbed
+fraction of the same 35&nbsp;nm film to about 41&nbsp;%. At the <span class="huv-nb">High-NA</span> <span class="huv-nb">half-pitch</span> of 8&nbsp;nm and
+30&nbsp;mJ/cm² that is roughly 530 absorbed photons per (8&nbsp;nm)² instead of about 210. The
+<a href="#absorbed-photons-per-feature-car-versus-metal-oxide">first example</a> reproduces these numbers.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-contact-shot-noise-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Four panels for 20 nm contacts on a 40 nm grid at 13.5 nm, NA 0.33: the noiseless aerial image of 16 contacts, grainy Poisson photon maps at 30 and 60 mJ/cm², and histograms of photons per contact for both doses, whose 3-sigma spread doubling the dose narrows only by root two." src="../../assets/images/sim/site/site-contact-shot-noise-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="560"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-contact-shot-noise-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Four panels for 20 nm contacts on a 40 nm grid at 13.5 nm, NA 0.33: the noiseless aerial image of 16 contacts, grainy Poisson photon maps at 30 and 60 mJ/cm², and histograms of photons per contact for both doses, whose 3-sigma spread doubling the dose narrows only by root two." src="../../assets/images/sim/site/site-contact-shot-noise-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="560"></a>
+
+<figcaption><strong>Why EUV counts photons: doubling the dose narrows the spread by only √2.</strong> 20&nbsp;nm contacts on a 40&nbsp;nm grid at NA&nbsp;0.33 (Sn LPP σ&nbsp;0.9): Poisson incident-photon maps at 30 and 60&nbsp;mJ/cm² in 1.25&nbsp;nm pixels from the source’s <span class="huv-name"><code>photon_<wbr>density_<wbr>per_<wbr>mj_cm2</code></span> (0.68 photons/nm² per mJ/cm²), and the 3σ spread of photons per contact. Incident photons only (thin mask, no resist absorption, secondary electrons or acid diffusion): counts, not printed contacts. <em>Model: Hopkins <span class="huv-nb">imaging&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;·</span> EUV projection <span class="huv-nb">optics&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;·</span> photon shot <span class="huv-nb">noise&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;(Poisson)</span>&nbsp;· <span class="huv-nb">LER/LWR&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(not</span> shown).</em></figcaption>
+</figure>
+<p>A still shows only the end state. Built up photon by photon in one exposure, the counts in each contact settle toward their expected value only as photons accumulate, inside a band that narrows as one over the square root of the count:</p>
+<!-- shot-noise-accumulation -> future/stochastic-frontier.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/anim/shot-noise-accumulation-anim-light.png#gh-light-mode-only" data-gallery="light"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/images/sim/anim/shot-noise-accumulation-still-light.png" width="782" height="338"><img class="huv-no-zoom huv-anim" src="../../assets/images/sim/anim/shot-noise-accumulation-anim-light.png#gh-light-mode-only" alt="Animation of one 60 mJ/cm² photon map of 20 nm contacts building up from 6 % to all of its photons: the map goes from scattered dots to a grainy image while the 16 contacts' counts, relative to expectation, narrow into the closed-form plus or minus 3 over root N band." data-huv-still="../../assets/images/sim/anim/shot-noise-accumulation-still-light.png" loading="lazy" decoding="async" width="782" height="338"></picture></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/anim/shot-noise-accumulation-anim-dark.png#gh-dark-mode-only" data-gallery="dark"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/images/sim/anim/shot-noise-accumulation-still-dark.png" width="782" height="338"><img class="huv-no-zoom huv-anim" src="../../assets/images/sim/anim/shot-noise-accumulation-anim-dark.png#gh-dark-mode-only" alt="Animation of one 60 mJ/cm² photon map of 20 nm contacts building up from 6 % to all of its photons: the map goes from scattered dots to a grainy image while the 16 contacts' counts, relative to expectation, narrow into the closed-form plus or minus 3 over root N band." data-huv-still="../../assets/images/sim/anim/shot-noise-accumulation-still-dark.png" loading="lazy" decoding="async" width="782" height="338"></picture></a>
+
+<button class="huv-motion" type="button" aria-pressed="false">Pause animations</button><figcaption><strong>As photons accumulate, the 16 contacts’ counts close in as <span class="huv-nb">1/√N</span>.</strong>&nbsp;The static figure’s 60&nbsp;mJ/cm² map revealed from 6&nbsp;% to 100&nbsp;% of its photons, each frame a binomial thinning of that one realization; dashed: the region counted for each contact, shaded: the closed-form <span class="huv-nb">±3/√N</span>.&nbsp;Incident photons only: no resist absorption, secondary electrons or printed contours. <em>Model: Hopkins <span class="huv-nb">imaging&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;·</span> EUV projection <span class="huv-nb">optics&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;·</span> photon shot <span class="huv-nb">noise&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;(Poisson;</span> frames: binomial thinning of one realization)&nbsp;· <span class="huv-nb">LER/LWR&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(not</span> shown).</em></figcaption>
+</figure>
+<h2 id="from-photons-to-electrons-to-acids">From photons to electrons to acids<a class="headerlink" href="#from-photons-to-electrons-to-acids" title="Link to this section">¶</a></h2>
+<p>A 92&nbsp;eV photon does not do chemistry directly. It ionizes the resist, and the ejected
+photoelectron (carrying most of the photon’s energy) sheds it in a cascade of lower-energy
+secondary electrons. Writing in 2010, Kozawa and Tagawa noted that <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>, once in production,
+“will be the first ionizing radiation used for the mass production of semiconductor devices,”
+and that above the ionization energy the science of imaging changes from photochemistry to
+radiation chemistry&nbsp;<a class="huv-cite" href="#ref-1" title="T.&nbsp;Kozawa and S.&nbsp;Tagawa, “Radiation chemistry in chemically amplified resists,” Jpn. J.&nbsp;Appl. Phys. 49, 030001 (2010)">[1]</a>. Monte Carlo work and measurements summarized by
+Torok and <span class="huv-nb">co-workers</span> put the yield at a few secondary electrons per absorbed photon, each
+able to activate an acid generator&nbsp;<a class="huv-cite" href="#ref-2" title="J.&nbsp;Torok et&nbsp;al., “Secondary electrons in EUV lithography,” J.&nbsp;Photopolym. Sci. Technol. 26(5), 625–634 (2013)">[2]</a>. In tin-based resists, electrons with energies as low
+as 1.2&nbsp;eV already trigger chemical change&nbsp;<a class="huv-cite" href="#ref-3" title="I.&nbsp;Bespalov et&nbsp;al., “Key role of very low energy electrons in tin-based molecular resists for extreme ultraviolet nanolithography,” ACS Appl. Mater. Interfaces 12(8), 9881–9889 (2020)">[3]</a>.</p>
+<p>Two consequences follow. First, the reaction sites are scattered over a few nanometres
+around each absorption event: an intrinsic blur, set by electron transport, that does not
+shrink with the wavelength. Second, events arrive in clusters rather than independently.
+Fukuda modelled how densely localized secondary-electron generation, and cascades along a
+photoelectron track running from a pattern edge into a dark region, raise the probability of
+stochastic defects in the range that matters for manufacturing, typically 10⁻⁴ down to
+~10⁻¹²&nbsp;<a class="huv-cite" href="#ref-4" title="H.&nbsp;Fukuda, “Localized and cascading secondary electron generation as causes of stochastic defects in extreme ultraviolet projection lithography,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 18(1), 013503 (2019)">[4]</a>.</p>
+<p>The table marks where randomness enters and what highuvlith does with each link: two links are stochastic in the simulator, one is absent, and the rest are deterministic (mean-field) models of steps that are random in reality.</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Cause</th>
+<th role="columnheader">Effect</th>
+<th role="columnheader">In highuvlith</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Cause" role="cell">Source pulses: energy jitter</td>
+<td data-label="Effect" role="cell">The dose varies pulse to pulse</td>
+<td data-label="In highuvlith" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;Gamma-distribute</span>d jitter per realization</td>
+</tr>
+<tr role="row">
+<td data-label="Cause" role="cell">EUV photons, about 92&nbsp;eV each</td>
+<td data-label="Effect" role="cell">Poisson counts per feature</td>
+<td data-label="In highuvlith" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;per-pixel</span> Poisson sampling</td>
+</tr>
+<tr role="row">
+<td data-label="Cause" role="cell">Photoelectron and secondary electrons</td>
+<td data-label="Effect" role="cell">A few nanometres of blur; clustered events</td>
+<td data-label="In highuvlith" role="cell">not modelled</td>
+</tr>
+<tr role="row">
+<td data-label="Cause" role="cell">Acid generation (<abbr title="Chemically amplified resist">CAR</abbr>) or tin-organic scission (<abbr title="Metal-oxide resist">MOR</abbr>)</td>
+<td data-label="Effect" role="cell">Countable reaction sites</td>
+<td data-label="In highuvlith" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;mean-field</span> Dill exposure only</td>
+</tr>
+<tr role="row">
+<td data-label="Cause" role="cell">Bake: acid diffusion, quencher, deprotection</td>
+<td data-label="Effect" role="cell">Noise averaged, image blurred</td>
+<td data-label="In highuvlith" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;mean-field</span> reaction–diffusion</td>
+</tr>
+<tr role="row">
+<td data-label="Cause" role="cell">Development&nbsp;→ edge position</td>
+<td data-label="Effect" role="cell"><abbr title="Line-edge roughness">LER</abbr>, <abbr title="Critical dimension: the printed width of a feature">CD</abbr>, failures</td>
+<td data-label="In highuvlith" role="cell"><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;threshold</span> or Mack rate law <span class="huv-nb">(<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;fast-marching</span> and level-set solvers; <span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;first-order</span> level-set front)</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="chemical-stochastics">Chemical stochastics<a class="headerlink" href="#chemical-stochastics" title="Link to this section">¶</a></h2>
+<p>In a chemically amplified resist the light generates acid, and the acid, during the
+post-exposure bake, catalyses many deprotection reactions while diffusing and being
+neutralized by a base quencher. Amplification lowers the dose, but the molecules involved are
+also countable. A 2017 Berkeley thesis calibrated a stochastic <abbr title="Chemically amplified resist">CAR</abbr> model and, for the resist it studied,
+attributed 46&nbsp;% of the modelled <abbr title="Line-edge roughness">LER</abbr> to photon shot noise, 22&nbsp;% to acid-generation statistics and
+32&nbsp;% to quencher (base) loading statistics&nbsp;<a class="huv-cite" href="#ref-6" title="S.&nbsp;Bhattarai, Study of Line Edge Roughness and Interactions of Secondary Electrons in Photoresists for EUV Lithography, Ph.D. thesis, University of California, Berkeley, Technical Report&nbsp;…">[6]</a>. Shot noise is the largest single term, but
+the chemistry together contributes more. This is a single calibration, but a clear warning that
+halving photon noise alone does not halve roughness.</p>
+<p>Acid diffusion is the classic knob. More diffusion averages the chemical noise but blurs the
+image; less diffusion sharpens the image but lets the noise through. Gallatin formalized the
+consequence: for a conventional chemically amplified resist, resolution, roughness and
+sensitivity cannot all be improved together&nbsp;<a class="huv-cite" href="#ref-8" title="G.&nbsp;M.&nbsp;Gallatin, “Resist blur and line edge roughness,” Proc. SPIE 5754, Optical Microlithography XVIII (2005)">[8]</a>.</p>
+<p>Metal-oxide resists (<abbr title="Metal-oxide resist">MOR</abbr>) change the balance rather than escape it. Tin-oxo clusters absorb
+more of the light, which raises the count of absorbed events per nanometre, and their
+chemistry does not rely on acid diffusion: Inpria describes its materials as eliminating the
+acid-diffusion mechanism of conventional resists&nbsp;<a class="huv-cite" href="#ref-22" title="Inpria (a JSR company), company site: founding, tin-oxide-core resists, JSR acquisition closed 8&nbsp;November 2021, SK hynix co-development (2&nbsp;August 2022), inpria.com.">[22]</a>. The randomness of which clusters react
+remains.</p>
+<h2 id="the-resolutionlersensitivity-trade-off">The resolution–<abbr title="Line-edge roughness">LER</abbr>–sensitivity trade-off<a class="headerlink" href="#the-resolutionlersensitivity-trade-off" title="Link to this section">¶</a></h2>
+<p>The trade-off is usually summarized by the <span class="huv-nb">Z-factor</span> of Wallow and <span class="huv-nb">co-workers</span>&nbsp;<a class="huv-cite" href="#ref-9" title="T.&nbsp;Wallow et&nbsp;al., “Evaluation of EUV resist materials for use at the 32&nbsp;nm half-pitch node,” Proc. SPIE 6921, 69211F (2008)">[9]</a>,</p>
+<div class="arithmatex" style="--huv-formula:1.55em">\[
+Z = \mathrm{HP}^3 \cdot \mathrm{LER}^2 \cdot D ,
+\]</div>
+<p>a figure of merit in which a lower <span class="arithmatex">\(Z\)</span> is a better resist. At fixed <span class="huv-nb"><span class="arithmatex">\(Z\)</span>,</span> halving <abbr title="Line-edge roughness">LER</abbr> costs four
+times the dose, and shrinking the <span class="huv-nb">half-pitch</span> by 20&nbsp;% at the same LER costs
+<span class="arithmatex">\(0.8^{-3} \approx 2\times\)</span> the dose.</p>
+<p>A shot-noise argument gives a similar scaling from first principles. Keeping <em>relative</em>
+roughness constant means keeping the number of absorbed events per critical volume constant.
+If the resist thickness shrinks with the feature to hold the aspect ratio, that volume scales
+as <span class="huv-nb"><span class="arithmatex">\(\mathrm{CD}^3\)</span>,</span>&nbsp;so</p>
+<div class="arithmatex" style="--huv-formula:2.65em">\[
+\alpha\,D \;\propto\; \frac{1}{\mathrm{CD}^{3}} .
+\]</div>
+<p>A shrink of the <abbr title="Critical dimension: the printed width of a feature">CD</abbr> to 0.7 of its size then needs 2.9&nbsp;times the absorbed dose <span class="huv-nb"><span class="arithmatex">\(\alpha D\)</span>,</span> and a
+shrink to 0.6 needs 4.6&nbsp;times.</p>
+<p>Mack puts it bluntly: a 0.7×&nbsp;shrink demands about three times the dose, unless the resist
+absorbs more&nbsp;<a class="huv-cite" href="#ref-11" title="C.&nbsp;A.&nbsp;Mack, “Shot noise: a 100-year history, with applications to lithography,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 17(4), 041002 (2018)">[11]</a>. That second route, raising <span class="huv-nb"><span class="arithmatex">\(\alpha\)</span>,</span> is exactly what the metal-containing
+resists attempt.</p>
+<p>The roadmap asks for the opposite of relief. The 2024 <abbr title="International Roadmap for Devices and Systems">IRDS</abbr> lithography tables specify metal
+LER alongside metal <span class="huv-nb">half-pitch</span>; the targets fall almost in proportion to the dimensions&nbsp;<a class="huv-cite" href="#ref-19" title="IEEE IRDS, International Roadmap for Devices and Systems, 2024 Edition: Lithography (report, tables): Table LITH-1 (metal half-pitch and metal LER targets) and LITH-2 (EUV key challenges).">[19]</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>2024</th>
+<th>2025</th>
+<th>2027</th>
+<th>2029</th>
+<th>2031</th>
+<th>2033</th>
+<th>2035</th>
+<th>2037</th>
+<th>2039</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPU/ASIC minimum metal ½ pitch (nm)</td>
+<td>11.5</td>
+<td>11</td>
+<td>11</td>
+<td>10</td>
+<td>9</td>
+<td>8</td>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Metal LER target (nm)</td>
+<td>1.3</td>
+<td>1.2</td>
+<td>1.2</td>
+<td>1.1</td>
+<td>1.0</td>
+<td>0.8</td>
+<td>0.7</td>
+<td>0.7</td>
+<td>0.7</td>
+</tr>
+</tbody>
+</table>
+<p>Relative roughness stays near 10&nbsp;% of the <span class="huv-nb">half-pitch</span> throughout, so by the <span class="arithmatex">\(\mathrm{CD}^{-3}\)</span>
+argument the absorbed-dose requirement keeps climbing. The same tables list “LER&nbsp;&lt;&nbsp;1&nbsp;nm” among
+the key challenges for both 0.55&nbsp;<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr> and&nbsp;≥&nbsp;0.75&nbsp;NA <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>&nbsp;<a class="huv-cite" href="#ref-19" title="IEEE IRDS, International Roadmap for Devices and Systems, 2024 Edition: Lithography (report, tables): Table LITH-1 (metal half-pitch and metal LER targets) and LITH-2 (EUV key challenges).">[19]</a>.</p>
+<h2 id="when-roughness-becomes-failure">When roughness becomes failure<a class="headerlink" href="#when-roughness-becomes-failure" title="Link to this section">¶</a></h2>
+<p>Roughness degrades performance; failures destroy chips. A missing contact or a microbridge
+between lines leaves no <abbr title="Critical dimension: the printed width of a feature">CD</abbr> to measure, so imec introduced a separate failure metric (“NOK”,
+not OK) counted from <abbr title="Scanning electron microscope">SEM</abbr> images of line/space and contact arrays&nbsp;<a class="huv-cite" href="#ref-14" title="P.&nbsp;De Bisschop, “Stochastic effects in EUV lithography: random, local CD variability, and printing failures,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 16(4), 041013 (2017)">[14]</a>. Follow-up work
+described failure rates that rise over several orders of magnitude within a small range of
+CD or dose (“cliffs” on either side of a narrow process window), and a floor that dose alone
+does not remove <span class="huv-cite">[<a href="#ref-15" title="P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “Stochastic effects in EUV lithography,” Proc. SPIE, Extreme Ultraviolet (EUV) Lithography IX (2018)">15</a>, <a href="#ref-16" title="P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “Stochastic printing failures in EUV lithography,” Proc. SPIE, Extreme Ultraviolet (EUV) Lithography X (2019)">16</a>, <a href="#ref-17" title="P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “On the dependencies of the stochastic patterning-failure cliffs in EUVL lithography,” Proc. SPIE, Extreme Ultraviolet (EUV) Lithography XI (2020)">17</a>]</span>. IBM’s defect-inspection work shows microbridging and
+scumming among the defects that narrow the window of single-exposure <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> patterning&nbsp;<a class="huv-cite" href="#ref-18" title="L.&nbsp;Meli et&nbsp;al., “Defect detection strategies and process partitioning for single-expose EUV patterning,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 18(1), 011006 (2018)">[18]</a>.</p>
+<p>The required failure rate is set by the number of features. With something like 10¹⁰ vias on
+a chip, Brunner and <span class="huv-nb">co-authors</span> argued that per-via failure probabilities of order 10⁻¹² are
+needed&nbsp;<a class="huv-cite" href="#ref-13" title="T.&nbsp;A.&nbsp;Brunner, X.&nbsp;Chen, A.&nbsp;Gabor, C.&nbsp;Higgins, L.&nbsp;Sun and C.&nbsp;A.&nbsp;Mack, “Line-edge roughness performance targets for EUV lithography,” Proc. SPIE 10143, 101430E (2017)">[13]</a>. That is where Poisson statistics become unforgiving.</p>
+<blockquote class="huv-note">
+<p class="huv-note__title">A toy model of a stochastic failure</p>
+<p>Suppose a feature fails whenever it receives fewer
+than half of its mean number of effective events <span class="arithmatex">\(\mu\)</span> (absorbed photons, or acids, in its
+critical volume). The exact Poisson probability of that, <span class="huv-nb"><span class="arithmatex">\(P(X \le \mu/2)\)</span>,</span> is
+<span class="arithmatex">\(2.4\times10^{-8}\)</span> at <span class="huv-nb"><span class="arithmatex">\(\mu = 100\)</span>,</span> <span class="arithmatex">\(2.4\times10^{-11}\)</span> at <span class="arithmatex">\(\mu = 144\)</span> and
+<span class="arithmatex">\(3.7\times10^{-15}\)</span> at <span class="huv-nb"><span class="arithmatex">\(\mu = 200\)</span>.</span> A failure rate below 10⁻⁹ needs <span class="arithmatex">\(\mu \gtrsim 122\)</span>
+events; below 10⁻¹²,&nbsp;<span class="huv-nb"><span class="arithmatex">\(\mu \gtrsim 166\)</span>.</span></p>
+<p>Compare the few hundred absorbed photons per (8&nbsp;nm)² under
+<a href="#counting-photons">Counting photons</a>, and remember that the critical volume at an edge is
+smaller than the whole feature. The threshold rule is invented for illustration; the
+arithmetic is exact.</p>
+</blockquote>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/future/poisson-floor-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; markers above the plot at 110, 209, 280 and 533 absorbed photons from the page's example." src="../../assets/images/future/poisson-floor-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="568"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/future/poisson-floor-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, versus the mean from 10 to 1000: 1e-9 needs a mean of about 122, 1e-12 about 166; markers above the plot at 110, 209, 280 and 533 absorbed photons from the page's example." src="../../assets/images/future/poisson-floor-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="568"></a>
+
+<figcaption><strong>A feature whose events fall to half their mean fails.</strong> Exact Poisson P(X&nbsp;≤&nbsp;<span class="huv-nb">μ/2)</span> against the mean count μ: a failure rate below 10⁻⁹ needs μ&nbsp;≳&nbsp;122, below 10⁻¹² μ&nbsp;≳&nbsp;166; the markers are the absorbed-photon counts of this page’s first example (CAR 209 / MOR 533 at 8&nbsp;nm, 110 / 280 at 5.8&nbsp;nm). A toy model: the critical volume at an edge is smaller than the feature. <em>Closed form; not the engine.</em></figcaption>
+</figure>
+<p class="huv-labelled huv-labelled--line"><strong>Explore it<span class="huv-sr-only">:</span></strong> The playground’s <a href="../../playground/stochastic-failures/?calc=stochastics&amp;scenario=half">stochastic failures explorer</a>,
+a browser teaching toy for photon shot noise alone, applies this fail-at-half-the-mean rule to a
+contact and shows the dose it takes to keep failures rare.</p>
+<p>A metrology vendor, Fractilia, argues in a white paper that high-volume manufacturing stalls
+several nanometres above the <span class="huv-nb">half-pitch</span> the scanner can resolve, because of stochastics: a
+“stochastics resolution gap”&nbsp;<a class="huv-cite" href="#ref-26" title="Fractilia, “Closing the stochastics resolution gap” (white paper, vendor material), linked from fractilia.com.">[26]</a>. It is vendor material, not peer-reviewed, but the argument
+is the one above: resolution is no longer set by optics alone.</p>
+<h2 id="dose-throughput-and-money">Dose, throughput and money<a class="headerlink" href="#dose-throughput-and-money" title="Link to this section">¶</a></h2>
+<p>A scanner exposing a dose <span class="arithmatex">\(D\)</span> over an area <span class="arithmatex">\(A\)</span> with power <span class="arithmatex">\(P_\text{wafer}\)</span> at the wafer spends
+roughly</p>
+<div class="arithmatex" style="--huv-formula:5.3em">\[
+\begin{aligned}
+t_\text{wafer} &amp;\approx t_0 + \frac{D\,A}{P_\text{wafer}}, \\
+\text{wafers per hour} &amp;= \frac{3600\ \text{s}}{t_\text{wafer}} ,
+\end{aligned}
+\]</div>
+<p>with <span class="arithmatex">\(t_0\)</span> the dose-independent overhead (wafer exchange, alignment, stepping). ASML’s
+published NXE:3400C specification is at least 170 wafers per hour at 20&nbsp;mJ/cm² and at least 135
+at 30&nbsp;mJ/cm²&nbsp;<a class="huv-cite" href="#ref-20" title="ASML, “TWINSCAN NXE:3400C” product page (throughput ≥&nbsp;170&nbsp;wph at 20&nbsp;mJ/cm², ≥&nbsp;135&nbsp;wph at 30&nbsp;mJ/cm²), link; “TWINSCAN EXE:5000” (throughput specified at 50&nbsp;mJ/cm²), link.">[20]</a>. It fits this form with <span class="huv-nb"><span class="arithmatex">\(t_0 \approx 10\)</span> s</span> and about 0.55&nbsp;s per mJ/cm². A 50&nbsp;%
+dose increase therefore costs about 21&nbsp;% of the throughput. Extrapolating the same two-point
+fit (our arithmetic, not an ASML figure) gives about 96 wafers per hour at 50&nbsp;mJ/cm² and 84 at
+60&nbsp;mJ/cm².</p>
+<p class="huv-labelled huv-labelled--line"><strong>Explore it<span class="huv-sr-only">:</span></strong> The playground’s <a href="../../playground/throughput/?calc=throughput&amp;scenario=double-dose">dose and throughput explorer</a>,
+a browser teaching toy on the engine’s lumped scanner model and its illustrative scanner numbers,
+shows the same shape: doubling the dose costs far less than half the wafers.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-wph-vs-dose-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling." src="../../assets/images/sim/site/site-wph-vs-dose-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="312"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-wph-vs-dose-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling." src="../../assets/images/sim/site/site-wph-vs-dose-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="312"></a>
+
+<figcaption><strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults (ten mirrors at 0.70, mask 0.65, 84 fields, 0.1&nbsp;s per field and 10&nbsp;s per wafer) swept over dose. The ERL curve spreads one source over 16 scanners by multiplying each wafer’s exposure time by 16, a back-of-envelope sharing, not a feature of the code. SSMB and ERL powers are projections. <em>Model: dose-limited <span class="huv-nb">throughput&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>.</span></em></figcaption>
+</figure>
+<p>Poisson statistics make the return on dose poor: doubling the dose reduces relative photon
+noise only by <span class="huv-nb"><span class="arithmatex">\(\sqrt 2\)</span>.</span> The lever that does not cost throughput is source power, and it is
+moving. ASML’s NXE:3800E specification assumes a 500&nbsp;W source; Reuters reported in February
+2026 that ASML’s production sources run at 600&nbsp;W, that a
+1,000&nbsp;W source had been demonstrated “under all the same requirements,” and that ASML sees a
+path to 1,500&nbsp;W and possibly 2,000&nbsp;W, aiming at about 330 wafers per hour by the end of the
+decade instead of 220 today&nbsp;<a class="huv-cite" href="#ref-21" title="Reuters, “ASML unveils EUV light source advance that could yield 50% more chips by 2030,” 23&nbsp;February 2026, via Investing.com.">[21]</a>. The dose that chipmakers choose is an economic compromise
+between that power and the stochastic failure rate they can tolerate; the physics of that
+trade is on the <a href="../accelerator-light-sources/">accelerator light sources</a> page.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW." src="../../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="556"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW." src="../../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="556"></a>
+
+<figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> With 250&nbsp;W at intermediate focus, exposure takes about a fifth of the time per wafer; stepping between fields and changing wafers take the rest. The stated 1&nbsp;kW target, four times the light, therefore gives only a fifth more wafers. The mirror, mask and overhead values are model assumptions, not a vendor’s. <em>Model: Dose-limited wafer <span class="huv-nb">throughput&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>.</span></em></figcaption>
+</figure>
+<blockquote class="huv-note">
+<p class="huv-note__title"><span class="huv-eyebrow">Myth<span class="huv-sr-only">:</span></span> More dose fixes stochastics</p>
+<p>Dose buys statistics at a square-root rate and costs
+throughput linearly. Doubling the dose on an NXE:3400C-class tool cuts photon noise by only
+29&nbsp;% and would take roughly a third off its throughput: 34&nbsp;% from 20 to 40&nbsp;mJ/cm² and 38&nbsp;%
+from 30 to 60&nbsp;mJ/cm² on the line through the two specification points above (fixed overhead,
+fixed source power; our arithmetic, not an ASML figure). In the engine’s lumped model of the
+last figure the loss is 18&nbsp;%.</p>
+<p>More dose also leaves the electron and chemical contributions, and failure floors, untouched.
+Resist absorption, blur and pattern design matter as much as dose.</p>
+</blockquote>
+<p>Every lever above accepts Poisson statistics and buys more events. A different idea removes
+the Poisson statistic itself, by counting the particles as they are delivered. The version
+highuvlith models is for electron beams, not for <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> photons: a writer that admits only
+electrons announced by a detected photon. It exists as a model, not as a machine. The
+<a href="../../processes/ghost-lithography/">heralded ghost lithography</a> module (<code>ghost.rs</code><span class="huv-nb">,&nbsp;<span class="huv-badge huv-badge--theoretical" title="Theoretical" role="img" aria-label="Theoretical">🧪</span>)</span> puts
+the exchange rate, at its assumed design points, at no more than 1.4 to 1.6 in dose for a
+factor of 10² to 10⁵ in beam current (3.8&nbsp;×&nbsp;10⁴ to 4.5&nbsp;×&nbsp;10⁶ with the pair sources as
+published). The dose gain is a best case: counting fixes the number of primaries, not the
+scatter of the energy each deposits, which for a 200&nbsp;keV beam in a thin resist leaves an
+estimated 1.05. The experiments behind it and their
+sources are under
+<a href="../quantum-and-exotic/#heralded-electrons-and-ghost-images">Heralded electrons and ghost images</a>.</p>
+<h2 id="new-resists-and-processes">New resists and processes<a class="headerlink" href="#new-resists-and-processes" title="Link to this section">¶</a></h2>
+<p><strong>Metal-oxide resists.</strong> Inpria was founded in 2007 as a spin-out from Oregon State
+University’s chemistry department and makes <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> resists from organometallic clusters with a
+tin-oxide core&nbsp;<a class="huv-cite" href="#ref-22" title="Inpria (a JSR company), company site: founding, tin-oxide-core resists, JSR acquisition closed 8&nbsp;November 2021, SK hynix co-development (2&nbsp;August 2022), inpria.com.">[22]</a>. JSR agreed to acquire it in September 2021 and closed the deal on
+8&nbsp;November 2021; in August 2022 Inpria announced <span class="huv-nb">co-development</span> of a metal-oxide resist with
+SK hynix for next-generation <abbr title="Dynamic random-access memory">DRAM</abbr>&nbsp;<a class="huv-cite" href="#ref-22" title="Inpria (a JSR company), company site: founding, tin-oxide-core resists, JSR acquisition closed 8&nbsp;November 2021, SK hynix co-development (2&nbsp;August 2022), inpria.com.">[22]</a>. The physics case is the one made above under
+<a href="#counting-photons">Counting photons</a>: roughly three times the absorption of an organic resist&nbsp;<a class="huv-cite" href="#ref-7" title="R.&nbsp;Fallica, J.&nbsp;Haitjema, L.&nbsp;Wu, S.&nbsp;Castellanos Ortega, A.&nbsp;M.&nbsp;Brouwer and Y.&nbsp;Ekinci, “Absorption coefficient of metal-containing photoresists in the extreme ultraviolet,” J.&nbsp;Micro/Nanolith. MEMS MOEMS&nbsp;…">[7]</a>. The <abbr title="International Roadmap for Devices and Systems">IRDS</abbr> 2024 lithography
+chapter calls metal-oxide resists the biggest competitor to <abbr title="Chemically amplified resist">CAR</abbr> and states that they “have
+started to be used in production”&nbsp;<a class="huv-cite" href="#ref-19" title="IEEE IRDS, International Roadmap for Devices and Systems, 2024 Edition: Lithography (report, tables): Table LITH-1 (metal half-pitch and metal LER targets) and LITH-2 (EUV key challenges).">[19]</a>; it does not say where or on which layers.</p>
+<p><strong>Dry resist.</strong> Lam Research’s dry photoresist is deposited from the vapour phase and developed
+without liquids; Lam dates the technology to 2020. In January 2025 Lam announced that imec had
+qualified it for direct-print 28&nbsp;nm pitch back-end-of-line logic “at 2nm and below,” and that a
+leading memory manufacturer had selected it as “production tool of record for the most
+advanced DRAM processes”&nbsp;<span class="huv-cite">[<a href="#ref-23" title="Lam Research, “Lam Research Establishes 28nm Pitch in High-Resolution Patterning Through Dry Photoresist Technology,” 14&nbsp;January 2025, press release.">23</a>, <a href="#ref-24" title="Lam Research, “Breakthrough EUV Dry Photoresist Technology from Lam Research Adopted by Leading Memory Manufacturer,” 29&nbsp;January 2025, press release.">24</a>]</span>. Lam claims it overcomes “the traditional tradeoff between
+exposure dose and manufacturing defectivity” and uses five to ten times less chemistry than wet
+resist processes; these are company statements, not independent measurements.</p>
+<p><strong>How far resolution can go.</strong> Resolution itself is not the barrier. Using EUV interference
+lithography at the Swiss Light Source, PSI printed 7&nbsp;nm <span class="huv-nb">half-pitch</span> in 2015, 6&nbsp;nm in 2016 and
+5&nbsp;nm in 2024&nbsp;<a class="huv-cite" href="#ref-25" title="EUV interference-lithography resolution records at PSI: (a) N.&nbsp;Mojarad, M.&nbsp;Hojeij, L.&nbsp;Wang, J.&nbsp;Gobrecht and Y.&nbsp;Ekinci, “Single-digit-resolution nanopatterning with extreme ultraviolet light for the&nbsp;…">[25]</a>. Those are research exposures at doses and failure rates no fab
+would accept; the gap between them and the roughly <span class="huv-nb">11–16</span>&nbsp;nm <span class="huv-nb">half-pitches</span> (about <span class="huv-nb">23–32</span>&nbsp;nm
+pitch) of today’s tightest production metal layers is the stochastic frontier. (IRDS 2024
+Table <span class="huv-nb">LITH-1</span> lists an 11.5&nbsp;nm minimum metal <span class="huv-nb">half-pitch</span> for 2024&nbsp;<a class="huv-cite" href="#ref-19" title="IEEE IRDS, International Roadmap for Devices and Systems, 2024 Edition: Lithography (report, tables): Table LITH-1 (metal half-pitch and metal LER targets) and LITH-2 (EUV key challenges).">[19]</a>.)</p>
+<p><strong>Roughness after lithography.</strong> Etch and deposition steps can smooth high-frequency roughness.
+Mack proposes treating lithography and etch together, with lithography minimizing
+low-frequency roughness and etch removing high-frequency roughness, instead of chasing the 3σ
+<abbr title="Line-edge roughness">LER</abbr> of each step separately&nbsp;<a class="huv-cite" href="#ref-12" title="C.&nbsp;A.&nbsp;Mack, “Reducing roughness in extreme ultraviolet lithography,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 17(4), 041006 (2018)">[12]</a>.</p>
+<h2 id="what-highuvlith-models-and-what-it-does-not">What highuvlith models, and what it does not<a class="headerlink" href="#what-highuvlith-models-and-what-it-does-not" title="Link to this section">¶</a></h2>
+<p>The simulator’s stochastic module
+(<a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/stochastic.rs"><code>stochastic.rs</code></a>, described under
+<a href="../../research-modules/">research modules</a>) is deliberately narrow.</p>
+<table>
+<thead>
+<tr>
+<th>Noise source</th>
+<th>In highuvlith</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Photon shot noise</td>
+<td><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;Per-pixel</span> Poisson sampling of the aerial image (Gaussian above 1,000 photons), with the photon density derived from the source wavelength through the <code>LithographySource</code> trait</td>
+</tr>
+<tr>
+<td>Source pulse-energy jitter</td>
+<td class="huv-prose"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;A</span> Gamma-distributed dose factor per realization, with the rms taken from the source (<code>shot_to_shot_rms</code>); <span class="huv-name"><code>StochasticParams::<wbr>from_<wbr>source_<wbr>multi_<wbr>pulse</code></span> divides it by √N for an exposure that integrates N pulses</td>
+</tr>
+<tr>
+<td>Photon absorption in the film</td>
+<td><span class="huv-nb"><span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;Deterministic</span> Beer–Lambert coupling (2D path) or an exact thin-film standing-wave profile (<a href="../../processes/volumetric-exposure/">volumetric exposure</a>); the Poisson draw is of incident, not absorbed, photons</td>
+</tr>
+<tr>
+<td>Photoelectrons and secondary electrons</td>
+<td>not modelled</td>
+</tr>
+<tr>
+<td>Acid, quencher and <abbr title="Photoacid generator">PAG</abbr> number fluctuations</td>
+<td>not modelled; the chemically amplified bake is a deterministic (mean-field) acid–quencher reaction–diffusion model, and the empirical <code>apply_acid_noise</code> function is not wired into the <abbr title="Line-edge roughness">LER</abbr> Monte Carlo</td>
+</tr>
+<tr>
+<td>Stochastic failure probabilities (missing contacts, bridges)</td>
+<td>not modelled</td>
+</tr>
+<tr>
+<td>Metal-oxide or dry-resist chemistry</td>
+<td>not modelled (generic Dill parameters only)</td>
+</tr>
+</tbody>
+</table>
+<p>The LER estimate itself is simple: in each Monte Carlo realization the module adds photon noise
+and dose jitter to the aerial image, thresholds the centre row, and records the edge positions;
+LER and <abbr title="Line-width roughness">LWR</abbr> are the 3σ spreads over realizations. It is therefore an edge-placement and
+linewidth statistic driven by photon and source statistics, not a full resist-stochastics
+simulation. The capability matrix grades the photon-statistics <span class="huv-nb">row&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>;</span> its LER/LWR Monte Carlo
+row, like the module header, says <span class="huv-nb"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span>,</span> which is the more useful reading for LER numbers. The Monte Carlo
+is available from Rust and from Python (<code>compute_ler_lwr</code>, see the
+<a href="../../python-api-modules/#stochastics">Python reference</a>); the photon arithmetic and the
+dose-limited throughput model are the other handles, as below.</p>
+<p>Electron counting statistics live in a different module, for a different tool. The
+<a href="../../processes/ghost-lithography/">heralded ghost lithography</a> process (<code>ghost.rs</code><span class="huv-nb">,&nbsp;<span class="huv-badge huv-badge--theoretical" title="Theoretical" role="img" aria-label="Theoretical">🧪</span>)</span>
+computes the shot-noise edge roughness of a Poisson electron exposure and of a counted,
+sub-Poissonian one, with each primary electron as one counted quantum in a Gaussian blur. It
+models an assumed electron-beam writer, not an <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> resist: it has no secondary electrons and
+no resist chemistry, it is separate from <code>stochastic.rs</code>, and it changes no row of the table
+above.</p>
+<h2 id="try-it-in-highuvlith">Try it in highuvlith<a class="headerlink" href="#try-it-in-highuvlith" title="Link to this section">¶</a></h2>
+<p>Three examples follow the argument: the photons a film absorbs, the wafers a dose costs, and
+the jitter of single pulses.</p>
+<h3 id="absorbed-photons-per-feature-car-versus-metal-oxide">Absorbed photons per feature, <abbr title="Chemically amplified resist">CAR</abbr> versus metal-oxide<a class="headerlink" href="#absorbed-photons-per-feature-car-versus-metal-oxide" title="Link to this section">¶</a></h3>
+<p>Incident photons per (<span class="huv-nb">half-pitch</span>)² at 30&nbsp;mJ/cm² from the Sn <abbr title="Laser-produced plasma light source">LPP</abbr> preset’s wavelength, then
+the fraction a 35&nbsp;nm film absorbs for an organic-like (5&nbsp;µm⁻¹) and a tin-like (15&nbsp;µm⁻¹)
+resist. The 5.8&nbsp;nm row is the hypothetical <span class="huv-nb">Hyper-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span> point from the chart.</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">euv</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">lpp_sn_13nm5</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">e_photon_j</span> <span class="o">=</span> <span class="mf">1239.84193</span> <span class="o">/</span> <span class="n">euv</span><span class="o">.</span><span class="n">wavelength_nm</span> <span class="o">*</span> <span class="mf">1.602176634e-19</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">per_nm2</span> <span class="o">=</span> <span class="mf">30.0</span> <span class="o">*</span> <span class="mf">1e-17</span> <span class="o">/</span> <span class="n">e_photon_j</span>            <span class="c1"># incident photons/nm² at 30 mJ/cm²</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">film_um</span> <span class="o">=</span> <span class="mf">0.035</span>                                <span class="c1"># 35 nm resist film</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">hp</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"NA 0.33, 13 nm"</span><span class="p">,</span> <span class="mf">13.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"NA 0.55, 8 nm"</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">),</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                  <span class="p">(</span><span class="s2">"NA 0.75?, 5.8 nm"</span><span class="p">,</span> <span class="mf">5.8</span><span class="p">)]:</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">for</span> <span class="n">resist</span><span class="p">,</span> <span class="n">alpha</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"CAR ~5/um"</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"MOR ~15/um"</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)]:</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">n</span> <span class="o">=</span> <span class="n">per_nm2</span> <span class="o">*</span> <span class="n">hp</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">film_um</span><span class="p">))</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">noise</span> <span class="o">=</span> <span class="mi">300</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>             <span class="c1"># 3-sigma, per cent</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">17s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">resist</span><span class="si">:</span><span class="s2">11s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">6.0f</span><span class="si">}</span><span class="s2"> absorbed   3-sigma </span><span class="si">{</span><span class="n">noise</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> %"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>NA 0.33, 13 nm    CAR ~5/um      553 absorbed   3-sigma  12.8 %
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>NA 0.33, 13 nm    MOR ~15/um    1407 absorbed   3-sigma   8.0 %
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>NA 0.55, 8 nm     CAR ~5/um      209 absorbed   3-sigma  20.7 %
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>NA 0.55, 8 nm     MOR ~15/um     533 absorbed   3-sigma  13.0 %
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>NA 0.75?, 5.8 nm  CAR ~5/um      110 absorbed   3-sigma  28.6 %
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>NA 0.75?, 5.8 nm  MOR ~15/um     280 absorbed   3-sigma  17.9 %
+</span></code></pre></div>
+</details>
+<p>Expect roughly 550 and 1,400 absorbed photons at 13&nbsp;nm, 210 and 530 at 8&nbsp;nm, and 110 and 280
+at 5.8&nbsp;nm. These are counts per (HP)² square, not <abbr title="Line-edge roughness">LER</abbr>: blur and the image slope decide how
+much of this noise reaches the edge.</p>
+<h3 id="what-dose-costs-in-wafers-per-hour">What dose costs in wafers per hour<a class="headerlink" href="#what-dose-costs-in-wafers-per-hour" title="Link to this section">¶</a></h3>
+<p>The dose-limited throughput model <span class="huv-nb">(<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>,</span> illustrative scanner assumptions: ten 70&nbsp;% mirrors,
+65&nbsp;% mask reflectance, 26&nbsp;×&nbsp;33&nbsp;mm fields, fixed overheads) applied to the Sn LPP preset’s
+~250&nbsp;W at intermediate focus.</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">src</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">lpp_sn_13nm5</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">for</span> <span class="n">dose</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">):</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">wafer_throughput</span><span class="p">(</span><span class="n">dose_mj_cm2</span><span class="o">=</span><span class="n">dose</span><span class="p">,</span> <span class="n">cd_nm</span><span class="o">=</span><span class="mf">16.0</span><span class="p">)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dose</span><span class="si">:</span><span class="s2">4.0f</span><span class="si">}</span><span class="s2"> mJ/cm2: </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'wafers_per_hour'</span><span class="p">]</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2"> wafers/h, "</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'photons_per_cd_square'</span><span class="p">]</span><span class="si">:</span><span class="s2">6.0f</span><span class="si">}</span><span class="s2"> photons per (16 nm)^2, "</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>          <span class="sa">f</span><span class="s2">"1-sigma count noise </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="p">[</span><span class="s1">'relative_shot_noise'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> %"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>  20 mJ/cm2:  165.7 wafers/h,   3480 photons per (16 nm)^2, 1-sigma count noise 1.70 %
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  30 mJ/cm2:  153.9 wafers/h,   5219 photons per (16 nm)^2, 1-sigma count noise 1.38 %
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  60 mJ/cm2:  126.8 wafers/h,  10439 photons per (16 nm)^2, 1-sigma count noise 0.98 %
+</span></code></pre></div>
+</details>
+<p>The model gives about 166, 154 and 127 wafers per hour. It is less dose-sensitive than
+ASML’s NXE:3400C specification (170&nbsp;→&nbsp;135 between 20 and 30&nbsp;mJ/cm²) mainly because its scan
+costs about 0.17&nbsp;s per mJ/cm² against about 0.55&nbsp;s on the line through the specification, and
+its fixed time per wafer (18.4&nbsp;s against about 10&nbsp;s) adds to the gap. A stage-speed cap makes
+it less dose-sensitive still, not more; try <code>max_scan_speed_mm_s=...</code> or <code>field_overhead_s</code>
+to explore.</p>
+<h3 id="pulse-jitter-averages-out-power-does-not">Pulse jitter averages out, power does not<a class="headerlink" href="#pulse-jitter-averages-out-power-does-not" title="Link to this section">¶</a></h3>
+<p>Each exposure point integrates many source pulses, so single-pulse energy jitter averages
+down by √N.&nbsp;The Sn discharge-plasma preset assumes 5&nbsp;% jitter per pulse; the FLASH-like <abbr title="Self-amplified spontaneous emission: an FEL started from shot noise">SASE</abbr>
+preset derives about 57&nbsp;% from its mode count.</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">sources</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Sn DPP"</span><span class="p">:</span> <span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">dpp_sn_13nm5</span><span class="p">(</span><span class="mf">0.9</span><span class="p">),</span>  <span class="c1"># 5 % per pulse, assumed</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>           <span class="s2">"FLASH-like FEL"</span><span class="p">:</span> <span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">xfel_flash_13nm5</span><span class="p">()}</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">sources</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">wafer_throughput</span><span class="p">(</span><span class="n">dose_mj_cm2</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">n</span><span class="p">,</span> <span class="n">rms</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"pulses_per_point"</span><span class="p">],</span> <span class="n">src</span><span class="o">.</span><span class="n">shot_to_shot_rms</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">14s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">rms</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> per pulse, </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">5.0f</span><span class="si">}</span><span class="s2"> pulses per point: "</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="o">**</span><span class="mf">0.5</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> per exposure, </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'wafers_per_hour'</span><span class="p">]</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> wafers/h"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Sn DPP         0.050 per pulse,    49 pulses per point: 0.0071 per exposure, 65.78 wafers/h
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>FLASH-like FEL 0.570 per pulse,  8496 pulses per point: 0.0062 per exposure,  0.29 wafers/h
+</span></code></pre></div>
+</details>
+<p>Both end up well below 1&nbsp;% dose noise per exposure point (about 50 and 8,500 pulses per
+point). The <abbr title="Free-electron laser">FEL</abbr> preset’s problem is not jitter but power: at its 0.1&nbsp;W the model manages
+about 0.3 wafers per hour.</p>
+<h2 id="key-takeaways">Key takeaways<a class="headerlink" href="#key-takeaways" title="Link to this section">¶</a></h2>
+<ul>
+<li>At fixed dose and <span class="huv-nb"><span class="arithmatex">\(k_1\)</span>,</span> photons per feature scale as <span class="huv-nb"><span class="arithmatex">\(\lambda^3/\mathrm{NA}^2\)</span>.</span> <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> at the
+  <span class="huv-nb">High-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span> <span class="huv-nb">half-pitch</span> delivers about 1,300 incident photons per (8&nbsp;nm)² at 30&nbsp;mJ/cm², and only
+  a fraction of those are absorbed.</li>
+<li>EUV exposure is radiation chemistry: photoelectrons and secondary electrons add a few
+  nanometres of blur and clustered events that do not shrink with the wavelength.</li>
+<li>Photon, electron, acid and quencher statistics all contribute to roughness; reducing one
+  alone gives diminishing returns.</li>
+<li>Resolution, roughness and dose trade off <span class="huv-nb">(<span class="arithmatex">\(Z = \mathrm{HP}^3 \mathrm{LER}^2 D\)</span>);</span> holding
+  relative roughness constant through a 0.7×&nbsp;shrink needs about 3×&nbsp;the absorbed dose.</li>
+<li>Failures, not roughness, set the economics: 10⁻¹²-class failure rates need well over a hundred
+  effective events in each critical volume.</li>
+<li>Dose costs throughput linearly and buys statistics only as √dose; higher-absorbing resists and
+  more source power are the levers being pulled.</li>
+<li>highuvlith models photon counting and source dose jitter stochastically, resist chemistry
+  deterministically (a simplified, mean-field model), and photoelectrons, secondary electrons,
+  molecular noise and failure rates not at all; the table above carries the grades. Counted
+  electron doses for an assumed electron-beam writer are a separate, theoretical model
+  (<a href="../../processes/ghost-lithography/">heralded ghost lithography</a>).</li>
+</ul>
+<p class="huv-next"><strong>Related<span class="huv-sr-only">:</span></strong> <span><a href="../../nodes/litho-math/">Lithography arithmetic</a>&nbsp;· <a href="../../processes/resist-models/">Resist models</a>&nbsp;· <a href="../../research-modules/">Optimization &amp; research</a>&nbsp;· <a href="../../capability-matrix/">Capability matrix</a></span></p>
+<h2 id="references-and-further-reading">References and further reading<a class="headerlink" href="#references-and-further-reading" title="Link to this section">¶</a></h2>
+<ol class="huv-refs">
+<li id="ref-1">T.&nbsp;Kozawa and S.&nbsp;Tagawa, “Radiation chemistry in chemically amplified resists,”
+   <em>Jpn. J.&nbsp;Appl. Phys.</em> <strong>49</strong>, 030001 (2010),
+   <a href="https://doi.org/10.1143/JJAP.49.030001">doi:10.1143/JJAP.49.030001</a>.</li>
+<li id="ref-2">J.&nbsp;Torok et&nbsp;al., “Secondary electrons in EUV lithography,” <em>J.&nbsp;Photopolym. Sci. Technol.</em>
+   <strong>26</strong>(5), <span class="huv-nb">625–634</span> (2013),
+   <a href="https://doi.org/10.2494/photopolymer.26.625">doi:10.2494/photopolymer.26.625</a>.</li>
+<li id="ref-3">I.&nbsp;Bespalov et&nbsp;al., “Key role of very low energy electrons in tin-based molecular resists for
+   extreme ultraviolet nanolithography,” <em>ACS Appl. Mater. Interfaces</em> <strong>12</strong>(8), <span class="huv-nb">9881–9889</span>
+   (2020), <a href="https://doi.org/10.1021/acsami.9b19004">doi:10.1021/acsami.9b19004</a>.</li>
+<li id="ref-4">H.&nbsp;Fukuda, “Localized and cascading secondary electron generation as causes of stochastic
+   defects in extreme ultraviolet projection lithography,” <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em>
+   <strong>18</strong>(1), 013503 (2019),
+   <a href="https://doi.org/10.1117/1.JMM.18.1.013503">doi:10.1117/1.JMM.18.1.013503</a>.</li>
+<li id="ref-5">S.&nbsp;Bhattarai, A.&nbsp;R.&nbsp;Neureuther and P.&nbsp;P.&nbsp;Naulleau, “Study of shot noise in photoresists for
+   extreme ultraviolet lithography through comparative analysis of line edge roughness in
+   electron beam and extreme ultraviolet lithography,” <em>J.&nbsp;Vac. Sci. Technol. B</em> <strong>35</strong>(6),
+   061602 (2017), <a href="https://doi.org/10.1116/1.4991054">doi:10.1116/1.4991054</a>.</li>
+<li id="ref-6">S.&nbsp;Bhattarai, <em>Study of Line Edge Roughness and Interactions of Secondary Electrons in
+   Photoresists for EUV Lithography</em>, Ph.D. thesis, University of California, Berkeley,
+   Technical Report UCB/EECS-2017-125 (2017),
+   <a class="huv-external" href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2017/EECS-2017-125.html">link</a>.</li>
+<li id="ref-7">R.&nbsp;Fallica, J.&nbsp;Haitjema, L.&nbsp;Wu, S.&nbsp;Castellanos Ortega, A.&nbsp;M.&nbsp;Brouwer and Y.&nbsp;Ekinci,
+   “Absorption coefficient of metal-containing photoresists in the extreme ultraviolet,”
+   <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>17</strong>(2), 023505 (2018),
+   <a href="https://doi.org/10.1117/1.JMM.17.2.023505">doi:10.1117/1.JMM.17.2.023505</a>.</li>
+<li id="ref-8">G.&nbsp;M.&nbsp;Gallatin, “Resist blur and line edge roughness,” <em>Proc. SPIE</em> <strong>5754</strong>, Optical
+   Microlithography XVIII (2005), <a href="https://doi.org/10.1117/12.607233">doi:10.1117/12.607233</a>.</li>
+<li id="ref-9">T.&nbsp;Wallow et&nbsp;al., “Evaluation of EUV resist materials for use at the 32&nbsp;nm <span class="huv-nb">half-pitch</span> node,”
+   <em>Proc. SPIE</em> <strong>6921</strong>, 69211F (2008),
+   <a href="https://doi.org/10.1117/12.772943">doi:10.1117/12.772943</a>.</li>
+<li id="ref-10">C.&nbsp;A.&nbsp;Mack, “Line-edge roughness and the ultimate limits of lithography,” <em>Proc. SPIE</em>
+    <strong>7639</strong>, 763931 (2010), <a href="https://doi.org/10.1117/12.848236">doi:10.1117/12.848236</a>.</li>
+<li id="ref-11">C.&nbsp;A.&nbsp;Mack, “Shot noise: a <span class="huv-nb">100-year</span> history, with applications to lithography,”
+    <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>17</strong>(4), 041002 (2018),
+    <a href="https://doi.org/10.1117/1.JMM.17.4.041002">doi:10.1117/1.JMM.17.4.041002</a>.</li>
+<li id="ref-12">C.&nbsp;A.&nbsp;Mack, “Reducing roughness in extreme ultraviolet lithography,” <em>J.&nbsp;Micro/Nanolith.
+    MEMS MOEMS</em> <strong>17</strong>(4), 041006 (2018),
+    <a href="https://doi.org/10.1117/1.JMM.17.4.041006">doi:10.1117/1.JMM.17.4.041006</a>.</li>
+<li id="ref-13">T.&nbsp;A.&nbsp;Brunner, X.&nbsp;Chen, A.&nbsp;Gabor, C.&nbsp;Higgins, L.&nbsp;Sun and C.&nbsp;A.&nbsp;Mack, “Line-edge roughness
+    performance targets for EUV lithography,” <em>Proc. SPIE</em> <strong>10143</strong>, 101430E (2017),
+    <a href="https://doi.org/10.1117/12.2258660">doi:10.1117/12.2258660</a>.</li>
+<li id="ref-14">P.&nbsp;De Bisschop, “Stochastic effects in EUV lithography: random, local CD variability, and
+    printing failures,” <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>16</strong>(4), 041013 (2017),
+    <a href="https://doi.org/10.1117/1.JMM.16.4.041013">doi:10.1117/1.JMM.16.4.041013</a>.</li>
+<li id="ref-15">P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “Stochastic effects in EUV lithography,” <em>Proc. SPIE</em>,
+    Extreme Ultraviolet (EUV) Lithography IX (2018),
+    <a href="https://doi.org/10.1117/12.2300541">doi:10.1117/12.2300541</a>.</li>
+<li id="ref-16">P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “Stochastic printing failures in EUV lithography,”
+    <em>Proc. SPIE</em>, Extreme Ultraviolet (EUV) Lithography X (2019),
+    <a href="https://doi.org/10.1117/12.2515082">doi:10.1117/12.2515082</a>.</li>
+<li id="ref-17">P.&nbsp;De Bisschop and E.&nbsp;Hendrickx, “On the dependencies of the stochastic patterning-failure
+    cliffs in EUVL lithography,” <em>Proc. SPIE</em>, Extreme Ultraviolet (EUV) Lithography XI (2020),
+    <a href="https://doi.org/10.1117/12.2552179">doi:10.1117/12.2552179</a>.</li>
+<li id="ref-18">L.&nbsp;Meli et&nbsp;al., “Defect detection strategies and process partitioning for single-expose EUV
+    patterning,” <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>18</strong>(1), 011006 (2018),
+    <a href="https://doi.org/10.1117/1.JMM.18.1.011006">doi:10.1117/1.JMM.18.1.011006</a>.</li>
+<li id="ref-19">IEEE IRDS, <em>International Roadmap for Devices and Systems, 2024 Edition: Lithography</em>
+    (<a class="huv-external" href="https://irds.ieee.org/images/files/pdf/2024/2024IRDS_LITHO.pdf">report</a>,
+    <a class="huv-external" href="https://ieeeirds.wpenginepowered.com/wp-content/uploads/2025/07/2024IRDS_LITHO_Tables.xlsx">tables</a>):
+    Table <span class="huv-nb">LITH-1</span> (metal <span class="huv-nb">half-pitch</span> and metal LER targets) and <span class="huv-nb">LITH-2</span> (EUV key challenges).</li>
+<li id="ref-20">ASML, “TWINSCAN NXE:3400C” product page (throughput ≥&nbsp;170&nbsp;wph at 20&nbsp;mJ/cm², ≥&nbsp;135&nbsp;wph at
+    30&nbsp;mJ/cm²), <a class="huv-external" href="https://www.asml.com/en/products/euv-lithography-systems/twinscan-nxe3400c">link</a>;
+    “TWINSCAN EXE:5000” (throughput specified at 50&nbsp;mJ/cm²),
+    <a class="huv-external" href="https://www.asml.com/en/products/euv-lithography-systems/twinscan-exe-5000">link</a>.</li>
+<li id="ref-21">Reuters, “ASML unveils EUV light source advance that could yield 50% more chips by 2030,”
+    23&nbsp;February 2026, via
+    <a class="huv-external" href="https://www.investing.com/news/stock-market-news/exclusiveasml-unveils-euv-light-source-advance-that-could-yield-50-more-chips-by-2030-4518955">Investing.com</a>.</li>
+<li id="ref-22">Inpria (a JSR company), company site: founding, tin-oxide-core resists, JSR acquisition
+    closed 8&nbsp;November 2021, SK hynix <span class="huv-nb">co-development</span> (2&nbsp;August 2022),
+    <a class="huv-external" href="https://www.inpria.com/">inpria.com</a>.</li>
+<li id="ref-23">Lam Research, “Lam Research Establishes 28nm Pitch in High-Resolution Patterning Through Dry
+    Photoresist Technology,” 14&nbsp;January 2025,
+    <a class="huv-external" href="https://newsroom.lamresearch.com/2025-01-14-Lam-Research-Establishes-28nm-Pitch-in-High-Resolution-Patterning-Through-Dry-Photoresist-Technology">press release</a>.</li>
+<li id="ref-24">Lam Research, “Breakthrough EUV Dry Photoresist Technology from Lam Research Adopted by
+    Leading Memory Manufacturer,” 29&nbsp;January 2025,
+    <a class="huv-external" href="https://newsroom.lamresearch.com/2025-01-29-Breakthrough-EUV-Dry-Photoresist-Technology-from-Lam-Research-Adopted-by-Leading-Memory-Manufacturer">press release</a>.</li>
+<li id="ref-25">EUV interference-lithography resolution records at PSI:
+    (a) N.&nbsp;Mojarad, M.&nbsp;Hojeij, L.&nbsp;Wang, J.&nbsp;Gobrecht and Y.&nbsp;Ekinci, “Single-digit-resolution
+    nanopatterning with extreme ultraviolet light for the 2.5&nbsp;nm technology node and beyond,”
+    <em>Nanoscale</em> <strong>7</strong>, <span class="huv-nb">4031–4037</span> (2015),
+    <a href="https://doi.org/10.1039/C4NR07420C">doi:10.1039/C4NR07420C</a>;
+    (b) D.&nbsp;Fan and Y.&nbsp;Ekinci, “Photolithography reaches 6&nbsp;nm <span class="huv-nb">half-pitch</span> using extreme
+    ultraviolet light,” <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>15</strong>(3), 033505 (2016),
+    <a href="https://doi.org/10.1117/1.JMM.15.3.033505">doi:10.1117/1.JMM.15.3.033505</a>;
+    (c) I.&nbsp;Giannopoulos, I.&nbsp;Mochi, M.&nbsp;Vockenhuber, Y.&nbsp;Ekinci and D.&nbsp;Kazazis, “Extreme
+    ultraviolet lithography reaches 5&nbsp;nm resolution,” <em>Nanoscale</em> <strong>16</strong>, <span class="huv-nb">15533–15543</span> (2024),
+    <a href="https://doi.org/10.1039/D4NR01332H">doi:10.1039/D4NR01332H</a>.</li>
+<li id="ref-26">Fractilia, “Closing the stochastics resolution gap” (white paper, vendor material),
+    linked from <a class="huv-external" href="https://www.fractilia.com/">fractilia.com</a>.</li>
+</ol>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../accelerator-light-sources/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Accelerator light sources">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Accelerator light sources
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../alternative-patterning/" class="md-footer__link md-footer__link--next" aria-label="Next: Alternatives to projection">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Alternatives to projection
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <nav class="huv-footer-links" aria-label="Site links">
+    <ul>
+      <li><a href="../../reference/glossary/">Glossary</a></li>
+      <li><a href="../../reference/accessibility/">Accessibility</a></li>
+      <li><a href="../../capability-matrix/">Capability matrix</a></li>
+      <li><a href="../../playground/">Playground</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith">GitHub</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/edit/main/docs/future/stochastic-frontier.md" rel="edit">Edit this page</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/raw/main/docs/future/stochastic-frontier.md">Page source</a></li>
+    </ul>
+  </nav>
+  <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    Copyright © 2026 the highuvlith authors · MIT License · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.footnote.tooltips", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/diagrams.js"></script>
+      
+        <script src="../../javascripts/layout.js"></script>
+      
+        <script src="../../javascripts/matrix-filter.js"></script>
+      
+        <script src="../../javascripts/glossary.js"></script>
+      
+        <script src="../../javascripts/explore-loader.js"></script>
+      
+        <script src="../../javascripts/bench.js"></script>
+      
+    
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        var fade = document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
+      }, true);
+    })();
+  </script>
+
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": false, "loop": false, "zoomable": true, "draggable": false, "openEffect": "fade", "closeEffect": "fade", "slideEffect": "fade"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

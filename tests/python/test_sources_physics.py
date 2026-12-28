@@ -2,8 +2,8 @@
 bindings: every family's ``derived_quantities()``, the new machine
 parameters and presets, and the dose-limited throughput model.
 
-Fixture numbers were computed independently (scipy/mpmath) of the Rust
-implementation; see the WP-C notes for the reference script.
+Fixture numbers were computed with scipy and mpmath, independently of the
+Rust implementation.
 """
 
 import math

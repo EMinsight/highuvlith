@@ -6,9 +6,9 @@ description: "A browser explorer for resist blur and contrast: a Gaussian blur s
 
 # Resist blur and contrast
 
-**Status:** 🔶 Simplified — the 1-D aerial toy's image, blurred by a Gaussian and developed through a contrast curve, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
+**Status:** 🔶 Simplified — the 1D aerial toy's image, blurred by a Gaussian and developed through a contrast curve, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Why does a 5 nm blur barely matter at 193 nm and matter a lot at EUV? The resist does not record the aerial image itself: acid diffusion in the bake, and at EUV the electrons each photon frees, smear it first. A Gaussian blur keeps the mean and damps each harmonic of the image by a factor that depends on blur ÷ pitch, so it costs most where the pitch is smallest, and there the resist, not the lens, can set the resolution. Start at the EUV opening state, then switch the wavelength. A teaching toy in one dimension; the <a href="../processes/resist-models.md">engine's resist chain</a> is much richer.</p>
+<p class="huv-lead">Why does a 5 nm blur barely matter at 193 nm and matter a lot at EUV? The resist does not record the aerial image itself: acid diffusion in the bake, and at EUV freed electrons, smear it first.</p>
 
 <!-- playground-resistblur -> playground/resist-blur.md -->
 <figure markdown="span">
@@ -16,12 +16,17 @@ description: "A browser explorer for resist blur and contrast: a Gaussian blur s
 ![Resist-blur explorer opening state, EUV 13.5 nm, NA 0.33, 32 nm pitch, 5 nm blur: left, the aerial image (contrast 0.602) and the blurred one (0.372) with the threshold, above the developed resist, 15.2 nm wide at half thickness; right, contrast against pitch for no blur, 5 and 10 nm.](../assets/images/playground/playground-resistblur-light.svg#gh-light-mode-only)
 ![Resist-blur explorer opening state, EUV 13.5 nm, NA 0.33, 32 nm pitch, 5 nm blur: left, the aerial image (contrast 0.602) and the blurred one (0.372) with the threshold, above the developed resist, 15.2 nm wide at half thickness; right, contrast against pitch for no blur, 5 and 10 nm.](../assets/images/playground/playground-resistblur-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The resist-blur explorer's opening state.</strong> EUV 13.5 nm, NA 0.33, σ 0.7, 16 nm lines on a 32 nm pitch: a 5 nm Gaussian blur multiplies the image's first harmonic by exp(−2π²σ<sub>b</sub>²/p²) = 0.618, so the contrast falls from 0.602 to 0.372 while the mean stays put; a resist of contrast γ 5 then leaves 98 % of the film on the line and 4.7 % in the space, and the line is 15.2 nm wide at half thickness. Right: the same blur pulls contrast down most at small pitch and halves it at 26.7 nm, just above the lens cutoff λ/((1 + σ)NA) = 24.1 nm. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The resist-blur explorer's opening state.</strong> EUV 13.5 nm, NA 0.33, σ 0.7, 16 nm lines on a 32 nm pitch. A 5 nm Gaussian blur cuts the contrast from 0.602 to 0.372; a resist of contrast γ 5 then keeps 98 % of the film on the line and 4.7 % in the space. Right: the same blur halves the contrast at 26.7 nm pitch, just above the lens cutoff of 24.1 nm. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="resistblur">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+A Gaussian blur keeps the mean and damps each harmonic of the image by a factor that depends on
+blur ÷ pitch, so it costs most where the pitch is smallest, and there the resist, not the lens, can set
+the resolution. Start at the EUV opening state, then switch the wavelength. This is a teaching toy in
+one dimension; the [engine's resist chain](../processes/resist-models.md) is much richer.
 
 ## What to try
 
@@ -39,7 +44,7 @@ description: "A browser explorer for resist blur and contrast: a Gaussian blur s
    a rough estimate: it was fitted, without acid–quencher reactions, to the thickness a film lost
    after open-frame exposures with low-energy electrons, so it is a blur through the depth of the
    film, not one measured across a printed line.
-2. **No blur.** The scenario button sets σ<sub>b</sub> to 0: the solid curve lies on the dashed
+2. **No blur.** The scenario sets σ<sub>b</sub> to 0: the solid curve lies on the dashed
    one and both contrast numbers agree. This is what every aerial-image-only calculation,
    including the engine's constant-threshold process window, assumes.
 3. **Immersion, same blur.** Switch the wavelength to ArF in water (NA 1.35). The pitch moves to
@@ -59,8 +64,10 @@ description: "A browser explorer for resist blur and contrast: a Gaussian blur s
 
 ## The model
 
-The aerial image is the [aerial-image toy's](aerial-image.md) 1-D partially coherent image of a
-line/space grating (scalar, thin mask, 41 source points on one diameter of the pupil, in focus).
+The aerial image is the [aerial-image toy's](aerial-image.md) 1D partially coherent image of a
+line/space grating (scalar, thin mask, 41 source points on one diameter of the pupil, in focus). The
+plot of contrast against pitch treats the source as continuous instead, so its curves run without a
+step for every point; the readouts lie within 0.03 of them.
 A periodic image is a sum of harmonics of the pitch p, and a Gaussian blur of standard deviation
 σ<sub>b</sub> multiplies each one by the Fourier transform of the Gaussian:
 
@@ -118,7 +125,7 @@ symbol maps to one control:
 | Symbol | Control | What it sets |
 |---|---|---|
 | λ, NA | Wavelength and NA | the presets of the aerial-image toy; changing it keeps k₁ = p·NA/(2λ) |
-| σ<sub>out</sub>, σ<sub>in</sub> | σ outer · σ inner | the 1-D source; σ inner above 0 makes two poles |
+| σ<sub>out</sub>, σ<sub>in</sub> | σ outer · σ inner | the 1D source; σ inner above 0 makes two poles |
 | p, w | Pitch · line width | the grating; the line width is a fraction of the pitch |
 | σ<sub>b</sub> | Blur length | the Gaussian's standard deviation (the engine's PEB diffusion length) |
 | γ, t | Resist contrast γ · threshold | the contrast curve's steepness (illustrative) and the dose that leaves half the film, in units of the clear-field intensity |
@@ -137,14 +144,15 @@ symbol maps to one control:
 | γ from 0.5 to 20 | the printed CD does not move | T = ½ where Ĩ = t, for any n |
 | 5 nm and 30 nm blur | halves contrast at 26.7 and 160.1 nm | πσ<sub>b</sub>√(2/ln 2) |
 
-The explorer computes the harmonics by a discrete Fourier transform of the aerial toy's samples;
+The explorer computes the harmonics by a discrete Fourier transform of the aerial toy's samples, and
+for the curves against pitch from the share of the source from which each pair of orders passes;
 its tests check the result against the closed forms above, and the fallback figure's script
 rebuilds the same numbers a second way, from the products of the diffraction orders.
 
 ## In the engine
 
 The engine's Gaussian bake acts on an image's harmonics exactly as the toy's does. Below, its own
-2-D aerial images at the toy's two pitches are baked with `peb_gaussian`, the exact spectral
+2D aerial images at the toy's two pitches are baked with `peb_gaussian`, the exact spectral
 Gaussian, and the contrast ratio matches exp(−2π²σ²/p²) to the four digits printed. The contrasts
 themselves are lower than the toy's 0.602, because the engine's source is a filled disc rather than
 a line, and the immersion preset adds 2 % flare (the EUV preset none); its ArF line is 193.4 nm rather than 193.
@@ -183,7 +191,7 @@ for (source, optics), pitch, blur in ((euv, 32.0, 5.0), (arfi, 112.0, 5.0), (arf
     193.4 nm, NA 1.35, 112 nm pitch, 30 nm bake: contrast 0.446 -> 0.108, ratio 0.2426, exp(-2 pi^2 s^2/p^2) 0.2426
     ```
 
-The engine's full 2-D resist chain, `SimulationEngine.compute_resist_profile`, exposes with Dill
+The engine's full 2D resist chain, `SimulationEngine.compute_resist_profile`, exposes with Dill
 kinetics, bakes the latent image with the Gaussian of length `peb_diffusion_nm` and develops the
 centre row with the Mack rate. At the immersion pitch it shows the same trend as the toy's
 30 nm-bake scenario, the line losing height and the space no longer clearing to the bottom, but not
@@ -220,7 +228,7 @@ for blur in (0.0, 15.0, 30.0):
 |---|---|---|
 | First-harmonic ratio of a Gaussian blur | exp(−2π²σ<sub>b</sub>²/p²): 0.618, 0.961, 0.243 | the same to four digits through `peb_gaussian` (Post-exposure bake ✅ Implemented) |
 | What is blurred | the dose image, as if acid were made in proportion to dose | the Dill latent image m = exp(−C·D·I<sub>eff</sub>), nonlinear in dose, so the two agree only while C·D·I<sub>eff</sub> ≪ 1; `compute_resist_profile` uses a separable kernel truncated at 3σ |
-| Aerial image | 1-D, 41 source points on a line, no flare | 2-D filled-disc source, Hopkins TCC/SOCS, 2 % flare at 193 nm, none at 13.5 nm |
+| Aerial image | 1D, 41 source points on a line, no flare | 2D filled-disc source, Hopkins TCC/SOCS, 2 % flare at 193 nm, none at 13.5 nm |
 | Development | a contrast curve, each column on its own | the Mack rate for 60 s, a vertical etch of the centre row (2D development 🔶 Simplified) |
 
 ## What the toy leaves out

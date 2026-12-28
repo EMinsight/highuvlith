@@ -1,6 +1,6 @@
-// Tests for explore/throughput.js (owner: e5). The expected values of the physics pins are the Rust engine's own
-// output (SourceConfig.wafer_throughput, printed by the page's verify-example and by a scratch run recorded in
-// work/explore/notes/e5.md); the first set is also worked by hand below. None comes from the function under test.
+// Tests for explore/throughput.js. The expected values of the physics pins are the Rust engine's own
+// output (SourceConfig.wafer_throughput, printed by the page's verify-example and by a separate
+// run of the same call); the first set is also worked by hand below. None comes from the function under test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -95,7 +95,7 @@ test("the page's comparison with the NXE:3400C two-point line: 0.55 vs 0.167 s p
   assert.equal(slopeFit.toFixed(2), "0.55");
   assert.equal((r.exposure / 30).toFixed(3), "0.167"); // the model's scan time per mJ/cm² at 250 W
   assert.equal((r.powerAtWafer * (r.exposure / 30) / slopeFit).toFixed(1), "1.4"); // wafer power the line would need
-  // Review r3: the slope alone does not reproduce the line; its intercept (dose-independent time) must match as well.
+  // The slope alone does not reproduce the line; its intercept (dose-independent time) must match as well.
   // By hand: 3600 / 170 = 21.18 s at 20 mJ/cm², minus 20 × 0.549 s = 10.2 s, against the model's 84 × 0.1 + 10 = 18.4 s.
   assert.equal((3600 / 170 - 20 * slopeFit).toFixed(1), "10.2");
   assert.equal(r.overheads.toFixed(1), "18.4");
@@ -218,6 +218,12 @@ test("scenario notes: every quoted number is what the widget then shows", () => 
   const s5 = scenario("sn500");
   assert.equal(s5.t["Wafers per hour"], "172");
   assert.ok(s5.env.root.querySelectorAll(".huv-tile__note").some((n) => n.textContent === "ceiling 196 at unlimited power"));
+  // The same source with the stage capped: the tile, the message and the plots name the rate the stage allows, not 196.
+  const cap = mountExplorer("explore/throughput.js", { search: "?calc=throughput&power=2000&stage=1&vmax=500" }).root;
+  const most = physics.throughput(Object.assign({}, EUV, { power: Infinity, vmax: 500 })).wph;
+  assert.equal(tiles(cap)["Wafers per hour"], most.toPrecision(3));
+  assert.ok(cap.querySelectorAll(".huv-tile__note").some((n) => n.textContent === `ceiling ${most.toPrecision(3)} at unlimited power`));
+  assert.match(cap.querySelector(".huv-calc__message").textContent, /more source power no longer shortens the scan/);
   // kilowatt: 1.25 s of scanning, 183 wph, overheads 94 % of the wafer time.
   const kw = scenario("kilowatt");
   assert.equal(kw.t["Exposure time per wafer"], "1.25 s");
@@ -249,7 +255,7 @@ test("file budget: ≤ 36 KB", () => {
   assert.ok(readFileSync(js("explore/throughput.js")).length <= 36 * 1024);
 });
 
-test("review r3: the power plot's accessible name follows the stage cap and the no-overhead case", () => {
+test("the power plot's accessible name follows the stage cap and the no-overhead case", () => {
   const label = (search) => {
     const env = mountExplorer("explore/throughput.js", { search });
     return env.root.querySelectorAll("canvas")[1].getAttribute("aria-label");
@@ -266,7 +272,7 @@ test("review r3: the power plot's accessible name follows the stage cap and the 
   assert.doesNotMatch(free, /—|NaN|Infinity/);
 });
 
-test("review r3: the power plot's key sits under the power plot, not between the plots where the dashed 125 W dose curve matches it", () => {
+test("the power plot's key sits under the power plot, not between the plots where the dashed 125 W dose curve matches it", () => {
   const env = mountExplorer("explore/throughput.js", { search: "?calc=throughput" });
   const main = env.root.querySelector(".huv-calc__main");
   const kids = [...main.children];

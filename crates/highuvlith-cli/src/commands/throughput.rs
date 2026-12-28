@@ -558,7 +558,7 @@ mod tests {
         3600.0 / t
     }
 
-    /// The WP-C anchors: Sn LPP (250 W at IF) on the EUV HVM-like column.
+    /// Sn LPP (250 W at IF) on the EUV HVM-like column.
     #[test]
     fn test_lpp_sn_hvm_anchor() {
         let r = eval("[source]\ntype = \"lpp\"\n", None).unwrap();
@@ -586,7 +586,7 @@ mod tests {
     }
 
     /// ArF (90 W) on the refractive preset (chosen from 193 nm): ≈ 185 WPH,
-    /// ≈ 15 pulses per exposure point (WP-C notes).
+    /// ≈ 15 pulses per exposure point.
     #[test]
     fn test_arf_refractive_anchor() {
         let r = eval("[source]\ntype = \"vuv\"\npreset = \"arf\"\n", None).unwrap();

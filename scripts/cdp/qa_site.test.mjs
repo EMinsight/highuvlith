@@ -1,9 +1,13 @@
 // node --test scripts/cdp/qa_site.test.mjs — the pure helpers of qa_lib.mjs (no Chrome needed).
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
 import {
-  CONNECTION_ERRORS, connectionFailure, needsRetry, A11Y_ALLOW, A11Y_SCOPED, AXE_BLOCKING, AXE_TAGS, axeExpression, axeFindings, MODES, PRINT_IMPLEMENTED, checkUrls, SAMPLE_PAGES, expectedSection, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
+  CONNECTION_ERRORS, connectionFailure, needsRetry, thirdPartyFindings, A11Y_ALLOW, A11Y_SCOPED, AXE_BLOCKING, AXE_TAGS, axeExpression, axeFindings, MODES, PRINT_IMPLEMENTED, checkUrls, SAMPLE_PAGES, expectedSection, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
   lightboxOpenExpression, lightboxStateExpression, pageSlug, pairFindings, pairKey, pairsExpression, printDarkFindings,
   probeExpression, renderGfm, sitemapPaths, stripFrontMatter,
 } from "./qa_lib.mjs";
@@ -81,8 +85,8 @@ test("printDarkFindings: one visible variant per pair, the light one, and light 
   assert.deepEqual(MODES["print-dark"], { width: 1280, height: 900, dark: true, mobile: false, media: "print" });
   const light = { "a-*.png": [{ variant: "light", visible: true, closed: false, gallery: "light" }, { variant: "dark", visible: false, closed: false, gallery: "dark" }] };
   assert.deepEqual(printDarkFindings({ pairs: light, anchors: [], implemented: PRINT_IMPLEMENTED }), []);
-  assert.deepEqual(printDarkFindings({ pairs: light, implemented: " #1B7F3B " }), [], "computed values are trimmed and case-folded");
-  // the bug this pass fixed: the dark member printed (slate hid the light anchor, Material's hide is screen-only)
+  assert.deepEqual(printDarkFindings({ pairs: light, implemented: " #17703A " }), [], "computed values are trimmed and case-folded");
+  // what the rule catches: the dark member prints (slate hides the light anchor, and Material's own hide is for screens only)
   const dark = { "a-*.png": [{ variant: "light", visible: false, closed: false }, { variant: "dark", visible: true, closed: false }] };
   const f = printDarkFindings({ pairs: dark, implemented: PRINT_IMPLEMENTED });
   assert.equal(f.length, 1);
@@ -94,9 +98,9 @@ test("printDarkFindings: one visible variant per pair, the light one, and light 
   const closed = { "a-*.png": [{ variant: "light", visible: false, closed: true }, { variant: "dark", visible: true, closed: true }] };
   assert.deepEqual(printDarkFindings({ pairs: closed, implemented: PRINT_IMPLEMENTED }), []);
   // the dark grade value (or none) on paper
-  const g = printDarkFindings({ pairs: {}, implemented: "#4ade80" });
+  const g = printDarkFindings({ pairs: {}, implemented: "#56c79c" });
   assert.equal(g.length, 1);
-  assert.match(g[0].msg, /--huv-implemented computes to "#4ade80", expected #1b7f3b/);
+  assert.match(g[0].msg, /--huv-implemented computes to "#56c79c", expected #17703a/);
   assert.match(printDarkFindings({ pairs: {} })[0].msg, /\(unset\)/);
 });
 
@@ -114,7 +118,7 @@ test("lightboxBgFindings: the open slide's image must keep a transparent backgro
 });
 
 const cleanProbe = () => ({
-  ox: 0, mjx: 3, mjxErr: 0, broken: [], pairs: {}, overflow: [], cueMachinery: true, fences: [{ ok: true }], calc: 1, mounted: 1,
+  ox: 0, mjx: 3, mjxErr: 0, broken: [], jumps: [], pairs: {}, overflow: [], cueMachinery: true, fences: [{ ok: true }], calc: 1, mounted: 1,
   detailsLeaks: [], status: { chip: true }, section: "simulator", hero: { top: 400 }, viewport: { w: 1280, h: 900 }, lazyMissing: [],
   bytesVisible: 100, anim: [], mermaidPending: 0, arithUntypeset: 0, figYs: [400],
 });
@@ -126,7 +130,7 @@ test("findingsFromProbe: a clean probe yields no findings", () => {
 });
 
 test("findingsFromProbe: structural rules are errors in tolerant mode", () => {
-  const p = { ...cleanProbe(), ox: 12, mjxErr: 1, broken: ["x.png (404)"], calc: 2, mounted: 1, fences: [{ ok: false, head: "import x" }],
+  const p = { ...cleanProbe(), ox: 12, mjxErr: 1, broken: ["x.png (404)"], jumps: ["a.svg: the page keeps 160 px for it and it is 489 px tall"], calc: 2, mounted: 1, fences: [{ ok: false, head: "import x" }],
     detailsLeaks: [{ summary: "Validation", hits: ["|---"] }],
     anchors: [{ src: "n.png", gallery: "", visible: true, closed: false }, { src: "x-dark.png", gallery: "dark", visible: false, closed: false }],
     focusZero: ["a.glightbox sim/x-dark.png"],
@@ -134,7 +138,7 @@ test("findingsFromProbe: structural rules are errors in tolerant mode", () => {
                { sel: ".huv-diagram", scrollWidth: 900, clientWidth: 600, overflowX: "auto", scrollable: true, cue: false, text: "" }] };
   const f = findingsFromProbe(p, { path: "/x/", mode: "light", strict: false });
   const rules = f.errors.map((e) => e.rule).sort();
-  assert.deepEqual(rules, ["broken-image", "calc-mounted", "details-leak", "fence-marker", "focus-zero", "lightbox-gallery", "mathjax-error", "overflow-clipped", "overflow-cue", "overflow-x"]);
+  assert.deepEqual(rules, ["broken-image", "calc-mounted", "details-leak", "fence-marker", "focus-zero", "image-jump", "lightbox-gallery", "mathjax-error", "overflow-clipped", "overflow-cue", "overflow-x"]);
 });
 
 test("findingsFromProbe: a scrollable block without a cue is only a warning while layout.js is absent", () => {
@@ -174,6 +178,14 @@ test("findingsFromProbe: the effect rules (lightbox, effect-hidden) are page-for
   const s = findingsFromProbe(p, { path: "/x/", mode: "light", strict: true });
   assert.equal(s.warnings.length, 0);
   assert.equal(s.errors.length, 2);
+});
+
+test("findingsFromProbe: text printed over other text is an error in every mode", () => {
+  for (const mode of ["light", "phone", "print"]) {
+    const f = findingsFromProbe({ ...cleanProbe(), textOver: [{ a: "Short", b: "-c", y: 1200 }] }, { path: "/x/", mode, strict: false });
+    assert.deepEqual(f.errors.map((e) => e.rule), ["text-overlap"]);
+    assert.match(f.errors[0].msg, /"Short" and "-c"/);
+  }
 });
 
 test("probeExpression is a self-contained expression", () => {
@@ -291,7 +303,7 @@ test("axeFindings: scoped nodes are advisory, allow-listed nodes are info, a fai
   assert.match(f.errors[0].msg, /1 node\(s\): #a$/);
   assert.equal(f.warnings[0].rule, "axe-scoped/button-name");
   assert.ok(f.warnings[0].advisory && /in \.huv-calc/.test(f.warnings[0].msg));
-  assert.equal(A11Y_SCOPED.length, 0, "explorer findings block since the kit landed");
+  assert.equal(A11Y_SCOPED.length, 0, "no region is exempt, the explorers included");
   const allow = [{ rule: "button-name", target: /^#a$/, why: "fixture" }];
   const g = axeFindings(axeResult([{ id: "button-name", impact: "critical", help: "x", nodes: [node("#a"), node("#b")] }]), {}, allow);
   assert.equal(g.errors.length, 1);
@@ -302,9 +314,7 @@ test("axeFindings: scoped nodes are advisory, allow-listed nodes are info, a fai
 });
 
 test("the allow-list matches Material's sidebar navs only, and every entry says why", () => {
-  const lm = A11Y_ALLOW.find((a) => a.rule === "landmark-unique");
-  assert.ok(lm.target.test(".md-nav--primary") && lm.target.test('nav[aria-labelledby="__nav_5_9_label"]') && lm.target.test("#__code_0 > .md-code__nav"));
-  assert.ok(!lm.target.test("nav.huv-own") && !lm.target.test(".md-nav--secondary"));
+  assert.ok(!A11Y_ALLOW.some((a) => a.rule === "landmark-unique"), "the site names its navs itself (docs/hooks/nav_names.py, layout.js)");
   const ts = 'nav[aria-labelledby="__nav_5_label"] > .md-nav__list > .md-nav__item:nth-child(5) > .md-nav__link';
   const run = (summary) => axeFindings(axeResult([{ id: "target-size", impact: "serious", help: "Touch targets", nodes: [node(ts, { summary })] }]), {});
   assert.equal(run("Target has insufficient size because it is partially obscured (smallest space is 210px by 4.8px)").errors.length, 0, "the sticky-heading form is listed");
@@ -341,6 +351,36 @@ test("connection-level failures are retried once; HTTP statuses and page errors 
   assert.equal(needsRetry(["EXCEPTION: x", net("ERR_SOCKET_NOT_CONNECTED")]), true);
   assert.equal(needsRetry(["log.error: Failed to load resource: the server responded with a status of 404 (Not Found) x"]), false);
   assert.ok(CONNECTION_ERRORS instanceof RegExp);
+});
+
+test("a request to another host is a finding, once per address; the site's own and data: addresses are not", () => {
+  const site = "http://127.0.0.1:8793/highuvlith";
+  assert.deepEqual(thirdPartyFindings([site + "/", "http://127.0.0.1:8793/highuvlith/assets/fonts/huv-sans.woff2", "data:image/svg+xml,x", "blob:http://127.0.0.1:8793/1"], site), []);
+  const f = thirdPartyFindings(["https://unpkg.com/a.js?x=1", "https://unpkg.com/a.js?x=2"], site);
+  assert.deepEqual(f.map((e) => e.rule), ["third-party"]);
+  assert.match(f[0].msg, /unpkg\.com\/a\.js$/);
+});
+
+test("a browser never outlives the script that started it", { skip: process.platform === "win32" }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "huv-orphan-")), fake = join(dir, "browser"), pidFile = join(dir, "pid");
+  writeFileSync(fake, `#!/bin/sh\necho $$ > "${pidFile}.part" && mv "${pidFile}.part" "${pidFile}"\nexec sleep 30\n`, { mode: 0o755 });
+  const script = `import { launch } from ${JSON.stringify(new URL("./driver.mjs", import.meta.url).href)}; await launch({ chrome: ${JSON.stringify(fake)} });`;
+  const run = spawn(process.execPath, ["--input-type=module", "-e", script], { stdio: "ignore" });
+  const ended = new Promise((resolve) => run.once("exit", resolve));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    for (let i = 0; i < 200 && !existsSync(pidFile); i++) await wait(50);
+    const pid = Number(readFileSync(pidFile, "utf8"));
+    process.kill(pid, 0);   // it lives while the script waits for it
+    run.kill("SIGTERM");
+    assert.equal(await ended, 143);
+    let alive = true;
+    for (let i = 0; i < 40 && alive; i++) { try { process.kill(pid, 0); await wait(25); } catch { alive = false; } }
+    assert.equal(alive, false);
+  } finally {
+    run.kill("SIGKILL");
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("driver.key maps names to real key events (Enter and Space carry text, so they activate a focused button)", async () => {

@@ -131,8 +131,8 @@ pub fn critical_energy_kev(electron_energy_gev: f64, field_tesla: f64) -> f64 {
 /// `Int_y^inf K_nu(t) dt = h * [e^-y / 2 + sum_r e^{-y cosh(rh)} cosh(nu r h) / cosh(rh)]`
 /// which converges double-exponentially in the step `h`. With h = 0.25 the
 /// relative error is below 1e-14 for 0.01 <= y <= 3 and ~3e-12 at y = 10
-/// (checked against 30-digit mpmath quadrature). An earlier h = 0.5 was only ~1e-8 accurate near the peak
-/// and degraded to ~7e-4 at y = 10.
+/// (checked against 30-digit mpmath quadrature). With h = 0.5 it would be ~1e-8 near the peak
+/// and ~7e-4 at y = 10.
 pub fn bm_universal_flux(y: f64) -> f64 {
     if y <= 0.0 {
         return 0.0;
@@ -1125,7 +1125,7 @@ mod tests {
     }
 
     // Fixture values below were computed independently with
-    // scipy.special / mpmath (see the WP-C notes), not with this code.
+    // scipy.special / mpmath, not with this code.
 
     #[test]
     fn test_photon_conversions() {

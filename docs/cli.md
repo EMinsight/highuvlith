@@ -16,10 +16,12 @@ description: "The highuvlith command line: seven subcommands over TOML configs, 
 ![Five PNGs the highuvlith command line wrote, pixel for pixel: the aerial image of simulate examples/sim.toml (contrast 0.4545), the LIGA developed-depth map, the volumetric x–z developed profile, the Talbot wafer-plane image (contrast 0.457) and the ILT mask of optimize examples/optimize_ilt.toml.](assets/images/sim/cli-output-gallery-light.png#gh-light-mode-only)
 ![Five PNGs the highuvlith command line wrote, pixel for pixel: the aerial image of simulate examples/sim.toml (contrast 0.4545), the LIGA developed-depth map, the volumetric x–z developed profile, the Talbot wafer-plane image (contrast 0.457) and the ILT mask of optimize examples/optimize_ilt.toml.](assets/images/sim/cli-output-gallery-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The CLI's own PNGs for five bundled configs, untouched.</strong> Each keeps the CLI's colormap and min–max normalisation, and each panel names the command, its config, what the image is and the size the binary wrote: <code>simulate</code> saves the aerial image, <code>deep</code> the mode's characteristic map (LIGA developed depth, volumetric x–z profile, Talbot wafer-plane image) and <code>optimize</code> the optimized mask. The headline number under each panel is the one the command prints. <em>Grades per command as in the At-a-glance table below; the CLI's own files.</em></figcaption>
+<figcaption><strong>The CLI's own PNGs for five bundled configs, untouched.</strong> Each keeps the CLI's colormap and min–max normalization, and stands over its command, its config from <code>examples/</code>, its size and the headline number the command prints: <code>simulate</code> saves the aerial image, <code>deep</code> the mode's characteristic map (LIGA developed depth, volumetric x–z profile, Talbot wafer-plane image) and <code>optimize</code> the optimized mask. <em>Grades per command as in the At-a-glance table below; the CLI's own files.</em></figcaption>
 </figure>
 
 ## Find by task
+
+<!-- huv-table: stack -->
 
 | I want to … | Run | Section |
 |---|---|---|
@@ -35,17 +37,18 @@ description: "The highuvlith command line: seven subcommands over TOML configs, 
 
 ## At a glance
 
-<!-- huv-table: stack -->
+Five commands take a config; `deep` and `optimize` need their own table in it. The two lookup commands, `sources` and `materials`, take flags only. Every section below ends with the same work in Python.
 
-| Command | Input | What it computes | Physics grade | Python equivalent | GUI |
-|---|---|---|---|---|---|
-| [`simulate`](#simulate) | config | aerial image, contrast, printed CD and NILS at one dose/focus | ✅ Implemented imaging; source/optics grades per family | [`simulate_line_space`](python-api.md#high-level-functions), [`compute_aerial_image`](python-api.md#imaging-engine) | Aerial image tab |
-| [`sweep`](#sweep) | config | dose × focus matrix, Bossung data, exposure-defocus (ED) window | 🔶 Simplified constant-threshold resist | [`process_window`](python-api.md#process-window-and-ed-analysis), `BatchSimulator` | Process window tab |
-| [`deep`](#deep) | config with `[deep]` | LIGA, grayscale, interference, volumetric, Talbot, ghost lithography | grade per mode (table below) | [`simulate_liga`](python-api-modules.md#liga-x-ray-materials-and-multilayers), [`simulate_grayscale`, `simulate_volumetric`](python-api-modules.md#volumetric-development-and-bake), [`simulate_interference`, `simulate_talbot`](python-api-modules.md#interference-talbot-and-euv-il), [`simulate_ghost_lithography`](python-api-modules.md#heralded-ghost-lithography) | Volume viewer, LIGA depth dose tabs |
-| [`optimize`](#optimize) | config with `[optimize]` | ILT, fragment OPC, SRAF insertion, SADP / SAQP geometry | ILT ✅, OPC ✅, SRAF 🔶, SADP/SAQP 🔶 | [`optimize_ilt`, `fragment_opc`, `insert_srafs`, `sadp`, `saqp`](python-api.md#optimization-and-patterning) | not in the GUI |
-| [`throughput`](#throughput) | config | dose-limited wafers per hour, photons per feature | 🔶 Simplified illustrative scanner presets | [`wafer_throughput`](python-api-modules.md#sources-landscape-and-throughput) | not in the GUI |
-| [`sources`](#sources) | flags | every source family / preset with derived physics | grade per preset | [`source_landscape()`](python-api-modules.md#sources-landscape-and-throughput) | Source tab |
-| [`materials`](#materials) | flags | n, k tables, Henke δ/β, EUV/BEUV multilayer mirrors | ✅ CXRO/NIST data, 🔶 database entries | [`refractive_index`, `xray_optical_constants`, `MultilayerMirror`](python-api-modules.md#liga-x-ray-materials-and-multilayers) | not in the GUI |
+<!-- huv-table: stack -->
+| Command | What it computes | Physics grade | GUI |
+|---|---|---|---|
+| [`simulate`](#simulate) | aerial image, contrast, printed CD and NILS at one dose/focus | ✅ Implemented imaging; source and optics grades per family | Aerial image tab |
+| [`sweep`](#sweep) | dose × focus matrix, Bossung data, exposure-defocus (ED) window | 🔶 Simplified constant-threshold resist | Process window tab |
+| [`deep`](#deep) | LIGA, grayscale, interference, volumetric, Talbot, ghost lithography | grade per mode ([table](#deep)) | Volume viewer, LIGA depth dose tabs |
+| [`optimize`](#optimize) | ILT, fragment OPC, SRAF insertion, SADP / SAQP geometry | grade per method ([table](#optimize)) | not in the GUI |
+| [`throughput`](#throughput) | dose-limited wafers per hour, photons per feature | 🔶 Simplified illustrative scanner presets | not in the GUI |
+| [`sources`](#sources) | every source family / preset with derived physics | grade per preset | Source tab |
+| [`materials`](#materials) | n, k tables, Henke δ/β, EUV/BEUV multilayer mirrors | ✅ CXRO/NIST data, 🔶 database entries | not in the GUI |
 
 ## Running
 
@@ -55,14 +58,20 @@ Build once, then call the binary (the same idiom as the [README](../README.md) a
 cargo build --release -p highuvlith-cli
 B=target/release/highuvlith
 
-$B simulate --config examples/sim.toml --output aerial.png   # F2, 65/180 nm, NA 0.75
+$B simulate --config examples/sim.toml --output aerial.png  # F2, 65/180 nm, NA 0.75
 ```
 
-`cargo run -p highuvlith-cli --release -- simulate --config examples/sim.toml` does the same through cargo (arguments after `--` go to the CLI). `highuvlith --help`, `highuvlith <command> --help` and `highuvlith --version` print usage and the crate version; `--help` adds a paragraph per command (the source families, `deep` modes, `optimize` methods and `throughput` presets, kept in step with the code by a unit test), `-h` prints the one-line summaries. The examples below assume the binary is on your `PATH` and the working directory is the repository root.
+The examples below assume that the binary is on your `PATH` and that the working directory is the repository root. Through cargo, the arguments after `--` go to the CLI: `cargo run -p highuvlith-cli --release -- simulate --config examples/sim.toml`.
+
+- `highuvlith --help` and `highuvlith <command> --help` print the usage, with a paragraph per command: the source families, `deep` modes, `optimize` methods and `throughput` presets, kept in step with the code by a unit test.
+- `-h` prints the one-line summaries.
+- `highuvlith --version` prints the crate version.
 
 ## Where output goes
 
 Every config-driven command prints a human-readable summary to **stderr** (even without `--output`, so `2> run.log` captures it); the machine-readable result goes to the `--output` file, and the two lookup commands print to **stdout**. Exit status is 0 on success and 1 on any error.
+
+<!-- huv-table: stack -->
 
 | Command | Writes | Where | Flag |
 |---|---|---|---|
@@ -83,36 +92,46 @@ Error: bad.toml: TOML parse error at line 5, column 1
 unknown key `conversion_efficency` in [source] — did you mean `conversion_efficiency`?
 keys read by [source] type = "lpp": type, fuel, preset, drive_laser, wavelength_nm, ...
 
-$ highuvlith simulate --config bad2.toml       # an X-ray-tube key in an LPP config
+$ highuvlith simulate --config bad2.toml  # an X-ray-tube key in an LPP config
 Error: [source] type = "lpp" does not use 1 of the given keys:
   - `anode` is only read by type = "xray_tube"
 keys read by [source] type = "lpp": type, fuel, preset, drive_laser, ...
 ```
 
-**Notes and warnings** (stderr, the run continues): the commensurate auto-grid (`note: pixel 2 nm -> 1.875000 nm so the 240.000 nm field holds 4 whole periods ...`; turn off with `[grid] commensurate = false`), tables the command ignores (`note: [optics] is not read by deep mode "grayscale"`; `simulate` / `sweep` likewise note a `[deep]`, `[optimize]` or `[throughput]` table), dark-field imaging, a pixel too coarse for the pupil band, LIGA pixels coarser than the Fresnel scale, and a ghost design without a measurable edge. A ghost `resist_blur_nm` finer than the `[grid]` pixel is an error, not a warning: the Monte Carlo bins the electrons per pixel.
+**Notes and warnings** go to stderr, and the run continues. They report:
 
----
+- the commensurate auto-grid: `note: pixel 2 nm -> 1.875000 nm so the 240.000 nm field holds 4 whole periods ...` (turn it off with `[grid] commensurate = false`);
+- tables that the command ignores: `note: [optics] is not read by deep mode "grayscale"` (`simulate` and `sweep` likewise note a `[deep]`, `[optimize]` or `[throughput]` table);
+- dark-field imaging, a pixel too coarse for the pupil band, LIGA pixels coarser than the Fresnel scale, and a ghost design without a measurable edge.
+
+A ghost `resist_blur_nm` finer than the `[grid]` pixel is an error, not a warning: the Monte Carlo bins the electrons per pixel.
 
 ## `simulate`
 
-Aerial image, contrast, printed CD and NILS for one dose/focus condition — ✅ Implemented Hopkins imaging; the source and optics keep their own grades.
+Aerial image, contrast, printed CD and NILS for one dose/focus condition.
+
+**✅ Implemented** — Hopkins imaging; the source and optics keep their own grades.
 
 ```text
 highuvlith simulate --config <FILE> [--output <FILE>] [--focus <NM>] [--dose <MJ_CM2>]
 ```
 
+<!-- huv-table: fields -->
 | Flag | Short | Default | Meaning |
 |---|---|---|---|
 | `--config` | `-c` | required | TOML config (`[source]`, `[optics]`, `[mask]`; optional `[grid]`, `[process]`, `[imaging]`, `[illumination]`) |
-| `--output` | `-o` | none | `.png` → aerial image (Inferno colormap); otherwise JSON |
+| `--output` | `-o` | none | `.png`: the aerial image (Inferno colormap); any other extension: JSON |
 | `--focus` | | `[process] focus_nm` | defocus in nm (negative values allowed) |
 | `--dose` | | `[process] dose_mj_cm2` | exposure dose in mJ/cm²; moves the printing threshold to `I_th = threshold · dose_mj_cm2 / dose` (constant-threshold resist) |
 
-The image is computed with the Hopkins/SOCS engine using the `[imaging]` settings (exact defocus by default; `spectrum = "narrow_band"` or `"per_wavelength"` for polychromatic imaging; `[imaging.vector]` for polarized imaging). Intensities are relative to the clear-field intensity of the same optics and illumination (clear mask = 1). If the pupil blocks the zero order for almost the whole source (clear field below 1 % of the incident light) the run warns `dark-field imaging` and reports absolute intensities.
+The image is computed with the Hopkins/SOCS engine using the `[imaging]` settings: exact defocus by default, `spectrum = "narrow_band"` or `"per_wavelength"` for polychromatic imaging, `[imaging.vector]` for polarized imaging.
 
-**stderr** (`highuvlith simulate --config examples/sim.toml`, abridged — the canonical run; Python prints the same numbers in the [quick start](python-api.md#quick-start)):
+Intensities are relative to the clear-field intensity of the same optics and illumination (clear mask = 1). If the pupil blocks the zero order for almost the whole source (clear field below 1 % of the incident light) the run warns `dark-field imaging` and reports absolute intensities.
+
+The canonical run, as printed on stderr (abridged); Python prints the same numbers in its [quick start](python-api.md#quick-start):
 
 ```text
+$ highuvlith simulate --config examples/sim.toml
 note: pixel 1 nm -> 0.703125 nm so the 180.000 nm field holds 1 whole period of the 180 nm mask cell ...
 Source:  λ = 157.63 nm, σ = 0.70 (vuv)
 Pupil:   Conventional { sigma: 0.7 }
@@ -135,7 +154,9 @@ Results:
 ```
 
 <details markdown="1">
-<summary>JSON keys of `simulate` — 33 keys, with the recorded sample for `examples/sim.toml`</summary>
+<summary>JSON keys of <code>simulate</code> — 33 keys, with a recorded sample</summary>
+
+<!-- huv-table: stack -->
 
 | Key | Meaning |
 |---|---|
@@ -144,12 +165,12 @@ Results:
 | `grid_size`, `pixel_nm`, `field_nm` | the grid actually used (after the commensurate note) |
 | `focus_nm`, `dose_mj_cm2`, `nominal_dose_mj_cm2`, `threshold` | the condition; `threshold` is the printing intensity after the dose scaling |
 | `spectrum`, `num_kernels`, `captured_energy_fraction`, `num_source_points` | engine diagnostics |
-| `clear_field_intensity`, `normalized`, `dark_field_imaging` | the normalisation the intensities use |
+| `clear_field_intensity`, `normalized`, `dark_field_imaging` | the normalization the intensities use |
 | `contrast`, `i_max`, `i_min`, `printed_cd_nm` (null if nothing prints), `nils`, `ils_per_nm` | the results |
 | `derived_quantities` | the source's machine-derived physics, `{name, value, unit, note}` records |
 | `compute_ms` | wall time of the image |
 
-Recorded sample (`--output sim.json`, `derived_quantities` and `compute_ms` elided):
+Recorded sample for `examples/sim.toml` (`--output sim.json`, `derived_quantities` and `compute_ms` elided):
 
 ```json
 {
@@ -192,21 +213,23 @@ Recorded sample (`--output sim.json`, `derived_quantities` and `compute_ms` elid
 ```bash
 highuvlith simulate --config examples/sim.toml --output aerial.png
 highuvlith simulate --config examples/sim_lpp_sn.toml --output lpp.json
-highuvlith simulate --config examples/sim.toml --dose 36 --focus 50   # summary only
+highuvlith simulate --config examples/sim.toml --dose 36 --focus 50  # summary only
 ```
 
-See also: Python [`simulate_line_space`](python-api.md#high-level-functions) · TOML [`[imaging]`](configuration.md) · physics [Simulation pipeline](pipeline.md)
-
----
+**See also:** Python [`simulate_line_space`](python-api.md#high-level-functions), [`compute_aerial_image`](python-api.md#imaging-engine) · TOML [`[imaging]`](configuration.md) · physics [Simulation pipeline](pipeline.md)
 
 ## `sweep`
 
-Dose × focus matrix with a constant-threshold resist (🔶 Simplified): CD at every point, Bossung data, and the exposure-defocus process window.
+Dose × focus matrix: CD at every point, Bossung data, and the exposure-defocus process window.
+
+**🔶 Simplified** — constant-threshold resist.
 
 ```text
-highuvlith sweep --config <FILE> [--output <FILE>] [--focus-range <START,STOP,STEPS>] [--dose-range <START,STOP,STEPS>]
+highuvlith sweep --config <FILE> [--output <FILE>]
+                 [--focus-range <START,STOP,STEPS>] [--dose-range <START,STOP,STEPS>]
 ```
 
+<!-- huv-table: fields -->
 | Flag | Short | Default | Meaning |
 |---|---|---|---|
 | `--config` | `-c` | required | same tables as `simulate`; `[process]` sets the CD target and tolerance |
@@ -216,9 +239,10 @@ highuvlith sweep --config <FILE> [--output <FILE>] [--focus-range <START,STOP,ST
 
 One aerial image is computed per focus (through `compute_through_focus`); every dose re-thresholds it at `I_th = threshold · dose_nominal / dose`. The process window uses `[process] cd_target_nm` (default: the drawn CD) and `cd_tolerance_pct` (default 10).
 
-**stderr** (`highuvlith sweep --config examples/sim_arf.toml --focus-range -150,150,7 --dose-range 20,40,5`):
+The summary on stderr:
 
 ```text
+$ highuvlith sweep --config examples/sim_arf.toml --focus-range -150,150,7 --dose-range 20,40,5
 Sweep: 7 focuses × 5 doses (7 aerial images, spectrum monochromatic; constant-threshold resist, E_th = 9.000 mJ/cm² = 0.3 × 30 mJ/cm²)
 Engine: 20 SOCS kernels
 Process window (target CD 80.0 nm ± 10%, dark feature):
@@ -232,7 +256,9 @@ Process window (target CD 80.0 nm ± 10%, dark feature):
 DOF values are bounded by the swept focus range (here ±150 nm).
 
 <details markdown="1">
-<summary>JSON keys of `sweep` — five top-level keys, with one recorded point</summary>
+<summary>JSON keys of <code>sweep</code> — five top-level keys, with one recorded point</summary>
+
+<!-- huv-table: stack -->
 
 | Key | Meaning |
 |---|---|
@@ -250,13 +276,12 @@ Recorded sample, the first `results` record of `highuvlith sweep --config exampl
 </details>
 
 ```bash
-highuvlith sweep --config examples/sim.toml --output pw.json                       # focus only
-highuvlith sweep --config examples/sim_arf.toml --focus-range -150,150,7 --dose-range 20,40,5 --output ed.json
+highuvlith sweep --config examples/sim.toml --output pw.json  # focus only
+highuvlith sweep --config examples/sim_arf.toml --focus-range -150,150,7 \
+                 --dose-range 20,40,5 --output ed.json
 ```
 
-See also: Python [`process_window`](python-api.md#process-window-and-ed-analysis) · TOML [`[process]`](configuration.md) · physics [Metrics and process window](metrics-and-process-window.md)
-
----
+**See also:** Python [`process_window`, `BatchSimulator`](python-api.md#process-window-and-ed-analysis) · TOML [`[process]`](configuration.md) · physics [Metrics and process window](metrics-and-process-window.md)
 
 ## `deep`
 
@@ -267,7 +292,6 @@ highuvlith deep --config <FILE> [--output <FILE>]
 ```
 
 <!-- huv-table: stack -->
-
 | `mode` | Grade | Example | PNG (`--output x.png`) | Model page |
 |---|---|---|---|---|
 | `liga` | ✅ Implemented depth dose (🔶 thin-screen absorber) | `examples/liga.toml`, `sim_xray_tube.toml`, `sim_betatron.toml` | developed-depth map (Viridis) | [LIGA](./processes/liga-deep-xray.md) |
@@ -277,11 +301,14 @@ highuvlith deep --config <FILE> [--output <FILE>]
 | `talbot` | 🔶 Simplified | `examples/talbot.toml` | carpet (x–z) or printed image | [Talbot](./processes/talbot.md) |
 | `ghost` | 🧪 Theoretical | `examples/ghost.toml` | one Monte Carlo field of the writer's deposited dose | [Ghost lithography](./processes/ghost-lithography.md) |
 
-The LIGA spectrum comes from one source, in this precedence: `[deep] flux_density` → `[deep] critical_energy_kev` → the `[source]` table (absolute, with an exposure time, when `source_distance_m` is given) — the full rule is on the [LIGA page](./processes/liga-deep-xray.md). The volumetric defaults the CLI applies when `[deep]` omits them (bake, resist thickness) are stated once, beside the Python and GUI defaults, in [Reference → Defaults by front end](reference/index.md#defaults-by-front-end); `examples/volumetric.toml` sets its own thickness and bake, so its output does not depend on them.
+The LIGA spectrum comes from one source, in this precedence: `[deep] flux_density` → `[deep] critical_energy_kev` → the `[source]` table (absolute, with an exposure time, when `source_distance_m` is given). The full rule is on the [LIGA page](./processes/liga-deep-xray.md).
 
-**stderr** (`highuvlith deep --config examples/talbot.toml`):
+The volumetric defaults that the CLI applies when `[deep]` omits them (bake, resist thickness) are stated once, beside the Python and GUI defaults, in [Reference → Defaults by front end](reference/index.md#defaults-by-front-end). `examples/volumetric.toml` sets its own thickness and bake, so its output does not depend on them.
+
+The summary on stderr, for the Talbot example:
 
 ```text
+$ highuvlith deep --config examples/talbot.toml
 Deep mode: Talbot
 Talbot (atl):
   Wavelength:        13.506 nm
@@ -295,11 +322,12 @@ Talbot (atl):
   Fill fraction:     0.445  (m < 0.50, 50 nm resist)
 ```
 
-The `ghost` mode is a research projection (🧪): the pair correlations and ghost imaging were demonstrated in an electron microscope, but no such writer exists and nothing has been written with heralded electrons — the `membrane` and `chip_probe` writers are assumed design points — and the summary says so on its first and last lines. For the example, counting is worth less than a factor of two in dose even in the best case (100 µC/cm² counted has the primary-counting noise of 138 µC/cm² of Poisson exposure; a random energy deposit per primary dilutes it further), at 11 fA of delivered current, and the addressed writer's time includes the wait for the slowest pixel of each field. It prints each Monte Carlo result beside the closed form it should approach; what the closed forms assume, and how far the Monte Carlo scatters, is on [Configuration → mode: ghost](./configuration.md#mode-ghost).
+The `ghost` mode is a research projection (🧪). The pair correlations and ghost imaging were demonstrated in an electron microscope, but no such writer exists and nothing has been written with heralded electrons; the `membrane` and `chip_probe` writers are assumed design points. The summary says so on its first and last lines.
 
-**stderr** (`highuvlith deep --config examples/ghost.toml`):
+For the example, counting is worth less than a factor of two in dose even in the best case: 100 µC/cm² counted has the primary-counting noise of 138 µC/cm² of Poisson exposure, and a random energy deposit per primary dilutes it further. The delivered current is 11 fA, and the addressed writer's time includes the wait for the slowest pixel of each field. Each Monte Carlo result is printed beside the closed form it should approach; what the closed forms assume, and how far the Monte Carlo scatters, is on [Configuration → mode: ghost](./configuration.md#mode-ghost).
 
 ```text
+$ highuvlith deep --config examples/ghost.toml
 Deep mode: Ghost
 Heralded ghost lithography (🧪 theoretical; preset membrane, architecture addressed):
   Baseline:          an ASSUMED membrane writer (design points for the pair source, the herald chain and the column, not a machine)
@@ -329,7 +357,9 @@ note: theoretical projection — the pair correlations and ghost imaging were de
 ```
 
 <details markdown="1">
-<summary>JSON keys of `deep` — per mode</summary>
+<summary>JSON keys of <code>deep</code>, per mode</summary>
+
+<!-- huv-table: stack -->
 
 | Mode | Keys (recorded from the bundled example of each mode; every mode also echoes `mode` and its own inputs) |
 |---|---|
@@ -342,7 +372,16 @@ note: theoretical projection — the pair correlations and ghost imaging were de
 
 The LIGA examples use a 1.875 µm pixel and warn that it under-resolves the Fresnel scale (~0.16 µm at the resist top); the lateral dose is then the pixel-averaged shadow, and the printed edge profile (`Edge profile` lines) comes from the separate 1D Fresnel edge calculation.
 
-The `ghost` objects: `status` is `"theoretical"` and `notes` lists the model's stated approximations, the preset's own line first. `parameters` is the resolved writer (`source`, `channel`, `optics`, `architecture`) after the `overrides`, the `[deep]` keys that changed the preset. `budget` is the counting budget at the mask's open fraction (`herald_rate_hz`, `gate_rate_hz`, `gate_duty`, `gates` with `delivery_probability`, `accidentals_per_gate` and `leakage_per_gate`, `background_fraction`, `fano_factor`, `delivered_current_pa` and the other rates). `witness` holds the two correlation widths, their `variance_product` and the `entangled` and `steering` flags; it is `null` for a source without spatial correlation. `derived_quantities` are `{name, value, unit, note}` records, as for `simulate`. `exposure` is recorded below. A number that is not finite — a roughness that cannot be measured, a signal-to-background ratio without background — is written as `null`.
+The objects of `ghost`:
+
+- `status` is `"theoretical"`, and `notes` lists the model's stated approximations, the preset's own line first.
+- `parameters` is the resolved writer (`source`, `channel`, `optics`, `architecture`) after the `overrides`, the `[deep]` keys that changed the preset.
+- `budget` is the counting budget at the mask's open fraction: `herald_rate_hz`, `gate_rate_hz`, `gate_duty`, `gates` (with `delivery_probability`, `accidentals_per_gate` and `leakage_per_gate`), `background_fraction`, `fano_factor`, `delivered_current_pa` and the other rates.
+- `witness` holds the two correlation widths, their `variance_product` and the `entangled` and `steering` flags; it is `null` for a source without spatial correlation.
+- `derived_quantities` are `{name, value, unit, note}` records, as for `simulate`.
+- `exposure` is recorded below.
+
+A number that is not finite (a roughness that cannot be measured, a signal-to-background ratio without background) is written as `null`.
 
 Recorded sample, the `exposure` object of `highuvlith deep --config examples/ghost.toml --output ghost.json` (`poisson` and `writer` are the edge statistics of the Poisson reference and of the writer; the two `predicted_…_ler_3sigma_nm` values and `predicted_noise_ratio` are the closed forms):
 
@@ -386,14 +425,14 @@ highuvlith deep --config examples/liga.toml --output liga.png
 highuvlith deep --config examples/sim_xray_tube.toml --output tube.json
 highuvlith deep --config examples/grayscale.toml --output gray.json
 highuvlith deep --config examples/interference.toml --output fringes.png
-highuvlith deep --config examples/volumetric.toml --output vol.png      # ~5 s release
+highuvlith deep --config examples/volumetric.toml --output vol.png
 highuvlith deep --config examples/talbot.toml --output talbot.json
-highuvlith deep --config examples/ghost.toml --output ghost.json        # ~0.1 s release, ~6 s debug (timed on Apple silicon)
+highuvlith deep --config examples/ghost.toml --output ghost.json
 ```
 
-See also: Python [`simulate_liga`](python-api-modules.md#liga-x-ray-materials-and-multilayers), [`simulate_volumetric`](python-api-modules.md#volumetric-development-and-bake), [`simulate_talbot`](python-api-modules.md#interference-talbot-and-euv-il), [`simulate_ghost_lithography`](python-api-modules.md#heralded-ghost-lithography) · GUI [Volume viewer and LIGA depth dose](gui.md#views) · physics [Processes](processes/index.md)
+In a release build `examples/volumetric.toml` takes about 5 s. `examples/ghost.toml` takes about 0.1 s, and about 6 s in a debug build (timed on Apple silicon).
 
----
+**See also:** Python [`simulate_liga`](python-api-modules.md#liga-x-ray-materials-and-multilayers), [`simulate_grayscale`, `simulate_volumetric`](python-api-modules.md#volumetric-development-and-bake), [`simulate_interference`, `simulate_talbot`](python-api-modules.md#interference-talbot-and-euv-il), [`simulate_ghost_lithography`](python-api-modules.md#heralded-ghost-lithography) · GUI [Volume viewer and LIGA depth dose](gui.md#views) · physics [Processes](processes/index.md)
 
 ## `optimize`
 
@@ -404,7 +443,6 @@ highuvlith optimize --config <FILE> [--output <FILE>]
 ```
 
 <!-- huv-table: stack -->
-
 | `method` | Grade | Reads | Result |
 |---|---|---|---|
 | `ilt` | ✅ Implemented | imaging tables; target = the drawn `[mask]` clear area | true-adjoint (or proxy) gradient ILT: cost history, misprinted pixels drawn → optimized → binarized |
@@ -414,7 +452,7 @@ highuvlith optimize --config <FILE> [--output <FILE>]
 
 Imaging methods use the centre wavelength (`[imaging] spectrum` must be monochromatic). `--output x.png` writes the optimized mask (for SADP/SAQP one mandrel period of the line pattern); JSON holds metrics, histories and the mask / fragments / assists / line pattern.
 
-**stderr** of the four examples (abridged):
+The summaries of the four examples on stderr (abridged):
 
 ```text
 $ highuvlith optimize --config examples/optimize_ilt.toml
@@ -437,18 +475,19 @@ $ highuvlith optimize --config examples/optimize_sadp.toml
   Pitch walk 4.000 nm, CD range 0.000 nm
 ```
 
-See also: Python [Optimization and patterning](python-api.md#optimization-and-patterning) · physics [Optimization & research](research-modules.md)
-
----
+**See also:** Python [`optimize_ilt`, `fragment_opc`, `insert_srafs`, `sadp`, `saqp`](python-api.md#optimization-and-patterning) · physics [Optimization & research](research-modules.md)
 
 ## `throughput`
 
-Dose-limited wafers per hour for the configured `[source]` — 🔶 Simplified: the scanner presets are illustrative assumptions, not vendor data.
+Dose-limited wafers per hour for the configured `[source]`.
+
+**🔶 Simplified** — the scanner presets are illustrative assumptions, not vendor data.
 
 ```text
 highuvlith throughput --config <FILE> [--output <FILE>] [--dose <MJ_CM2>] [--json]
 ```
 
+<!-- huv-table: fields -->
 | Flag | Short | Default | Meaning |
 |---|---|---|---|
 | `--config` | `-c` | required | `[source]` (required), optional `[throughput]` and `[process]` |
@@ -456,7 +495,9 @@ highuvlith throughput --config <FILE> [--output <FILE>] [--dose <MJ_CM2>] [--jso
 | `--dose` | | `[throughput] dose_mj_cm2`, else `[process] dose_mj_cm2` | resist dose-to-size, mJ/cm² |
 | `--json` | | off | print the JSON on stdout |
 
-The model: power at the wafer = source power × optics transmission × mask factor; scan speed and exposure time follow from the dose over the exposed area (fields of 26 × 33 mm on a 300 mm wafer), plus per-field and per-wafer overheads; it also reports pulses per point and photons per feature (shot noise). The scanner preset (`euv_hvm`, `beuv_la_b`, `refractive`) is picked from the wavelength (≥ 100 nm, 12.4–15 nm, 6–7.5 nm) unless `[throughput] preset` is set; a wavelength outside all three bands (X-ray tubes, the betatron, the 25–47 nm lines) is an error unless the preset or the optics train is given ([details](configuration.md#throughput)); every preset number can be overridden in `[throughput]`.
+Power at the wafer is source power × optics transmission × mask factor. Scan speed and exposure time follow from the dose over the exposed area (fields of 26 × 33 mm on a 300 mm wafer), plus per-field and per-wafer overheads. The command also reports pulses per point and photons per feature (shot noise).
+
+The scanner preset is picked from the wavelength unless `[throughput] preset` is set: `refractive` at ≥ 100 nm, `euv_hvm` at 12.4–15 nm, `beuv_la_b` at 6–7.5 nm. A wavelength outside all three bands (X-ray tubes, the betatron, the 25–47 nm lines) is an error unless the preset or the optics train is given ([details](configuration.md#throughput)). Every preset number can be overridden in `[throughput]`.
 
 ```text
 $ highuvlith throughput --config examples/sim_lpp_sn.toml
@@ -479,9 +520,7 @@ highuvlith throughput --config examples/sim_arf.toml --dose 30
 highuvlith throughput --config examples/sim_lpp_gd.toml --json > beuv.json
 ```
 
-See also: Python [`wafer_throughput`](python-api-modules.md#sources-landscape-and-throughput) · TOML [`[throughput]`](configuration.md#throughput) · physics [Sources](sources/index.md)
-
----
+**See also:** Python [`wafer_throughput`](python-api-modules.md#sources-landscape-and-throughput) · TOML [`[throughput]`](configuration.md#throughput) · physics [Sources](sources/index.md)
 
 ## `sources`
 
@@ -506,25 +545,29 @@ lpp            sn_500w          13.5000      270.0      500.0      2.000  🔶  
 lpp            gd               6.70000      40.00      13.57    0.05426  🧪                 drive_watts_per_if_watt = 737.1 -
 ```
 
-See also: Python [`source_landscape()`](python-api-modules.md#sources-landscape-and-throughput) · GUI [Source panel](gui.md#source-panel) · physics [Sources](sources/index.md)
-
----
+**See also:** Python [`source_landscape()`](python-api-modules.md#sources-landscape-and-throughput) · GUI [Source panel](gui.md#source-panel) · physics [Sources](sources/index.md)
 
 ## `materials`
 
-Optical constants and multilayer mirrors; output on stdout. The CXRO/Henke and NIST data are ✅ Implemented; the tabulated database entries are 🔶 Simplified.
+Optical constants and multilayer mirrors; output on stdout.
+
+**✅ Implemented** — the CXRO/Henke and NIST data; the tabulated database entries are 🔶 Simplified.
 
 ```text
 highuvlith materials [--wavelength <NM>] [--name <MATERIAL>] [--json]
-highuvlith materials --multilayer <mo_si|la_b4c|la_b> [--wavelength <NM>] [--periods <N>] [--period-nm <NM>] [--gamma <G>] [--angle-deg <DEG>] [--json]
+highuvlith materials --multilayer <mo_si|la_b4c|la_b> [--wavelength <NM>] [--periods <N>]
+                     [--period-nm <NM>] [--gamma <G>] [--angle-deg <DEG>] [--json]
 ```
 
+<!-- huv-table: fields -->
 | Flag | Default | Meaning |
 |---|---|---|
 | `--wavelength` | 157 nm (13.5 nm with `--multilayer`) | evaluation wavelength |
 | `--name` | all VUV table materials | a table material (`CaF2`, `MgF2`, `LiF`, `BaF2`, `SiO2`, `Cr`, `Si`, `AlF3`, `Na3AlF6`, `LaF3`, ...) or a Henke compound `henke:<formula>[@density_g_cm3]` |
 | `--multilayer` | — | mirror preset: `mo_si`, `la_b4c` or `la_b` |
-| `--periods`, `--period-nm`, `--gamma` | preset values | bilayer count, period (nm) and absorber fraction Γ |
+| `--periods` | preset | bilayer count |
+| `--period-nm` | preset | period, nm |
+| `--gamma` | preset | absorber fraction Γ |
 | `--angle-deg` | 0 | incidence angle from the normal |
 | `--json` | off | JSON instead of text |
 
@@ -553,8 +596,6 @@ Note: ideal stack: measured Mo/Si mirrors reach ~67–70 % (no interdiffusion, r
 
 Multilayer reflectances are for ideal (sharp, smooth) interfaces and are upper bounds on measured mirrors; see [Materials](./materials.md).
 
-See also: Python [`refractive_index`, `xray_optical_constants`, `MultilayerMirror`](python-api-modules.md#liga-x-ray-materials-and-multilayers) · physics [Materials](materials.md)
+**See also:** Python [`refractive_index`, `xray_optical_constants`, `MultilayerMirror`](python-api-modules.md#liga-x-ray-materials-and-multilayers) · physics [Materials](materials.md)
 
----
-
-**Where next:** [GUI](gui.md) · [TOML configuration](configuration.md) · [Python API](python-api.md) · [`examples/`](../examples) — 31 runnable configs, each file's header says which command runs it · [Reference](reference/index.md)
+**Where next:** [GUI](gui.md) · [TOML configuration](configuration.md) · [Python API](python-api.md) · [`examples/`](../examples), 31 runnable configs whose headers say which command runs them · [Reference](reference/index.md)

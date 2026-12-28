@@ -4,34 +4,34 @@ description: "What raising the numerical aperture of EUV optics from 0.33 to 0.5
 
 # High-NA and Hyper-NA EUV
 
-<p class="huv-lead">Once the wavelength is fixed at 13.5 nm, only the process factor k₁ and the numerical aperture are left to turn, and k₁ is already near its floor. ASML's EXE platform raises the NA from 0.33 to 0.55 ("High-NA"); a step to about 0.75 ("Hyper-NA") is being studied. Every step up buys resolution in proportion to 1/NA and pays for it in depth of focus, at the mask, in the mirrors and in polarization — this page works through those costs one at a time, with what highuvlith can honestly simulate of each.</p>
+<p class="huv-lead">Once the wavelength is fixed at 13.5 nm, only the process factor k₁ and the numerical aperture are left to turn, and k₁ is already near its floor. ASML's EXE platform raises the NA from 0.33 to 0.55 ("High-NA"); a step to about 0.75 ("Hyper-NA") is being studied. Every step up buys resolution in proportion to 1/NA and pays for it in depth of focus, at the mask, in the mirrors and in polarization. This page works through those costs one at a time, with what highuvlith can honestly simulate of each.</p>
 
-**Verdict (as of September 2026):** 0.55 NA EUV is in production on selected layers at an 8 nm half-pitch spec; Hyper-NA at 0.75 NA is a feasibility study on ASML's roadmap, not a product.
+**Verdict (as of September 2026).** 0.55 NA EUV is in production on selected layers at an 8 nm half-pitch spec. Hyper-NA at 0.75 NA is a feasibility study on ASML's roadmap, not a product.
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-euv-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-euv-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 13.5 nm EUV', the rest is dimmed."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-euv-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-euv-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: 13.5 nm EUV', the rest is dimmed."></picture>
 
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
 </figure>
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
 
-The deployment chronology (which company inserts High-NA into which node, and when) is told in the [Ångström era](../nodes/angstrom-era.md) page of the Process Nodes section. Here the focus is the optics physics, and how much of it highuvlith can honestly simulate.
+Which company inserts High-NA into which node, and when, is told on the [Ångström era](../nodes/angstrom-era.md) page of the Process Nodes section. Here the focus is the physics of the optics.
 
 ## What raising the NA buys and costs
 
-One gain and four costs; the rest of the page takes the rows in order, and the last column is the way in.
+One gain and four costs. The rest of the page takes them in this order.
 
 <!-- huv-table: stack -->
-| Raising NA to 0.55 at λ = 13.5 nm | Buys | Costs | Where on this page |
-|---|---|---|---|
-| Resolution | half-pitch ∝ λ/NA: 13 → 8 nm at k₁ ≈ 0.32–0.33 | — | [what more NA buys](#what-more-na-buys-resolution) |
-| Depth of focus | — | DOF ∝ λ/NA², 2.8–2.9× less; thinner resist, flatter wafers, fewer absorbed photons | [part 1](#what-it-costs-part-1-depth-of-focus) |
-| The mask | — | steeper cone, half-angle asin(NA/M): anamorphic 4×/8×, a half field, stitching | [part 2](#what-it-costs-part-2-the-mask-and-why-the-optics-are-anamorphic) |
-| The optics | — | metre-class mirrors and a central obscuration in the pupil | [part 3](#what-it-costs-part-3-bigger-mirrors-and-a-central-obscuration) |
-| Polarization | — | TM contrast follows cos 2θ: polarizers lose light, or new sources are needed | [part 4](#what-it-costs-part-4-polarization) |
+| Raising NA from 0.33 to 0.55 | What changes at 13.5 nm | On this page |
+|---|---|---|
+| Gain: resolution | Half-pitch ∝ λ/NA: 13 → 8 nm at k₁ ≈ 0.32–0.33 | [What more NA buys](#what-more-na-buys-resolution) |
+| Cost: depth of focus | DOF ∝ λ/NA², 2.8–2.9× less; thinner resist, flatter wafers, fewer absorbed photons | [Part 1](#what-it-costs-part-1-depth-of-focus) |
+| Cost: the mask | Steeper cone, half-angle asin(NA/M): anamorphic 4×/8×, a half field, stitching | [Part 2](#what-it-costs-part-2-the-mask-and-why-the-optics-are-anamorphic) |
+| Cost: the optics | Metre-class mirrors and a central obscuration in the pupil | [Part 3](#what-it-costs-part-3-bigger-mirrors-and-a-central-obscuration) |
+| Cost: polarization | TM contrast follows cos 2θ: polarizers lose light, or new sources are needed | [Part 4](#what-it-costs-part-4-polarization) |
 
 ## Readiness at a glance
 
@@ -40,7 +40,7 @@ One gain and four costs; the rest of the page takes the rows in order, and the l
 |---|---|---|
 | 0.33 NA EUV (NXE), 4× isotropic, 26 × 33 mm field | **In production** | ✅ [Hopkins imaging](../pipeline.md) through 🔶 [EUV projection optics](../optics.md) (`euv_nxe()`); ✅ [Sn LPP source](../sources/lpp.md) |
 | 0.55 NA EUV (EXE:5000 / EXE:5200B), anamorphic 4×/8× | **In production** (selected layers; TSMC volume use announced for 2030) | 🔶 [EUV projection optics](../optics.md) (`euv_high_na()`) with ✅ [vector pupil](../vector-imaging.md) |
-| Stitching two half fields for large dies | needed above 26 × 16.5 mm; the throughput penalty (about 175 → 125 wph) is press-reported [10, 11], no ASML-published measurement | not modelled |
+| Stitching two half fields for large dies | Needed above 26 × 16.5 mm; the throughput penalty (about 175 → 125 wph) is press-reported [10, 11], no ASML-published measurement | not modelled |
 | 6 × 12-inch masks restoring a 26 × 33 mm field | **Announced** (pilot line planned for 2031) | not modelled |
 | Centrally obscured projection pupil | **In production** (EXE optics) | 🔶 [EUV projection optics](../optics.md) with `central_obscuration` (0.2·NA assumed) |
 | Polarized illumination for EUV | **Proposed** (an IRDS 2024 Hyper-NA challenge) | ✅ X/Y/TE/TM/linear states in the [vector pupil](../vector-imaging.md) |
@@ -48,22 +48,23 @@ One gain and four costs; the rest of the page takes the rows in order, and the l
 | NA ≈ 0.85 | **Speculative** (reported "under investigation") | 🔶 the same idealized-pupil caveat |
 | 5 nm half-pitch by EUV interference, no projection optics | **Demonstrated** (PSI, 2024) | ✅ [interference module](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); see [alternatives](alternative-patterning.md) |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md).
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md).*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
 
+<!-- huv-table: stack -->
 | Technology | Evidence for the rung | What the model leaves out |
 |---|---|---|
-| 0.33 NA EUV (NXE) | the production baseline since 2017; the NXE:3800E spec is 13 nm resolution [3] | `euv_nxe()` is an ideal, unobscured, isotropic pupil |
-| 0.55 NA EUV (EXE) | in production on selected Intel 18A layers since July 2026 (further reading); TSMC has announced volume use from 2030 [12] | isotropic pupil with an assumed 0.2·NA obscuration; anamorphic reduction and mask-3D effects not modelled (thin mask at wafer scale) |
-| Stitching two half fields | no rung: it is a way of using the 0.55 NA tool, not a technology with its own evidence; required for dies larger than 26 × 16.5 mm; the throughput penalty (about 175 → 125 wph) is press-reported [10, 11] and we found no ASML-published measurement | — |
+| 0.33 NA EUV (NXE) | The production baseline since 2017; the NXE:3800E spec is 13 nm resolution [3] | `euv_nxe()` is an ideal, unobscured, isotropic pupil |
+| 0.55 NA EUV (EXE) | In production on selected Intel 18A layers since July 2026 (further reading); TSMC has announced volume use from 2030 [12] | Isotropic pupil with an assumed 0.2·NA obscuration; anamorphic reduction and mask-3D effects not modelled (thin mask at wafer scale) |
+| Stitching two half fields | No rung: it is a way of using the 0.55 NA tool, not a technology with its own evidence; required for dies larger than 26 × 16.5 mm; the throughput penalty (about 175 → 125 wph) is press-reported [10, 11] and we found no ASML-published measurement | — |
 | 6 × 12-inch masks | ASML, Intel, Samsung and TSMC back the format; TSMC plans a pilot line in 2031 and production by 2033 [11, 12] | — |
-| Centrally obscured pupil | the EXE optics are obscured [9]; the real value is not public | 0.2·NA is an assumption |
+| Centrally obscured pupil | The EXE optics are obscured [9]; the real value is not public | 0.2·NA is an assumption |
 | Polarized illumination | IRDS 2024 lists polarized sources among the Hyper-NA challenges [8] | — |
-| Hyper-NA (≈ 0.75) | on ASML's roadmap as feasibility studies [17, 19, 20]; no product specified or priced | the engines run at NA 0.75 with an idealized pupil |
-| NA ≈ 0.85 | reported as "under investigation" [19] | as above |
-| 5 nm half-pitch by interference | printed at 13.5 nm by PSI in 2024 [5] | the arithmetic sin θ = 0.675 is ours, not the paper's |
+| Hyper-NA (≈ 0.75) | On ASML's roadmap as feasibility studies [17, 19, 20]; no product specified or priced | The engines run at NA 0.75 with an idealized pupil |
+| NA ≈ 0.85 | Reported as "under investigation" [19] | As above |
+| 5 nm half-pitch by interference | Printed at 13.5 nm by PSI in 2024 [5] | The arithmetic sin θ = 0.675 is ours, not the paper's |
 
 </details>
 
@@ -90,15 +91,12 @@ imply $k_1 \approx 0.32$–0.33 at the two NAs: 13 nm at NA 0.33 for the NXE:380
 | 0.55 | 6.1 nm | 7.9 nm | 8 nm (0.326) |
 | 0.75 (Hyper-NA) | 4.5 nm | 5.8 nm | none: no product |
 
-**ASML's "8 nm resolution" is a half-pitch — a 16 nm pitch at k₁ ≈ 0.33 — not an 8 nm pitch.**
-
-!!! warning "Myth: "8 nm resolution" means an 8 nm pitch"
-    ASML quotes the EXE's resolution as a critical dimension of 8 nm [4]. That is a
-    **half-pitch**: 8 nm lines with 8 nm spaces, a 16 nm pitch, printed at
-    $k_1 \approx 0.33$. ASML's own framing is that the EXE prints features 1.7× smaller and
-    so reaches transistor densities 2.9× higher than NXE systems ($1.7^2 \approx 2.9$) [4].
-    Node names are a separate story again: see
-    [What a node is](../nodes/index.md).
+> **Myth: "8 nm resolution" means an 8 nm pitch.** ASML quotes the EXE's resolution as a
+> critical dimension of 8 nm [4]. That is a half-pitch: 8 nm lines with 8 nm spaces, a 16 nm
+> pitch, printed at $k_1 \approx 0.33$. ASML's own framing is that the EXE prints features
+> 1.7× smaller and so reaches transistor densities 2.9× higher than NXE systems
+> ($1.7^2 \approx 2.9$) [4]. Node names are a separate story again: see
+> [What a node is](../nodes/index.md).
 
 The 0.25 floor is a property of *imaging a grating through a lens*, not of 13.5 nm light.
 Without projection optics, two coherent EUV beams can interfere at any angle. The Paul
@@ -121,14 +119,14 @@ paraxial form is too optimistic. Lin derived the non-paraxial version from the
 optical-path difference between the axial and the marginal ray, $z(1 - \cos\theta)$ [6]:
 
 ```math
-\mathrm{DOF} = k_3 \frac{\lambda}{\sin^2(\theta/2)}, \qquad \sin\theta = \mathrm{NA},
+\mathrm{DOF} = k_3 \frac{\lambda}{\sin^2(\theta/2)}, \quad \sin\theta = \mathrm{NA},
 ```
 
 which reduces to the paraxial form for small angles. His abstract reports that the
-paraxial equation overestimates DOF by 10–20% at NA 0.6–0.8. highuvlith's imaging engine
+paraxial equation overestimates DOF by 10–20 % at NA 0.6–0.8. highuvlith's imaging engine
 uses the same exact phase: the defocus term is
 $(2\pi/\lambda) z (1 - \sqrt{1 - \mathrm{NA}^2\rho^2})$ at every pupil point
-([pipeline](../pipeline.md)).
+([pipeline](../pipeline.md)). Step by step, the two forms give:
 
 | Step | DOF shrinks by (paraxial, ∝ 1/NA²) | DOF shrinks by (Lin, ∝ 1/sin²(θ/2)) |
 |---|---|---|
@@ -150,7 +148,7 @@ focus systems and wafer flatness [9].
 ![Contrast versus focus for 0.33 and 0.55 NA EUV: at the same 32 nm pitch the 0.55 NA image starts higher but fades faster with defocus; at equal k1 both start near 0.5 and the 0.55 NA image fades about three times faster.](../assets/images/sim/site/site-euv-depth-of-focus-light.png#gh-light-mode-only)
 ![Contrast versus focus for 0.33 and 0.55 NA EUV: at the same 32 nm pitch the 0.55 NA image starts higher but fades faster with defocus; at equal k1 both start near 0.5 and the 0.55 NA image fades about three times faster.](../assets/images/sim/site/site-euv-depth-of-focus-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The depth-of-focus price of NA 0.55.</strong> Sn LPP, conventional σ 0.9: (a) the angstrom-era example, a 32 nm pitch through the NXE and High-NA presets; (b) the High-NA page's example, equal k<sub>1</sub> (32 nm at 0.33, 19.2 nm at 0.55) through ideal unobscured pupils. The engine applies the exact non-paraxial defocus phase per source point; image in air, no resist, no mask-3D best-focus shifts. <em>Model: defocus / through-focus imaging ✅ · EUV projection optics 🔶.</em></figcaption>
+<figcaption><strong>The depth-of-focus price of NA 0.55.</strong> Sn LPP, conventional σ 0.9: (a) a 32 nm pitch through the NXE and High-NA presets; (b) equal k<sub>1</sub> (32 nm at 0.33, 19.2 nm at 0.55) through ideal unobscured pupils. The engine applies the exact non-paraxial defocus phase per source point; image in air, no resist, no mask-3D best-focus shifts. <em>Model: defocus / through-focus imaging ✅ · EUV projection optics 🔶.</em></figcaption>
 </figure>
 
 ## What it costs, part 2: the mask, and why the optics are anamorphic
@@ -172,8 +170,6 @@ cones would then overlap around the normal unless the illumination were tilted f
 still, and every degree of extra tilt pushes the steepest rays further off the
 multilayer's reflection peak and deepens mask shadowing.
 
-The figure draws the three cases: the cones separate at 0.33 NA and 4× (mask-side half-angle 4.7°), overlap around the normal at 0.55 NA and 4× (7.9°), and separate again with 8× along the scan direction (3.9°).
-
 <figure markdown="span">
 
 ![Incident and reflected light cones at an EUV mask in three panels: separate at NA 0.33 and 4x (mask-side half-angle 4.7 degrees), overlapping around the normal at NA 0.55 and 4x (7.9 degrees), separate again with 8x in the scan direction (3.9 degrees); angles drawn three times larger than real.](../assets/images/future/anamorphic-why-light.svg#gh-light-mode-only)
@@ -185,53 +181,55 @@ The figure draws the three cases: the cones separate at 0.33 NA and 4× (mask-si
 ASML explains the design choice in plain terms. The bigger mirrors needed for 0.55 NA
 "increase the angle at which light hit the reticle", and "at the larger angle the reticle
 loses its reflectivity". A uniform 8× reduction would have fixed that but forced
-chipmakers onto larger reticles. So the EXE optics demagnify **4× in one direction and 8×
-in the other** [4]. The 8× direction is the scan direction, which lies in the plane of
+chipmakers onto larger reticles. So the EXE optics demagnify 4× in one direction and 8×
+in the other [4]. The 8× direction is the scan direction, which lies in the plane of
 incidence at the mask. Levinson summarizes the rationale in one line: the lenses "are
 anamorphic to address mask 3D issues" [9]. With 8× along the scan the mask-side
 half-angle drops to 3.9°, and the cones separate again at the usual illumination angle.
 Across the slit, where the illumination is not tilted, 4× is kept.
 
 The price is paid in field size. A standard 6-inch mask exposes a 26 × 33 mm field
-(858 mm²) at 4×, but only **26 × 16.5 mm** (429 mm²) through anamorphic optics [9]. ASML
+(858 mm²) at 4×, but only 26 × 16.5 mm (429 mm²) through anamorphic optics [9]. ASML
 compensated with faster stages. The EXE wafer stage accelerates at 8 g and the reticle
 stage at 32 g, twice and four times as fast as on NXE, so that doubling the number of
-exposures per wafer does not halve the throughput [4]. Dies larger than a half field must
-be **stitched** from two exposures, with the two halves aligned across the seam. Tom's
-Hardware reports that stitching cuts an EXE:5200B from up to 175 wafers per hour to about
-125 [10, 11]. That figure is press-reported; we found no ASML publication of a measured
-stitching throughput, and ASML's own specification (≥ 175 wph at 50 mJ/cm²) is for
-unstitched half fields [4]. The longer-term fix now being organized is a new mask format.
-ASML, Intel, Samsung and TSMC back a move to 6 × 12-inch reticles, which double the mask
-along the 8× direction and restore the full 26 × 33 mm field [11]. TSMC has announced that
-it will start High-NA volume production in 2030 on conventional 6 × 6-inch masks, run a
-6 × 12-inch pilot line in 2031, and bring 6 × 12-inch High-NA systems into production by
-2033 [12]. These are announced plans, not delivered results.
+exposures per wafer does not halve the throughput [4].
+
+Dies larger than a half field must be stitched from two exposures, with the two halves
+aligned across the seam. Tom's Hardware reports that stitching cuts an EXE:5200B from up to
+175 wafers per hour to about 125 [10, 11]. That figure is press-reported; we found no ASML
+publication of a measured stitching throughput, and ASML's own specification (≥ 175 wph at
+50 mJ/cm²) is for unstitched half fields [4].
+
+The longer-term fix now being organized is a new mask format. ASML, Intel, Samsung and TSMC
+back a move to 6 × 12-inch reticles, which double the mask along the 8× direction and
+restore the full 26 × 33 mm field [11]. TSMC has announced that it will start High-NA volume
+production in 2030 on conventional 6 × 6-inch masks, run a 6 × 12-inch pilot line in 2031,
+and bring 6 × 12-inch High-NA systems into production by 2033 [12]. These are announced
+plans, not delivered results.
 
 <figure markdown="span">
 
-![Three wafer fields to scale: 26 by 33 mm from a 6-inch mask at 4x, a 26 by 16.5 mm anamorphic half field with a stitching seam for larger dies, and 26 by 33 mm restored by a 6 by 12-inch mask; stitching is press-reported to cut 175 wafers per hour to about 125; the dates are announced plans.](../assets/images/future/field-size-light.svg#gh-light-mode-only)
-![Three wafer fields to scale: 26 by 33 mm from a 6-inch mask at 4x, a 26 by 16.5 mm anamorphic half field with a stitching seam for larger dies, and 26 by 33 mm restored by a 6 by 12-inch mask; stitching is press-reported to cut 175 wafers per hour to about 125; the dates are announced plans.](../assets/images/future/field-size-dark.svg#gh-dark-mode-only)
+![Masks and the wafer fields they print, to scale: a 6-inch mask gives 26 by 33 mm at 4x; at 8x along the scan it gives only 26 by 16.5 mm, so a larger die needs a second, stitched exposure; a 6 by 12-inch mask, announced for a 2031 pilot line and production by 2033, restores 26 by 33 mm.](../assets/images/future/field-size-light.svg#gh-light-mode-only)
+![Masks and the wafer fields they print, to scale: a 6-inch mask gives 26 by 33 mm at 4x; at 8x along the scan it gives only 26 by 16.5 mm, so a larger die needs a second, stitched exposure; a 6 by 12-inch mask, announced for a 2031 pilot line and production by 2033, restores 26 by 33 mm.](../assets/images/future/field-size-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Half the field, then a new mask to get it back.</strong> A 6-inch mask exposes 26 × 33 mm at 4×, anamorphic optics 26 × 16.5 mm (dies larger than a half field are stitched across a seam), and a 6 × 12-inch mask restores 26 × 33 mm; 175 → ~125 wafers per hour with stitching is press-reported and TSMC's 2030–33 dates are announced plans. <em>Data chart from the chapter's references; no model badge.</em></figcaption>
+<figcaption><strong>Half the field, then a new mask to get it back.</strong> A 6-inch mask exposes 26 × 33 mm at 4×, anamorphic optics 26 × 16.5 mm (dies larger than a half field are stitched across a seam), and a 6 × 12-inch mask restores 26 × 33 mm; 175 → ~125 wafers per hour with stitching is press-reported and TSMC's dates are announced plans. <em>Reported values from the chapter's references, not simulated.</em></figcaption>
 </figure>
 
-**Mask 3D effects are real, they grow with NA, and they are outside this simulator, which uses a thin (Kirchhoff) mask everywhere.**
+> **Mask 3D effects: real, and outside this simulator.** An EUV absorber is tens of
+> nanometres thick, several wavelengths, and it is lit at an angle. The reflections can cause
+> shadowing and mask-induced imaging aberrations [21]. The literature groups these "3-D mask
+> effects" as telecentricity errors, contrast fading and best-focus shifts [14]. They are the
+> reason the optics are anamorphic, and they grow with NA. Lee et al. expect "the larger
+> incidence angles on mask when the NA increases above 0.55" to "further enhance the M3D
+> effects forcing additional mask changes" [13]. Attenuated phase-shift absorbers are one
+> studied mitigation [14], and the IRDS lists new absorber materials among the mask
+> challenges [8].
+>
+> highuvlith uses a thin (Kirchhoff) mask everywhere. Masks are specified at wafer scale, so
+> the anamorphic reduction does not enter the wafer image at all. Rigorous mask 3D (EMF)
+> simulation is out of scope today; see the [roadmap](../roadmap.md).
 
-!!! note "Mask 3D effects: real, and outside this simulator"
-    An EUV absorber is tens of nanometres thick, several wavelengths, and it is lit at an
-    angle. The reflections can cause shadowing and mask-induced imaging aberrations [21].
-    The literature groups these "3-D mask effects" as telecentricity errors, contrast
-    fading and best-focus shifts [14]. They are the reason the optics are anamorphic, and
-    they grow with NA. Lee *et al.* expect "the larger incidence angles on mask when the
-    NA increases above 0.55" to "further enhance the M3D effects forcing additional mask
-    changes" [13]. Attenuated phase-shift absorbers are one studied mitigation [14], and
-    the IRDS lists new absorber materials among the mask challenges [8]. **highuvlith
-    uses a thin (Kirchhoff) mask everywhere.** Masks are specified at wafer scale, so the
-    anamorphic reduction does not enter the wafer image at all. Rigorous mask 3D (EMF)
-    simulation is out of scope today; see the [roadmap](../roadmap.md).
-
-What highuvlith *can* show is the multilayer's side of ASML's argument. The new
+What highuvlith *can* show is the multilayer's side of ASML's argument. The
 [multilayer module](../materials.md) computes an ideal Mo/Si stack with Parratt recursion
 and CXRO/Henke optical constants. Tuned for the chief ray, the stack reflects about 0.72
 to 0.63 across the NXE cone. For a 0.55 NA cone at 4×, with the chief ray tilted just
@@ -243,14 +241,14 @@ further down reproduces these numbers.
 ![Reflectance of an ideal molybdenum-silicon mask blank versus angle of incidence, with bars marking the range of angles each scanner design sends to the mask; at 0.55 NA with 4x reduction the range runs into the steep fall-off, with 8x it stays on the plateau.](../assets/images/sim/site/site-mask-cone-reflectance-light.png#gh-light-mode-only)
 ![Reflectance of an ideal molybdenum-silicon mask blank versus angle of incidence, with bars marking the range of angles each scanner design sends to the mask; at 0.55 NA with 4x reduction the range runs into the steep fall-off, with 8x it stays on the plateau.](../assets/images/sim/site/site-mask-cone-reflectance-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Why the High-NA mask wants 8× in one direction.</strong> Reflectance of an ideal 40-period Mo/Si blank at 13.5 nm, period tuned for the chief-ray angle (max(6°, cone half-angle)), against the mask-side cone half-angle asin(NA/M) — the High-NA page's example; bars show each design's cone and the reflectance at its two edges. Ideal multilayer (no absorber, capping or roughness) and the single worst ray, not a mask-3D calculation. <em>Model: multilayer mirrors ✅.</em></figcaption>
+<figcaption><strong>Why the High-NA mask wants 8× in one direction.</strong> Reflectance of an ideal 40-period Mo/Si blank at 13.5 nm, its period tuned for the chief ray (max(6°, cone half-angle)). The bars reach asin(NA/M) to either side of that ray; the example below prints the reflectance at their ends. Ideal multilayer (no absorber, capping or roughness) and the single worst ray, not a mask-3D calculation. <em>Model: multilayer mirrors ✅.</em></figcaption>
 </figure>
 
 ## What it costs, part 3: bigger mirrors and a central obscuration
 
 A higher NA means a wider cone of light and therefore larger optics. ASML states that its
 EUV machines' "largest mirrors are 1 meter across" at NA 0.55 [15]. The EXE design also
-has a **central obscuration**: part of the middle of the pupil is blocked. Levinson notes
+has a *central obscuration*: part of the middle of the pupil is blocked. Levinson notes
 that High-NA simulators characterize the aberrations of "lenses with central
 obscurations" with Tatian polynomials rather than the usual Zernikes [9].
 
@@ -280,7 +278,7 @@ the zero order then falls into the hole. The examples on this page use an unobsc
 ![Amplitude and phase of the High-NA EUV pupil at NA 0.55 at one Rayleigh unit of defocus: a ring with the assumed 0.2 NA central obscuration on the left, the exact defocus phase wrapping towards the rim on the right.](../assets/images/sim/optics-four-pupils-high-na-light.png#gh-light-mode-only)
 ![Amplitude and phase of the High-NA EUV pupil at NA 0.55 at one Rayleigh unit of defocus: a ring with the assumed 0.2 NA central obscuration on the left, the exact defocus phase wrapping towards the rim on the right.](../assets/images/sim/optics-four-pupils-high-na-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>The High-NA pupil the engine images through: a ring, and a phase that wraps towards the rim.</strong> Isotropic wafer-side pupil at NA 0.55 with the assumed 0.2·NA central obscuration (not a published figure); amplitude left, the exact defocus phase at z = λ/NA² ≈ 45 nm right, wrapped to (−π, π]. <em>Model: EUV scanner projection optics (NA 0.33 / High-NA 0.55) 🔶 (obscuration assumed; no anamorphic magnification, no mask 3-D).</em></figcaption>
+<figcaption><strong>The High-NA pupil the engine images through: a ring, and a phase that wraps towards the rim.</strong> Isotropic wafer-side pupil at NA 0.55 with the assumed 0.2·NA central obscuration (not a published figure); amplitude left, the exact defocus phase at z = λ/NA² ≈ 45 nm right, wrapped to (−π, π]. <em>Model: EUV scanner projection optics (NA 0.33 / High-NA 0.55) 🔶 (obscuration assumed; no anamorphic magnification, no mask 3D).</em></figcaption>
 </figure>
 
 ## What it costs, part 4: polarization
@@ -300,25 +298,20 @@ same direction can interfere. Take two plane waves at angles $\pm\theta$ from th
 
 These are standard vector-imaging results [16]. At the pitch limit the two orders sit at
 the pupil edge, so $\sin\theta = \mathrm{NA}$ in the recording medium, or $\mathrm{NA}/n$
-inside a resist of index $n$.
+inside a resist of index $n$. That fixes the contrast at the limit of each system:
 
-<details markdown="1">
-<summary>Data: contrast at the pitch limit</summary>
-
-| Case | sin θ | TE | TM (magnitude of cos 2θ) | Unpolarized (cos²θ) |
+| Case | sin θ | TE | TM | Unpolarized |
 |---|---|---|---|---|
 | EUV, NA 0.33 | 0.33 | 1 | 0.78 | 0.89 |
 | High-NA, 0.55 | 0.55 | 1 | 0.40 | 0.70 |
 | Hyper-NA, 0.75 | 0.75 | 1 | 0.13 | 0.44 |
 | ArF immersion, NA 1.35, in resist n ≈ 1.7 | 0.79 | 1 | 0.26 | 0.37 |
 
-The same numbers come out of highuvlith's vector pupil (example below). Inside a real resist, the Fresnel transmission at the film entrance differs for s and p, so the unpolarized ArF value computed with a film comes out at 0.34 rather than 0.37.
-
-</details>
+*The same numbers come out of highuvlith's vector pupil (example below). Inside a real resist, the Fresnel transmission at the film entrance differs for s and p, so the unpolarized ArF value computed with a film comes out at 0.34 rather than 0.37.*
 
 The table reads directly as a roadmap. At 0.33 NA an unpolarized source loses little. At
 0.55 the TM half of the light has already lost more than half its contrast at the tightest
-pitches. Lee *et al.* at imec conclude that "already at NA 0.55, a small contrast loss is
+pitches. Lee et al. at imec conclude that "already at NA 0.55, a small contrast loss is
 predicted due to the use of unpolarized light in the scanner. Further increasing the NA
 will enhance the contrast loss" [13]. At 0.75 the TM fringes are nearly gone. imec's Kurt
 Ronse put it bluntly in 2024: "If you go higher than 0.55, very quickly you see that
@@ -333,7 +326,7 @@ transmitted to wafer by over a factor of 2", and that free-electron lasers, whic
 polarized light, are one alternative [8]. That links Hyper-NA to the
 [accelerator light sources](accelerator-light-sources.md) page.
 
-highuvlith has a full [vector imaging](../vector-imaging.md) path (✅): TE/TM
+**What highuvlith models here.** The [vector imaging](../vector-imaging.md) path (✅) has TE/TM
 decomposition for every diffraction order, unpolarized, X, Y, linear, TE and TM
 illumination, an immersion index, and Fresnel transmission into a film. It still treats
 the mask as thin and the lens as ideal: there is no Jones pupil or birefringence model.
@@ -350,29 +343,29 @@ overstates contrast.
 
 ## Hyper-NA: the next step, if it is taken
 
-**Status.** Hyper-NA is on ASML's roadmap as a study, not a product.
+Hyper-NA is on ASML's roadmap as a study, not a product. What has been said in public:
 
-- Martin van den Brink, ASML's then technology chief, said in early 2024 that an NA above
-  0.7 "is certainly an opportunity that will become more visible from around 2030" [19].
-- In June 2024 EE Times reported his vision of offering Hyper-NA, "reaching 0.75 NA",
-  around 2030. ASML clarified that "this is Martin's vision regarding Hyper-NA, and
-  feasibility studies are currently ongoing" [17].
-- ASML placed Hyper-NA on its roadmap at imec's ITF World in May 2024 [19].
-- At its November 2024 Investor Day, ASML spoke of affordable scaling "for both 0.33 NA,
-  0.55 NA and potentially Hyper NA". It showed a common platform in which a Hyper NA
-  (0.75) configuration would share modules with the lower-NA tools [20].
-- Tom's Hardware reported in May 2026 that the primary target is 0.75 NA, that 0.85 NA
-  is also under investigation, and that Zeiss has begun preliminary lens designs [19].
+| When | Statement |
+|---|---|
+| Early 2024 | Martin van den Brink, ASML's then technology chief, said that an NA above 0.7 "is certainly an opportunity that will become more visible from around 2030" [19] |
+| May 2024 | ASML placed Hyper-NA on its roadmap at imec's ITF World [19] |
+| June 2024 | EE Times reported van den Brink's vision of offering Hyper-NA, "reaching 0.75 NA", around 2030. ASML clarified that "this is Martin's vision regarding Hyper-NA, and feasibility studies are currently ongoing" [17] |
+| November 2024 | At its Investor Day, ASML spoke of affordable scaling "for both 0.33 NA, 0.55 NA and potentially Hyper NA". It showed a common platform in which a Hyper NA (0.75) configuration would share modules with the lower-NA tools [20] |
+| May 2026 | Tom's Hardware reported that the primary target is 0.75 NA, that 0.85 NA is also under investigation, and that Zeiss has begun preliminary lens designs [19] |
 
 A cost of roughly $720 million per tool circulates in the press, attributed to TrendForce
 [19]. Treat it as speculation: no such tool has been specified or priced.
 
-**What it would buy.** At $k_1 = 0.32$, 0.75 NA reaches a 5.8 nm half-pitch; the
+### What it would buy
+
+At $k_1 = 0.32$, 0.75 NA reaches a 5.8 nm half-pitch; the
 single-exposure floor is 4.5 nm. The IRDS says Hyper-NA systems (NA ≥ 0.75) are "under
 consideration to address <16 nm pitches as may be required after 2035", and that the
 option "could be in use as early as 2033 if this option is pursued" [8].
 
-**What it would cost.** Every item on this page gets worse.
+### What it would cost
+
+Every item on this page gets worse.
 
 - **Depth of focus.** DOF shrinks by another 1.9–2.1× relative to 0.55 NA. The IRDS
   expects this to "drive resist thicknesses even smaller and flatness requirements even
@@ -383,7 +376,7 @@ option "could be in use as early as 2033 if this option is pursued" [8].
   of today's 6° illumination tilt [21]. Steeper mask illumination strengthens the mask 3D
   effects that are already a problem at 0.55 [13].
 - **Optics.** The IRDS notes that higher NA "would inherently drive larger optical
-  elements" [8], on top of mirrors that are already a meter across [15].
+  elements" [8], on top of mirrors that are already a metre across [15].
 - **Photons.** Smaller features at the same dose collect fewer photons each. See the
   λ³ argument on the [stochastic frontier](stochastic-frontier.md) page.
 
@@ -392,13 +385,10 @@ decision in the next few years as to whether hyper-NA 13.5 nm or BEUV is preferr
 The shorter-wavelength branch of that choice is on the
 [Beyond EUV](beyond-euv.md) page.
 
-**No Hyper-NA scanner had been announced, specified or priced by September 2026.**
-
-!!! warning "Myth: Hyper-NA has been announced"
-    By September 2026 no Hyper-NA scanner had been announced as a product, specified,
-    or priced by ASML. Every public statement on this page is a roadmap option, a vision,
-    or a feasibility study. The timeline above is the industry's stated intent, and it can
-    change.
+> **Myth: Hyper-NA has been announced.** By September 2026 no Hyper-NA scanner had been
+> announced as a product, specified, or priced by ASML. Every public statement on this page is
+> a roadmap option, a vision, or a feasibility study. The timeline above is the industry's
+> stated intent, and it can change.
 
 ## Try it in highuvlith
 
@@ -421,8 +411,10 @@ for na in (0.33, 0.55):
     for pitch in (32.0, 24.0, 16.0):
         mask = huv.MaskConfig.line_space(pitch / 2, pitch)
         grid = huv.GridConfig(128, pitch / 16)      # field = 8 pitches (commensurate)
-        c = huv.SimulationEngine(src, opt, mask, grid=grid).compute_aerial_image().image_contrast()
-        print(f"NA {na:.2f}  pitch {pitch:4.0f} nm  k1 {pitch / 2 * na / 13.5:.2f}  contrast {c:.2f}")
+        eng = huv.SimulationEngine(src, opt, mask, grid=grid)
+        c = eng.compute_aerial_image().image_contrast()
+        k1 = pitch / 2 * na / 13.5
+        print(f"NA {na:.2f}  pitch {pitch:4.0f} nm  k1 {k1:.2f}  contrast {c:.2f}")
 ```
 
 ???+ success "Output"
@@ -451,13 +443,15 @@ tuned for the chief ray.
 import math
 from highuvlith.api import MultilayerMirror, tune_multilayer_period
 
-for label, na, mag in (("NXE 0.33, 4x", 0.33, 4), ("0.55 at 4x", 0.55, 4), ("EXE 0.55, 8x", 0.55, 8)):
+cases = [("NXE 0.33, 4x", 0.33, 4), ("0.55 at 4x", 0.55, 4), ("EXE 0.55, 8x", 0.55, 8)]
+for label, na, mag in cases:
     half = math.degrees(math.asin(na / mag))        # mask-side cone half-angle
     cra = max(6.0, half)                            # chief ray must clear the mask normal
     d = tune_multilayer_period("mo_si", 13.5, 40, angle_deg=cra)
     ml = MultilayerMirror.mo_si(period_nm=d)        # Mo/Si tuned for the chief ray
     lo, hi = (ml.reflectance(13.5, angle_deg=a) for a in (cra - half, cra + half))
-    print(f"{label:13s} cone {half:3.1f} deg, chief ray {cra:3.1f} deg: R = {lo:.2f} ... {hi:.2f}")
+    print(f"{label:13s} cone {half:3.1f} deg, chief ray {cra:3.1f} deg: "
+          f"R = {lo:.2f} ... {hi:.2f}")
 ```
 
 ???+ success "Output"
@@ -468,9 +462,9 @@ for label, na, mag in (("NXE 0.33, 4x", 0.33, 4), ("0.55 at 4x", 0.55, 4), ("EXE
     EXE 0.55, 8x  cone 3.9 deg, chief ray 6.0 deg: R = 0.72 ... 0.68
     ```
 
-This prints roughly R = 0.72 … 0.63 for NXE, 0.71 … 0.11 for 0.55 NA at 4×, and
-0.72 … 0.68 for the EXE's 8× direction. It models an ideal multilayer (no absorber,
-capping or roughness) and the single worst ray, not a full mask-3D calculation.
+At 0.55 NA and 4× the mirror returns 0.11 of the steepest ray; with 8× the whole cone stays on
+the plateau. This is an ideal multilayer (no absorber, capping or roughness) and the single
+worst ray, not a full mask-3D calculation.
 
 ### TE, TM and unpolarized two-beam contrast
 
@@ -483,12 +477,13 @@ pupil edge.
 from highuvlith.api import vector_two_beam_contrast
 
 for na in (0.33, 0.55, 0.75):
-    te = vector_two_beam_contrast(na, "y")            # E perpendicular to the plane of incidence
-    tm = vector_two_beam_contrast(na, "x")            # E in the plane of incidence
+    te = vector_two_beam_contrast(na, "y")  # E perpendicular to the plane of incidence
+    tm = vector_two_beam_contrast(na, "x")  # E in the plane of incidence
     un = vector_two_beam_contrast(na, "unpolarized")
     print(f"NA {na:.2f}:  TE {te:.3f}  TM {tm:.3f}  unpolarized {un:.3f}")
 # ArF immersion, NA 1.35 in water (n = 1.437), recorded inside a resist of index 1.7:
-print(f"NA 1.35 water, TM in resist: {vector_two_beam_contrast(1.35, 'x', image_index=1.437, film_n=1.7):.3f}")
+tm = vector_two_beam_contrast(1.35, "x", image_index=1.437, film_n=1.7)
+print(f"NA 1.35 water, TM in resist: {tm:.3f}")
 ```
 
 ???+ success "Output"
@@ -500,10 +495,10 @@ print(f"NA 1.35 water, TM in resist: {vector_two_beam_contrast(1.35, 'x', image_
     NA 1.35 water, TM in resist: 0.261
     ```
 
-Expected: TM 0.782, 0.395 and 0.125 and unpolarized 0.891, 0.697 and 0.437 at 0.33,
-0.55 and 0.75 NA. The ArF TM value inside the resist is 0.261.
+The first three rows are the table of part 4 with a third digit, and the last line is its ArF
+row recorded in the resist.
 
-### Depth of focus at equal k1
+### Depth of focus at equal k₁
 
 Compare 0.33 and 0.55 NA at the same $k_1 \approx 0.39$ (32 nm and 19.2 nm pitch)
 through focus. The engine applies the exact non-paraxial defocus phase at every
@@ -530,7 +525,7 @@ for na, pitch in ((0.33, 32.0), (0.55, 19.2)):          # same k1 = 0.39
     NA 0.55:   +0 nm 0.51   +30 nm 0.32   +60 nm 0.03   +90 nm 0.05
     ```
 
-Both start near 0.50 contrast in focus. The 0.55 NA image fades roughly three times
+Both start at a contrast of 0.51 in focus. The 0.55 NA image fades roughly three times
 faster with defocus, in line with the 2.8–2.9× DOF ratio in the table above.
 
 ### One pitch, four futures
@@ -548,7 +543,8 @@ grid = huv.GridConfig(128, pitch / 16)              # field = 8 pitches (commens
 sn, gd = huv.SourceConfig.lpp_sn_13nm5(0.9), huv.SourceConfig.lpp_gd_6nm7(0.9)
 for src, na in ((sn, 0.33), (sn, 0.55), (sn, 0.75), (gd, 0.33)):
     opt = huv.OpticsConfig.euv_projection(numerical_aperture=na)
-    c = huv.SimulationEngine(src, opt, mask, grid=grid).compute_aerial_image().image_contrast()
+    eng = huv.SimulationEngine(src, opt, mask, grid=grid)
+    c = eng.compute_aerial_image().image_contrast()
     k1 = pitch / 2 * na / src.wavelength_nm
     print(f"{src.wavelength_nm:4.1f} nm, NA {na:.2f}: k1 = {k1:.2f}, contrast {c:.2f}")
 ```
@@ -562,32 +558,32 @@ for src, na in ((sn, 0.33), (sn, 0.55), (sn, 0.75), (gd, 0.33)):
      6.7 nm, NA 0.33: k1 = 0.39, contrast 0.51
     ```
 
-Expect zero contrast at 13.5 nm and NA 0.33 ($k_1 = 0.20$, below the floor), a weak
-image at NA 0.55 (about 0.25), a strong one at NA 0.75 (about 0.65), and a usable image
-(about 0.51) from 6.7 nm light through the same 0.33 NA optics. The contrast is scalar (no polarization loss) and the pupils are
-ideal, which flatters the high-NA case; part 4 above is the correction.
+At 13.5 nm and NA 0.33 there is no image, because $k_1 = 0.20$ is below the floor. NA 0.55
+gives a weak one, NA 0.75 a strong one, and 6.7 nm light a usable one through the same
+0.33 NA optics. The contrast is scalar (no polarization loss) and the pupils are ideal, which
+flatters the high-NA case; part 4 above is the correction.
 
 ## Key takeaways
 
-- **The verdict:** High-NA (0.55) is in production for selected layers and Hyper-NA is a study. The 0.55 NA resolution spec is an **8 nm
-  half-pitch** at $k_1 \approx 0.33$, and the gain over 0.33 NA is about 1.7× in
-  dimension and 2.9× in density.
-- Depth of focus shrinks about 2.8–2.9× from 0.33 to 0.55 NA, and another 1.9–2.1× to
-  0.75. Thinner resists follow, and with them more photon noise.
-- The optics are **anamorphic (4×/8×)** because a reflective mask cannot accept the
-  steeper cone of light that 0.55 NA at 4× would need. The price is a 26 × 16.5 mm field,
-  stitching for large dies, and an industry push toward 6 × 12-inch masks.
-- **Polarization** costs TM contrast as $|\cos 2\theta|$. It is already noticeable at
-  0.55 NA and severe at 0.75, where tin-plasma sources would need polarizers (more than
-  2× light loss) or new, polarized sources.
-- **Hyper-NA (0.75)** is a feasibility study, not a product. The IRDS places it after
-  about 2033–2035 and pits it against a shorter-wavelength (BEUV) alternative.
-- highuvlith simulates the imaging side honestly: exact scalar imaging and defocus, a
-  vector pupil with polarized illumination, isotropic EUV projection pupils with an
-  optional (assumed) central obscuration, and ideal multilayers. It does **not** model
-  mask 3D effects, the anamorphic reduction, or real EXE lens aberrations.
+- **High-NA (0.55) is in production for selected layers, and Hyper-NA (0.75) is a study.** The
+  0.55 NA resolution spec is an 8 nm half-pitch at $k_1 \approx 0.33$. The gain over 0.33 NA is
+  about 1.7× in dimension and 2.9× in density.
+- **Focus pays first.** Depth of focus shrinks about 2.8–2.9× from 0.33 to 0.55 NA, and another
+  1.9–2.1× to 0.75. Thinner resists follow, and with them more photon noise.
+- **The optics are anamorphic (4×/8×)** because a reflective mask cannot accept the steeper cone
+  of light that 0.55 NA at 4× would need. The price is a 26 × 16.5 mm field, stitching for large
+  dies, and an industry push toward 6 × 12-inch masks.
+- **Polarization costs TM contrast** as $|\cos 2\theta|$. The loss is already noticeable at
+  0.55 NA and severe at 0.75, where tin-plasma sources would need polarizers (more than 2× light
+  loss) or new, polarized sources.
+- **What follows High-NA is undecided.** The IRDS places Hyper-NA after about 2033–2035 and pits
+  it against a shorter-wavelength (BEUV) alternative.
+- **highuvlith simulates the imaging side:** exact scalar imaging and defocus, a vector pupil with
+  polarized illumination, isotropic EUV projection pupils with an optional (assumed) central
+  obscuration, and ideal multilayers. It does not model mask 3D effects, the anamorphic
+  reduction, or real EXE lens aberrations.
 
-**Where next:** ← [The future of lithography](index.md) · [Beyond EUV](beyond-euv.md) → · Related: [Ångström era](../nodes/angstrom-era.md) · [vector imaging](../vector-imaging.md) · [optics](../optics.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [The Future](index.md) · [Beyond EUV (6.x nm and X-rays)](beyond-euv.md) → · Related: [The Ångström era](../nodes/angstrom-era.md) · [Vector imaging](../vector-imaging.md) · [Optical systems](../optics.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 
@@ -613,11 +609,10 @@ ideal, which flatters the high-NA case; part 4 above is the correction.
 20. ASML, Investor Day presentation, 14 November 2024 (SEC Form 6-K exhibit 99.4), [sec.gov](https://www.sec.gov/Archives/edgar/data/937966/000093796624000026/exhibit994.htm).
 21. M. LaPedus, "Gearing Up For High-NA EUV," *Semiconductor Engineering*, 21 October 2021, [semiengineering.com](https://semiengineering.com/gearing-up-for-high-na-euv/) ("EUV light hits the mask at a 6° angle"; shadowing and mask-induced aberrations).
 
-Further reading on deployment and pilot results:
+**Further reading: deployment and pilot results**
 
 - A. Shilov, "Intel installs industry's first commercial High-NA EUV lithography tool — ASML Twinscan EXE:5200B sets the stage for 14A," *Tom's Hardware*, 17 December 2025, [link](https://www.tomshardware.com/tech-industry/semiconductors/intel-installs-industrys-first-commercial-high-na-euv-lithography-tool-asml-twinscan-exe-5200b-sets-the-stage-for-14a) (175 wafers per hour at 50 mJ/cm², 0.7 nm overlay).
 - E. Uko, "Intel becomes the first company to ship high-volume logic chips made with ASML's High NA EUV …," *Tom's Hardware*, 15 July 2026, [link](https://www.tomshardware.com/tech-industry/semiconductors/intel-becomes-the-first-company-to-ship-high-volume-logic-chips-made-with-asmls-high-na-euv-select-panther-lake-layers-on-18a-are-now-dual-qualified-for-0-55-na-scanners) (selected 18A layers, dual-qualified on 0.33 and 0.55 NA scanners).
 - "ASML sets density record with latest chipmaking tools — High-NA EUV equipment prints first patterns," *Tom's Hardware*, 17 April 2024, [link](https://www.tomshardware.com/tech-industry/asml-sets-density-record-with-latest-chipmaking-tools-high-na-euv-equipment-prints-first-patterns) ("the first-ever 10 nanometer dense lines").
 - imec press releases: [logic and DRAM structures with High NA EUV](https://www.imec-int.com/en/press/imec-demonstrates-logic-and-dram-structures-using-high-na-euv-lithography) (7 Aug 2024: random logic down to 9.5 nm lines at 19 nm pitch in single exposure); [single-patterning milestones](https://www.imec-int.com/en/press/imec-achieves-new-milestones-single-patterning-high-na-euv-lithography-both-damascene-and) (22 Sep 2025: 20 nm pitch lines with 13 nm tip-to-tip; 100% electrical test yield on 20 nm pitch Ru lines); [chemically amplified resists for High NA](https://www.imec-int.com/en/press/imec-demonstrates-extension-chemically-amplified-resists-high-na-euv-lithography) (8 Sep 2026: 22 nm pitch lines, 28 nm via spacing).
-- J. van Schoot *et al.*, "EUV lithography scanner for sub-8nm resolution," *Proc. SPIE* **9422**, 94221F (2015), [doi:10.1117/12.2087502](https://doi.org/10.1117/12.2087502), an early description of the anamorphic High-NA concept.
-- In this site: [Ångström era](../nodes/angstrom-era.md) and [lithography arithmetic](../nodes/litho-math.md) (Process Nodes); [Beyond EUV](beyond-euv.md), [stochastic frontier](stochastic-frontier.md), [accelerator light sources](accelerator-light-sources.md); simulator pages on [vector imaging](../vector-imaging.md), [optics](../optics.md), [materials and multilayers](../materials.md) and the [capability matrix](../capability-matrix.md).
+- J. van Schoot et al., "EUV lithography scanner for sub-8nm resolution," *Proc. SPIE* **9422**, 94221F (2015), [doi:10.1117/12.2087502](https://doi.org/10.1117/12.2087502), an early description of the anamorphic High-NA concept.

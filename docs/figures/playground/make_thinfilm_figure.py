@@ -24,14 +24,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_thinfilm_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # Physics: Airy recursion, normal incidence, N = n + ik (k >= 0), fields e^{i(kz - wt)}
@@ -240,34 +241,6 @@ def check() -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-class Chart:
-    def __init__(self, svg: K.Svg, x, y, w, h, xlim, ylim):
-        self.s, self.x, self.y, self.w, self.h, self.xlim, self.ylim = svg, x, y, w, h, xlim, ylim
-
-    def px(self, v):
-        return self.x + (v - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
-
-    def py(self, v):
-        return self.y + self.h - (v - self.ylim[0]) / (self.ylim[1] - self.ylim[0]) * self.h
-
-    def frame(self, xticks, yticks, xlabel, ylabel, title, yfmt=lambda v: f"{v:g}"):
-        s = self.s
-        for v in yticks:
-            s.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
-            s.text(self.x - 6, self.py(v) + 4, yfmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            s.line(self.px(v), self.y, self.px(v), self.y + self.h, "grid", 1.0)
-            s.text(self.px(v), self.y + self.h + 16, f"{v:g}", size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.SMALL, color="ink2")
-        s.text(self.x - 38, self.y + self.h / 2, ylabel, size=K.SMALL, color="ink2", rotate=-90)
-        s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, dash=None, sw=2.0):
-        pts = [(self.px(a), self.py(b)) for a, b in pts]
-        self.s.polyline(pts, color, sw, dash=dash)
-
-
 def _summary():
     sw = swing()
     mins = barc_minima()
@@ -279,49 +252,50 @@ SW, MINS, DEEPEST = _summary()
 ALT = (f"Three panels for 150 nm of resist on silicon at 157.63 nm: the standing wave |E|² through the resist, minima "
        f"{SW['period']:.1f} nm apart; the swing curve, reflectance {100 * refl():.1f} % at 150 nm; and the reflectance into the "
        f"resist against BARC thickness, lowest at {DEEPEST[0]:.1f} nm.")
-CAPTION = (f"<strong>The explorer's opening state.</strong> 150 nm of resist on silicon at 157.63 nm with the engine database's "
-           f"constants: (a) |E(z)|² through the resist, solid, against the light with nothing coming back from below, dashed; "
-           f"(b) the swing curve, reflectance {100 * refl():.1f} % at 150 nm, and the fraction absorbed in the resist; (c) the "
-           f"reflectance into the resist against the thickness of a BARC (1.5 + 0.25i), first minimum {100 * MINS[0][1]:.1f} % at "
-           f"{MINS[0][0]:.1f} nm, deepest {100 * DEEPEST[1]:.2f} % at {DEEPEST[0]:.1f} nm. " + TRAILER)
+CAPTION = (f"<strong>The explorer's opening state.</strong> 150 nm of resist on silicon at 157.63 nm. (a) |E(z)|² through the resist, "
+           f"solid, and with nothing coming back from below, dashed. (b) The swing curve, reflectance {100 * refl():.1f} % at 150 nm, "
+           f"and the fraction absorbed. (c) Reflectance into the resist against the thickness of a BARC (1.5 + 0.25i): first minimum "
+           f"{100 * MINS[0][1]:.1f} % at {MINS[0][0]:.1f} nm, deepest {100 * DEEPEST[1]:.2f} % at {DEEPEST[0]:.1f} nm. " + TRAILER)
 
 
 def draw(theme: str) -> str:
-    s = K.Svg(900, 430, theme, "Standing waves and swing curves: the explorer's opening state", ALT, generator=GENERATOR)
+    s = K.Svg(K.PLATE_W, 392, theme, "Standing waves and swing curves: the explorer's opening state", ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
     lam, layers, sub = stack()
-    # (a) standing wave
-    a = Chart(s, 62, 44, 218, 270, (0, D0), (0, 1.75))
-    a.frame([0, 50, 100, 150], [0, 0.5, 1.0, 1.5], "depth in the resist (nm)", "|E|² (incident = 1)", "(a) Standing wave")
+    # (a) the standing wave
+    s.heading(0, 1, 245, "Standing wave", "a")
+    s.rich(0, 44, f"minima **{SW['period']:.1f} nm** apart")
+    a = P.Panel(s, 30, 88, 205, 232, (0, D0), (0, 1.75))
+    a.frame([0, 50, 100, 150], [0, 0.5, 1.0, 1.5], "depth in the resist (nm)", "|E|² (incident = 1)", left=0)
     zs = [i * D0 / 300 for i in range(301)]
     t2 = abs(2 / (1 + RESIST)) ** 2
-    a.curve([(z, t2 * math.exp(-4 * math.pi * RESIST.imag * z / LAM)) for z in zs], "orange", dash="5 4", sw=1.6)
-    a.curve([(z, e2_at(lam, layers, sub, z)) for z in zs], "blue")
-    s.text(a.x + a.w - 4, a.y + 16, f"minima {SW['period']:.1f} nm apart", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    # (b) swing curve
-    b = Chart(s, 352, 44, 218, 270, (20, 500), (0, 0.7))
-    b.frame([20, 140, 260, 380, 500], [0, 0.2, 0.4, 0.6], "resist thickness d (nm)", "fraction of the incident light",
-            "(b) Swing curve")
+    down = [(z, t2 * math.exp(-4 * math.pi * RESIST.imag * z / LAM)) for z in zs]
+    a.curve([(z, e2_at(lam, layers, sub, z)) for z in zs], c[1])
+    a.curve(down, c[2], 1.6, dash="5 4")
+    # (b) the swing curve
+    s.heading(277, 1, 245, "Swing curve", "b")
+    s.rich(277, 44, "reflected, and absorbed in the resist")
+    b = P.Panel(s, 307, 88, 205, 232, (20, 500), (0, 0.7))
+    b.frame([20, 150, 300, 500], [0, 0.2, 0.4, 0.6], "resist thickness (nm)", "fraction of the light", left=277)
+    b.vref(D0)
+    b.pointer(D0)
     ds = [20 + i for i in range(0, 481, 2)]
-    b.curve([(d, absorbed(d)) for d in ds], "green", sw=1.6)
-    b.curve([(d, refl(d)) for d in ds], "blue")
-    s.line(b.px(D0), b.y, b.px(D0), b.y + b.h, "muted", 1.0, dash="3 3")
-    s.circle(b.px(D0), b.py(refl()), 4.5, fill="blue", stroke="surface", sw=1.5)
-    s.text(b.px(D0) + 8, b.py(refl()) - 8, f"R {100 * refl():.1f} %", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    # (c) BARC curve
-    c = Chart(s, 642, 44, 218, 270, (0, 200), (0, 0.5))
-    c.frame([0, 50, 100, 150, 200], [0, 0.1, 0.2, 0.3, 0.4, 0.5], "BARC thickness (nm)", "reflectance into the resist",
-            "(c) Adding a BARC")
-    bs = [i * 0.5 for i in range(401)]
-    c.curve([(x, bottom_r(x)) for x in bs], "violet")
+    b.curve([(d, absorbed(d)) for d in ds], c[3], 1.6)
+    b.curve([(d, refl(d)) for d in ds], c[1])
+    b.dot(D0, refl(), c[1])
+    b.name(D0, 0.655, f"R **{100 * refl():.1f} %** at {D0:g} nm", dx=8)
+    # (c) a BARC under the resist
+    s.heading(554, 1, 246, "Adding a BARC", "c")
+    s.rich(554, 44, "reflectance into the resist")
+    e = P.Panel(s, 584, 88, 204, 232, (0, 200), (0, 0.5))
+    e.frame([0, 50, 100, 150, 200], [0, 0.1, 0.2, 0.3, 0.4, 0.5], "BARC thickness (nm)", "fraction of the light", left=554)
+    e.curve([(x * 0.5, bottom_r(x * 0.5)) for x in range(401)], c[4])
     for x, y in (MINS[0], DEEPEST):
-        s.circle(c.px(x), c.py(y), 4.5, fill="violet", stroke="surface", sw=1.5)
-    s.text(c.px(MINS[0][0]) - 9, c.py(MINS[0][1]) + 5, f"{MINS[0][0]:.1f} nm", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.text(c.px(DEEPEST[0]) + 6, c.py(DEEPEST[1]) - 12, f"{DEEPEST[0]:.1f} nm", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    s.swatch_legend(62, 384, [("blue", "|E|² / reflectance", "line"), ("orange", "no reflection from below", "dash"),
-                              ("green", "absorbed in the resist", "line"), ("violet", "into the resist, BARC below", "line")],
-                    size=K.SMALL, gap=18)
-    s.text(62, 414, "Normal incidence, air above; constants from the engine's materials database at 157.63 nm; a teaching toy.",
-           size=K.SMALL, anchor="start", color="muted")
+        e.dot(x, y, c[4])
+    e.name(MINS[0][0], MINS[0][1], f"{MINS[0][0]:.1f} nm", dx=-2, dy=-32)
+    e.name(DEEPEST[0], DEEPEST[1], f"**{DEEPEST[0]:.1f} nm**, deepest", dx=0, dy=-38)
+    s.swatch_legend(0, 384, [(c[1], "|E|², reflectance", "line"), (c[2], "nothing back from below", "dash"),
+                             (c[3], "absorbed", "line"), (c[4], "into the resist, BARC below", "line")], size=K.NOTE, gap=22)
     return s.render()
 
 

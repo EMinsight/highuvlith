@@ -1301,9 +1301,7 @@ mod tests {
 
     #[test]
     fn test_element_anchors() {
-        // Carbon and gold at 8 keV (NIST: 4.576 and 207.2 cm^2/g). The
-        // pre-2026-09 hand-transcribed table had Au at 111 - a factor ~1.9
-        // too transparent.
+        // Carbon and gold at 8 keV (NIST: 4.576 and 207.2 cm^2/g).
         assert!((4.5..=4.7).contains(&element("C").unwrap().mu_over_rho(8.0)));
         assert!((200.0..=215.0).contains(&element("Au").unwrap().mu_over_rho(8.0)));
     }

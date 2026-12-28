@@ -1,21 +1,21 @@
-"""Every ``md_embed`` form emits paths relative to the embedding page's source file (DESIGN §4.6).
+"""Every ``md_embed`` form emits paths relative to the embedding page's source file.
 
 MkDocs rewrites only Markdown images; a raw ``<img>``/``<source>`` path (forms 2 and 3 and
 their ``srcset`` / ``data-huv-still`` values) reaches github.com and lychee verbatim and
 is resolved relative to the embedding file, so the registry writes ``assets/images/…``
 from a root page, ``../assets/images/…`` from a nested page or a section index and
 ``docs/assets/images/…`` from the README; ``docs/hooks/page_kit.py`` re-roots the raw-HTML
-paths for the site's directory URLs. These tests pin that convention (verified correct on
-the branch; no writer change) with the round-trip invariant: resolving an emitted path
-against the page's source directory lands exactly on a file of the spec.
+paths for the site's directory URLs. These tests pin that convention with the round-trip
+invariant: resolving an emitted path against the page's source directory lands exactly on
+a file of the spec.
 
 Stdlib only (``registry.py`` imports nothing else); the test over the real registries
 skips without matplotlib like the other figure tests.
 
-The last section pins the shared figure kit of the dark-mode pass: the dark brand lift in
-``svgkit``, the raster loop policy and README surface in ``style.write_frames``, the page
-width class (``page_figsize`` / ``panel_grid``), ``pupil_disk`` and the label-size floor of
-``check_figures.py --check`` (matplotlib / Pillow tests skip without them).
+The last section pins the shared figure kit: the dark brand lift in ``svgkit``, the page canvas of
+``style`` and its label floor, the raster loop policy and README surface in ``style.write_frames``,
+``pupil_disk`` and the label-size floor of ``check_figures.py --check`` (matplotlib / Pillow tests
+skip without them).
 """
 
 from __future__ import annotations
@@ -163,6 +163,18 @@ def test_form_5_readme_paths_are_repo_relative():
     ]
 
 
+def test_form_5_a_phone_gets_the_narrow_twin():
+    text = registry.md_embed(FORMS["strip"], "README.md")
+    assert text.splitlines() == [
+        "<picture>",
+        '  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/images/diagrams/fx-strip-narrow-dark.svg">',
+        '  <source media="(max-width: 600px)" srcset="docs/assets/images/diagrams/fx-strip-narrow-light.svg">',
+        '  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/images/diagrams/fx-strip-dark.svg">',
+        f'  <img alt="{ALT}" src="docs/assets/images/diagrams/fx-strip-light.svg">',
+        "</picture>",
+    ]
+
+
 def test_cache_bust_sits_between_path_and_fragment():
     text = registry.md_embed(FORMS["bust"], "history/euv.md")
     assert "](../assets/images/sim/fx-bust-light.png?v=7#gh-light-mode-only)" in text
@@ -191,11 +203,11 @@ def test_real_registries_round_trip_from_every_listed_page():
             for url in emitted_paths(registry.md_embed(spec, page)):
                 assert resolve(page, url) in files, (spec.name, page, url)
                 seen += 1
-    assert seen >= 94  # 47 baseline specs × 2 themes at least
+    assert seen >= 94  # 47 specs × 2 themes at least: the loop did run
 
 
 # ---------------------------------------------------------------------------
-# The shared figure kit (dark-mode pass): brand lift, loop policy, width class, label floor
+# The shared figure kit: brand lift, loop policy, width class, label floor
 # ---------------------------------------------------------------------------
 
 
@@ -211,7 +223,7 @@ def test_svgkit_lifts_the_deep_brand_hues_in_dark_only():
     assert dark.c("brand:cyan700") == tokens.BRAND["cyan300"]
     assert dark.c("brand:violet900") == tokens.BRAND["violet900"]  # only the two deep marks lift
     assert dark.c(tokens.BRAND["violet600"]) == tokens.BRAND["violet600"]  # a literal hex stays literal
-    # the lifted marks read on the dark surface (the unlifted ones are 2.20:1 and 3.06:1)
+    # the lifted marks read on the dark surface (the unlifted ones are 2.34:1 and 3.25:1)
     for key in ("brand:violet600", "brand:cyan700"):
         assert tokens.contrast_ratio(dark.c(key), dark.c("surface")) >= 4.5
     # and match the pupil stroke tokens.theme("dark") already lifts
@@ -257,11 +269,11 @@ def test_raster_animations_play_three_times_and_rest_on_the_still(tmp_path):
     seq = decoded(a)
     assert [d for d, _ in seq] == [100, 200, 300, 400, style.REST_HOLD_MS]
     assert seq[-1][1] == seq[1][1] != seq[0][1]  # the appended frame is the designed still
-    assert seq[0][1][:3] == bytes((0x20, 0x1E, 0x29))  # the APNG sits on the site's dark surface
+    assert seq[0][1][:3] == bytes.fromhex(style.DARK.surface[1:])  # the APNG sits on the site's dark surface
     with Image.open(g) as im:
         assert im.info["loop"] == style.GIF_LOOP == 2  # NETSCAPE repeats after the first play
         assert im.n_frames == 5
-        assert im.convert("RGB").getpixel((1, 1)) == (0x0D, 0x11, 0x17)  # github.com dark, not #201e29
+        assert im.convert("RGB").getpixel((1, 1)) == (0x0D, 0x11, 0x17)  # github.com dark, not the site's surface
     # still last: no extra frame, its hold is raised; plays=0 restores loop-forever
     style.write_frames(frames(3), a, s, theme_name="dark", still_frame=2, duration_ms=100)
     assert _acTL_num_plays(a) == (3, 3)
@@ -270,23 +282,48 @@ def test_raster_animations_play_three_times_and_rest_on_the_still(tmp_path):
     assert _acTL_num_plays(a) == (3, 0)
 
 
-def test_page_width_class_and_panel_grid():
+def test_page_canvas_is_measured_in_css_pixels():
     pytest.importorskip("matplotlib")
     import style
 
-    assert style.page_figsize(3.0) == (7.2, 3.0)
-    assert style.page_figsize(3.0, width_in=9.6) == (7.2, 3.0)  # never wider than the column class
-    assert style.page_figsize(2.4, panels=5) == (7.2, 4.8)  # five panels: two rows
-    assert [style.panel_rows(n) for n in (1, 3, 4, 5, 6, 7)] == [1, 1, 2, 2, 2, 3]
-    fig = style.plt.figure(figsize=style.page_figsize(2.4, panels=5))
-    axes = style.panel_grid(fig, 5)
-    assert len(axes) == 5
-    fig.canvas.draw()
-    top = [ax.get_position() for ax in axes[:3]]
-    bottom = [ax.get_position() for ax in axes[3:]]
-    assert all(b.y1 < t.y0 for b in bottom for t in top)
-    # the short bottom row is centred under the top row
-    assert abs((bottom[0].x0 + bottom[-1].x1) / 2 - (top[0].x0 + top[-1].x1) / 2) < 1e-6
+    fig, ground = style.canvas(300)
+    ax = style.place(fig, 34, 40, 500, 200)
+    (x0, y0), (x1, y1) = ax.get_position().get_points() * (style.COLUMN_PX, 300)
+    assert (x0, 300 - y1, x1 - x0, y1 - y0) == pytest.approx((34, 40, 500, 200))
+    style.heading(ground, 34, 18, "A panel title", style.DARK)
+    style.finish(fig, style.DARK)
+    assert tuple(fig.get_size_inches() * style.LOGICAL_DPI) == pytest.approx((style.COLUMN_PX, 300))
+    style.plt.close(fig)
+
+
+@pytest.mark.parametrize("x, size_px, error", [(100, 10.0, "under 11 px"), (770, 11.8, "right edge"), (-4, 11.8, "left edge")])
+def test_page_canvas_refuses_small_and_cut_text(x, size_px, error):
+    pytest.importorskip("matplotlib")
+    import style
+
+    fig, ground = style.canvas(100)
+    ground.text(x, 50, "a label", fontsize=size_px * style.PX)
+    with pytest.raises(ValueError, match=error):
+        style.finish(fig, style.DARK)
+    style.plt.close(fig)
+
+
+@pytest.mark.parametrize("column, colored", [(None, True), (1.2, False)])
+def test_leaders_from_line_ends_take_the_colour_of_the_line(column, colored):
+    pytest.importorskip("matplotlib")
+    import style
+
+    th = style.DARK
+    fig, _ground = style.canvas(200)
+    ax = style.place(fig, 34, 40, 400, 120)
+    ends = [(1.0, 1.0, "one"), (1.0, 1.01, "two")]
+    for slot, (x, y, _text) in enumerate(ends, start=1):
+        ax.plot([0, x], [0, y], color=th.s(slot))
+    style.end_labels(ax, ends, th, column=column)
+    style.finish(fig, th)
+    leaders = [line for line in ax.get_lines() if line.get_transform() == fig.dpi_scale_trans]
+    assert [line.get_color() for line in leaders] == ([th.s(1), th.s(2)] if colored else [th.axis] * 2)
+    assert all(len(line.get_xdata()) == 2 for line in leaders)
     style.plt.close(fig)
 
 
@@ -312,12 +349,15 @@ def test_pupil_disk_draws_the_d5_palette():
 def test_label_floor_measures_the_column_scale(tmp_path):
     pytest.importorskip("matplotlib")
     check_figures = pytest.importorskip("check_figures")
+    import style
+
+    assert check_figures.COLUMN_PX == style.COLUMN_PX  # the check measures at the width the figures are drawn for
     spec = _spec("fx-labels", fmt="svg")
     svg = tmp_path / "a.svg"
     svg.write_text('<svg viewBox="0 0 960 300" width="960" height="300"><text font-size="14">a</text>'
                    '<text font-size="12.5">b</text></svg>', encoding="utf-8")
     eff, _how = check_figures.label_px(svg, spec)
-    assert eff == pytest.approx(12.5 * 688 / 960)  # 8.96 px: under the 10 px SVG floor
+    assert eff == pytest.approx(12.5 * 782 / 960)  # 10.2 px: just over the 10 px SVG floor
     png = tmp_path / "b.png"
     import struct
     import zlib
@@ -325,6 +365,6 @@ def test_label_floor_measures_the_column_scale(tmp_path):
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 
-    png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1440, 600, 8, 2, 0, 0, 0)) + chunk(b"IEND", b""))
+    png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1600, 600, 8, 2, 0, 0, 0)) + chunk(b"IEND", b""))
     eff, _how = check_figures.label_px(png, _spec("fx-png", fmt="png"))
-    assert eff == pytest.approx(8.5 * 100 / 72 * 688 / 720)  # a 7.2 in figure keeps 8.5 pt at 11.3 px
+    assert eff == pytest.approx(8.5 * 100 / 72 * 782 / 800)  # an 8 in figure shows 8.5 pt at 11.5 px

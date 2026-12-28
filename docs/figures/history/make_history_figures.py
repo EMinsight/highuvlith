@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Data charts for the History section of the highuvlith site (docs/history/).
+"""Data charts and timelines for the History section of the highuvlith site (docs/history/).
 
-Run from the repository root (numpy + matplotlib for the charts; the two svgkit timelines
-need only the standard library):
+Run from the repository root (standard library only):
 
     python docs/figures/history/make_history_figures.py                 # write every pair
     python docs/figures/history/make_history_figures.py --only era-ribbon
     python docs/figures/history/make_history_figures.py --table          # print the tool table
-    python docs/figures/history/make_history_figures.py --table --write  # INT / nightly only
+    python docs/figures/history/make_history_figures.py --table --write  # put it into the page
 
 Every chart is written twice into ``docs/assets/images/history/`` (``<name>-light.svg`` and
 ``<name>-dark.svg``; transparent background) and registered as an ``AssetSpec`` with its
-pages, alt and caption, so ``make_all.py --check`` verifies it like every other asset
-(DESIGN §5.0, §5.5 N2 · N6 · N20, §5.7).
+pages, alt and caption, so ``make_all.py --check`` verifies it like every other asset. They are
+scripted SVG on the grid of ``plate.py``, so the nightly workflow regenerates them and compares bytes.
 
 Data
 ----
@@ -27,17 +26,12 @@ a column-0 GFM table (the block ``docs/history/tool-data.md`` pastes between its
 Two charts are models, not data: ``proximity-gap`` plots the first-Fresnel-zone blur
 √(λg), and ``psm-principle`` is a 1-D coherent scalar image of two openings. Neither is
 an engine run, and their captions say so.
-
-Colours, fonts and marker vocabulary come from ``docs/figures/tokens.py``; the chart
-chrome of the matplotlib charts is ``tokens.THEMES``, the three optics classes use the
-categorical slots of ``tokens.SERIES`` (``history_data.CLASSES``).
 """
 
 from __future__ import annotations
 
 import argparse
-import logging
-import re
+import math
 import sys
 from pathlib import Path
 
@@ -47,204 +41,20 @@ for _p in (str(FIGURES), str(HERE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import plate as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
-import tokens  # noqa: E402
 
 import history_data as hd  # noqa: E402
 
 OUT = registry.IMAGES / "history"
 GENERATOR = "docs/figures/history/make_history_figures.py"
 
-# The matplotlib charts are drawn 8 in wide and shown in a ~700 px column, so their type
-# sits one step above tokens' matplotlib base size (10.5 / 9 pt instead of 9.5 / 8.5).
-BASE_PT = tokens.TYPE["mpl_base_pt"] + 1.0
-SMALL_PT = tokens.TYPE["mpl_small_pt"] + 0.5
-
-# ---------------------------------------------------------------------------------------
-# matplotlib chrome through tokens
-# ---------------------------------------------------------------------------------------
-
-
-def mpl_theme(name: str) -> dict:
-    t = dict(tokens.THEMES[name])
-    t["name"] = name
-    t["series"] = tokens.SERIES[name]
-    return t
-
-
-def style(theme: dict) -> None:
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    plt.rcParams.update({
-        "font.family": list(tokens.FONT_MPL),
-        "font.size": BASE_PT,
-        "svg.fonttype": "path",
-        "svg.hashsalt": "highuvlith-history",
-        "path.simplify": True,
-        "path.simplify_threshold": 0.5,
-        "axes.edgecolor": theme["axis"],
-        "axes.labelcolor": theme["ink2"],
-        "axes.titlecolor": theme["ink"],
-        "axes.titlesize": BASE_PT + 1.5,
-        "axes.titleweight": "bold",
-        "axes.titlelocation": "left",
-        "axes.linewidth": 0.8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "axes.axisbelow": True,
-        "grid.color": theme["grid"],
-        "grid.linewidth": 0.7,
-        "grid.linestyle": "-",
-        "xtick.color": theme["muted"],
-        "ytick.color": theme["muted"],
-        "xtick.labelcolor": theme["ink2"],
-        "ytick.labelcolor": theme["ink2"],
-        "legend.frameon": False,
-        "legend.labelcolor": theme["ink2"],
-        "figure.facecolor": "none",
-        "axes.facecolor": "none",
-        "savefig.facecolor": "none",
-        "savefig.transparent": True,
-    })
-
-
-def series_of(theme: dict, cls: str) -> str:
-    slot, _marker, _label = hd.CLASSES[cls]
-    return theme["series"][slot - 1]
-
-
-def scatter_class(ax, theme, pts, cls, size=8.0, zorder=3, hollow=False):
-    _slot, marker, _ = hd.CLASSES[cls]
-    if not pts:
-        return
-    xs, ys = zip(*pts)
-    color = series_of(theme, cls)
-    if hollow:
-        ax.plot(xs, ys, linestyle="none", marker=marker, markersize=size - 1,
-                markerfacecolor="none", markeredgecolor=color, markeredgewidth=1.6, zorder=zorder)
-    else:
-        ax.plot(xs, ys, linestyle="none", marker=marker, markersize=size,
-                markerfacecolor=color, markeredgecolor=theme["surface"], markeredgewidth=1.4, zorder=zorder)
-
-
-def plot_tools(ax, theme, tools, value, size=8.0, highlight=None):
-    """Scatter one value per tool, grouped by optics class; later dry tools hollow.
-
-    ``highlight(tool) -> bool`` dims every tool it rejects (used by the projection-era crop).
-    """
-    groups: dict[tuple[str, bool, bool], list] = {}
-    for t in tools:
-        v = value(t)
-        if v is not None:
-            dim = highlight is not None and not highlight(t)
-            groups.setdefault((t.optics, t.later_dry, dim), []).append((t.year, v))
-    for (cls, hollow, dim), pts in sorted(groups.items(), key=lambda kv: (kv[0][2], kv[0][1]), reverse=True):
-        if dim:
-            xs, ys = zip(*pts)
-            ax.plot(xs, ys, linestyle="none", marker=hd.CLASSES[cls][1], markersize=size - 1.5,
-                    markerfacecolor="none", markeredgecolor=theme["axis"], markeredgewidth=1.2, zorder=2)
-        else:
-            scatter_class(ax, theme, pts, cls, size=size, hollow=hollow)
-
-
-def class_legend(ax, theme, later_dry=True, top=True, **kw):
-    """Legend for the optics classes; by default one row just above the axes."""
-    from matplotlib.lines import Line2D  # noqa: PLC0415
-
-    handles = []
-    for cls in hd.CLASSES:
-        _slot, marker, label = hd.CLASSES[cls]
-        handles.append(Line2D([], [], linestyle="none", marker=marker, markersize=8,
-                              markerfacecolor=series_of(theme, cls), markeredgecolor=theme["surface"],
-                              markeredgewidth=1.4, label=label))
-        if cls == "dry" and later_dry:
-            handles.append(Line2D([], [], linestyle="none", marker=marker, markersize=7, markerfacecolor="none",
-                                  markeredgecolor=series_of(theme, cls), markeredgewidth=1.6, label=hd.LATER_DRY_LABEL))
-    if top:
-        kw = {"loc": "lower left", "bbox_to_anchor": (0.0, 1.01), "ncols": len(handles), "fontsize": SMALL_PT,
-              "handletextpad": 0.3, "columnspacing": 1.2, "borderaxespad": 0.0, **kw}
-    return ax.legend(handles=handles, **kw)
-
-
-def _finish_svg(text: str, alt: str) -> str:
-    """Give a matplotlib SVG the accessibility head every asset carries: role, <title> and <desc>."""
-    i = text.find("<svg")
-    j = text.find(">", i)
-    head = text[i:j]
-    if 'role="img"' not in head:
-        head += ' role="img" aria-labelledby="t d"'
-    return (text[:i] + head + ">\n" + f"<title id=\"t\">{K.esc(alt)}</title>\n<desc id=\"d\">{K.esc(alt)}</desc>\n"
-            + f"<!-- generated by {GENERATOR}; edit the script, not this file -->" + text[j + 1:])
-
-
-_NUM = re.compile(r"-?\d+\.\d{3,}")
-
-
-def _round_paths(svg: str) -> str:
-    """Coordinates written with six decimals rounded to two (0.01 pt) and the outlined-glyph ids shortened to
-    ``g<n>`` (the same pass as ``future/make_future_figures.py``); nothing drawn changes."""
-    def fix(m: re.Match) -> str:
-        v = round(float(m.group(0)), 2)
-        s = f"{v:.2f}".rstrip("0").rstrip(".")
-        return s if s not in ("", "-0") else "0"
-    svg = re.sub(r'(?<=\bd=")[^"]*', lambda m: _NUM.sub(fix, m.group(0)), svg)
-    svg = re.sub(r'(?<=\b[xy]=")-?\d+\.\d{3,}(?=")', fix, svg)
-    svg = re.sub(r'translate\([^)]*\)', lambda m: _NUM.sub(fix, m.group(0)), svg)
-    glyph_ids = sorted(set(re.findall(r'<path id="([A-Za-z]+-[0-9A-Fa-f]+)"', svg)))
-    mapping = {gid: f"g{i}" for i, gid in enumerate(glyph_ids)}
-    if mapping:
-        pat = re.compile(r"(?<=[#\"])(" + "|".join(re.escape(g) for g in glyph_ids) + r')(?=")')
-        svg = pat.sub(lambda m: mapping[m.group(1)], svg)
-    return svg
-
-
-_USE_T = re.compile(r'(<use xlink:href="#[^"]+") transform="translate\((-?[\d.]+)(?:[ ,]+(-?[\d.]+))?\)"')
-
-
-def _compact_svg(svg: str) -> str:
-    """Drop bytes a matplotlib SVG does not need, drawing nothing differently: the RDF metadata block, the
-    indentation, the ids nothing references, and each outlined glyph's ``transform="translate(x y)"`` written as
-    the equivalent ``x``/``y`` of its ``<use>`` (a use's x/y is a translation in the same user space)."""
-    svg = re.sub(r"\s*<metadata>.*?</metadata>", "", svg, flags=re.S)
-    svg = _USE_T.sub(lambda m: m.group(1) + f' x="{m.group(2)}"' + (f' y="{m.group(3)}"' if m.group(3) not in (None, "0") else ""), svg)
-    refs = set(re.findall(r'(?:href="#|url\(#)([^")]+)', svg)) | {"t", "d"}
-    svg = re.sub(r'<g id="([^"]+)"', lambda m: m.group(0) if m.group(1) in refs else "<g", svg)
-    svg = re.sub(r"\n[ \t]+<", "\n<", svg)
-    return svg
-
-
-def save(fig, name: str, scheme: str, alt: str) -> Path:
-    import io  # noqa: PLC0415
-
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{name}-{scheme}.svg"
-    buf = io.StringIO()
-    fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.08,
-                metadata={"Date": None, "Creator": GENERATOR})
-    plt.close(fig)
-    path.write_text(_compact_svg(_round_paths(_finish_svg(buf.getvalue(), alt))), encoding="utf-8")
-    return path
-
-
-def year_axis(ax, lo=1971, hi=2027):
-    ax.set_xlim(lo, hi)
-    ax.set_xticks(range(1975, 2026, 5))
-
-
-def annotate(ax, theme, text, xy, xytext, ha="left"):
-    ax.annotate(text, xy=xy, xytext=xytext, textcoords="data", fontsize=SMALL_PT, ha=ha, va="center",
-                color=theme["ink2"], arrowprops=dict(arrowstyle="-", color=theme["muted"], lw=0.8, shrinkA=2, shrinkB=5))
-
+UV, EUV = "brand:violet600", "brand:cyan700"  #: ultraviolet and extreme-ultraviolet light
 
 # ---------------------------------------------------------------------------------------
 # Alt texts and captions (the registry's canonical text; pages paste --catalog output)
 # ---------------------------------------------------------------------------------------
-
-N_TOOLS = len(hd.load_tools())
 
 RESOLUTION_ALT = ("Four stacked charts sharing a year axis from 1973 to 2027: exposure wavelength falling from 436 to "
                   "13.5 nm, numerical aperture rising to 1.35 in water, vendor-stated resolution falling from 1000 to "
@@ -254,7 +64,7 @@ RESOLUTION_CAPTION = (
     "systems, circles dry tools (open from 2007 on: newer models of older exposure technologies); the two Micrascan "
     "points near 250 nm used a filtered mercury-lamp band and the 157 nm point is the Micrascan VII prototype. "
     "k₁ = R·NA/λ from the vendor's stated resolution, which vendors define differently, so read the trend. "
-    "<em>Data chart from litho_tools.csv; no model badge.</em>")
+    "<em>Reported values from litho_tools.csv, not simulated.</em>")
 
 NA_ALT = ("Numerical aperture of each tool model against its year from 1973 to 2025: dry lenses climb from 0.17 to "
           "0.93, water immersion lifts the ceiling to 1.35 in 2007, EUV restarts at 0.25 to 0.33 and High-NA EUV "
@@ -262,31 +72,30 @@ NA_ALT = ("Numerical aperture of each tool model against its year from 1973 to 2
 NA_CAPTION = ("<strong>Numerical aperture of the tool models in the data set.</strong> Dry NA climbed until it neared "
               "the physical limit of 1; water immersion moved the ceiling to 1.35; EUV started again at low NA with "
               "mirror optics. Open circles are dry tools introduced from 2007 on. "
-              "<em>Data chart from litho_tools.csv; no model badge.</em>")
+              "<em>Reported values from litho_tools.csv, not simulated.</em>")
 
-NA2000_ALT = ("Numerical aperture of each tool model from 1973 to 2000, the projection-era tools drawn in colour and "
-              "later tools greyed out: the Micralign at 0.17, the GCA DSW 4800 stepper at 0.28, i-line steppers near "
-              "0.63 and the first step-and-scan tools at 0.6 to 0.68.")
-NA2000_CAPTION = ("<strong>NA through the projection era, 1973–2000.</strong> The same chart as the full NA history, "
-                  "cut at 2000 with the projection-era tools in colour: every step is a larger lens, from the Micralign's "
-                  "mirrors at 0.17 to 0.68 at the end of the century. "
-                  "<em>Data chart from litho_tools.csv; no model badge.</em>")
+NA2000_ALT = ("Numerical aperture of each tool model from 1973 to 2000: the Micralign at 0.17, the GCA DSW 4800 stepper "
+              "at 0.28, i-line steppers near 0.63 and the KrF and ArF scanners of 1995–2000 at 0.60 to 0.75, all under "
+              "the limit of 1 for a dry lens.")
+NA2000_CAPTION = ("<strong>NA through the projection era, 1973–2000.</strong> The same data as the full NA history, "
+                  "cut at 2000: every step is a larger lens, from the Micralign's mirrors at 0.17 to 0.75 at the end of "
+                  "the century. <em>Reported values from litho_tools.csv, not simulated.</em>")
 
-K1_ALT = ("The derived process factor k1 for each tool model from 1976 to 2025: about 0.8 for g- and i-line steppers, "
+K1_ALT = ("The derived process factor k1 for each tool model from 1981 to 2025: about 0.8 for g- and i-line steppers, "
           "falling below 0.5 with off-axis illumination and phase-shift masks around 1999, to 0.27 for NA 1.35 immersion "
           "scanners, and restarting near 0.5 with EUV in 2010.")
 K1_CAPTION = ("<strong>k₁ = R·NA/λ, derived from each vendor's stated resolution.</strong> Vendors define "
               "resolution differently, so read the trend, not individual points: g/i-line steppers near 0.8, the "
-              "resolution-enhancement decade taking it below 0.5, immersion at the 0.25 floor, EUV restarting high. "
-              "<em>Data chart from litho_tools.csv; no model badge.</em>")
+              "resolution-enhancement decade taking it below 0.5, immersion just above the 0.25 floor, EUV restarting high. "
+              "<em>Reported values from litho_tools.csv, not simulated.</em>")
 
-LANES_ALT = ("Timeline lanes, one per exposure technology, with a dot for each tool model introduced: g-line 1978 to "
-             "1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 "
-             "to 2024, High-NA EUV 2023 and 2025.")
+LANES_ALT = ("Seven lanes, one per exposure technology, with a dot for each year a tool model was introduced: g-line 1978 "
+             "to 1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 "
+             "to 2024, High-NA EUV 2023 and 2025; dry models from 2007 on are amber.")
 LANES_CAPTION = ("<strong>Old wavelengths never die.</strong> When each exposure technology received new tool models, "
                  "from the same data set: a sample of Nikon, Canon, ASML, GCA and Perkin-Elmer/SVG models, not a "
                  "catalogue, so a gap means only that no model from those years was included. "
-                 "<em>Data chart from litho_tools.csv; no model badge.</em>")
+                 "<em>Reported values from litho_tools.csv, not simulated.</em>")
 
 PROXIMITY_ALT = ("Edge blur of proximity printing, the square root of wavelength times gap, against gap from 1 to "
                  "1000 micrometres for 436 nm light, 1 nm soft X-rays and 0.2 nm hard X-rays: about 3 micrometres for "
@@ -302,654 +111,762 @@ PSM_ALT = ("Two columns of three panels: for a binary mask and an alternating ph
            "bright peak, the phase-shifted openings leave a dark null between two peaks.")
 PSM_CAPTION = ("<strong>Levenson's idea in one dimension.</strong> The same lens (coherent illumination, pupil cutoff "
                "0.4 per opening width) images two openings; with opposite phases the field must pass through zero "
-               "between them, and intensity is the square of the field. A 1-D scalar numpy model, not a highuvlith "
+               "between them, and intensity is the square of the field. A 1D scalar numpy model, not a highuvlith "
                "run: the engine treats an alternating PSM as binary. <em>Closed form; not the engine.</em>")
 
-RIBBON_ALT = ("A timeline from 1796 to 2027 with the axis broken at 1960: dated events on a top rail from Senefelder's "
-              "printing to High-NA EUV, one lane per exposure technology spanning its first to last tool model in the "
-              "data set, and the seven history chapters as shaded spans beneath the year axis.")
+RIBBON_ALT = ("The seven history chapters as rows on one time axis from 1796 to 2027, broken before 1960: each chapter's "
+              "years as a line with its dated events named beside it, from Senefelder's printing to High-NA EUV, and "
+              "under it each exposure technology from its first to its last tool model in the data set.")
 RIBBON_CAPTION = ("<strong>Nine exposure technologies, first to last tool model in the data set.</strong> Band ends are "
-                  "sampling artefacts of an 86-tool sample, not retirement dates; the contact/proximity lane and the "
-                  "events on the top rail are dated in the chapters, and the 157 nm lane is dashed because no production "
-                  "tool shipped. <em>Data chart from litho_tools.csv; no model badge.</em>")
+                  "sampling artefacts of an 86-tool sample, not retirement dates; the hatched contact/proximity band and "
+                  "the events are dated in the chapters, and the 157 nm lane is dashed because no production "
+                  "tool shipped. <em>Reported values from litho_tools.csv, not simulated.</em>")
 
 PARALLEL_ALT = ("Nine timeline lanes from 1960 to 2025 for proximity X-ray, LIGA, electron-beam writing, electron "
                 "projection, ion beams, multi-beam writers, nanoimprint, directed self-assembly and interference "
                 "lithography, with dated first-report, milestone, abandoned and still-used markers and reference numbers.")
 PARALLEL_CAPTION = ("<strong>Nine paths beside projection, 1960–2025.</strong> Filled dots are first reports, small "
-                    "dots milestones, rings an abandoned or shelved line, arrows a path still in use; every marker "
+                    "dots milestones, crossed rings an abandoned or shelved line, arrows a path still in use; every marker "
                     "carries its reference number from this chapter, and 'abandoned' appears only where a decision is "
-                    "cited. <em>Data chart from the chapter's references; no model badge.</em>")
+                    "cited. <em>Reported values from the chapter's references, not simulated.</em>")
 
 
 # ---------------------------------------------------------------------------------------
-# matplotlib charts
+# Scatter charts of the tool data
 # ---------------------------------------------------------------------------------------
 
+DECADES = (1980, 1990, 2000, 2010, 2020)
+WAVELENGTHS = ((13.5, "EUV"), (193, "ArF"), (248, "KrF"), (365, "i-line"), (436, "g-line"))
 
-def fig_resolution_story(tools, theme, scheme):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, axes = plt.subplots(4, 1, figsize=(8, 10.6), sharex=True, gridspec_kw={"hspace": 0.36})
-    ax_l, ax_na, ax_r, ax_k = axes
-    ink2, muted = theme["ink2"], theme["muted"]
-    ref = dict(color=muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
-
-    # 1. Wavelength (linear axis: the lanes stay apart and the EUV drop reads as a drop)
-    plot_tools(ax_l, theme, tools, lambda t: t.wavelength_nm)
-    ax_l.set_ylim(0, 480)
-    ax_l.set_yticks([13.5, 193, 248, 365, 436])
-    ax_l.set_yticklabels(["EUV 13.5", "ArF 193", "KrF 248", "i-line 365", "g-line 436"])
-    annotate(ax_l, theme, "F₂ 157 nm prototype (2003)", (2003, 157), (1985.5, 95))
-    ax_l.set_ylabel("wavelength λ (nm)")
-    ax_l.set_title("1 · Shorter wavelength λ", pad=30)
-    class_legend(ax_l, theme)
-
-    # 2. Numerical aperture
-    plot_tools(ax_na, theme, tools, lambda t: t.na)
-    ax_na.set_ylim(0, 1.6)
-    ax_na.axhline(1.0, **ref)
-    ax_na.axhline(1.44, **ref)
-    ax_na.text(1972, 1.035, "NA = 1: limit for a dry lens", color=ink2, fontsize=SMALL_PT, va="bottom")
-    ax_na.text(1972, 1.475, "water at 193 nm (n ≈ 1.44)", color=ink2, fontsize=SMALL_PT, va="bottom")
-    ax_na.set_ylabel("numerical aperture NA")
-    ax_na.set_title("2 · Larger numerical aperture NA", pad=8)
-
-    # 3. Resolution
-    plot_tools(ax_r, theme, tools, lambda t: t.resolution_nm)
-    ax_r.set_yscale("log")
-    ax_r.set_ylim(5, 2000)
-    ax_r.set_yticks([8, 13, 38, 100, 250, 500, 1000])
-    ax_r.set_yticklabels(["8", "13", "38", "100", "250", "500", "1000"])
-    ax_r.minorticks_off()
-    ax_r.set_ylabel("resolution R (nm)")
-    ax_r.set_title("3 · Vendor-stated resolution R (log scale)", pad=8)
-
-    # 4. k1
-    plot_tools(ax_k, theme, tools, lambda t: t.k1)
-    ax_k.set_ylim(0.15, 0.95)
-    ax_k.axhline(0.25, **ref)
-    ax_k.text(1972, 0.235, "k₁ = 0.25: single-exposure limit for dense lines", color=ink2, fontsize=SMALL_PT, va="top")
-    ax_k.set_ylabel("k₁ = R · NA / λ")
-    ax_k.set_title("4 · Smaller process factor k₁ (derived from 1–3)", pad=8)
-    year_axis(ax_k)
-    ax_k.set_xlabel("year of introduction or first shipment")
-    for ax in axes:
-        ax.tick_params(axis="x", labelbottom=True)
-    fig.align_ylabels(axes)
-    return save(fig, "resolution-story", scheme, RESOLUTION_ALT)
+#: The phone twins of the tool charts. A phone shows them 336 px wide, so a unit is 0.8 px there as in the page column of
+#: a desktop, and the sizes of ``plate`` (NOTE, BODY, HEAD) hold as they are.
+TW, TX0, TX1 = 420, 4, 416
 
 
-def fig_na(tools, theme, scheme, through: int | None = None):
-    """NA vs year; ``through=2000`` is the projection-era crop (N20) with later tools greyed out."""
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, ax = plt.subplots(figsize=(8, 4.8))
-    muted, ink2 = theme["muted"], theme["ink2"]
-    ref = dict(color=muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
-    if through is None:
-        plot_tools(ax, theme, tools, lambda t: t.na, size=8.5)
-        ax.axhline(1.0, **ref)
-        ax.axhline(1.44, **ref)
-        ax.text(2026.5, 1.035, "NA = 1: dry-lens limit", color=ink2, fontsize=SMALL_PT, ha="right", va="bottom")
-        ax.text(2026.5, 1.475, "water at 193 nm, n ≈ 1.44", color=ink2, fontsize=SMALL_PT, ha="right", va="bottom")
-        annotate(ax, theme, "Micralign 1:1 scanner, 0.167", (1973, 0.167), (1975.5, 0.07))
-        annotate(ax, theme, "GCA DSW 4800 stepper, 0.28", (1978, 0.28), (1981, 0.19))
-        annotate(ax, theme, "Nikon NSR-S201A scanner, 0.60", (1995, 0.60), (1993.5, 0.86), "right")
-        annotate(ax, theme, "Nikon NSR-S609B: first NA > 1 (1.07)", (2005, 1.07), (2003.2, 1.13), "right")
-        annotate(ax, theme, "ASML XT:1900i: 1.35", (2007, 1.35), (2003.2, 1.31), "right")
-        annotate(ax, theme, "EUV NXE:3300B: 0.33", (2013, 0.33), (2015.3, 0.19))
-        annotate(ax, theme, "High-NA EUV EXE:5000: 0.55", (2023, 0.55), (2005.5, 0.49))
-        ax.set_ylim(0, 1.6)
-        year_axis(ax)
-        class_legend(ax, theme)
-        name, alt = "na-vs-year", NA_ALT
-    else:
-        sel = [t for t in tools if t.year <= through]
-        plot_tools(ax, theme, sel, lambda t: t.na, size=8.5)
-        ax.axhline(1.0, **ref)
-        ax.text(through + 0.3, 1.035, "NA = 1: dry-lens limit", color=ink2, fontsize=SMALL_PT, ha="right", va="bottom")
-        annotate(ax, theme, "Micralign 1:1 mirror scanner, 0.167", (1973, 0.167), (1975.5, 0.06))
-        annotate(ax, theme, "GCA DSW 4800 stepper, 0.28", (1978, 0.28), (1980.5, 0.17))
-        annotate(ax, theme, "Nikon NSR-2205i11D i-line, 0.63", (1994, 0.63), (1980.5, 0.72))
-        annotate(ax, theme, "NSR-S201A KrF scanner, 0.60", (1995, 0.60), (1986.5, 0.50))
-        annotate(ax, theme, "NSR-S203B / S204B, 0.68", (1998.5, 0.68), (1987.5, 0.86))
-        annotate(ax, theme, "Micrascan I, 0.35", (1990, 0.35), (1983, 0.30))
-        ax.set_ylim(0, 1.1)
-        ax.set_xlim(1971, through + 0.5)
-        ax.set_xticks(range(1975, through + 1, 5))
-        class_legend(ax, theme, later_dry=False)
-        name, alt = "na-vs-year-to-2000", NA2000_ALT
-    ax.set_ylabel("numerical aperture NA")
-    ax.set_xlabel("year of introduction or first shipment")
-    return save(fig, name, scheme, alt)
+def class_colour(s: K.Svg, cls: str) -> str:
+    return s.t["series"][hd.CLASSES[cls][0] - 1]
 
 
-def fig_k1(tools, theme, scheme):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
+def plot_tools(ax: P.Axes, tools, value, r: float = 5.0, stamped: bool = False) -> None:
+    """One mark per tool: shape and colour by optics class; dry tools from 2007 on open and behind the rest.
 
-    fig, ax = plt.subplots(figsize=(8, 4.6))
-    muted, ink2 = theme["muted"], theme["ink2"]
-    plot_tools(ax, theme, tools, lambda t: t.k1, size=8.5)
-    ax.axhline(0.25, color=muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
-    ax.text(1977, 0.235, "k₁ = 0.25: single-exposure limit for dense line/space", color=ink2, fontsize=SMALL_PT, va="top")
-    annotate(ax, theme, "g/i-line steppers: k₁ ≈ 0.8", (1986, 0.79), (1989.5, 0.86))
-    annotate(ax, theme, "off-axis illumination, phase-shift\nmasks and OPC take k₁ below 0.5", (1999, 0.41), (1980.5, 0.44))
-    annotate(ax, theme, "immersion at NA 1.35: k₁ ≈ 0.27", (2012, 0.266), (2005.5, 0.19))
-    annotate(ax, theme, "EUV restarts near k₁ ≈ 0.5", (2013, 0.538), (2014.5, 0.69))
-    ax.set_ylim(0.15, 0.95)
-    year_axis(ax, 1976, 2027)
-    ax.set_xticks(range(1980, 2026, 5))
-    ax.set_ylabel("k₁ = R · NA / λ")
-    ax.set_xlabel("year of introduction or first shipment")
-    class_legend(ax, theme)
-    return save(fig, "k1-vs-year", scheme, K1_ALT)
+    ``stamped`` places the shapes of :func:`tool_stamps` instead of drawing each mark.
+    """
+    for later in (True, False):
+        for t in tools:
+            v = value(t)
+            if v is None or t.later_dry is not later:
+                continue
+            shape = hd.CLASSES[t.optics][1]
+            if stamped:
+                ax.s.add(f'<use href="#{shape}{"h" if later else ""}" x="{K.fmt(ax.px(t.year))}" y="{K.fmt(ax.py(v))}"/>')
+            else:
+                ax.mark(t.year, v, class_colour(ax.s, t.optics), shape, r=r, hollow=later)
 
 
-def fig_lanes(tools, theme, scheme):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
+def tool_stamps(s: K.Svg, r: float) -> None:
+    """The marks as shapes to place by reference: some 300 of them drawn one by one take a phone twin over its size cap."""
+    first = len(s.parts)
+    for cls, (_slot, shape, _label) in hd.CLASSES.items():
+        for hollow in (False, True) if cls == "dry" else (False,):
+            with s.group(id=shape + ("h" if hollow else "")):
+                P.mark(s, 0, 0, class_colour(s, cls), shape, r=r, hollow=hollow)
+    s.defs += [part.strip() for part in s.parts[first:]]
+    del s.parts[first:]
 
-    fig, ax = plt.subplots(figsize=(8, 3.9))
-    ink2 = theme["ink2"]
-    n = len(hd.LANES)
-    for i, (label, _short, test) in enumerate(hd.LANES):
-        y = n - 1 - i
+
+def class_items(s: K.Svg) -> list[tuple[str, str, str]]:
+    """The four entries of the key: dry, dry from 2007 on, immersion, EUV."""
+    kinds = {"o": "dot", "s": "square", "D": "diamond"}
+    items = []
+    for cls, (_slot, shape, label) in hd.CLASSES.items():
+        items.append((kinds[shape], class_colour(s, cls), label))
+        if cls == "dry":
+            items.append((kinds[shape] + "-open", class_colour(s, cls), hd.LATER_DRY_LABEL))
+    return items
+
+
+def class_key(s: K.Svg, y: float) -> None:
+    P.key(s, P.X0, y, class_items(s))
+
+
+def year_axis(ax: P.Axes, *, grid: bool = True) -> None:
+    lo, hi = ax.xlim
+    yb = ax.y + ax.h
+    for yr in range(math.ceil(lo / 5) * 5, int(hi) + 1, 5):
+        if yr % 10:
+            ax.s.line(ax.px(yr), yb, ax.px(yr), yb + 4, "axis", 1.0)
+    ax.xaxis([y for y in DECADES if lo <= y <= hi], grid=grid)
+
+
+def draw_resolution_story(theme: str) -> str:
+    s = K.Svg(P.W, 1000, theme, "Three levers of resolution, 1973 to 2025", RESOLUTION_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    class_key(s, 20)
+    x, w = 104, 836
+    span = (1971.5, 2026.5)
+
+    def panel(y: float, h: float, title: str, note: str, ylim, log=""):
+        P.opening(s, title, note, y - 18)
+        return P.Axes(s, x, y, w, h, span, ylim, log)
+
+    ax = panel(84, 162, "1  Shorter wavelength", "λ in nm", (0, 460))
+    ax.ygrid([nm for nm, _name in WAVELENGTHS], [f"{name} {nm:g}" for nm, name in WAVELENGTHS])
+    year_axis(ax)
+    plot_tools(ax, tools, lambda t: t.wavelength_nm)
+    ax.note(2003, 157, "F₂ 157, prototype", -12, 10, anchor="end")
+
+    ax = panel(330, 176, "2  Larger numerical aperture", "NA", (0, 1.7))
+    ax.ygrid([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    year_axis(ax)
+    ax.refline(1.0, "NA = 1: dry-lens limit")
+    ax.refline(1.44, "water at 193 nm, n ≈ 1.44")
+    plot_tools(ax, tools, lambda t: t.na)
+
+    ax = panel(590, 190, "3  Finer resolution", "vendor-stated R in nm, log scale", (6.3, 1500), "y")
+    ax.ygrid([8, 13, 38, 100, 250, 500, 1000])
+    year_axis(ax)
+    plot_tools(ax, tools, lambda t: t.resolution_nm)
+
+    ax = panel(864, 176, "4  Smaller process factor", "k₁ = R·NA/λ, derived from panels 1 to 3", (0.15, 0.9))
+    ax.ygrid([0.4, 0.6, 0.8])
+    year_axis(ax)
+    ax.refline(0.25, "k₁ = 0.25: single-exposure limit for dense lines", above=False)
+    plot_tools(ax, tools, lambda t: t.k1)
+    ax.xtitle("Year of introduction or first shipment")
+    s.h = 864 + 176 + 56
+    return s.render()
+
+
+def draw_resolution_story_narrow(theme: str) -> str:
+    """The phone twin: the same four panels, the key in two rows and each wavelength named on its line."""
+    s = K.Svg(TW, 1100, theme, "Three levers of resolution, 1973 to 2025", RESOLUTION_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    for i, item in enumerate(class_items(s)):
+        P.key(s, (TX0, 184)[i % 2], 16 + 24 * (i // 2), [item])
+    tool_stamps(s, 4.4)
+    x = 48
+    top = 54.0
+
+    def panel(h: float, title: str, note: str, ylim, log="") -> P.Axes:
+        """The next panel: hairline, title and unit, then room for the plot and its years."""
+        nonlocal top
+        P.heading(s, TX0, top + P.TOP, title, w=TX1 - TX0)
+        s.text(TX1, top + P.TOP, note, size=P.NOTE, anchor="end", color="muted")
+        ax = P.Axes(s, x, top + 48, TX1 - x, h, (1971.5, 2026.5), ylim, log)
+        top += h + 86
+        return ax
+
+    ax = panel(186, "1  Shorter wavelength", "λ in nm", (0, 500))
+    ax.ygrid([nm for nm, _name in WAVELENGTHS])
+    year_axis(ax)
+    for nm, name in WAVELENGTHS:
+        s.text(x + 4, ax.py(nm) - 6, name, size=P.NOTE, anchor="start", color="ink2")
+    plot_tools(ax, tools, lambda t: t.wavelength_nm, stamped=True)
+    ax.note(2003, 157, "F₂ 157, prototype", -10, 9, anchor="end")
+
+    ax = panel(172, "2  Larger numerical aperture", "NA", (0, 1.7))
+    ax.ygrid([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    year_axis(ax)
+    ax.refline(1.0, "NA = 1: dry-lens limit")
+    ax.refline(1.44, "water at 193 nm, n ≈ 1.44")
+    plot_tools(ax, tools, lambda t: t.na, stamped=True)
+
+    ax = panel(184, "3  Finer resolution", "vendor-stated R in nm, log scale", (6.3, 1500), "y")
+    ax.ygrid([8, 13, 38, 100, 250, 1000])
+    year_axis(ax)
+    plot_tools(ax, tools, lambda t: t.resolution_nm, stamped=True)
+
+    ax = panel(172, "4  Smaller process factor", "k₁ = R·NA/λ, derived", (0.12, 0.9))
+    ax.ygrid([0.4, 0.6, 0.8])
+    year_axis(ax)
+    ax.refline(0.25, "k₁ = 0.25: single-exposure limit for dense lines", above=False)
+    plot_tools(ax, tools, lambda t: t.k1, stamped=True)
+    ax.xtitle("Year of introduction or first shipment")
+    s.h = ax.y + ax.h + 56
+    return s.render()
+
+
+def draw_na(theme: str) -> str:
+    s = K.Svg(P.W, 470, theme, "Numerical aperture by year of introduction", NA_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 52, 84, 888, 330, (1971.5, 2026.5), (0, 1.55))
+    P.opening(s, "Numerical aperture NA")
+    class_key(s, 58)
+    ax.ygrid([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    year_axis(ax, grid=False)
+    ax.refline(1.0, "NA = 1: dry-lens limit")
+    ax.refline(1.44, "water at 193 nm, n ≈ 1.44")
+    plot_tools(ax, hd.load_tools(), lambda t: t.na, r=5.5)
+    ax.note(1973, 0.167, "Micralign 1:1 scanner, 0.167", 13, 0)
+    ax.note(1978, 0.28, "GCA DSW 4800 stepper, 0.28", -6, -74)
+    ax.note(1995, 0.60, "Nikon NSR-S201A scanner, 0.60", 6, -54, anchor="end")
+    ax.note(2005, 1.07, "Nikon NSR-S609B, first NA > 1: 1.07", -13, -3, anchor="end")
+    ax.note(2007, 1.35, "ASML XT:1900i, 1.35", 5, 22)
+    ax.note(2013, 0.33, "NXE:3300B, 0.33", 0, -20, anchor="middle")
+    ax.note(2023, 0.55, "EXE:5000, 0.55", 0, -21, anchor="middle")
+    ax.xtitle("Year of introduction or first shipment")
+    s.h = 468
+    return s.render()
+
+
+def draw_na_to_2000(theme: str) -> str:
+    s = K.Svg(P.W, 420, theme, "Numerical aperture through the projection era", NA2000_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 52, 48, 888, 310, (1971.5, 2001.5), (0, 1.1))
+    P.opening(s, "Numerical aperture NA", "one dot per tool model, all dry")
+    ax.ygrid([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    year_axis(ax, grid=False)
+    ax.refline(1.0, "NA = 1: dry-lens limit")
+    plot_tools(ax, [t for t in hd.load_tools() if t.year <= 2000], lambda t: t.na, r=5.5)
+    ax.note(1973, 0.167, "Micralign 1:1 mirror scanner, 0.167", 14, 0)
+    ax.note(1978, 0.28, "GCA DSW 4800 stepper, 0.28", -6, -74)
+    ax.note(1990, 0.35, "Micrascan I, 0.35", 14, 1)
+    ax.note(1994, 0.63, "Nikon NSR-2205i11D i-line, 0.63", -14, 0, anchor="end")
+    ax.note(1995, 0.60, "NSR-S201A KrF scanner, 0.60", 0, 106, anchor="middle")
+    ax.note(1998, 0.68, "NSR-S203B, S204B, 0.68", -14, -6, anchor="end")
+    ax.note(2000, 0.75, "NSR-S205C, 0.75", 8, -20, anchor="end")
+    ax.xtitle("Year of introduction or first shipment")
+    s.h = 412
+    return s.render()
+
+
+def draw_k1(theme: str) -> str:
+    s = K.Svg(P.W, 450, theme, "The process factor k1 by year of introduction", K1_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 52, 84, 888, 310, (1976.5, 2026.5), (0.15, 0.9))
+    P.opening(s, "Process factor k₁ = R·NA/λ", "from each vendor’s stated resolution R")
+    class_key(s, 58)
+    ax.ygrid([0.4, 0.6, 0.8])
+    year_axis(ax, grid=False)
+    ax.refline(0.25, "k₁ = 0.25: single-exposure limit for dense line/space", above=False)
+    plot_tools(ax, hd.load_tools(), lambda t: t.k1, r=5.5)
+    ax.note(1988, 0.847, "g/i-line steppers: k₁ ≈ 0.8", 15, 0)
+    ax.note(1999, 0.388, ["off-axis illumination, phase-shift", "masks and OPC take k₁ below 0.5"], -16, 14, anchor="end", line=False)
+    ax.note(2013, 0.538, "EUV restarts near k₁ ≈ 0.5", -14, -1, anchor="end")
+    ax.note(2014, 0.25, "immersion at NA 1.35: k₁ ≈ 0.27", 0, 0.65 * P.NOTE + 3, anchor="middle", line=False)  # on the limit's own label row
+    ax.xtitle("Year of introduction or first shipment")
+    s.h = 448
+    return s.render()
+
+
+def draw_lanes(theme: str) -> str:
+    """The lanes of ``history_data.LANES``; the models that keep an older wavelength going are the point, so they are amber."""
+    s = K.Svg(P.W, 380, theme, "New tool models by exposure technology", LANES_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    xa, xb, y0, h = 312, 806, 66, 38
+    lo, hi = 1977, 2026
+
+    def x(yr: float) -> float:
+        return xa + (yr - lo) / (hi - lo) * (xb - xa)
+
+    yb = y0 + h * len(hd.LANES)
+    s.text(P.X1, 30, "first to latest", size=P.NOTE, anchor="end", color="muted")
+    for yr in DECADES:
+        s.line(x(yr), 42, x(yr), yb, "grid", 1.0)
+        s.text(x(yr), 30, str(yr), size=P.NOTE, color="muted")
+    for i, (name, detail, test) in enumerate(hd.LANES):
+        y = y0 + h * (i + 0.5)
+        P.rule(s, y0 + h * i)
         sel = [t for t in tools if test(t)]
-        if not sel:
-            continue
-        cls = sel[0].optics
         years = hd.lane_years(tools, test)
-        if len(years) > 1:
-            ax.plot([years[0], years[-1]], [y, y], color=series_of(theme, cls), lw=2, alpha=0.35,
-                    solid_capstyle="round", zorder=2)
-        scatter_class(ax, theme, [(yr, y) for yr in years], cls, size=8)
-        ax.text(years[0] - 0.9, y, label, ha="right", va="center", color=ink2, fontsize=SMALL_PT + 0.5)
-    ax.set_ylim(-0.7, n - 0.3)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-    ax.grid(axis="y", visible=False)
-    year_axis(ax, 1958, 2027)
-    ax.set_xticks(range(1975, 2026, 5))
-    ax.set_xlabel("year in which a tool model in the data set was introduced or first shipped")
-    return save(fig, "tool-lanes", scheme, LANES_ALT)
+        later = {t.year for t in sel if t.later_dry}
+        s.text(P.X0, y + 5.5, name, size=P.BODY, anchor="start", weight=600)
+        s.text(P.X0 + 124, y + 5.5, detail, size=P.NOTE, anchor="start", color="ink2")
+        s.line(x(years[0]), y, x(years[-1]), y, "axis", 2.0)
+        for yr in years:
+            P.mark(s, x(yr), y, "accent" if yr in later else "ink2", r=5.0)
+        s.text(P.X1, y + 5.5, f"{years[0]}–{years[-1]}", size=P.NOTE, anchor="end", color="ink2")
+    P.rule(s, yb)
+    P.key(s, P.X0, yb + 34, [("dot", "ink2", "a year with a new tool model in the data set"),
+                             ("dot", "accent", "the same from 2007 on, for a dry tool: an older wavelength kept going")])
+    s.h = yb + 44
+    return s.render()
 
 
-def fig_proximity(theme, scheme):
+def draw_lanes_narrow(theme: str) -> str:
+    """The phone twin: each technology's name and years above its lane, which has the whole width."""
+    s = K.Svg(TW, 540, theme, "New tool models by exposure technology", LANES_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    y0, h = 26, 58
+    lo, hi = 1977, 2026
+
+    def x(yr: float) -> float:
+        return TX0 + 4 + (yr - lo) / (hi - lo) * (TX1 - TX0 - 8)
+
+    yb = y0 + h * len(hd.LANES)
+    s.text(TX1, 16, "first to latest", size=P.NOTE, anchor="end", color="muted")
+    for i, (name, detail, test) in enumerate(hd.LANES):
+        top = y0 + h * i
+        y = top + 43
+        P.rule(s, top, TX0, TX1)
+        years = hd.lane_years(tools, test)
+        later = {t.year for t in tools if test(t) and t.later_dry}
+        s.text(TX0, top + 23, name, size=P.BODY, anchor="start", weight=600)
+        s.text(TX0 + 130, top + 23, detail, size=P.NOTE, anchor="start", color="ink2")
+        s.text(TX1, top + 23, f"{years[0]}–{years[-1]}", size=P.NOTE, anchor="end", color="ink2")
+        for yr in DECADES:
+            s.line(x(yr), y - 9, x(yr), y + 9, "grid", 1.0)
+        s.line(x(years[0]), y, x(years[-1]), y, "axis", 2.0)
+        for yr in years:
+            P.mark(s, x(yr), y, "accent" if yr in later else "ink2", r=4.4)
+    P.rule(s, yb, TX0, TX1, "axis")
+    for yr in DECADES:
+        s.line(x(yr), yb, x(yr), yb + 5, "axis", 1.0)
+        s.text(x(yr), yb + 7 + P.NOTE, str(yr), size=P.NOTE, color="muted")
+    ky = yb + 56
+    P.key(s, TX0, ky, [("dot", "ink2", "a year with a new tool model in the data set")])
+    P.key(s, TX0, ky + 24, [("dot", "accent", "the same from 2007 on, for a dry tool:")])
+    s.text(TX0 + 18, ky + 44, "an older wavelength kept going", size=P.NOTE, anchor="start", color="ink2")
+    s.h = ky + 52
+    return s.render()
+
+
+# ---------------------------------------------------------------------------------------
+# Two closed forms
+# ---------------------------------------------------------------------------------------
+
+
+def draw_proximity(theme: str) -> str:
     """First-Fresnel-zone blur √(λg) for three wavelengths (a closed form, not an engine run).
 
     Marked points: 100 nm features at a 15 µm gap with ~1 nm X-rays (H. I. Smith and
     M. L. Schattenburg, IBM J. Res. Dev. 37, 319 (1993)); the 100 µm gap of highuvlith's
     LIGA preset (DeepXrayConfig::pmma_default); an illustrative 20 µm g-line gap.
     """
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    fig, ax = plt.subplots(figsize=(8, 4.6))
-    ink2 = theme["ink2"]
-    g_um = np.logspace(0, 3, 200)  # 1 µm .. 1 mm
-    cases = [
-        (0.436, "g-line lamp, 436 nm", 0),
-        (0.001, "soft X-ray (proximity X-ray lithography), 1 nm", 1),
-        (0.0002, "hard X-ray (LIGA), 0.2 nm ≈ 6 keV", 2),
+    s = K.Svg(P.W, 430, theme, "Edge blur of proximity printing against the gap", PROXIMITY_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 60, 50, 660, 320, (1, 1000), (0.008, 40), "xy")
+    P.opening(s, "Edge blur √(λg), µm")
+    ax.ygrid([0.01, 0.1, 1, 10])
+    ax.xaxis([1, 10, 100, 1000], grid=True)
+    ax.xtitle("Gap g between mask and resist, µm")
+    cases = [  # wavelength µm, slot, name, detail, offset of these two; the marked gap µm, its note and the note's offset
+        (0.436, 0, "g-line lamp, 436 nm", "contact and proximity aligners", 1, 20.0, ["20 µm gap: about 3 µm"], (12, 22)),
+        (0.001, 1, "soft X-ray, 1 nm", "proximity X-ray lithography", -13, 15.0,
+         ["100 nm features at a 15 µm gap", "(Smith & Schattenburg, 1993)"], (-10, -44)),
+        (0.0002, 2, "hard X-ray, 0.2 nm ≈ 6 keV", "LIGA", 7, 100.0, ["100 µm gap of", "highuvlith’s LIGA preset"], (14, 26)),
     ]
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlim(1, 1000)
-    ax.set_ylim(0.008, 40)
-    handles = []
-    for lam_um, label, slot in cases:
-        (line,) = ax.plot(g_um, np.sqrt(lam_um * g_um), color=theme["series"][slot], lw=2, solid_capstyle="round",
-                          label=label)
-        handles.append(line)
-    fig.canvas.draw()  # fix the transforms before measuring the on-screen slope
-    for lam_um, label, _ in cases:
-        x0, x1 = 1.3, 10.0
-        p0 = ax.transData.transform((x0, np.sqrt(lam_um * x0)))
-        p1 = ax.transData.transform((x1, np.sqrt(lam_um * x1)))
-        angle = np.degrees(np.arctan2(p1[1] - p0[1], p1[0] - p0[0]))
-        ax.text(x0, np.sqrt(lam_um * x0) * 1.35, label, color=ink2, fontsize=SMALL_PT + 0.5, rotation=angle,
-                rotation_mode="anchor", ha="left", va="bottom")
-    marks = [  # (gap µm, wavelength µm, slot, text, text position)
-        (20.0, 0.436, 0, "20 µm gap: ≈ 3 µm", (32.0, 1.6)),
-        (15.0, 0.001, 1, "100 nm features at a 15 µm gap\n(Smith & Schattenburg, 1993)", (1.6, 0.36)),
-        (100.0, 0.0002, 2, "100 µm gap of highuvlith's\nLIGA preset", (140.0, 0.04)),
-    ]
-    for g, lam_um, slot, text, (tx, ty) in marks:
-        y = np.sqrt(lam_um * g)
-        ax.plot([g], [y], marker="o", markersize=8.5, linestyle="none", zorder=4, markerfacecolor=theme["series"][slot],
-                markeredgecolor=theme["surface"], markeredgewidth=1.4)
-        ax.annotate(text, xy=(g, y), xytext=(tx, ty), fontsize=SMALL_PT, color=ink2, va="center",
-                    arrowprops=dict(arrowstyle="-", color=theme["muted"], lw=0.8, shrinkA=2, shrinkB=5))
-    ax.set_xticks([1, 10, 100, 1000])
-    ax.set_xticklabels(["1", "10", "100", "1000"])
-    ax.set_yticks([0.01, 0.1, 1, 10])
-    ax.set_yticklabels(["0.01", "0.1", "1", "10"])
-    ax.minorticks_off()
-    ax.set_xlabel("mask–resist gap g (µm)")
-    ax.set_ylabel("edge blur √(λg) (µm)")
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncols=3, fontsize=SMALL_PT,
-              handlelength=1.6, columnspacing=1.2, borderaxespad=0.0)
-    return save(fig, "proximity-gap", scheme, PROXIMITY_ALT)
+    for lam, slot, name, detail, off, gap, note, (dx, dy) in cases:
+        col = s.t["series"][slot]
+        ax.curve([(1, math.sqrt(lam)), (1000, math.sqrt(lam * 1000))], col)
+        ye = ax.py(math.sqrt(lam * 1000)) + off
+        s.text(ax.x + ax.w + 12, ye, name, size=P.BODY, anchor="start", weight=600)
+        s.text(ax.x + ax.w + 12, ye + 18, detail, size=P.NOTE, anchor="start", color="ink2")
+        ax.mark(gap, math.sqrt(lam * gap), col, r=5.5)
+        ax.note(gap, math.sqrt(lam * gap), note, dx, dy, anchor="end" if dx < 0 else "start", line=False)
+    s.h = 426
+    return s.render()
 
 
-def fig_psm(theme, scheme):
-    """Binary mask vs alternating phase-shift mask, 1-D coherent scalar imaging (a closed form)."""
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    n, L = 4096, 64.0
-    x = (np.arange(n) - n / 2) * (L / n)
-    f = np.fft.fftfreq(n, d=L / n)
-    w, d, fc = 1.0, 2.0, 0.4  # opening width, centre spacing, pupil cutoff NA/λ
-    left = (np.abs(x + d / 2) <= w / 2).astype(float)
-    right = (np.abs(x - d / 2) <= w / 2).astype(float)
-    masks = {"Binary mask": left + right, "Alternating phase-shift mask": left - right}
-    fig, axes = plt.subplots(3, 2, figsize=(8, 5.6), sharex=True, gridspec_kw={"hspace": 0.5, "wspace": 0.22})
-    c0 = theme["series"][0]
-    muted, ink2 = theme["muted"], theme["ink2"]
-    keep = np.abs(x) <= 3.2
-    for col, (title, t_mask) in enumerate(masks.items()):
-        field = np.fft.ifft(np.fft.fft(t_mask) * (np.abs(f) <= fc)).real
-        inten = field**2
-        rows = [(t_mask, "mask amplitude"), (field, "field at wafer"), (inten, "intensity at wafer")]
-        for row, (y, ylab) in enumerate(rows):
-            ax = axes[row, col]
-            ax.axhline(0, color=theme["axis"], lw=0.8)
-            ax.plot(x[keep], y[keep], color=c0, lw=2, solid_capstyle="round")
-            ax.set_ylim(-1.3, 1.3) if row < 2 else ax.set_ylim(-0.05, 1.3)
-            ax.set_yticks([-1, 0, 1] if row < 2 else [0, 1])
-            if col == 0:
-                ax.set_ylabel(ylab)
-            ax.grid(axis="x", visible=False)
-        axes[0, col].set_title(title, pad=8)
-        if col == 1:
-            axes[0, col].text(-1.0, 1.08, "0°", ha="center", color=ink2, fontsize=SMALL_PT)
-            axes[0, col].text(1.0, -1.25, "180°", ha="center", color=ink2, fontsize=SMALL_PT, va="bottom")
-    binary_inten = np.fft.ifft(np.fft.fft(left + right) * (np.abs(f) <= fc)).real ** 2
-    axes[2, 0].annotate("openings merge", xy=(0, float(np.interp(0, x, binary_inten))), xytext=(0, 1.2), ha="center",
-                        fontsize=SMALL_PT, color=ink2, arrowprops=dict(arrowstyle="-", color=muted, lw=0.8))
-    axes[2, 1].annotate("dark null between openings", xy=(0, 0.0), xytext=(0, 1.2), ha="center", fontsize=SMALL_PT,
-                        color=ink2, arrowprops=dict(arrowstyle="-", color=muted, lw=0.8))
-    for ax in axes[2]:
-        ax.set_xlabel("position (units of opening width)")
-        ax.set_xlim(-3.2, 3.2)
-    return save(fig, "psm-principle", scheme, PSM_ALT)
+PSM_WIDTH, PSM_SPACING, PSM_CUTOFF = 1.0, 2.0, 0.4  #: opening width, centre spacing, pupil cutoff NA/λ (opening widths)
 
 
-# ---------------------------------------------------------------------------------------
-# N2 · the era ribbon (svgkit): one lane per exposure technology on a broken 1796–2027 axis
-# ---------------------------------------------------------------------------------------
-
-#: The dated events of the old index timeline (year, label) — dated in the chapters.
-RIBBON_EVENTS: list[tuple[float, str]] = [
-    (1796, "Senefelder: lithographic printing"),
-    (1827, "Niépce: light-hardened bitumen image"),
-    (1957.5, "1955–60: resist on oxide, planar process and IC"),
-    (1973, "Micralign scanning projection"),
-    (1978, "GCA DSW 4800 wafer stepper"),
-    (1985, "1982–88: excimers, CA resists, first KrF stepper"),
-    (1993.5, "1990–97: step-and-scan"),
-    (1998.5, "1998–99: first ArF scanners"),
-    (2003.5, "2003–04: 157 nm abandoned"),
-    (2005.5, "2004–07: immersion → NA 1.35"),
-    (2009.5, "2006–13: EUV demo tools"),
-    (2018.5, "2018–19: EUV in volume"),
-    (2024, "2023–25: High-NA EUV"),
-]
-
-#: Lanes of the ribbon: (label, wavelength for the colour or None, test over the tools or a fixed
-#: (first, last) span with a note, style).
-RIBBON_LANES = [
-    ("Contact / proximity", None, (1960, 1975), "chapter dates: aligners of the 1960s–70s", "hatched"),
-    ("Micralign 1:1 scanning", 400.0, lambda t: t.model == "Micralign", None, "solid"),
-    ("g / i-line steppers", 436.0, lambda t: t.wavelength_nm in (436, 365), None, "solid"),
-    ("KrF 248 nm", 248.0, lambda t: t.wavelength_nm in (248, 250), None, "solid"),
-    ("ArF dry 193 nm", 193.0, lambda t: t.wavelength_nm == 193 and t.optics == "dry", None, "solid"),
-    ("F₂ 157 nm (prototype only)", 157.0, lambda t: t.wavelength_nm == 157, None, "dashed"),
-    ("ArF immersion 193 nm", 193.0, lambda t: t.optics == "immersion", None, "solid"),
-    ("EUV 13.5 nm, NA 0.25–0.33", 13.5, lambda t: t.optics == "euv" and t.na is not None and t.na < 0.5, None, "solid"),
-    ("High-NA EUV, NA 0.55", 13.5, lambda t: t.optics == "euv" and t.na is not None and t.na >= 0.5, None, "solid"),
-]
-
-#: The seven chapters as (title, first year, last year) spans; dates from the chapters' leads.
-CHAPTERS = [
-    ("From stone to silicon", 1796, 1972),
-    ("The projection era", 1973, 1997),
-    ("Excimer lasers & deep UV", 1982, 2003),
-    ("The 157 nm detour", 1997, 2004),
-    ("Immersion & multipatterning", 2004, 2016),
-    ("The road to EUV", 1984, 2025),
-    ("Parallel paths", 1960, 2025),
-]
+def psm_field(x: float, phase: int, n: int = 400) -> float:
+    """Coherent image field at ``x`` of two openings, the right one multiplied by ``phase`` (±1): the inverse Fourier
+    integral of the mask spectrum over the pupil |f| ≤ PSM_CUTOFF, by the midpoint rule."""
+    df = PSM_CUTOFF / n
+    total = 0.0
+    for i in range(n):
+        f = (i + 0.5) * df
+        envelope = math.sin(math.pi * f * PSM_WIDTH) / (math.pi * f)  # spectrum of one opening
+        left = math.cos(2 * math.pi * f * (x + PSM_SPACING / 2))
+        right = math.cos(2 * math.pi * f * (x - PSM_SPACING / 2))
+        total += envelope * (left + phase * right)
+    return 2 * total * df
 
 
-class BrokenAxis:
-    """x(year) on an axis broken at ``brk``: the left segment is compressed."""
-
-    def __init__(self, y0: float, brk: float, y1: float, x0: float, xb0: float, xb1: float, x1: float):
-        self.y0, self.brk, self.y1 = y0, brk, y1
-        self.x0, self.xb0, self.xb1, self.x1 = x0, xb0, xb1, x1
-
-    def x(self, year: float) -> float:
-        if year <= self.brk:
-            return self.x0 + (year - self.y0) / (self.brk - self.y0) * (self.xb0 - self.x0)
-        return self.xb1 + (year - self.brk) / (self.y1 - self.brk) * (self.x1 - self.xb1)
-
-
-def _lane_span(tools, lane) -> tuple[float, float, list[int], str | None]:
-    label, lam, test, note, _style = lane
-    if isinstance(test, tuple):
-        return test[0], test[1], [], note
-    years = hd.lane_years(tools, test)
-    return years[0], years[-1], years, None
-
-
-def _pack_rail(ax: "BrokenAxis", W: float, size: float) -> list[tuple[float, str, int, str, float, float]]:
-    """Place each RIBBON_EVENTS label in the first rail row where it fits on either side of its tick."""
-    n_rows = 9
-    taken: list[list[tuple[float, float]]] = [[] for _ in range(n_rows)]
-    out = []
-    for year, label in RIBBON_EVENTS:
-        x = ax.x(year)
-        w = K.text_width(label, size) * 0.92
-        choice = None
-        for i in range(n_rows):
-            for anchor in ("start", "end"):
-                xa = x + 5 if anchor == "start" else x - 5 - w
-                xb = xa + w
-                if xa < 4 or xb > W - 4:
-                    continue
-                if all(xb < a - 6 or xa > b + 6 for a, b in taken[i]):
-                    choice = (i, anchor, xa, xb)
-                    break
-            if choice:
-                break
-        i, anchor, xa, xb = choice or (n_rows - 1, "start", x + 5, x + 5 + w)
-        taken[i].append((xa, xb))
-        out.append((x, label, i, anchor, xa, xb))
-    return out
-
-
-def draw_era_ribbon(theme: str, *, narrow: bool = False) -> str:
-    """The whole arc on one axis. Text is ``K.SMALL`` (14 units, 10 px at the 688 px column) on the desktop strip and
-    ``K.BASE`` (15.5 units, 9 px on a 360 px phone column) on the narrow twin; heights follow the content."""
-    tools = hd.load_tools()
-    f = K.BASE if narrow else K.SMALL
-    W = 600 if narrow else 960
-    s = K.Svg(W, 400, theme, "The whole arc on one timeline", RIBBON_ALT, generator=GENERATOR)
-    hist = s.c("hue:history")
-    if narrow:
-        ax = BrokenAxis(1955, 1960, 2027, 20, 20, 20, 584)  # no compressed left segment on the phone twin
-        s.eyebrow(12, 22, "Exposure technologies, first to last tool model", size=f)
-        s.text(12, 44, "1796 Senefelder · 1827 Niépce · 1955–60 planar", size=f, anchor="start", color="muted")
-        s.text(12, 64, "silicon: see the chapters", size=f, anchor="start", color="muted")
-        lane_y0, lane_h = 80, 38
-        rail = []
-    else:
-        ax = BrokenAxis(1796, 1960, 2027, 70, 222, 244, 908)
-        s.eyebrow(12, 20, "The whole arc on one timeline, 1796–2027", size=f)
-        rail = _pack_rail(ax, W, f)
-        row_step = f * 1.24
-        rows_used = max(i for _x, _l, i, _a, _xa, _xb in rail) + 1
-        lane_y0 = 40 + row_step * (rows_used - 1) + 30
-        lane_h = 23
-    y_axis = lane_y0 + len(RIBBON_LANES) * lane_h + (4 if narrow else 14)
-    # --- year axis with the break
-    s.line(ax.x(ax.y0), y_axis, ax.x(ax.y1), y_axis, "axis", 1.2)
-    if not narrow:
-        for dx in (0, 6):
-            s.line(ax.xb0 + 4 + dx, y_axis - 7, ax.xb0 + 10 + dx, y_axis + 7, "surface", 4)
-            s.line(ax.xb0 + 4 + dx, y_axis - 7, ax.xb0 + 10 + dx, y_axis + 7, "axis", 1.2)
-        for yr in (1796, 1850, 1900, 1950):
-            s.line(ax.x(yr), y_axis, ax.x(yr), y_axis + 5, "axis", 1.0)
-            if yr in (1796, 1900):  # 1850 and 1950 stay unlabelled: the compressed segment has room for two
-                s.text(ax.x(yr), y_axis + 21, str(yr), size=f, color="ink2")
-    for yr in range(1960, 2030, 10):
-        s.line(ax.x(yr), y_axis, ax.x(yr), y_axis + 5, "axis", 1.0)
-        if narrow and yr == 2020:
-            continue  # leaves room for the unit at the right end
-        s.text(ax.x(yr), y_axis + 21, str(yr), size=f, color="ink2")
-        if yr > 1960:
-            s.line(ax.x(yr), lane_y0 - 6, ax.x(yr), y_axis, "grid", 0.8)
-    # --- the event rail (desktop only): ticks and labels in staggered rows, either side of the tick
-    for x, label, i, anchor, xa, xb in rail:
-        ry = 40 + row_step * i
-        s.line(x, ry + 4, x, lane_y0 - 10, "muted", 0.8, dash="2 3", opacity=0.9)
-        s.circle(x, ry + 4, 2.8, fill=hist, stroke="none")
-        s.text(xa if anchor == "start" else xb, ry + 9, label, size=f, anchor=anchor, color="ink2", halo=True)
-    # --- lanes
-    for i, lane in enumerate(RIBBON_LANES):
-        label, lam, _test, _note, style = lane
-        y = lane_y0 + i * lane_h + (lane_h / 2 if not narrow else lane_h - 10)
-        a, b, years, note = _lane_span(tools, lane)
-        xa, xb = ax.x(a), ax.x(max(b, a + 0.6))
-        colour = tokens.wavelength_color(lam) if lam else s.c("muted")
-        bar_h = 11 if not narrow else 10
-        if style == "hatched":
-            s.rect(xa, y - bar_h / 2, xb - xa, bar_h, fill=s.hatch(f"h{i}{theme[0]}", colour, 5, 1), stroke=colour,
-                   sw=0.8, rx=bar_h / 2)
-        elif style == "dashed":
-            s.rect(xa - 9, y - bar_h / 2, max(xb - xa, 1) + 18, bar_h, fill="none", stroke=colour, sw=1.2,
-                   rx=bar_h / 2, dash="4 3")
-        else:
-            s.rect(xa - 4, y - bar_h / 2, (xb - xa) + 8, bar_h, fill=tokens.mix(colour, s.t["surface"], 0.35),
-                   stroke="none", rx=bar_h / 2)
-        for yr in years:
-            s.circle(ax.x(yr), y, 2.8 if not narrow else 2.4, fill=colour, stroke="surface", sw=1)
-        if narrow:
-            s.text(12, y - bar_h / 2 - 4, label, size=f, anchor="start", color="ink2", halo=True)
-        else:
-            s.text(ax.xb1 - 22, y + 5, label, size=f, anchor="end", color="ink2")
-            if note:
-                s.text(xb + 10, y + 5, note, size=f, anchor="start", color="muted", italic=True)
-    if narrow:
-        s.text(584, y_axis + 21, "year", size=f, anchor="end", color="muted")
-        s.h = y_axis + 30
-        return s.render()
-    # --- chapter spans under the axis, packed into rows
-    cy0 = y_axis + 42
-    row_h = 21
-    rows_end: list[float] = []
-    for title, a, b in CHAPTERS:
-        xa, xb = ax.x(a), ax.x(b)
-        tw = K.text_width(title, f)
-        xe = max(xb, xa + 6 + tw + 4)
-        row = next((i for i, e in enumerate(rows_end) if xa > e + 8), None)
-        if row is None:
-            rows_end.append(xe)
-            row = len(rows_end) - 1
-        else:
-            rows_end[row] = xe
-        y = cy0 + row * row_h
-        s.rect(xa, y - 7, xb - xa, 14, fill=s.tint("hue:history", 0.18), stroke="none", rx=3)
-        s.line(xa, y - 7, xa, y + 7, hist, 1.4)
-        s.text(xa + 6, y + 5, title, size=f, anchor="start", color="ink", halo=True)
-    foot_y = cy0 + len(rows_end) * row_h + 8
-    s.text(W - 8, foot_y, "Chapters as shaded spans; lane ends = first and last tool model in the data set.",
-           size=f, anchor="end", color="muted")
-    s.h = foot_y + 8
+def draw_psm(theme: str) -> str:
+    """Binary against alternating phase-shift mask, 1-D coherent scalar imaging (a closed form)."""
+    s = K.Svg(P.W, 520, theme, "A binary and an alternating phase-shift mask", PSM_ALT, generator=GENERATOR)
+    col_x, col_w = (200, 588), 348
+    xs = [-3.2 + 6.4 * i / 128 for i in range(129)]
+    rows = [(66, 100, "Mask amplitude", (-1.25, 1.25), [-1, 0, 1]), (204, 100, "Field at the wafer", (-1.25, 1.25), [-1, 0, 1]),
+            (342, 100, "Intensity at the wafer", (0, 1.0), [0, 1])]
+    d, w = PSM_SPACING / 2, PSM_WIDTH / 2
+    for x0, title, phase in ((col_x[0], "Binary mask", 1), (col_x[1], "Alternating phase-shift mask", -1)):
+        P.heading(s, x0, P.TOP, title, w=col_w)
+        fields = [psm_field(x, phase) for x in xs]
+        mask = [(-3.2, 0), (-d - w, 0), (-d - w, 1), (-d + w, 1), (-d + w, 0), (d - w, 0), (d - w, phase), (d + w, phase), (d + w, 0), (3.2, 0)]
+        for (y, h, _name, ylim, ticks), pts in zip(rows, (mask, list(zip(xs, fields)), [(x, f * f) for x, f in zip(xs, fields)])):
+            ax = P.Axes(s, x0, y, col_w, h, (-3.2, 3.2), ylim)
+            ax.ygrid(ticks, [str(t).replace("-", "−") for t in ticks], base=False)
+            s.line(x0, ax.py(0), x0 + col_w, ax.py(0), "axis", 1.2)
+            light = ylim[0] == 0
+            if light:
+                s.polyline([(ax.px(-3.2), ax.py(0))] + [(ax.px(a), ax.py(b)) for a, b in pts] + [(ax.px(3.2), ax.py(0))], "none", 0,
+                           fill=s.tint("blue", 0.22), close=True)
+            ax.curve(pts, "ink2" if pts is mask else "blue")
+            if pts is mask and phase < 0:
+                s.text(ax.px(-d), ax.py(0) + 18, "0°", size=P.NOTE, color="ink2")
+                s.text(ax.px(d), ax.py(0) - 9, "180°", size=P.NOTE, color="ink2")
+            if light:
+                ax.xaxis([-2, 0, 2], ["−2", "0", "2"])
+                mid = fields[64] ** 2
+                ax.mark(0, mid, "accent", r=5)
+                s.text(ax.px(0), ax.py(0.8), "openings merge" if phase > 0 else "dark null", size=P.BODY, color="ink", weight=600)
+                s.leader(ax.px(0), ax.py(0.8) + 7, ax.px(0), ax.py(mid) - 8, dot=False)
+    for y, h, name, _ylim, _ticks in rows:
+        s.text(P.X0, y + h / 2 + 5, name, size=P.BODY, anchor="start", weight=600)
+    s.text(col_x[0], 494, "Position in opening widths", size=P.NOTE, anchor="start", color="ink2")
+    s.h = 504
     return s.render()
 
 
 # ---------------------------------------------------------------------------------------
-# N6 · parallel lanes (svgkit): the paths beside projection, with reference numbers
+# The era plate: seven chapters, their events and their tools on one axis
 # ---------------------------------------------------------------------------------------
 
-#: (lane, year, kind, label, refs). kind ∈ first · note · end (abandoned/shelved) · alive (still used).
-#: ``dashed`` years are unconfirmed in the chapter (drawn hollow-dashed). Every entry cites the
-#: reference numbers of docs/history/parallel-paths.md.
-EVENTS: list[dict] = [
-    dict(lane="Proximity X-ray", year=1972, kind="first", label="Spears & Smith, soft X-rays", refs="2"),
-    dict(lane="Proximity X-ray", year=1980, kind="note", label="IBM synchrotron programme", refs="4"),
-    dict(lane="Proximity X-ray", year=1991, kind="note", label="Helios ring, IBM", refs="4"),
-    dict(lane="Proximity X-ray", year=1998, kind="note", label="SEMATECH narrows NGL", refs="6"),
-    dict(lane="Proximity X-ray", year=2000, kind="end", label="never mainstream", refs="40", dashed=True),
-    dict(lane="LIGA", year=1982, kind="first", label="Becker, Ehrfeld: X-ray + plating", refs="7"),
-    dict(lane="LIGA", year=1986, kind="note", label="the LIGA process", refs="8"),
-    dict(lane="LIGA", year=2025, kind="alive", label="KIT beamlines (KARA)", refs="9"),
-    dict(lane="Electron-beam writing", year=1960, kind="first", label="Möllenstedt micro-writer", refs="10"),
-    dict(lane="Electron-beam writing", year=1968, kind="note", label="PMMA", refs="11"),
-    dict(lane="Electron-beam writing", year=1975, kind="note", label="EBES", refs="12"),
-    dict(lane="Electron-beam writing", year=1978, kind="note", label="VSB", refs="13"),
-    dict(lane="Electron-beam writing", year=2025, kind="alive", label="mask writing", refs="1, 13"),
-    dict(lane="Electron projection", year=1990, kind="first", label="SCALPEL", refs="15"),
-    dict(lane="Electron projection", year=1999, kind="note", label="PREVAIL; eLITH", refs="16, 17"),
-    dict(lane="Electron projection", year=2000, kind="note", label="eLITH closed", refs="17, 44"),
-    dict(lane="Electron projection", year=2005, kind="end", label="Nikon stops EPL", refs="17"),
-    dict(lane="Ion beams", year=1987, kind="first", label="FIB mask repair", refs="26"),
-    dict(lane="Ion beams", year=1998, kind="note", label="IPL (MEDEA)", refs="25"),
-    dict(lane="Ion beams", year=2001, kind="end", label="IPL ends; IMS pivots", refs="20, 25", dashed=True),
-    dict(lane="Ion beams", year=2006, kind="note", label="He-ion microscope", refs="27"),
-    dict(lane="Ion beams", year=2025, kind="alive", label="FIB repair, edit", refs="26"),
-    dict(lane="Multi-beam writers", year=2000, kind="first", label="MAPPER", refs="18"),
-    dict(lane="Multi-beam writers", year=2016, kind="note", label="IMS alpha (2014), MBMW-101", refs="20, 22"),
-    dict(lane="Multi-beam writers", year=2018, kind="end", label="MAPPER bankrupt", refs="19"),
-    dict(lane="Multi-beam writers", year=2025, kind="alive", label="IMS mask writers", refs="21, 23"),
-    dict(lane="Nanoimprint", year=1995, kind="first", label="Chou, sub-25 nm", refs="29, 30"),
-    dict(lane="Nanoimprint", year=1999, kind="note", label="SFIL", refs="31"),
-    dict(lane="Nanoimprint", year=2014, kind="note", label="Canon + MII", refs="32"),
-    dict(lane="Nanoimprint", year=2017, kind="note", label="NAND-fab tool", refs="45"),
-    dict(lane="Nanoimprint", year=2023, kind="note", label="launch; volume not confirmed", refs="33, 34"),
-    dict(lane="Nanoimprint", year=2025, kind="alive", label="", refs="33, 34"),
-    dict(lane="Directed self-assembly", year=2001, kind="first", label="graphoepitaxy", refs="36"),
-    dict(lane="Directed self-assembly", year=2003, kind="note", label="chemo-epitaxy", refs="37"),
-    dict(lane="Directed self-assembly", year=2018, kind="end", label="shelved", refs="38, 39"),
-    dict(lane="Directed self-assembly", year=2023, kind="alive", label="returning (EUV)", refs="39"),
-    dict(lane="Interference / Talbot", year=1996, kind="first", label="achromatic IL", refs="41"),
-    dict(lane="Interference / Talbot", year=2011, kind="note", label="DTL", refs="43"),
-    dict(lane="Interference / Talbot", year=2025, kind="alive", label="research use", refs="43"),
+#: Exposure technologies: name, light (None: no lens, lamp of the 1960s–70s), the tools of the data set it covers or a fixed
+#: (first, last) span dated in the chapter, and how the band is drawn.
+LANES = {
+    "contact": ("Contact / proximity", None, (1960, 1975), "hatched"),
+    "micralign": ("Micralign 1:1 scanning", UV, lambda t: t.model == "Micralign", "solid"),
+    "steppers": ("g / i-line steppers", UV, lambda t: t.wavelength_nm in (436, 365), "solid"),
+    "krf": ("KrF 248 nm", UV, lambda t: t.wavelength_nm in (248, 250), "solid"),
+    "arf": ("ArF dry 193 nm", UV, lambda t: t.wavelength_nm == 193 and t.optics == "dry", "solid"),
+    "f2": ("F₂ 157 nm (prototype only)", UV, lambda t: t.wavelength_nm == 157, "dashed"),
+    "193i": ("ArF immersion 193 nm", UV, lambda t: t.optics == "immersion", "solid"),
+    "euv": ("EUV 13.5 nm, NA 0.25–0.33", EUV, lambda t: t.optics == "euv" and t.na is not None and t.na < 0.5, "solid"),
+    "high-na": ("High-NA EUV, NA 0.55", EUV, lambda t: t.optics == "euv" and t.na is not None and t.na >= 0.5, "solid"),
+}
+
+#: The chapters with the years their leads state, each with rows of (technology or None, event or None); an event is
+#: (first year, last year, what happened), dated in the chapter.
+CHAPTERS = [
+    ("From stone to silicon", 1796, 1973, [
+        (None, (1796, 1796, "Senefelder: lithographic printing")),
+        (None, (1827, 1827, "Niépce: light-hardened bitumen image")),
+        ("contact", (1955, 1960, "resist on oxide, planar process and IC"))]),
+    ("The projection era", 1973, 2001, [
+        ("micralign", (1973, 1973, "Micralign scanning projection")),
+        ("steppers", (1978, 1978, "GCA DSW 4800 wafer stepper")),
+        (None, (1990, 1997, "step-and-scan"))]),
+    ("Excimer lasers & deep UV", 1982, 2004, [
+        ("krf", (1982, 1988, "excimers, CA resists, first KrF stepper")),
+        ("arf", (1998, 1999, "first ArF scanners"))]),
+    ("The 157 nm detour", 1997, 2004, [("f2", (2003, 2004, "157 nm abandoned"))]),
+    ("Immersion & multipatterning", 2003, 2023, [("193i", (2004, 2007, "immersion → NA 1.35"))]),
+    ("The road to EUV", 1986, 2025, [
+        ("euv", (2006, 2013, "EUV demo tools")),
+        (None, (2018, 2019, "EUV in volume")),
+        ("high-na", (2023, 2025, "High-NA EUV"))]),
+    ("Parallel paths", 1960, 2025, []),
 ]
-PARALLEL_LANES = ["Proximity X-ray", "LIGA", "Electron-beam writing", "Electron projection", "Ion beams",
-                  "Multi-beam writers", "Nanoimprint", "Directed self-assembly", "Interference / Talbot"]
 
 
-def _lane_colour(s: K.Svg, i: int) -> str:
-    names = ["blue", "aqua", "violet", "violet", "orange", "orange", "yellow", "magenta", "red"]
-    return s.c(names[i % len(names)])
+def span_label(a: int, b: int) -> str:
+    """``1978``, ``1982–88`` or ``1796–1973``."""
+    if a == b:
+        return str(a)
+    return f"{a}–{b % 100:02d}" if a // 100 == b // 100 else f"{a}–{b}"
 
 
-def draw_parallel_lanes(theme: str, *, narrow: bool = False) -> str:
-    """Nine lanes with every dated event; desktop labels at ``K.SMALL`` (14 units), the phone twin at ``K.BASE``."""
-    f = K.BASE if narrow else K.SMALL
-    W, H = (600, 400) if narrow else (960, 900)
-    s = K.Svg(W, H, theme, "Parallel paths beside projection", PARALLEL_ALT, generator=GENERATOR)
-    y_lo, y_hi = 1960, 2026
-    if narrow:
-        x0, x1 = 26, 580
-        lane_y0, lane_h = 44, 40
-        y_axis = lane_y0 + len(PARALLEL_LANES) * lane_h + 4
+class BrokenAxis:
+    """x(year) in two linear pieces, 1796–1830 from ``x0`` to ``xb`` and 1950–2027 from ``xb + gap`` to ``x1``."""
+
+    OLD, NEW = (1796, 1830), (1950, 2027)
+
+    def __init__(self, x0: float, xb: float, gap: float, x1: float):
+        self.x0, self.xb, self.gap, self.x1 = x0, xb, gap, x1
+
+    def x(self, year: float) -> float:
+        (a, b), x0, x1 = (self.OLD, self.x0, self.xb) if year <= self.OLD[1] else (self.NEW, self.xb + self.gap, self.x1)
+        return x0 + (year - a) / (b - a) * (x1 - x0)
+
+
+def _axis_break(s: K.Svg, ax: BrokenAxis, y: float) -> None:
+    xm = ax.xb + ax.gap / 2
+    s.line(xm - 3, y, xm + 3, y, "surface", 4)
+    for dx in (-3, 3):
+        s.line(xm + dx - 2.5, y + 5, xm + dx + 2.5, y - 5, "accent", 1.3)
+
+
+def _chapter_line(s: K.Svg, ax: BrokenAxis, y: float, a: int, b: int, rows) -> None:
+    """A chapter's years as an amber line, its dated events as the thick parts of it."""
+    s.line(ax.x(a), y, ax.x(b), y, "accent", 1.6)
+    for _lane, (ea, eb, _text) in (r for r in rows if r[1]):
+        if ax.x(eb) - ax.x(ea) < 4:
+            s.circle((ax.x(ea) + ax.x(eb)) / 2, y, 4.2, fill="accent", stroke="surface", sw=1.5)
+        else:
+            s.line(ax.x(ea) + 2, y, ax.x(eb) - 2, y, "accent", 6.0)
+    if a <= ax.OLD[1]:
+        _axis_break(s, ax, y)
+
+
+def _tool_band(s: K.Svg, ax: BrokenAxis, y: float, lane, tools, h: float = 10) -> None:
+    """A technology from its first to its last tool model, with a tick for every year that brought one."""
+    _name, light, test, style = lane
+    years = [] if isinstance(test, tuple) else hd.lane_years(tools, test)
+    a, b = (test if isinstance(test, tuple) else (years[0], years[-1]))
+    xa, xb = ax.x(a), ax.x(b)
+    if style == "hatched":
+        s.rect(xa, y - h / 2, xb - xa, h, fill=s.hatch(f"h{int(y)}", s.c("muted"), 5, 1.1), stroke="muted", sw=0.9, rx=2)
+    elif style == "dashed":
+        s.rect(xa - 7, y - h / 2, xb - xa + 14, h, fill="none", stroke=light, sw=1.1, rx=2, dash="3 2.5")
     else:
-        x0, x1 = 236, 896
-        lane_y0, lane_h = 52, 88
-        y_axis = lane_y0 + len(PARALLEL_LANES) * lane_h + 2
+        s.rect(xa - 3, y - h / 2, xb - xa + 6, h, fill=s.tint(light, 0.30), stroke="none", rx=2)
+    for yr in years:
+        s.line(ax.x(yr), y - h / 2 + 1.5, ax.x(yr), y + h / 2 - 1.5, light, 2.0)
+
+
+RIBBON_KEY = {"chapter": "chapter years and dated events", "tools": "tools in the data set, a tick per year with a new model",
+              "text": "dated in the text"}
+
+
+def _ribbon_key(s: K.Svg, kind: str, x: float, y: float, size: float) -> None:
+    """One entry of the ribbon's key: a sample 40 units wide and its words."""
+    ym = y - size / 3
+    if kind == "chapter":
+        s.line(x, ym, x + 40, ym, "accent", 1.6)
+        s.line(x + 20, ym, x + 32, ym, "accent", 6.0)
+        s.circle(x + 9, ym, 4.2, fill="accent", stroke="surface", sw=1.5)
+    elif kind == "tools":
+        s.rect(x, ym - 5, 40, 10, fill=s.tint(UV, 0.30), stroke="none", rx=2)
+        for dx in (4, 14, 20, 34):
+            s.line(x + dx, ym - 3.5, x + dx, ym + 3.5, UV, 2.0)
+    else:
+        s.rect(x, ym - 5, 40, 10, fill=s.hatch("hkey", s.c("muted"), 5, 1.1), stroke="muted", sw=0.9, rx=2)
+    s.text(x + 50, y, RIBBON_KEY[kind], size=size, anchor="start", color="ink2")
+
+
+def draw_era_ribbon(theme: str) -> str:
+    """Rows of name, time and dated event: nothing is labelled anywhere but in its own column."""
+    s = K.Svg(P.W, 600, theme, "The whole arc on one timeline", RIBBON_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    ax = BrokenAxis(238, 262, 16, 574)
+    xe, xt = 602, 675  # the event column: years, then text
+    head, row_c, row_t, gap = 20, 30, 24, 14
+    y = head + 16
+    bottom = y + sum(gap + row_c + row_t * len(rows) for *_x, rows in CHAPTERS)
+    s.text(ax.x(1796), head, "1796", size=P.NOTE, anchor="middle", color="muted")
+    for yr in range(1970, 2030, 10):
+        s.line(ax.x(yr), y, ax.x(yr), bottom, "grid", 1.0)
+        if yr % 20 == 0:
+            s.text(ax.x(yr), head, str(yr), size=P.NOTE, color="muted")
+    for name, a, b, rows in CHAPTERS:
+        P.rule(s, y)
+        yc = y + gap / 2 + row_c / 2
+        s.text(P.X0, yc + 5.5, name, size=P.BODY, anchor="start", weight=600)
+        _chapter_line(s, ax, yc, a, b, rows)
+        s.text(xe, yc + 5.5, f"{a}–{b}", size=P.NOTE, anchor="start", weight=600, color="ink")
+        yr = yc + row_c / 2
+        for lane, event in rows:
+            ym = yr + row_t / 2
+            if lane:
+                s.text(P.X0, ym + 5, LANES[lane][0], size=P.NOTE, anchor="start", color="ink2")
+                _tool_band(s, ax, ym, LANES[lane], tools)
+            if event:
+                s.text(xe, ym + 5, span_label(event[0], event[1]), size=P.NOTE, anchor="start", color="muted")
+                s.text(xt, ym + 5, event[2], size=P.NOTE, anchor="start", color="ink2")
+            yr += row_t
+        y += gap + row_c + row_t * len(rows)
+    P.rule(s, y)
+    ky = y + 30
+    for kind, x in (("chapter", P.X0), ("tools", 338), ("text", 780)):
+        _ribbon_key(s, kind, x, ky, P.NOTE)
+    s.h = ky + 10
+    return s.render()
+
+
+def draw_era_ribbon_narrow(theme: str) -> str:
+    """The phone twin: the same rows, each name above its band and each event on a line of its own."""
+    s = K.Svg(P.NW, 1000, theme, "The whole arc on one timeline", RIBBON_ALT, generator=GENERATOR)
+    tools = hd.load_tools()
+    ax = BrokenAxis(P.NX0 + 6, 48, 20, P.NX1 - 8)
+    f = P.NNOTE
+    s.text(P.NX0, 22, "1796", size=f, anchor="start", color="muted")
+    for yr in (1960, 1980, 2000, 2020):
+        s.text(ax.x(yr), 22, str(yr), size=f, color="muted")
+    y = 36.0
+    for name, a, b, rows in CHAPTERS:
+        P.rule(s, y, P.NX0, P.NX1)
+        s.text(P.NX0, y + 30, name, size=P.NHEAD, anchor="start", weight=600)
+        s.text(P.NX1, y + 30, f"{a}–{b}", size=f, anchor="end", color="ink2")
+        y += 50
+        _chapter_line(s, ax, y, a, b, rows)
+        y += 10
+        for lane, event in rows:
+            if event:
+                y += 27
+                s.text(P.NX0, y, span_label(event[0], event[1]), size=f, anchor="start", color="muted")
+                s.text(P.NX0 + 84, y, event[2], size=f, anchor="start", color="ink2")
+        for lane, _event in rows:
+            if lane:
+                y += 32
+                s.text(P.NX0, y, LANES[lane][0], size=P.NBODY, anchor="start", color="ink")
+                y += 16
+                _tool_band(s, ax, y, LANES[lane], tools, h=12)
+                y += 4
+        y += 18
+    P.rule(s, y, P.NX0, P.NX1)
+    for kind in RIBBON_KEY:
+        y += 30
+        _ribbon_key(s, kind, P.NX0, y, f)
+    s.h = y + 8
+    return s.render()
+
+
+# ---------------------------------------------------------------------------------------
+# The paths beside projection, with reference numbers
+# ---------------------------------------------------------------------------------------
+
+#: The lanes in order, each with its dated events: (year, kind, what happened, reference numbers of
+#: docs/history/parallel-paths.md). ``kind`` is ``first``, ``note``, ``end`` (abandoned or shelved), ``end?`` (the same, the date
+#: not cited exactly) or ``alive`` (still in use, drawn as the arrow at the right end).
+PATHS: list[tuple[str, list[tuple[int, str, str, str]]]] = [
+    ("Proximity X-ray", [
+        (1972, "first", "Spears & Smith, soft X-rays", "2"),
+        (1980, "note", "IBM synchrotron programme", "4"),
+        (1991, "note", "Helios ring, IBM", "4"),
+        (1998, "note", "SEMATECH narrows NGL", "6"),
+        (2000, "end?", "never mainstream", "40")]),
+    ("LIGA", [
+        (1982, "first", "Becker, Ehrfeld: X-ray + plating", "7"),
+        (1986, "note", "the LIGA process", "8"),
+        (2025, "alive", "KIT beamlines (KARA)", "9")]),
+    ("Electron-beam writing", [
+        (1960, "first", "Möllenstedt micro-writer", "10"),
+        (1968, "note", "PMMA", "11"),
+        (1975, "note", "EBES", "12"),
+        (1978, "note", "VSB", "13"),
+        (2025, "alive", "mask writing", "1, 13")]),
+    ("Electron projection", [
+        (1990, "first", "SCALPEL", "15"),
+        (1999, "note", "PREVAIL; eLITH", "16, 17"),
+        (2000, "note", "eLITH closed", "17, 44"),
+        (2005, "end", "Nikon stops EPL", "17")]),
+    ("Ion beams", [
+        (1987, "first", "FIB mask repair", "26"),
+        (1998, "note", "IPL (MEDEA)", "25"),
+        (2001, "end?", "IPL ends; IMS pivots", "20, 25"),
+        (2006, "note", "He-ion microscope", "27"),
+        (2025, "alive", "FIB repair, edit", "26")]),
+    ("Multi-beam writers", [
+        (2000, "first", "MAPPER", "18"),
+        (2016, "note", "IMS alpha (2014), MBMW-101", "20, 22"),
+        (2018, "end", "MAPPER bankrupt", "19"),
+        (2025, "alive", "IMS mask writers", "21, 23")]),
+    ("Nanoimprint", [
+        (1995, "first", "Chou, sub-25 nm", "29, 30"),
+        (1999, "note", "SFIL", "31"),
+        (2014, "note", "Canon + MII", "32"),
+        (2017, "note", "NAND-fab tool", "45"),
+        (2023, "note", "launch; volume not confirmed", "33, 34"),
+        (2025, "alive", "", "33, 34")]),  # no label of its own: the launch entry carries the references
+    ("Directed self-assembly", [
+        (2001, "first", "graphoepitaxy", "36"),
+        (2003, "note", "chemo-epitaxy", "37"),
+        (2018, "end", "shelved", "38, 39"),
+        (2023, "alive", "returning (EUV)", "39")]),
+    ("Interference / Talbot", [
+        (1996, "first", "achromatic IL", "41"),
+        (2011, "note", "DTL", "43"),
+        (2025, "alive", "research use", "43")]),
+]
+
+
+def _path_mark(s: K.Svg, x: float, y: float, kind: str, colour: str, k: float = 1.0) -> None:
+    if kind == "first":
+        s.circle(x, y, 5.5 * k, fill=colour, stroke="surface", sw=1.5)
+    elif kind == "note":
+        s.circle(x, y, 3.4 * k, fill=colour, stroke="surface", sw=1.2)
+    else:
+        s.circle(x, y, 6 * k, fill="surface", stroke="ink", sw=1.7, dash="3 2.2" if kind == "end?" else None)
+        a = 2.6 * k
+        s.line(x - a, y - a, x + a, y + a, "ink", 1.5)
+        s.line(x - a, y + a, x + a, y - a, "ink", 1.5)
+
+
+def _path_track(s: K.Svg, x, y: float, events, x_end: float, k: float = 1.0) -> None:
+    """A lane's line and marks: amber and open-ended where the path is still in use, grey where it stopped."""
+    alive = any(kind == "alive" for _y, kind, _t, _r in events)
+    colour = "accent" if alive else "muted"
+    s.line(x(events[0][0]), y, x_end if alive else x(events[-1][0]), y, colour, 2.2 * k, arrow="end" if alive else None)
+    for year, kind, _text, _refs in events:
+        if kind != "alive":
+            _path_mark(s, x(year), y, kind, colour, k)
+
+
+def _path_entries(s: K.Svg, events, x: float, y: float, dx: float, step: float, size: float) -> float:
+    """The dated events of one column as rows of year, text and references; returns the y of the next row."""
+    for year, kind, text, refs in events:
+        if kind == "alive":
+            s.line(x + 2, y - size * 0.34, x + dx * 0.55, y - size * 0.34, "accent", 2.0, arrow="end")
+        else:
+            s.text(x, y, str(year), size=size, anchor="start", weight=600, color="ink")
+        s.text(x + dx, y, f"{text} [{refs}]", size=size, anchor="start", color="ink2")
+        y += step
+    return y
+
+
+def draw_parallel_lanes(theme: str) -> str:
+    """Nine lanes: the track shows when, the rows under it say what, in the same order."""
+    s = K.Svg(P.W, 900, theme, "Parallel paths beside projection", PARALLEL_ALT, generator=GENERATOR)
+    xa, xb = 232, 940
+    cols = (xa, 594)
 
     def x(year: float) -> float:
-        return x0 + (year - y_lo) / (y_hi - y_lo) * (x1 - x0)
+        return xa + 6 + (year - 1960) / 66 * (xb - xa - 6)
 
-    s.eyebrow(12, 22, "Paths beside projection, 1960–2025", size=f)
     for yr in range(1960, 2030, 10):
-        s.line(x(yr), lane_y0 - 8, x(yr), y_axis, "grid", 0.8)
-        s.line(x(yr), y_axis, x(yr), y_axis + 5, "axis", 1.0)
-        s.text(x(yr), y_axis + 21, str(yr), size=f, color="ink2")
-    s.line(x0, y_axis, x1, y_axis, "axis", 1.2)
-    boxes: list[tuple[float, float, float, float]] = []  # every placed label, across lanes
-    if not narrow:  # the lane lines themselves, so no label is pushed onto a neighbouring lane
-        for i, lane in enumerate(PARALLEL_LANES):
-            y = lane_y0 + i * lane_h + lane_h / 2
-            x_first = x(min(e["year"] for e in EVENTS if e["lane"] == lane))
-            boxes.append((x_first - 8, y - 3, x1 + 8, y + 3))
-    asc, desc = f * 0.86, f * 0.24  # glyph box above and below the baseline
-    labels: list[tuple[float, float, str, str, str]] = []
-    step = f + 4
-    for i, lane in enumerate(PARALLEL_LANES):
-        y = lane_y0 + i * lane_h + (lane_h / 2 if not narrow else 24)
-        col = _lane_colour(s, i)
-        evs = sorted((e for e in EVENTS if e["lane"] == lane), key=lambda e: e["year"])
-        first_x = x(evs[0]["year"])
-        alive = [e for e in evs if e["kind"] == "alive"]
-        last = x(max(e["year"] for e in evs))
-        s.line(first_x, y, last, y, col, 2.2, opacity=0.55)
-        if alive:
-            s.line(last, y, x1 + 4, y, col, 2.2, opacity=0.55, arrow="end")
-        if narrow:
-            s.text(12, y - 10, lane, size=f, anchor="start", color="ink2", weight=600, halo=True)
+        s.text(x(yr), 22, str(yr), size=P.NOTE, color="muted")
+    y = 36.0
+    for name, events in PATHS:
+        P.rule(s, y)
+        for yr in range(1960, 2030, 10):
+            s.line(x(yr), y + 1, x(yr), y + 34, "grid", 1.0)
+        yt = y + 20
+        s.text(P.X0, yt + 5.5, name, size=P.BODY, anchor="start", weight=600)
+        _path_track(s, x, yt, events, xb)
+        shown = [e for e in events if e[2]]
+        half = (len(shown) + 1) // 2
+        for col, part in zip(cols, (shown[:half], shown[half:])):
+            _path_entries(s, part, col, yt + 34, 48, 20, P.NOTE)
+        y = yt + 34 + 20 * half
+    P.rule(s, y)
+    ky = y + 32
+    x0 = P.X0
+    for kind, word in (("first", "first report"), ("note", "milestone"), ("end", "abandoned or shelved, decision cited"),
+                       ("end?", "the same, date not cited exactly"), ("alive", "still in use")):
+        if kind == "alive":
+            s.line(x0, ky - 5, x0 + 26, ky - 5, "accent", 2.2, arrow="end")
+            x0 += 34
         else:
-            s.text(x0 - 16, y + 5, lane, size=K.LABEL, anchor="end", color="ink", weight=600)
-        for e in evs:
-            ex = x(e["year"])
-            kind = e["kind"]
-            if kind == "first":
-                s.circle(ex, y, 5.5, fill=col, stroke="surface", sw=1.4)
-            elif kind == "note":
-                s.circle(ex, y, 3.2, fill=col, stroke="surface", sw=1.0)
-            elif kind == "end":
-                s.circle(ex, y, 5.5, fill="surface", stroke=col, sw=1.8, dash="3 2" if e.get("dashed") else None)
-                s.line(ex - 2.5, y - 2.5, ex + 2.5, y + 2.5, col, 1.4)
-                s.line(ex - 2.5, y + 2.5, ex + 2.5, y - 2.5, col, 1.4)
-            else:
-                s.circle(ex, y, 3.2, fill=col, stroke="surface", sw=1.0)
-            if narrow:
-                if kind == "end":
-                    s.text(ex, y + f + 2, str(e["year"]), size=f, color="ink2", halo=True)
-                continue
-            if not e["label"]:  # an unlabelled still-in-use arrow: the previous marker carries the reference
-                continue
-            text = (f"{e['year']} " if kind != "alive" else "") + f"{e['label']} [{e['refs']}]"
-            w = K.text_width(text, f) * 0.92
-            # baseline offsets alternating above / below the lane line, one text row apart
-            dys = {0: -9}
-            for k in range(1, 12):
-                dys[k] = (desc + 9 + asc + (k // 2) * step) if k % 2 else -(9 + (k // 2) * step)
-            best = None
-            for slot, dy in dys.items():
-                for side in ("start", "end"):
-                    xa = ex + 7 if side == "start" else ex - 7 - w
-                    xb = xa + w
-                    if xa < x0 - 190 or xb > W - 4:
-                        continue
-                    ya, yb = y + dy - asc, y + dy + desc
-                    if all(xb < a - 6 or xa > b + 6 or yb < c - 2 or ya > d + 2 for a, c, b, d in boxes):
-                        best = (slot, side, xa, xb, dy)
-                        break
-                if best:
-                    break
-            if best is None:
-                print(f"warning: parallel-lanes: no free label slot for {text!r}")
-            slot, side, xa, xb, dy = best or (5, "end", ex - 7 - w, ex - 7, dys[5])
-            boxes.append((xa, y + dy - asc, xb, y + dy + desc))
-            if slot >= 2:
-                up = dy < 0
-                ly0, ly1 = y + (-7 if up else 7), y + dy + (desc if up else -asc)
-                s.line(ex, ly0, ex, ly1, "muted", 0.7)
-            labels.append((xa if side == "start" else xb, y + dy, text, side, "ink2" if kind != "end" else "ink"))
-    for lx_, ly_, text, side, colour in labels:  # labels last: their halos break every leader that passes under them
-        s.text(lx_, ly_, text, size=f, anchor=side, color=colour, halo=True)
-    if not narrow:
-        lx, ly = x0 - 60, y_axis + 50
-        items = [("first", "first report"), ("note", "milestone"), ("end", "abandoned or shelved (decision cited)"),
-                 ("alive", "still in use")]
-        for kind, word in items:
-            if kind == "first":
-                s.circle(lx + 6, ly - 5, 5.5, fill="ink2", stroke="surface", sw=1.2)
-                lx += 16
-            elif kind == "note":
-                s.circle(lx + 4, ly - 5, 3.2, fill="ink2", stroke="surface", sw=1)
-                lx += 12
-            elif kind == "end":
-                s.circle(lx + 6, ly - 5, 5.5, fill="surface", stroke="ink2", sw=1.6)
-                s.line(lx + 3.5, ly - 7.5, lx + 8.5, ly - 2.5, "ink2", 1.3)
-                s.line(lx + 3.5, ly - 2.5, lx + 8.5, ly - 7.5, "ink2", 1.3)
-                lx += 16
-            else:
-                s.line(lx, ly - 5, lx + 22, ly - 5, "ink2", 2, arrow="end")
-                lx += 30
-            s.text(lx, ly, word, size=f, anchor="start", color="ink2")
-            lx += K.text_width(word, f) + 20
-        s.text(x0 - 60, ly + 22, "[n] = reference on this page; dashed ring = date not cited exactly", size=f,
-               anchor="start", color="muted")
-        s.h = ly + 30
-    else:
-        s.h = y_axis + 30
+            _path_mark(s, x0 + 6, ky - 5, kind, "ink2")
+            x0 += 18
+        s.text(x0, ky, word, size=P.NOTE, anchor="start", color="ink2")
+        x0 += K.text_width(word, P.NOTE) * 0.94 + 24
+    s.text(P.X0, ky + 24, "[n]: reference on this page", size=P.NOTE, anchor="start", color="muted")
+    s.h = ky + 34
+    return s.render()
+
+
+def draw_parallel_lanes_narrow(theme: str) -> str:
+    """The phone twin: one column of rows under each track."""
+    s = K.Svg(P.NW, 900, theme, "Parallel paths beside projection", PARALLEL_ALT, generator=GENERATOR)
+    xb = P.NX1 - 6
+
+    def x(year: float) -> float:
+        return P.NX0 + 8 + (year - 1960) / 66 * (xb - P.NX0 - 8)
+
+    f = P.NNOTE
+    for yr in range(1960, 2030, 20):
+        s.text(P.NX0 if yr == 1960 else x(yr), 22, str(yr), size=f, anchor="start" if yr == 1960 else "middle", color="muted")
+    y = 36.0
+    P.rule(s, y, P.NX0, P.NX1)
+    for name, events in PATHS:
+        for yr in range(1960, 2030, 20):
+            s.line(x(yr), y + 40, x(yr), y + 64, "grid", 1.0)
+        s.text(P.NX0, y + 30, name, size=P.NHEAD, anchor="start", weight=600)
+        s.text(P.NX1, y + 30, "in use" if events[-1][1] == "alive" else f"to {events[-1][0]}", size=f, anchor="end", color="ink2")
+        _path_track(s, x, y + 52, events, xb, k=1.25)
+        y = _path_entries(s, [e for e in events if e[2]], P.NX0, y + 86, 58, 26, f)
+        P.rule(s, y - 4, P.NX0, P.NX1)
+    x0 = P.NX0
+    y += 28
+    for kind, word in (("first", "first report"), ("note", "milestone"), ("end", "abandoned or shelved")):
+        _path_mark(s, x0 + 8, y - 6, kind, "ink2", k=1.25)
+        s.text(x0 + 24, y, word, size=f, anchor="start", color="ink2")
+        x0 += 24 + K.text_width(word, f) * 0.94 + 26
+    s.text(P.NX0, y + 28, "Dashed ring: date not cited exactly. [n]: reference on this page.", size=f, anchor="start", color="muted")
+    s.h = y + 40
     return s.render()
 
 
@@ -958,49 +875,40 @@ def draw_parallel_lanes(theme: str, *, narrow: bool = False) -> str:
 # ---------------------------------------------------------------------------------------
 
 
-def _mpl_pair(fn, *args, **kw) -> list[Path]:
-    paths = []
-    for scheme in registry.THEMES:
-        theme = mpl_theme(scheme)
-        style(theme)
-        paths.append(fn(*args, theme, scheme, **kw))
-    return paths
-
-
 def gen_resolution_story() -> list[Path]:
-    return _mpl_pair(fig_resolution_story, hd.load_tools())
+    return K.write_pair("resolution-story", draw_resolution_story, OUT, narrow=draw_resolution_story_narrow)
 
 
 def gen_na() -> list[Path]:
-    return _mpl_pair(fig_na, hd.load_tools())
+    return K.write_pair("na-vs-year", draw_na, OUT)
 
 
 def gen_na_to_2000() -> list[Path]:
-    return _mpl_pair(fig_na, hd.load_tools(), through=2000)
+    return K.write_pair("na-vs-year-to-2000", draw_na_to_2000, OUT)
 
 
 def gen_k1() -> list[Path]:
-    return _mpl_pair(fig_k1, hd.load_tools())
+    return K.write_pair("k1-vs-year", draw_k1, OUT)
 
 
 def gen_lanes() -> list[Path]:
-    return _mpl_pair(fig_lanes, hd.load_tools())
+    return K.write_pair("tool-lanes", draw_lanes, OUT, narrow=draw_lanes_narrow)
 
 
 def gen_proximity() -> list[Path]:
-    return _mpl_pair(fig_proximity)
+    return K.write_pair("proximity-gap", draw_proximity, OUT)
 
 
 def gen_psm() -> list[Path]:
-    return _mpl_pair(fig_psm)
+    return K.write_pair("psm-principle", draw_psm, OUT)
 
 
 def gen_era_ribbon() -> list[Path]:
-    return K.write_pair("era-ribbon", draw_era_ribbon, OUT, narrow=lambda t: draw_era_ribbon(t, narrow=True))
+    return K.write_pair("era-ribbon", draw_era_ribbon, OUT, narrow=draw_era_ribbon_narrow)
 
 
 def gen_parallel_lanes() -> list[Path]:
-    return K.write_pair("parallel-lanes", draw_parallel_lanes, OUT, narrow=lambda t: draw_parallel_lanes(t, narrow=True))
+    return K.write_pair("parallel-lanes", draw_parallel_lanes, OUT, narrow=draw_parallel_lanes_narrow)
 
 
 GENERATORS = {
@@ -1015,36 +923,26 @@ GENERATORS = {
     "parallel-lanes": gen_parallel_lanes,
 }
 
-_MODULE = "make_history_figures.py"
-_DATA_TABLE = {"page": "history/tool-data.md", "marker": hd.TABLE_MARKER}
-
 
 def _reg(**kw) -> registry.AssetSpec:
-    base = dict(group="history", subdir="history", fmt="svg")
+    base = dict(group="history", subdir="history", fmt="svg", kind="figure", platform_independent=True)
     base.update(kw)
-    return registry.register(registry.AssetSpec(**base), module=_MODULE)
+    return registry.register(registry.AssetSpec(**base), module="make_history_figures.py")
 
 
-_reg(name="resolution-story", kind="figure", alt=RESOLUTION_ALT, caption=RESOLUTION_CAPTION,
-     pages=("history/index.md",), generator=gen_resolution_story,
-     extra={"max_kb": 160, "max_kb_reason": "86-tool four-panel chart, outlined text (compacted: about 121 KB)"})
-_reg(name="na-vs-year", kind="figure", alt=NA_ALT, caption=NA_CAPTION,
-     pages=("nodes/90-to-28nm.md",), generator=gen_na)  # left history/index.md: resolution-story panel 2 is the same chart
-_reg(name="na-vs-year-to-2000", kind="figure", alt=NA2000_ALT, caption=NA2000_CAPTION,
-     pages=("history/projection-era.md",), generator=gen_na_to_2000)
-_reg(name="k1-vs-year", kind="figure", alt=K1_ALT, caption=K1_CAPTION,
-     pages=("history/excimer-duv.md",), generator=gen_k1)
-_reg(name="tool-lanes", kind="figure", alt=LANES_ALT, caption=LANES_CAPTION,
-     pages=("history/index.md",), generator=gen_lanes)
-_reg(name="proximity-gap", kind="figure", alt=PROXIMITY_ALT, caption=PROXIMITY_CAPTION,
-     pages=("history/origins.md",), generator=gen_proximity)
-_reg(name="psm-principle", kind="figure", alt=PSM_ALT, caption=PSM_CAPTION,
-     pages=("history/excimer-duv.md",), generator=gen_psm)
-_reg(name="era-ribbon", kind="strip", narrow=True, alt=RIBBON_ALT, caption=RIBBON_CAPTION,
-     pages=("history/index.md",), generator=gen_era_ribbon, platform_independent=True)
+_reg(name="resolution-story", narrow=True, alt=RESOLUTION_ALT, caption=RESOLUTION_CAPTION, pages=("history/index.md",),
+     generator=gen_resolution_story)
+_reg(name="na-vs-year", alt=NA_ALT, caption=NA_CAPTION, pages=("nodes/90-to-28nm.md",), generator=gen_na)
+_reg(name="na-vs-year-to-2000", alt=NA2000_ALT, caption=NA2000_CAPTION, pages=("history/projection-era.md",),
+     generator=gen_na_to_2000)
+_reg(name="k1-vs-year", alt=K1_ALT, caption=K1_CAPTION, pages=("history/excimer-duv.md",), generator=gen_k1)
+_reg(name="tool-lanes", narrow=True, alt=LANES_ALT, caption=LANES_CAPTION, pages=("history/index.md",), generator=gen_lanes)
+_reg(name="proximity-gap", alt=PROXIMITY_ALT, caption=PROXIMITY_CAPTION, pages=("history/origins.md",), generator=gen_proximity)
+_reg(name="psm-principle", alt=PSM_ALT, caption=PSM_CAPTION, pages=("history/excimer-duv.md",), generator=gen_psm)
+_reg(name="era-ribbon", kind="strip", narrow=True, alt=RIBBON_ALT, caption=RIBBON_CAPTION, pages=("history/index.md",),
+     generator=gen_era_ribbon)
 _reg(name="parallel-lanes", kind="strip", narrow=True, alt=PARALLEL_ALT, caption=PARALLEL_CAPTION,
-     pages=("history/parallel-paths.md",), hero_on=("history/parallel-paths.md",), generator=gen_parallel_lanes,
-     platform_independent=True)
+     pages=("history/parallel-paths.md",), hero_on=("history/parallel-paths.md",), generator=gen_parallel_lanes)
 
 
 # ---------------------------------------------------------------------------------------
@@ -1053,12 +951,10 @@ _reg(name="parallel-lanes", kind="strip", narrow=True, alt=PARALLEL_ALT, caption
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--table", action="store_true", help="print the tool table (column-0 GFM) with its source list")
     ap.add_argument("--write", action="store_true",
-                    help="with --table: replace the block between the tool-table markers in docs/history/tool-data.md "
-                         "(integrator / nightly only)")
+                    help="with --table: replace the block between the tool-table markers in docs/history/tool-data.md")
     ap.add_argument("--only", nargs="+", metavar="NAME", help="render only these figures")
     ap.add_argument("--list", action="store_true", help="list the registered figures")
     args = ap.parse_args(argv)
@@ -1073,11 +969,7 @@ def main(argv: list[str] | None = None) -> int:
         for name in GENERATORS:
             print(name)
         return 0
-    import matplotlib  # noqa: PLC0415
-
-    matplotlib.use("Agg")
-    names = args.only or list(GENERATORS)
-    for name in names:
+    for name in args.only or list(GENERATORS):
         if name not in GENERATORS:
             print(f"unknown figure {name!r}; one of {', '.join(GENERATORS)}")
             return 2

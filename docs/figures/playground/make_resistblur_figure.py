@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explorer e8 · the static fallback figure of the resist-blur explorer (``docs/playground/resist-blur.md``).
+"""The static fallback figure of the resist-blur explorer (``docs/playground/resist-blur.md``).
 
 One scripted SVG pair (svgkit, standard library only → platform independent) that stands in for the
 widget where JavaScript does not run; the page hides it when the widget mounts. The physics is the
@@ -22,33 +22,36 @@ from __future__ import annotations
 
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_resistblur_figure.py"
 NAME = "playground-resistblur"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # The toy physics, from the equations
 # ---------------------------------------------------------------------------
 
 SOURCE_COUNT = 41  # the core toy's midpoint samples of the 1-D source
+CURVE_COUNT = 2001  # for the curves against pitch: fine enough to stand for a continuous source
 
 
-def source_points(sigma_in: float, sigma_out: float) -> list[float]:
+def source_points(sigma_in: float, sigma_out: float, count: int = SOURCE_COUNT) -> list[float]:
     """Midpoint samples of σ_in ≤ |s| ≤ σ_out: one segment (conventional) or two poles."""
     lo, hi = max(0.0, min(sigma_in, sigma_out)), max(0.0, sigma_out)
     if hi == 0:
         return [0.0]
     segments = [(-hi, hi)] if lo == 0 else [(-hi, -lo), (lo, hi)]
-    per = max(1, round(SOURCE_COUNT / len(segments)))
+    per = max(1, round(count / len(segments)))
     pts: list[float] = []
     for a, b in segments:
         pts += [a] if a == b else [a + (j + 0.5) * (b - a) / per for j in range(per)]
@@ -60,18 +63,19 @@ def mask_order(m: int, duty: float) -> float:
     return 1.0 - duty if m == 0 else -math.sin(math.pi * m * duty) / (math.pi * m)
 
 
-def harmonics(wavelength: float, na: float, pitch: float, duty: float, sigma_out: float, sigma_in: float = 0.0) -> dict[int, float]:
+def harmonics(wavelength: float, na: float, pitch: float, duty: float, sigma_out: float, sigma_in: float = 0.0,
+              count: int = SOURCE_COUNT) -> dict[int, float]:
     """Cosine coefficients I_q (q ≥ 0, I(x) = I_0 + 2 Σ_{q>0} I_q cos 2πqx/p) of the in-focus image."""
     fc = na / wavelength
-    pts = source_points(sigma_in, sigma_out)
+    pts = source_points(sigma_in, sigma_out, count)
     m_top = int((1 + max(sigma_in, sigma_out)) * fc * pitch) + 2
     acc: dict[int, float] = {}
-    for s in pts:
-        inside = [m for m in range(-m_top, m_top + 1) if abs(m / pitch + s * fc) <= fc * (1 + 1e-12)]
+    passing = Counter(tuple(m for m in range(-m_top, m_top + 1) if abs(m / pitch + s * fc) <= fc * (1 + 1e-12)) for s in pts)
+    for inside, share in passing.items():
         for m in inside:
             for k in inside:
                 if m - k >= 0:
-                    acc[m - k] = acc.get(m - k, 0.0) + mask_order(m, duty) * mask_order(k, duty) / len(pts)
+                    acc[m - k] = acc.get(m - k, 0.0) + mask_order(m, duty) * mask_order(k, duty) * share / len(pts)
     return acc
 
 
@@ -124,6 +128,12 @@ def lens_cutoff(wavelength: float, na: float, sigma_out: float) -> float:
 OPEN = dict(wavelength=13.5, na=0.33, pitch=32.0, duty=0.5, sigma_out=0.7, blur=5.0, gamma=5.0, threshold=0.3)
 
 
+def sweep_harmonics(pitch: float) -> dict[int, float]:
+    """The opening state at another pitch, from a source fine enough to stand for a continuous one."""
+    o = OPEN
+    return harmonics(o["wavelength"], o["na"], pitch, o["duty"], o["sigma_out"], count=CURVE_COUNT)
+
+
 def opening():
     o = OPEN
     h = harmonics(o["wavelength"], o["na"], o["pitch"], o["duty"], o["sigma_out"])
@@ -152,6 +162,8 @@ def check() -> list[str]:
     close("mean I0 = 1/4 + f/pi^2", o["mean"], 0.25 + f / math.pi**2, 1e-12)
     close("aerial contrast (two-beam closed form)", o["ca"], (f / math.pi) / (0.25 + f / math.pi**2), 1e-9)
     close("aerial contrast pin", o["ca"], 0.6023981, 2e-7)
+    share = (0.7 - (13.5 / (32 * 0.33) - 1)) / 0.7  # of a continuous source, for the curve
+    close("aerial contrast on the curve", contrast(sweep_harmonics(32.0), 32.0, 0.0), (share / math.pi) / (0.25 + share / math.pi**2), 1e-3)
     close("G_1(5 nm, 32 nm)", gauss(5, 32), 0.6176000, 1e-7)
     close("blurred contrast pin", o["cb"], 0.3720411, 2e-7)
     close("blurred NILS = pi * contrast", o["nils"], math.pi * o["cb"], 1e-9)
@@ -187,94 +199,62 @@ def check() -> list[str]:
 # Drawing
 # ---------------------------------------------------------------------------
 
-class Chart:
-    def __init__(self, svg: K.Svg, x, y, w, h, xlim, ylim):
-        self.s, self.x, self.y, self.w, self.h, self.xlim, self.ylim = svg, x, y, w, h, xlim, ylim
-
-    def px(self, v):
-        return self.x + (v - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
-
-    def py(self, v):
-        return self.y + self.h - (v - self.ylim[0]) / (self.ylim[1] - self.ylim[0]) * self.h
-
-    def frame(self, xticks, yticks, xlabel, ylabel, *, title=None, fmt=lambda v: f"{v:g}"):
-        s = self.s
-        for v in yticks:
-            s.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
-            s.text(self.x - 6, self.py(v) + 4, fmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            s.line(self.px(v), self.y, self.px(v), self.y + self.h, "grid", 1.0)
-            if xlabel is not None:
-                s.text(self.px(v), self.y + self.h + 16, fmt(v).replace("-", "−"), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        if xlabel:
-            s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 40, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        if title:
-            s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, *, dash=None, sw=2.0):
-        self.s.polyline([(self.px(a), self.py(b)) for a, b in pts], color, sw, dash=dash)
-
-
 _O = opening()
 ALT = (f"Resist-blur explorer opening state, EUV 13.5 nm, NA 0.33, 32 nm pitch, 5 nm blur: left, the aerial image (contrast "
        f"{_O['ca']:.3f}) and the blurred one ({_O['cb']:.3f}) with the threshold, above the developed resist, {_O['cd']:.1f} nm wide "
        "at half thickness; right, contrast against pitch for no blur, 5 and 10 nm.")
-CAPTION = (f"<strong>The resist-blur explorer's opening state.</strong> EUV 13.5 nm, NA 0.33, σ 0.7, 16 nm lines on a 32 nm pitch: "
-           f"a 5 nm Gaussian blur multiplies the image's first harmonic by exp(−2π²σ<sub>b</sub>²/p²) = {gauss(5, 32):.3f}, so the "
-           f"contrast falls from {_O['ca']:.3f} to {_O['cb']:.3f} while the mean stays put; a resist of contrast γ 5 then leaves "
-           f"{100 * _O['line']:.0f} % of the film on the line and {100 * _O['space']:.1f} % in the space, and the line is "
-           f"{_O['cd']:.1f} nm wide at half thickness. Right: the same blur pulls contrast down most at small pitch and halves it at "
-           f"{_O['half']:.1f} nm, just above the lens cutoff λ/((1 + σ)NA) = {_O['cutoff']:.1f} nm. " + TRAILER)
+CAPTION = (f"<strong>The resist-blur explorer's opening state.</strong> EUV 13.5 nm, NA 0.33, σ 0.7, 16 nm lines on a 32 nm pitch. "
+           f"A 5 nm Gaussian blur cuts the contrast from {_O['ca']:.3f} to {_O['cb']:.3f}; a resist of contrast γ 5 then keeps "
+           f"{100 * _O['line']:.0f} % of the film on the line and {100 * _O['space']:.1f} % in the space. Right: the same blur halves "
+           f"the contrast at {_O['half']:.1f} nm pitch, just above the lens cutoff of {_O['cutoff']:.1f} nm. " + TRAILER)
 
 
 def draw(theme: str) -> str:
-    o, s = OPEN, K.Svg(900, 450, theme, "Resist blur and contrast: the explorer's opening state", ALT, generator=GENERATOR)
-    p, sb, t, g = o["pitch"], o["blur"], o["threshold"], o["gamma"]
-    h = _O["h"]
+    o, s = OPEN, K.Svg(K.PLATE_W, 482, theme, "Resist blur and contrast: the explorer's opening state", ALT, generator=GENERATOR)
+    p, sb, t, g, h = o["pitch"], o["blur"], o["threshold"], o["gamma"], _O["h"]
+    c = P.SERIES[theme]
     xs = [-p + 2 * p * i / 400 for i in range(401)]
-    top = Chart(s, 70, 44, 360, 170, (-p, p), (0.0, 0.6))
-    top.frame([-p, -p / 2, 0, p / 2, p], [0, 0.2, 0.4, 0.6], None, "intensity", title="Image before and after blur")
-    for centre in (-p, 0.0, p):  # the opaque lines of the mask
-        x0, x1 = max(-p, centre - o["duty"] * p / 2), min(p, centre + o["duty"] * p / 2)
-        s.rect(top.px(x0), top.y, top.px(x1) - top.px(x0), top.h, fill=s.tint("ink", 0.06), stroke="none")
-    s.line(top.x, top.py(t), top.x + top.w, top.py(t), "muted", 1.2, dash="5 3")
-    s.text(top.x + top.w + 6, top.py(t) - 2, "threshold", size=K.SMALL, anchor="start", color="ink2")
-    s.text(top.x + top.w + 6, top.py(t) + 12, f"t = {t:g}", size=K.SMALL, anchor="start", color="ink2")
-    top.curve([(x, image(h, p, 0.0, x)) for x in xs], "blue", dash="6 4", sw=1.8)
-    top.curve([(x, image(h, p, sb, x)) for x in xs], "orange", sw=2.4)
-    s.text(top.x + 6, top.y + 16, f"aerial {_O['ca']:.3f} → blurred {_O['cb']:.3f}", size=K.SMALL, anchor="start", color="ink2", halo=True)
-
-    bot = Chart(s, 70, 236, 360, 110, (-p, p), (0.0, 1.0))
-    bot.frame([-p, -p / 2, 0, p / 2, p], [0, 0.5, 1], "x (nm), line centred at 0", "resist left", fmt=lambda v: f"{v:g}")
-    res = [(x, thickness(image(h, p, sb, x), t, g)) for x in xs]
-    poly = [(bot.px(xs[0]), bot.py(0))] + [(bot.px(a), bot.py(b)) for a, b in res] + [(bot.px(xs[-1]), bot.py(0))]
-    s.polyline(poly, "aqua", 1.6, fill=s.tint("aqua", 0.45), close=True)
-    s.line(bot.x, bot.py(0.5), bot.x + bot.w, bot.py(0.5), "muted", 1.0, dash="3 3")
-    s.dim_h(bot.px(-_O["cd"] / 2), bot.px(_O["cd"] / 2), bot.py(0.5), f"{_O['cd']:.1f} nm", color="ink", size=K.SMALL)
+    s.heading(0, 1, 430, "The image, before and after blur, and the resist it leaves")
+    s.rich(0, 44, f"a {sb:g} nm blur takes the contrast from {_O['ca']:.3f} to **{_O['cb']:.3f}**")
+    top = P.Panel(s, 34, 88, 384, 160, (-p, p), (0.0, 0.6))
+    half = o["duty"] * p / 2
+    top.strips([(k * p - half, k * p + half) for k in (-1, 0, 1)], s.tint("ink", 0.07))  # the opaque lines of the mask
+    top.frame([], [0, 0.2, 0.4, 0.6], None, "intensity (clear field = 1)", left=0)
+    top.href(t)
+    top.curve([(x, image(h, p, 0.0, x)) for x in xs], c[1], 1.8, dash="6 4")
+    top.curve([(x, image(h, p, sb, x)) for x in xs], c[2], 2.6)
+    top.name(p / 2, image(h, p, 0.0, p / 2), "aerial image", dy=-11, anchor="middle")
+    top.name(p / 2, image(h, p, sb, p / 2), "blurred", dy=17, anchor="middle")
+    top.name(0, t, f"threshold {t:g}", dy=-10, anchor="middle", color="ink2", on=s.tint("ink", 0.07))
+    bot = P.Panel(s, 34, 292, 384, 104, (-p, p), (0.0, 1.0))
+    left_ = [(x, thickness(image(h, p, sb, x), t, g)) for x in xs]
+    bot.area(left_, s.tint(c[3], 0.24))
+    bot.frame([-p, -p / 2, 0, p / 2, p], [0, 0.5, 1], "x (nm), a line at 0", "resist left, fraction of the film", left=0)
+    bot.curve(left_, c[3])
+    s.dim_h(bot.px(-_O["cd"] / 2), bot.px(_O["cd"] / 2), bot.py(0.5), "", color="ink", size=K.NOTE)
+    bot.name(0, 0.5, f"**{_O['cd']:.1f} nm**", dy=-12, anchor="middle", on=s.tint(c[3], 0.24))
 
     pitches = [18 + (100 - 18) * i / 240 for i in range(241)]
-    right = Chart(s, 520, 44, 350, 302, (18, 100), (0.0, 1.0))
-    right.frame([20, 40, 60, 80, 100], [0, 0.2, 0.4, 0.6, 0.8, 1.0], "pitch (nm), line width half the pitch", "contrast",
-                title="Contrast against pitch")
-    hs = [harmonics(o["wavelength"], o["na"], q, o["duty"], o["sigma_out"]) for q in pitches]
-    right.curve([(q, contrast(hq, q, 0.0, 200)) for q, hq in zip(pitches, hs)], "blue", dash="6 4", sw=1.8)
-    right.curve([(q, contrast(hq, q, 5.0, 200)) for q, hq in zip(pitches, hs)], "orange", sw=2.4)
-    right.curve([(q, contrast(hq, q, 10.0, 200)) for q, hq in zip(pitches, hs)], "yellow", dash="7 4", sw=2.0)
-    right.curve([(q, gauss(5.0, q)) for q in pitches], "magenta", dash="2 3", sw=1.8)
-    for xv in (_O["cutoff"], _O["half"]):
-        s.line(right.px(xv), right.y, right.px(xv), right.y + right.h, "muted", 1.0, dash="4 3")
-    for k, line in enumerate((f"dashed verticals: lens cutoff {_O['cutoff']:.1f} nm,", f"5 nm blur halves the contrast at {_O['half']:.1f} nm",
-                              "(steps: the 41 source points pass in turn)")):
-        s.text(right.x + right.w - 8, right.py(0.2) + 16 * k, line, size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.circle(right.px(p), right.py(_O["cb"]), 4.5, fill="orange", stroke="surface", sw=1.5)
-    s.swatch_legend(70, 400, [("blue", "aerial image", "dash"), ("orange", "after 5 nm blur", "line"), ("aqua", "resist left", "rect")],
-                    size=K.SMALL, gap=18)
-    s.swatch_legend(520, 400, [("blue", "aerial", "dash"), ("orange", "5 nm", "line"), ("yellow", "10 nm", "dash"),
-                               ("magenta", "5 nm blur alone", "dash")], size=K.SMALL, gap=14)
-    s.text(70, 432, "1-D scalar image (41 source points), Gaussian blur of the image, contrast curve T = 1/(1 + (Ĩ/t)^n), n = 4γ/ln 10 — a toy",
-           size=K.SMALL, anchor="start", color="muted")
+    s.heading(462, 1, 338, "Contrast against pitch")
+    s.rich(462, 44, "1:1 lines at three blurs, from a continuous source")
+    right = P.Panel(s, 496, 88, 292, 308, (18, 100), (0.0, 1.0))
+    right.frame([20, 40, 60, 80, 100], [0, 0.2, 0.4, 0.6, 0.8, 1.0], "pitch (nm)", "contrast", left=462)
+    right.vref(_O["cutoff"])
+    right.pointer(p)
+    hs = [sweep_harmonics(q) for q in pitches]
+    right.curve([(q, gauss(5.0, q)) for q in pitches], c[5], 1.8, dash="2 3")
+    right.curve([(q, contrast(hq, q, 0.0, 200)) for q, hq in zip(pitches, hs)], c[1], 1.8, dash="6 4")
+    right.curve([(q, contrast(hq, q, 10.0, 200)) for q, hq in zip(pitches, hs)], c[4], 1.8, dash="10 3 2 3")
+    right.curve([(q, contrast(hq, q, 5.0, 200)) for q, hq in zip(pitches, hs)], c[2], 2.6)
+    here = contrast(sweep_harmonics(p), p, sb)  # on the curve; the readout's 41 points give a little less
+    right.dot(p, here, c[2])
+    right.dot(_O["half"], 0.5, c[5], hollow=True, r=4)
+    right.name(41, 0.85, "no blur", dx=-13, dy=1, anchor="end")
+    right.name(p, here, "5 nm", dx=9, dy=3)
+    right.name(62, 0.63, "10 nm", dx=8, dy=8)
+    right.name(_O["cutoff"], 1.0, f"cutoff {_O['cutoff']:.1f} nm", dx=5, dy=12, color="ink2")
+    s.swatch_legend(462, 452, [(c[5], f"5 nm blur alone; ring: half, at {_O['half']:.1f} nm", "dash")], size=K.NOTE)
+    s.rich(0, 476, "Shaded: the opaque lines. 1D scalar image, 41 source points; Gaussian blur; contrast curve 1/(1 + (I/t)^{n}), n = 4γ/ln 10.", color="muted")
     return s.render()
 
 

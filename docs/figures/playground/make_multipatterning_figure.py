@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The multiple-patterning explorer's static fallback figure (owner: e9).
+"""The multiple-patterning explorer's static fallback figure.
 
 One scripted SVG pair (svgkit, standard library only, so platform independent) that stands in
 for ``docs/javascripts/explore/multipatterning.js`` where JavaScript does not run (github.com,
@@ -26,14 +26,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_multipatterning_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # The arithmetic, from the equations
@@ -167,82 +168,65 @@ _MIN = {f: smallest_final_pitch(OPEN["k1"], f, _LAM, _NA) for f in (1, 2, 3, 4)}
 _T = OPEN["pitch"]
 _P = 4 * _T
 _SAQP = saqp(_P, 1.5 * _T, _T / 2, _T / 2)
-LABEL_F = {1: "LE", 2: "LELE, SADP", 3: "LE³", 4: "LE⁴, SAQP"}
-COLOR_F = {1: "blue", 2: "orange", 3: "aqua", 4: "yellow"}  # the explorer's series slots 1–4
-DASH_F = {1: None, 2: "7 5", 3: "2 4", 4: "10 4 2 4"}
+NAME_F = {1: "LE", 2: "LELE, SADP", 3: "LE³", 4: "LE⁴, SAQP"}
+DASH_F = {1: None, 2: "7 5", 3: "2 4", 4: "10 4 2 4"}  # with the series slots 1–4, as in the explorer
 
 ALT = (f"Opening state, ArF immersion NA 1.35, {_T:g} nm target, k₁ {OPEN['k1']:g}: left, k₁ per exposure against final pitch "
        f"for LE, LELE/SADP, LE³, LE⁴/SAQP ({_K1[1]:.2f}, {_K1[2]:.2f}, {_K1[3]:.2f}, {_K1[4]:.2f} at {_T:g} nm), 0.25 floor; "
        f"right, the walk-free SAQP cross-section, {_P:g} nm mandrel pitch to {_T / 2:g} nm lines at {_T:g} nm pitch.")
 CAPTION = (f"<strong>The explorer's opening state.</strong> ArF immersion (193 nm, NA 1.35), a {_T:g} nm target pitch and a "
-           f"practical k₁ of {OPEN['k1']:g}. Left: the k₁ each exposure needs, k₁ = (f·p/2)·NA/λ for a scheme that prints f times "
-           f"the final pitch p; at {_T:g} nm one exposure needs {_K1[1]:.2f}, LELE or SADP {_K1[2]:.2f} (just above the 0.25 floor, "
-           f"below the practical {OPEN['k1']:g}), LE³ {_K1[3]:.2f}, LE⁴ or SAQP {_K1[4]:.2f}; rings mark the smallest pitch each "
-           f"reaches at k₁ {OPEN['k1']:g}. Right: the walk-free SAQP recipe for that target, as the engine's geometric spacer model "
-           f"builds it. " + TRAILER)
-
-
-def _x_axis(s, x0, x1, y, lo, hi, ticks, label):
-    for v in ticks:
-        xx = x0 + (v - lo) / (hi - lo) * (x1 - x0)
-        s.text(xx, y + 16, f"{v:g}", size=K.SMALL, color="ink2")
-    s.text((x0 + x1) / 2, y + 34, label, size=K.LABEL, color="ink2")
+           f"practical k₁ of {OPEN['k1']:g}. Left: the k₁ each exposure needs when its scheme prints a multiple of the final pitch: "
+           f"alone {_K1[1]:.2f}, LELE or SADP {_K1[2]:.2f}, LE³ {_K1[3]:.2f}, LE⁴ or SAQP {_K1[4]:.2f}; rings mark the smallest pitch "
+           f"each reaches. Right: the SAQP recipe for that target, without pitch walk, from the engine's geometric spacer model. "
+           + TRAILER)
 
 
 def draw(theme: str) -> str:
-    s = K.Svg(900, 410, theme, "The multiple-patterning explorer's opening state", ALT, generator=GENERATOR)
-    # Left: k₁ per exposure against final pitch.
-    X0, Y0, W, H = 72, 48, 340, 270
-    xmax, ymax = 100.0, 1.0
-    px = lambda v: X0 + v / xmax * W  # noqa: E731
-    py = lambda v: Y0 + H - v / ymax * H  # noqa: E731
-    s.text(X0, Y0 - 14, "k₁ each exposure needs", size=K.BASE, anchor="start", color="ink", weight=600)
-    for v in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
-        s.line(X0, py(v), X0 + W, py(v), "grid", 1.0)
-        s.text(X0 - 6, py(v) + 4, f"{v:.1f}", size=K.SMALL, anchor="end", color="ink2")
-    for v in (0, 20, 40, 60, 80, 100):
-        s.line(px(v), Y0, px(v), Y0 + H, "grid", 1.0)
-    s.rect(X0, Y0, W, H, fill="none", stroke="axis", sw=1.2)
-    _x_axis(s, X0, X0 + W, Y0 + H, 0, xmax, (0, 20, 40, 60, 80, 100), "final pitch (nm)")
-    s.text(X0 - 44, Y0 + H / 2, "k₁ per exposure", size=K.LABEL, color="ink2", rotate=-90)
-    s.line(X0, py(FLOOR), X0 + W, py(FLOOR), "muted", 1.2, dash="4 4")
-    s.text(X0 + W - 4, py(FLOOR) + 15, "floor 0.25", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.line(X0, py(OPEN["k1"]), X0 + W, py(OPEN["k1"]), "ink2", 1.2)
-    s.text(X0 + W - 4, py(OPEN["k1"]) - 5, f"practical k₁ {OPEN['k1']:g}", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.line(px(_T), Y0, px(_T), Y0 + H, "muted", 1.2, dash="4 4")
-    s.text(px(_T) + 4, Y0 + 14, f"target {_T:g} nm", size=K.SMALL, anchor="start", color="ink2", halo=True)
+    s = K.Svg(K.PLATE_W, 392, theme, "The multiple-patterning explorer's opening state", ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    s.heading(0, 1, 400, "The k₁ each exposure needs")
+    s.rich(0, 44, f"rings: the smallest pitch at k₁ {OPEN['k1']:g}: " + ", ".join(f"{_MIN[f]:.1f}" for f in (1, 2, 3, 4)) + " nm")
+    left = P.Panel(s, 30, 88, 292, 254, (0, 100), (0, 1.0))
+    left.frame([0, 20, 40, 60, 80, 100], [0, 0.2, 0.4, 0.6, 0.8, 1.0], "final pitch (nm)", "k₁ per exposure", left=0)
+    left.vref(_T)
+    left.pointer(_T)
+    left.href(FLOOR)
+    s.line(left.x, left.py(OPEN["k1"]), left.x + left.w, left.py(OPEN["k1"]), "ink2", 1.2)
+    left.name(100, OPEN["k1"], f"practical, {OPEN['k1']:g}", dx=8, dy=-9, color="ink2")
+    left.name(100, FLOOR, f"floor, {FLOOR:g}", dx=8, dy=9, color="ink2")
+    left.name(_T, 0.97, f"target {_T:g} nm", dx=-6, anchor="end", color="ink2")
     for f in (1, 2, 3, 4):
-        top = min(xmax, ymax / k1_needed(1.0, f, _LAM, _NA))  # where the line leaves the panel
-        s.polyline([(px(0), py(0)), (px(top), py(k1_needed(top, f, _LAM, _NA)))], COLOR_F[f], 2.2, dash=DASH_F[f])
-        s.circle(px(_MIN[f]), py(OPEN["k1"]), 5, fill="surface", stroke=COLOR_F[f], sw=1.8)
-    s.swatch_legend(X0, 372, [(COLOR_F[f], LABEL_F[f], "dash" if DASH_F[f] else "line") for f in (1, 2, 3, 4)], size=K.SMALL, gap=18)
-    s.text(X0, 392, f"rings: smallest final pitch at k₁ {OPEN['k1']:g} — " +
-           ", ".join(f"{_MIN[f]:.1f}" for f in (1, 2, 3, 4)) + " nm", size=K.SMALL, anchor="start", color="ink2")
+        end = min(100.0, 1.0 / k1_needed(1.0, f, _LAM, _NA))  # where the line leaves the panel
+        left.curve([(0, 0), (end, k1_needed(end, f, _LAM, _NA))], c[f], 2.2, dash=DASH_F[f])
+        left.dot(_MIN[f], OPEN["k1"], c[f], hollow=True)
+    left.name(100, k1_needed(100, 1, _LAM, _NA), NAME_F[1], dx=8, dy=-8)
+    left.name(100, k1_needed(100, 2, _LAM, _NA), NAME_F[2], dx=8)
+    left.name(86, k1_needed(86, 3, _LAM, _NA), NAME_F[3], dx=9, dy=6)
+    left.name(62, k1_needed(62, 4, _LAM, _NA), NAME_F[4], dx=-8, dy=-4, anchor="end")
 
-    # Right: the SAQP cross-section over two mandrel periods.
-    RX0, RW = 520, 350
-    sx = lambda v: RX0 + v / (2 * _P) * RW  # noqa: E731
-    s.text(RX0, Y0 - 14, f"SAQP for {_T:g} nm: mandrel to lines", size=K.BASE, anchor="start", color="ink", weight=600)
-    rows = (("mandrel (printed)", [((_P - 1.5 * _T) / 2, (_P + 1.5 * _T) / 2)], "yellow", None),
-            ("spacer 1 on the mandrel", _SAQP["spacer1"], "orange", [((_P - 1.5 * _T) / 2, (_P + 1.5 * _T) / 2)]),
-            ("spacer 2 on spacer 1", _SAQP["lines"], "aqua", _SAQP["spacer1"]),
-            ("final lines", _SAQP["lines"], "aqua", None))
-    row_h, gap = 26, 40
-    for i, (name, lines, color, ghost) in enumerate(rows):
-        y = Y0 + 18 + i * (row_h + gap)
-        s.text(RX0, y - 6, name, size=K.SMALL, anchor="start", color="ink2")
+    # the SAQP cross-section over two mandrel periods, step by step
+    s.heading(432, 1, 368, f"SAQP for {_T:g} nm, step by step")
+    s.rich(432, 44, f"mandrel {1.5 * _T:g} nm on a {_P:g} nm pitch, spacers {_T / 2:g} nm")
+    rx = P.Panel(s, 432, 88, 356, 254, (0, 2 * _P), (0, 1))
+    mandrel = [((_P - 1.5 * _T) / 2, (_P + 1.5 * _T) / 2)]
+    rows = (("the mandrel, printed", mandrel, 4, None), ("spacer 1 on its sides", _SAQP["spacer1"], 2, mandrel),
+            ("spacer 2 on spacer 1", _SAQP["lines"], 3, _SAQP["spacer1"]), ("the final lines", _SAQP["lines"], 3, None))
+    for i, (label, bars, slot, gone) in enumerate(rows):
+        y = rx.y + 8 + i * 66
+        s.rich(rx.x, y, label, color="ink2")
+        base = y + 38
         for k in (0, 1):
-            for a, b in (ghost or []):
-                s.rect(sx(a + k * _P), y, sx(b) - sx(a), row_h, fill="none", stroke="muted", sw=1.2, dash="5 4")
-            for a, b in lines:
-                s.rect(sx(a + k * _P), y, sx(b) - sx(a), row_h, fill=s.tint(color, 0.75 if i == 3 else 0.45), stroke=color, sw=1.2)
-    yb = Y0 + 18 + 3 * (row_h + gap) + row_h
-    s.line(RX0, yb, RX0 + RW, yb, "axis", 1.2)
-    _x_axis(s, RX0, RX0 + RW, yb, 0, 2 * _P, (0, 72, 144, 216, 288), "position (nm)")
-    s.text(RX0, 372, f"mandrel pitch {_P:g} nm, mandrel {1.5 * _T:g} nm, spacers {_T / 2:g} nm", size=K.SMALL, anchor="start",
-           color="ink2")
-    s.text(RX0, 392, f"lines {_SAQP['cds'][0]:g} nm, spaces {_SAQP['spaces'][0]:g} nm, pitch {_SAQP['pitches'][0]:g} nm, "
-           f"walk {walk(_SAQP):g} nm", size=K.SMALL, anchor="start", color="ink2")
+            for a, b in gone or []:  # what the step removes
+                s.rect(rx.px(a + k * _P), base - 26, rx.px(b) - rx.px(a), 26, fill="none", stroke="muted", sw=1.0, dash="4 3")
+            for a, b in bars:
+                s.rect(rx.px(a + k * _P), base - 26, rx.px(b) - rx.px(a), 26, fill=s.tint(c[slot], 1.0 if i == 3 else 0.55), stroke="none")
+        s.line(rx.x, base, rx.x + rx.w, base, "axis", 1.0)
+    base = rx.y + 8 + 3 * 66 + 38
+    for v in (0, 72, 144, 216, 288):
+        s.line(rx.px(v), base, rx.px(v), base + 4, "axis", 1.0)
+        s.rich(rx.px(v), base + 21, f"{v:g}", anchor="start" if v == 0 else "middle", color="muted")
+    s.rich(rx.x + rx.w, base + 41, "position (nm)", anchor="end")
+    s.rich(rx.x, base + 41, f"lines and spaces **{_SAQP['cds'][0]:g} nm**, walk {walk(_SAQP):g} nm")
     return s.render()
 
 

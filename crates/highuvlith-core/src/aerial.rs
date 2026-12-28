@@ -64,11 +64,13 @@
 //!   smoothly with σ and pitch instead of in sampling steps. Measured
 //!   against fine-quadrature Abbe references
 //!   (`tests/imaging_source_sampling.rs`): ≤ 0.0031 in contrast over a KrF
-//!   σ sweep across the k₁ onset (0.011 with the earlier axis-aligned grid),
+//!   σ sweep across the k₁ onset (0.011 with an axis-aligned grid),
 //!   ≤ 0.019 over near-coherent (σ 0.05, Gaussian or disk) pitch sweeps
-//!   through the cutoff (0.11 / 0.056 before). The residual error is a
-//!   discretization error of either sign (e.g. an OPC line-end bias of
-//!   9.9 nm against 10.1 nm converged); `source_points_per_axis` refines it.
+//!   through the cutoff (0.11 / 0.056 with that grid), ≤ 0.010 over pitch
+//!   sweeps of 1:1 lines at σ 0.5–0.9 (`tests/python/test_source_sampling.py`).
+//!   The residual error is a discretization error of either sign (e.g. an OPC
+//!   line-end bias of 9.9 nm against 10.1 nm converged);
+//!   `source_points_per_axis` refines it.
 //! - **Approximations** (all opt-in or reported): SOCS truncation
 //!   (`captured_energy_fraction` is returned with every kernel set);
 //!   randomized eigensolver for problems larger than the dense limits;
@@ -207,7 +209,7 @@ impl Default for ImagingSettings {
 
 /// A SOCS kernel set for one focus plane and wavelength.
 ///
-/// Invariant (contract C1): for the engine's grid, the aerial image before
+/// Invariant: for the engine's grid, the aerial image before
 /// flare is `Σ_k eigenvalues[k] · |IFFT(kernels[k] ⊙ spectrum)|²`, with the
 /// spectrum from [`Mask::spectrum`] and [`Fft2D::inverse`] (1/N²-normalized).
 /// The eigenvalues already carry the engine's [`ImageNormalization`] (divided
@@ -2364,8 +2366,8 @@ mod tests {
                 / (std::f64::consts::PI * s * s);
             worst = worst.max((beyond(&pts, a) - exact).abs());
         }
-        // (The axis-aligned grid used before WP-A3 was off by up to 0.0099
-        // here and by 0.089 in the Gaussian sweep below.)
+        // (An axis-aligned grid is off by up to 0.0099 here and by 0.089 in
+        // the Gaussian sweep below.)
         assert!(worst < 2.5e-3, "disk: max error {worst}");
         // Gaussian σ_g = 0.05: tail fraction ½·erfc(a/(√2 σ_g)), by Simpson.
         let sg = 0.05;

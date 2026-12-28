@@ -1,5 +1,5 @@
-/* tests/fixtures/kitdemo.js — a fixture explorer in the explorer module format (KIT.md §1): it exercises every
- * kit-v2 part (groups, heatmap with contour, bands, polygons, refs, scatter with a toggle legend, data tables,
+/* tests/fixtures/kitdemo.js — a fixture explorer in the explorer module format (explore/README.md §1): it exercises every
+ * part of the kit (groups, heatmap with contour, bands, polygons, refs, scatter with a toggle legend, data tables,
  * scenarios, deep links) for tests/kit.test.mjs and for browser checks. Not shipped: tests/ is excluded from the
  * site, and its "physics" is an arbitrary pattern, not lithography.
  * Exports: name, physics { field(p, x, y), profile(p, x) }, meta { title, needs, scenarios }, init(root, link, kit).
@@ -67,7 +67,7 @@
 
     kit.layout(box, {
       readouts: [out, speak],
-      main: [heat, plot, scatter, kit.hint("H" + kit.HINT.slice(1))],
+      main: [heat, plot, scatter, kit.hint(kit.HINT)],
       side: [kit.controls("Kit demo inputs", [kit.group("Pattern", [period, decay]), kit.group("Display", [level, band])])],
       after: [heatTable, lineTable, toolTable]
     });

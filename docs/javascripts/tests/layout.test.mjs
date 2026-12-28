@@ -1,9 +1,10 @@
 // Tests for docs/javascripts/layout.js (overflow cue, motion toggle + still swap, Rosetta tabs)
-// and the DESIGN §10.2 size budgets. Run: node --test docs/javascripts/tests/*.test.mjs
+// and the size budgets of scripts and stylesheets. Run: node --test docs/javascripts/tests/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, statSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createWindow, h } from "./dom.test.mjs";
@@ -92,6 +93,30 @@ test("overflow marker sets data-huv-overflow, tabindex and a name on a fixture w
   assert.ok(L.OVERFLOW_SELECTOR.includes(".huv-calc__tablewrap"));
 });
 
+test("a web font that arrives late gives the cue to a block whose text no longer fits", () => {
+  const arrived = [];
+  const { doc, body, L } = load({ before: (w) => { w.document.fonts = { addEventListener: (type, fn) => { if (type === "loadingdone") arrived.push(fn); } }; } });
+  const f = overflowFixture(doc, body);
+  assert.equal(L.huvMarkOverflow(), 0, "the fallback font fits");
+  f.code.scrollWidth = 799; // the box stays 688 px wide, so no ResizeObserver entry comes
+  arrived.forEach((fn) => fn());
+  assert.equal(f.code.getAttribute("data-huv-overflow"), "true");
+  assert.equal(f.code.getAttribute("tabindex"), "0");
+});
+
+test("the room that a marked block's own styles add does not keep it marked", () => {
+  const { L, doc, body } = load();
+  const f = overflowFixture(doc, body);
+  let text = 799;
+  Object.defineProperty(f.code, "scrollWidth", { get: () => Math.max(688, text + (f.code.hasAttribute("data-huv-overflow") ? 27 : 0)) });
+  assert.equal(L.huvMarkOverflow(), 1, "too wide in the fallback font");
+  assert.equal(L.huvMarkOverflow(), 1, "and still marked when asked again");
+  text = 680; // the web font is narrower: the text fits, though not with 27 px of padding beside it
+  assert.equal(L.huvMarkOverflow(), 0);
+  assert.equal(f.code.hasAttribute("data-huv-overflow"), false);
+  assert.equal(f.code.hasAttribute("tabindex"), false);
+});
+
 test("the one observer is rebuilt per page (document$) and the cue survives without ResizeObserver", () => {
   const { L, doc, body, win } = load({ resizeObserver: false });
   const f = overflowFixture(doc, body);
@@ -104,6 +129,69 @@ test("the one observer is rebuilt per page (document$) and the cue survives with
 });
 
 /* ---------------------------------------------------------------- accessibility (WCAG 2.2 AA) */
+
+// The narrow layout as Material builds it: the drawer and each level of the sections behind a checkbox.
+function drawerFixture(doc, body, win) {
+  const box = (id, cls, checked) => {
+    const b = h(doc, "input", { type: "checkbox", id, class: cls });
+    b.checked = checked;
+    b.addEventListener("click", () => { b.checked = !b.checked; b.dispatchEvent(new win.Event("change")); });
+    return b;
+  };
+  const f = { drawer: box("__drawer", "md-toggle", false), level: box("__nav_2", "md-nav__toggle md-toggle", true) };
+  f.button = h(doc, "button", { "data-huv-opens": "__drawer", "aria-expanded": "false" });
+  const label = h(doc, "label", { class: "md-header__button", for: "__drawer" });
+  label.addEventListener("click", () => f.drawer.click());
+  f.header = h(doc, "div", { class: "md-header" }, [f.button, label]);
+  f.content = h(doc, "div", { class: "md-content" });
+  f.title = h(doc, "label", { class: "md-nav__title", for: "__nav_2" });
+  f.link = h(doc, "label", { class: "md-nav__link", for: "__nav_2", tabindex: "0" });
+  f.logo = h(doc, "a", { href: "/" });
+  const item = h(doc, "li", { class: "md-nav__item" }, [f.level, f.link, h(doc, "nav", { class: "md-nav" }, [f.title])]);
+  body.appendChild(f.drawer);
+  body.appendChild(f.header);
+  body.appendChild(h(doc, "div", { class: "md-sidebar--primary" }, [f.logo, item]));
+  body.appendChild(f.content);
+  return f;
+}
+
+test("small windows: the menu button opens the sections, the focus goes in and comes back, the page behind is inert", () => {
+  const { L, doc, body, win } = load();
+  win.setMedia("(max-width: 76.234375em)", true);
+  const f = drawerFixture(doc, body, win);
+  L.init();
+  assert.equal(f.title.getAttribute("tabindex"), "0", "the way back up a level is a tab stop");
+  f.button.click();
+  assert.equal(f.button.getAttribute("aria-expanded"), "true");
+  assert.equal(doc.activeElement, f.title, "the open level's title has the focus");
+  assert.equal(f.content.inert && f.header.inert, true);
+  f.level.click();  // up one level
+  assert.equal(doc.activeElement, f.link);
+  f.level.click();  // and down again
+  assert.equal(doc.activeElement, f.title);
+  f.title.dispatchEvent(new win.Event("keydown", { key: "Escape" }));
+  assert.equal(f.drawer.checked, false, "Escape closes the drawer");
+  assert.equal(doc.activeElement, f.button);
+  assert.equal(f.button.getAttribute("aria-expanded"), "false");
+  assert.equal(f.content.inert || f.header.inert, false);
+  f.level.checked = false;
+  f.button.click();
+  assert.equal(doc.activeElement, f.logo, "no level open: the first link");
+  win.setMedia("(max-width: 76.234375em)", false);
+  assert.equal(f.drawer.checked, false, "a window made wide closes the drawer");
+  assert.equal(f.content.inert, false);
+});
+
+test("a copy button keeps a name when Material's tooltip takes its title away on focus", () => {
+  const { L, doc, body } = load();
+  const button = h(doc, "button", { class: "md-code__button", title: "Copy to clipboard" });
+  const bar = h(doc, "nav", { class: "md-code__nav" }, [button]);
+  body.appendChild(bar);
+  L.init();
+  button.removeAttribute("title");
+  assert.equal(button.getAttribute("aria-label"), "Copy to clipboard");
+  assert.equal(bar.getAttribute("role"), "none", "a bar of buttons is no landmark");
+});
 
 // A MutationObserver that records what it observes, so a test can deliver records by hand.
 function recordingObservers(win) {
@@ -156,6 +244,57 @@ test("the lightbox is a named modal with focus inside, slides take their figure'
   assert.equal(doc.activeElement, a2, "closing returns focus to the figure link");
 });
 
+test("an enlarged animation shows its still while animations are paused", () => {
+  let made;
+  const { doc, body, win } = load({ before: (w) => { made = recordingObservers(w); } });
+  const f = motionFixture(doc, body), href = f.dark.getAttribute("src");
+  const a = h(doc, "a", { class: "glightbox", "data-gallery": "dark", href }, [h(doc, "picture", null, [f.dark])]);
+  body.appendChild(a);
+  const watch = made.find((m) => m.targets.some(([t, o]) => t === body && o.childList));
+  const enlarged = () => {
+    a.dispatchEvent(new win.Event("click", { bubbles: true }));
+    const box = h(doc, "div", { class: "glightbox-container" }, [h(doc, "div", { class: "gslide" }, [h(doc, "img", { src: href })])]);
+    body.appendChild(box);
+    watch.fn([]);
+    const src = box.querySelector("img").getAttribute("src");
+    body.removeChild(box);
+    watch.fn([]);
+    return src;
+  };
+  assert.equal(enlarged(), href, "it plays by default");
+  f.button.click();
+  assert.equal(enlarged(), "../assets/images/sim/anim/tf-still-dark.png#gh-dark-mode-only");
+  f.button.click();
+  assert.equal(enlarged(), href, "and plays again");
+});
+
+test("closing search gives the focus back to where search was opened from, unless something else has it by then", async () => {
+  const { doc, body, win } = load();
+  const link = h(doc, "a", { href: "#x" }), other = h(doc, "button"), field = h(doc, "input", { class: "md-search__input" });
+  const hit = h(doc, "a", { href: "#y" }), toggle = h(doc, "input", { type: "checkbox", id: "__search" });
+  [link, other, toggle, h(doc, "div", { class: "md-search" }, [field, hit])].forEach((n) => body.appendChild(n));
+  const enter = (from) => field.dispatchEvent(Object.assign(new win.Event("focusin", { bubbles: true }), { relatedTarget: from }));
+  const close = async (focused) => {
+    doc.activeElement = focused; toggle.checked = false;
+    toggle.dispatchEvent(new win.Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 5));
+    return doc.activeElement;
+  };
+  const open = (from) => { enter(from); toggle.checked = true; };
+  open(link);
+  enter(hit); // back from the result list: the origin stays the link
+  assert.equal(await close(body), link);
+  open(link);
+  assert.equal(await close(hit), link, "closed from a result, which would keep the focus out of sight");
+  open(link);
+  assert.equal(await close(other), other, "a click elsewhere keeps its focus");
+  open(link);
+  enter(null); // back from another window
+  assert.equal(await close(body), link, "leaving the window does not lose the origin");
+  open(null);
+  assert.equal(await close(body), body, "opened from nowhere: nothing to return to, and nothing left from before");
+});
+
 test("the shortcut switch stops Material's single-character keys outside fields when off, and only then", () => {
   const { L, doc, body, win } = load();
   const button = h(doc, "button", { class: "huv-shortcuts", type: "button", "aria-pressed": "true" }, [h(doc, "span", { "aria-hidden": "true" })]);
@@ -185,30 +324,6 @@ test("the shortcut switch stops Material's single-character keys outside fields 
   assert.equal(button.getAttribute("aria-pressed"), "false");
   button.dispatchEvent(new win.Event("click"));
   assert.equal(press("s", body), false, "on again");
-});
-
-test("Space on Material's scheme toggle is handed to Material as Enter, without scrolling; Space elsewhere is untouched", () => {
-  const { doc, body, win } = load({ before: (w) => { w.KeyboardEvent = w.Event; } });
-  const radio = h(doc, "input", { class: "md-option", type: "radio", id: "__palette_0" });
-  const form = h(doc, "form", { class: "md-header__option" }, [radio, h(doc, "label", { for: "__palette_1" })]);
-  const other = h(doc, "button", { type: "button" });
-  body.appendChild(form); body.appendChild(other);
-  const seen = [];
-  form.addEventListener("keydown", (e) => seen.push(e.key));  // where Material's palette component listens
-  const press = (key, target, mods) => {
-    const e = new win.Event("keydown", Object.assign({ key }, mods || {}));
-    e.target = target;
-    e.stopImmediatePropagation = () => {};
-    win.dispatchEvent(e);
-    return e;
-  };
-  const e = press(" ", radio);
-  assert.deepEqual(seen, ["Enter"], "Material's palette form receives an Enter from the radio");
-  assert.equal(e.defaultPrevented, true, "the page does not scroll");
-  assert.equal(press(" ", other).defaultPrevented, false, "Space on another control is left alone");
-  assert.equal(press("Enter", radio).defaultPrevented, false, "a real Enter stays Material's alone");
-  assert.equal(press(" ", radio, { ctrlKey: true }).defaultPrevented, false, "a modified Space is left alone");
-  assert.deepEqual(seen, ["Enter"]);
 });
 
 /* ---------------------------------------------------------------- motion */
@@ -397,32 +512,70 @@ test("a stored Rosetta choice is applied on build; a single-label block is left 
   assert.equal(single.querySelectorAll("[role]").length, 0);
 });
 
-/* ---------------------------------------------------------------- budgets (DESIGN §10.2) */
+test("a query pasted with low digits is searched as people type it", () => {
+  const { win, doc, body } = createWindow();
+  require(js("layout.js")).install(win);
+  const field = h(doc, "input", { class: "md-search__input" }), other = h(doc, "input");
+  body.append(field, other);
+  for (const f of [field, other]) { f.value = "k₁ of CO₂"; f.dispatchEvent(new win.Event("input", { bubbles: true })); }
+  assert.deepEqual([field.value, other.value], ["k1 of CO2", "k₁ of CO₂"]);
+});
 
-// extra.css raised 40 -> 43 KB on 2026-12-14 for the dark-mode pass (team-lead ruling), net +2,427 B: dark tokens
-// + syntax +1,046, elevation + selection +1,059, hierarchy +427, sticky tint +453, 404 +422, print-from-dark +233,
-// GUI edge +200, other fixes +192, strip/lead −147, folding + comments −1,458. A ceiling, not a target.
-// layout.js + matrix-filter.js raised 14 -> 17 KB on 2026-12-25 for the accessibility pass (lead ruling: 16 KB, then
-// 17 KB for the 2.1.4 switch; no separate a11y.js, which would cost a request on every page), net +2,990 B in layout.js
-// (14,269 -> 17,259 B): lightbox as a named modal with focus in, slide alt and focus return ~1,470, the single-key
-// shortcut switch (WCAG 2.1.4) ~1,045, the touch-layout tab stop on scrolling blocks (Material drops it) ~420,
-// role="group" on the labelled scrolling blocks ~60 (header docs included). A ceiling, not a target.
-// Raised 17 -> 18 KB on 2026-12-25 for one fix only (lead ruling): matrix-filter.js moves Material's absolute
-// same-page links onto the new ?grade= query (a permalink click reloaded the old filter), +432 B (4,855 -> 5,287 B; the pair 17,695 B).
-test("size budget: layout.js + matrix-filter.js ≤ 18 KB; extra.css ≤ 43 KB", () => {
+test("a page that the theme swaps in: its title is read out, and the focus starts at the top or at the link's target", () => {
+  const env = createWindow(), pages = [], places = [];
+  env.win.document$ = { subscribe: (fn) => { pages.push(fn); fn(env.doc); } };  // the page that was loaded comes at once
+  env.win.location$ = { subscribe: (fn) => places.push(fn) };
+  const key = require.resolve(js("layout.js"));
+  delete require.cache[key];
+  require(js("layout.js")).install(env.win);
+  const arrive = (hash) => { places.forEach((fn) => fn({ hash })); pages.forEach((fn) => fn(env.doc)); };
+  const voices = () => env.body.querySelectorAll("p.huv-sr-only[role=status]");
+  assert.equal(voices().length, 1);
+  assert.equal(voices()[0].textContent, "", "a loaded page is announced by the browser");
+
+  const link = env.doc.createElement("a"), target = env.doc.createElement("h2"), field = env.doc.createElement("input");
+  target.id = "dose"; field.id = "search"; field.setAttribute("tabindex", "0");
+  env.body.append(link, target, field);
+  link.focus();
+  env.doc.title = "The road to EUV - highuvlith";
+  arrive("");
+  assert.equal(voices()[0].textContent, "The road to EUV - highuvlith");
+  assert.equal(env.doc.activeElement, env.body);
+  assert.equal(env.body.hasAttribute("tabindex"), false, "the page itself is no tab stop afterwards");
+  arrive("#dose");
+  assert.equal(env.doc.activeElement, target);
+  assert.equal(target.hasAttribute("tabindex"), false);
+  arrive("#search");
+  assert.equal(field.getAttribute("tabindex"), "0", "a tabindex of the page stays");
+  arrive("#nowhere");
+  assert.equal(env.doc.activeElement, env.body);
+  assert.equal(voices().length, 1, "one live region for the whole visit");
+});
+
+/* ---------------------------------------------------------------- budgets */
+
+// Ceilings, not targets: raise one only for something every reader gains from. layout.js and matrix-filter.js load on
+// every page and hold what the theme and the lightbox leave out: what a page says and where the focus starts when it is
+// swapped in instead of loaded, where the focus goes when a figure or the search opens and closes, the switch for
+// single-key shortcuts, tab stops on scrolling blocks, the menu of small windows by keyboard.
+// They stay two files, because a third would cost a request on every page.
+// The stylesheets are counted as they travel, compressed: generated tokens and long selector lists compress about five
+// to one. No rule without a user: a rule that no page needs is removed.
+test("size budget: layout.js + matrix-filter.js ≤ 23 KB; the three stylesheets ≤ 33 KB gzipped", () => {
   const bytes = (p) => statSync(p).size;
   const added = bytes(js("layout.js")) + bytes(js("matrix-filter.js"));
-  assert.ok(added <= 18 * 1024, `layout.js + matrix-filter.js = ${added} bytes`);
-  const css = bytes(join(here, "..", "..", "stylesheets", "extra.css"));
-  assert.ok(css <= 43 * 1024, `extra.css = ${css} bytes`);
+  assert.ok(added <= 23 * 1024, `layout.js + matrix-filter.js = ${added} bytes`);
+  const css = ["extra", "chrome", "explore"].reduce((sum, n) => sum + gzipSync(readFileSync(join(here, "..", "..", "stylesheets", n + ".css"))).length, 0);
+  assert.ok(css <= 33 * 1024, `extra.css + chrome.css + explore.css = ${css} bytes gzipped`);
 });
 
 test("every script documents its exports at the top of the file", () => {
   for (const [name, needles] of [
-    ["layout.js", ["huvMarkOverflow", "huvMotion", "huvStillUrl", "huvRosetta", "huvRosettaGroups", "data-huv-overflow", "data-huv-still", "Lightbox", "huv-shortcuts", "huv-keys", "md-option"]],
+    ["layout.js", ["huvMarkOverflow", "huvMotion", "huvStillUrl", "huvRosetta", "huvRosettaGroups", "data-huv-overflow", "data-huv-still", "Lightbox", "huv-shortcuts", "huv-keys"]],
     ["matrix-filter.js", ["activate", "parseGrades", "formatQuery", "table.huv-grid", "?grade="]],
     ["explore-loader.js", ["install", "scan", "scriptsFor", "redirect", "CORE", "PAGES", "data-huv-calc"]],
-    ["explore/kit-plots.js", ["attach", "heatmap", "VIRIDIS", "layers"]],
+    ["bench.js", ["Exports", "halfPitch", "format", "mount"]],
+    ["explore/kit-plots.js", ["attach", "heatmap", "FIELD", "layers"]],
     ["huv-physics.js", ["pupilOrders", "rayleigh", "shotNoise", "aerialModel"]],
     ["playground.js", ["mountAll", "parseLink", "formatLink", "data-huv-calc", "data-huv-mounted"]]
   ]) {

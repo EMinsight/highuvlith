@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use highuvlith_core::source::{DerivedQuantity, LithographySource, SourceKind};
 
 use crate::colormap::Colormap;
@@ -20,7 +20,7 @@ use crate::jobs::Job;
 use crate::sources::{Route, SourceParams};
 use crate::ui_state::{conform_dataset, conform_tab, needs, Need, Tab};
 use crate::volume::{DatasetKind, ViewerState};
-use crate::widgets::TextureSlot;
+use crate::widgets::{dim, TextureSlot};
 
 /// Start-up options (from the command line).
 #[derive(Default)]
@@ -487,7 +487,7 @@ impl LithApp {
                 }
                 if self.view_busy() {
                     ui.spinner();
-                    ui.label(RichText::new("computing\u{2026}").weak());
+                    ui.label(dim(ui, "computing\u{2026}"));
                 }
             });
         });
@@ -525,7 +525,7 @@ impl LithApp {
             }
             if let Some(msg) = &self.status {
                 ui.separator();
-                ui.label(RichText::new(msg).weak());
+                ui.label(dim(ui, msg));
             }
         });
     }

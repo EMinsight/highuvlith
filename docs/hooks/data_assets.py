@@ -14,7 +14,9 @@ the source path (relative to ``docs/``):
 
 A missing source, or a file already present at a published path (a committed copy), stops the
 build with a ``PluginError``, so ``mkdocs build --strict`` fails rather than shipping a stale or
-absent dataset. Tests: ``docs/hooks/test_data_assets.py`` (``python -m pytest docs/hooks``).
+absent dataset. One copy is allowed: the built site that ``scripts/publish.sh`` stages in ``docs/`` of
+the published repository holds the dataset too. ``exclude_docs`` lists that path, and an excluded copy
+is replaced by the source here. Tests: ``docs/hooks/test_data_assets.py`` (``python -m pytest docs/hooks``).
 """
 
 from __future__ import annotations
@@ -43,10 +45,13 @@ def dataset_files(config, datasets: dict[str, str] | None = None) -> list[File]:
 
 
 def add_datasets(files: Files, config, datasets: dict[str, str] | None = None) -> Files:
-    """Add the dataset files to ``files``; a file already at a published path is a committed copy: refuse it."""
+    """Add the dataset files to ``files``; a file already at a published path is a committed copy: refuse it,
+    unless ``exclude_docs`` lists it (the staged build of the published repository), then the source wins."""
     for f in dataset_files(config, datasets):
         existing = files.get_file_from_path(f.src_uri)
-        if existing is not None:
+        if existing is not None and existing.inclusion.is_excluded():
+            files.remove(existing)
+        elif existing is not None:
             raise PluginError(
                 f"data_assets: docs/{f.src_uri} exists, but that path is published from "
                 f"{Path(f.abs_src_path).relative_to(Path(config['docs_dir'])).as_posix()}; delete the copy (one source per dataset)"

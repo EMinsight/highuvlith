@@ -282,7 +282,7 @@ mod tests {
         let m = pupil.amplitude(0.3, -0.2, 13.5);
         assert_relative_eq!(m.norm_sqr(), r_direct * r_direct, max_relative = 1e-12);
         assert_relative_eq!(m.arg(), (r0.rs * r0.rs).arg(), epsilon = 1e-12);
-        // Ideal Mo/Si at 13.5 nm: R ≈ 0.729 (E1 fixture).
+        // Ideal Mo/Si at 13.5 nm: R ≈ 0.729 (as in `materials::multilayer`).
         assert!((r_direct - 0.729).abs() < 2e-3, "R(0°) = {r_direct}");
     }
 

@@ -9,7 +9,7 @@ import { createWindow, h } from "./dom.test.mjs";
 const require = createRequire(import.meta.url);
 const M = require(join(dirname(fileURLToPath(import.meta.url)), "..", "matrix-filter.js"));
 
-/* The matrix page as docs/hooks/page_kit.py (G0a) renders it: an h2 per domain, Material's
+/* The matrix page as docs/hooks/page_kit.py renders it: an h2 per domain, Material's
    scroll wrapper, table.huv-grid, tr[data-huv-grade] with id="cm-<slug>". */
 function matrixFixture(doc, body) {
   const row = (grade, slug) => h(doc, "tr", { "data-huv-grade": grade, id: "cm-" + slug, class: "huv-row--" + grade }, [h(doc, "td", null, [slug])]);
@@ -44,7 +44,7 @@ test("the filter activates only where table.huv-grid exists and builds four chip
   assert.equal(M.activate(doc, win), false, "idempotent");
   const bar = doc.querySelector(".huv-matrix-filter");
   assert.equal(bar.getAttribute("role"), "group");
-  assert.equal(bar.nextElementSibling, f.wrapA, "inserted directly before the first table's wrapper");
+  assert.equal(bar.nextElementSibling, f.h2a, "inserted before the heading of the first table");
   const chips = bar.querySelectorAll("button.huv-matrix-filter__chip");
   assert.equal(chips.length, 4);
   assert.deepEqual(chips.map((c) => c.getAttribute("data-huv-grade")), ["implemented", "simplified", "theoretical", "planned"]);
@@ -52,7 +52,9 @@ test("the filter activates only where table.huv-grid exists and builds four chip
   assert.ok(chips[0].classList.contains("huv-chip--implemented"));
   assert.equal(chips[0].querySelector(".huv-chip__glyph").getAttribute("aria-hidden"), "true");
   assert.ok(chips.every((c) => c.getAttribute("aria-pressed") === "false" && c.getAttribute("type") === "button"));
-  assert.equal(bar.querySelector(".huv-matrix-filter__all").textContent, "Show all");
+  const all = bar.querySelector(".huv-matrix-filter__all");
+  assert.equal(all.textContent, "All 5");
+  assert.equal(all.getAttribute("aria-pressed"), "true", "no grade pressed: all rows are shown");
   assert.ok(f.rows.every((r) => !r.hidden), "nothing pressed: every row visible");
 });
 
@@ -68,6 +70,8 @@ test("pressing chips hides and shows tr[data-huv-grade], dims empty domains and 
   assert.equal(f.wrapA.getAttribute("data-huv-empty"), "true");
   assert.equal(f.wrapA.querySelector("table").getAttribute("data-huv-empty"), "true");
   assert.equal(f.h2b.hasAttribute("data-huv-empty"), false);
+  assert.equal(doc.querySelector(".huv-matrix-filter__all").getAttribute("aria-pressed"), "false");
+  assert.equal(doc.querySelector('.huv-matrix-filter [role="status"]').textContent, "1 of 5 rows shown");
   assert.equal(win.history.entries.at(-1), "/highuvlith/capability-matrix/?grade=planned#stochastics", "deep link written, fragment kept");
   chip("implemented").click();
   assert.deepEqual(f.rows.map((r) => r.hidden), [false, false, true, true, false], "chips are an OR filter");
@@ -88,6 +92,7 @@ test("?grade= in the URL is applied on activation and round-trips", () => {
   assert.deepEqual(f.rows.map((r) => r.hidden), [true, true, true, false, false]);
   assert.equal(doc.querySelector('.huv-matrix-filter__chip[data-huv-grade="theoretical"]').getAttribute("aria-pressed"), "true");
   assert.equal(win.history.entries.length, 0, "reading the link does not rewrite it");
+  assert.equal(doc.querySelector('.huv-matrix-filter [role="status"]').textContent, "", "nothing is announced on load");
   doc.querySelector('.huv-matrix-filter__chip[data-huv-grade="simplified"]').click();
   assert.equal(win.history.entries.at(-1), "/highuvlith/capability-matrix/?grade=theoretical,planned,simplified");
   assert.deepEqual(M.parseGrades(win.history.entries.at(-1).split("?")[1] ? "?" + win.history.entries.at(-1).split("?")[1] : ""), ["theoretical", "planned", "simplified"]);

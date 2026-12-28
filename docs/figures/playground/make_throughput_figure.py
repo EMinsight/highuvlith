@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explorer e5 · the throughput explorer's static fallback figure (``playground-throughput``).
+"""The throughput explorer's static fallback figure (``playground-throughput``).
 
 The engine's lumped dose-limited scanner model (``crates/highuvlith-core/src/source_models/throughput.rs``,
 ``SourceConfig.wafer_throughput`` from Python), written here from its equations, not ported from
@@ -24,14 +24,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_throughput_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # The model, from its equations, in SI units
@@ -146,7 +147,7 @@ def check() -> list[str]:
     per_dose = sn["t_scan"] / 30
     for name, got, want in (("line slope", f"{slope:.2f}", "0.55"), ("model slope", f"{per_dose:.3f}", "0.167"),
                             ("wafer power for the line", f"{sn['p_wafer'] * per_dose / slope:.1f}", "1.4"),
-                            # the line's intercept: matching it needs this much dose-independent time as well (review r3)
+                            # the line's intercept: matching it needs this much dose-independent time as well
                             ("line intercept s", f"{3600 / 170 - 20 * slope:.1f}", "10.2"),
                             ("model overheads s", f"{sn['t_over']:.1f}", "18.4"),
                             ("doubling cost %", f"{100 * (1 - euv(dose_mj_cm2=60.0)['wph'] / sn['wph']):.0f}", "18"),
@@ -166,7 +167,7 @@ def check() -> list[str]:
 # Drawing
 # ---------------------------------------------------------------------------
 
-POWERS = ((125.0, "orange", "6 4"), (250.0, "blue", None), (500.0, "aqua", "2 4"), (1000.0, "yellow", "10 4 2 4"))
+POWERS = ((125.0, 2, "6 4"), (250.0, 1, None), (500.0, 3, "2 4"), (1000.0, 4, "10 4 2 4"))  # W, the explorer's series slot, dash
 _SN = euv()
 _CEIL = 3600 / _SN["t_over"]
 _KNEE = 250.0 * _SN["t_scan"] / _SN["t_over"]
@@ -174,88 +175,47 @@ _KNEE = 250.0 * _SN["t_scan"] / _SN["t_over"]
 ALT = (f"Two charts for a 250 W tin source and the engine's illustrative EUV scanner: wafers per hour against dose at "
        f"125 to 1000 W, 154 at 30 mJ/cm² and 250 W, under an overhead ceiling of {_CEIL:.0f}; and against source power "
        f"at 30 mJ/cm² on log axes, proportional to power up to a knee near {_KNEE:.0f} W, then flat.")
-CAPTION = (f"<strong>The throughput explorer's opening state.</strong> Sn LPP 250 W at intermediate focus through "
-           f"ten mirrors at R = 0.70 and a 0.65 mask leaves {_SN['p_wafer']:.2f} W on the wafer; 84 fields of 26 × 33 mm "
-           f"at 30 mJ/cm² scan in {_SN['t_scan']:.2f} s, and 0.1 s per field plus 10 s per wafer of illustrative overheads "
-           f"make it {_SN['wph']:.0f} wafers per hour. Left: wafers per hour against dose at four source powers; right: "
-           f"against source power at 30 mJ/cm², proportional to power below the {_KNEE:.0f} W knee (dashed: scan time only) "
-           f"and capped near {_CEIL:.0f} by the overheads. " + TRAILER)
-
-
-class Axes:
-    def __init__(self, s, x, y, w, h, xlim, ylim, *, log=False):
-        self.s, self.x, self.y, self.w, self.h, self.xlim, self.ylim, self.log = s, x, y, w, h, xlim, ylim, log
-
-    def _f(self, v, lim):
-        if self.log:
-            return (math.log10(v) - math.log10(lim[0])) / (math.log10(lim[1]) - math.log10(lim[0]))
-        return (v - lim[0]) / (lim[1] - lim[0])
-
-    def px(self, v):
-        return self.x + self._f(v, self.xlim) * self.w
-
-    def py(self, v):
-        return self.y + self.h - self._f(v, self.ylim) * self.h
-
-    def frame(self, xt, yt, xlabel, ylabel, title, fmt=lambda v: f"{v:g}"):
-        s = self.s
-        for v in yt:
-            s.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
-            s.text(self.x - 6, self.py(v) + 4, fmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xt:
-            s.line(self.px(v), self.y, self.px(v), self.y + self.h, "grid", 1.0)
-            s.text(self.px(v), self.y + self.h + 16, fmt(v), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 44, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, dash=None, sw=2.0):
-        pts = [(self.px(a), self.py(b)) for a, b in pts
-               if self.xlim[0] <= a <= self.xlim[1] and self.ylim[0] <= b <= self.ylim[1]]
-        self.s.polyline(pts, color, sw, dash=dash)
-
-
-def _si(v):
-    return {1: "1", 10: "10", 100: "100", 1000: "1k", 10000: "10k", 100000: "100k"}.get(round(v), f"{v:g}")
+CAPTION = (f"<strong>The throughput explorer's opening state.</strong> 250 W at intermediate focus leaves {_SN['p_wafer']:.2f} W on "
+           f"the wafer after ten mirrors at R = 0.70 and a 0.65 mask. At 30 mJ/cm² 84 fields scan in {_SN['t_scan']:.2f} s; with "
+           f"illustrative overheads of 0.1 s a field and 10 s a wafer that is {_SN['wph']:.0f} wafers per hour. Left: against dose at "
+           f"four source powers. Right: against source power, proportional below the {_KNEE:.0f} W knee, capped near {_CEIL:.0f}. "
+           + TRAILER)
 
 
 def draw(theme: str) -> str:
-    s = K.Svg(900, 430, theme, "Wafers per hour against dose and source power", ALT, generator=GENERATOR)
-    left = Axes(s, 70, 44, 350, 280, (0, 150), (0, 220))
-    left.frame([0, 30, 60, 90, 120, 150], [0, 50, 100, 150, 200], "dose (mJ/cm²)", "wafers per hour",
-               "Against dose, four source powers")
-    doses = [1 + 0.5 * i for i in range(299)]
-    s.line(left.x, left.py(_CEIL), left.x + left.w, left.py(_CEIL), "muted", 1.0, dash="4 4")
-    s.text(left.x + left.w - 4, left.py(_CEIL) - 5, f"overhead ceiling {_CEIL:.0f}", size=K.SMALL, anchor="end",
-           color="muted", halo=True)
-    for p, col, dash in POWERS:
-        ys = [(d, euv(power_w=p, dose_mj_cm2=d)["wph"]) for d in doses]
-        left.curve(ys, col, dash, 2.6 if p == 250 else 1.7)
-        s.text(left.px(150) - 4, left.py(ys[-1][1]) - 6, f"{p:g} W", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.line(left.px(30), left.y, left.px(30), left.y + left.h, "axis", 1.0, dash="3 3")
-    s.circle(left.px(30), left.py(_SN["wph"]), 4.5, fill="blue", stroke="surface", sw=1.5)
-    s.text(left.px(34), left.py(22), f"dot: {_SN['wph']:.0f} wph at 30 mJ/cm² and 250 W", size=K.SMALL, anchor="start",
-           color="ink2", halo=True)
+    s = K.Svg(K.PLATE_W, 392, theme, "Wafers per hour against dose and source power", ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    s.heading(0, 1, 384, "Against dose, at four source powers")
+    s.rich(0, 44, f"**{_SN['wph']:.0f}** wafers per hour at 30 mJ/cm² and 250 W")
+    left = P.Panel(s, 34, 88, 290, 232, (0, 150), (0, 220))
+    left.frame([0, 30, 60, 90, 120, 150], [0, 50, 100, 150, 200], "dose (mJ/cm²)", "wafers per hour", left=0)
+    left.href(_CEIL)
+    left.name(150, _CEIL, f"overhead ceiling, {_CEIL:.0f}", dy=-9, anchor="end", color="ink2")
+    left.pointer(30)
+    for p, slot, dash in POWERS:
+        ys = [(d, euv(power_w=p, dose_mj_cm2=d)["wph"]) for d in (1 + 0.5 * i for i in range(299))]
+        left.curve(ys, c[slot], 2.6 if p == 250 else 1.75, dash=dash)
+        left.name(150, ys[-1][1], f"{p:,.0f} W", dx=8)
+    left.dot(30, _SN["wph"], c[1])
 
-    right = Axes(s, 520, 44, 350, 280, (1, 1e5), (1, 1000), log=True)
-    right.frame([1, 10, 100, 1000, 10000, 100000], [1, 10, 100, 1000], "source power (W)", "wafers per hour",
-                "Against source power at 30 mJ/cm²", fmt=_si)
+    s.heading(416, 1, 384, "Against source power, at 30 mJ/cm²")
+    s.rich(416, 44, f"in proportion up to the knee, {_KNEE:.0f} W; then the overheads cap it")
+    right = P.Panel(s, 462, 88, 322, 232, (1, 1e5), (1, 1000), xlog=True, ylog=True)
+    right.frame([1, 10, 100, 1000, 10000, 100000], [1, 10, 100, 1000], "source power (W)", "wafers per hour, log scale", left=416,
+                xfmt=lambda v: f"{v:g}" if v < 1000 else f"{v / 1000:g}k", yfmt=lambda v: f"{v:,g}")
+    right.href(_CEIL)
+    right.vref(_KNEE)
+    right.pointer(250)
     ps = [10 ** (5 * i / 240) for i in range(241)]
-    s.line(right.x, right.py(_CEIL), right.x + right.w, right.py(_CEIL), "muted", 1.0, dash="4 4")
-    right.curve([(p, 3600 / euv(power_w=p)["t_scan"]) for p in ps], "violet", "6 4", 1.6)
-    right.curve([(p, euv(power_w=p)["wph"]) for p in ps], "blue", None, 2.6)
-    s.line(right.px(_KNEE), right.y, right.px(_KNEE), right.y + right.h, "muted", 1.0, dash="4 4")
-    s.text(right.px(_KNEE) - 4, right.y + right.h - 8, f"knee {_KNEE:.0f} W", size=K.SMALL, anchor="end", color="muted", halo=True)
-    s.circle(right.px(250), right.py(_SN["wph"]), 4.5, fill="blue", stroke="surface", sw=1.5)
-    s.text(right.px(250) + 6, right.py(_SN["wph"]) + 20, "250 W", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    s.text(right.x + right.w - 4, right.py(_CEIL) - 5, f"ceiling {_CEIL:.0f}", size=K.SMALL, anchor="end", color="muted", halo=True)
-
-    s.swatch_legend(70, 384, [("blue", "250 W, the opening state (other powers labelled at their curves)", "line"),
-                              ("violet", "scan time only (right)", "dash"), ("muted", "overhead ceiling, knee", "dash")],
-                    size=K.SMALL, gap=18)
-    s.text(70, 412, "Engine presets: ten Mo/Si mirrors at 0.70, mask 0.65, 300 mm wafer, 2 mm slit; overheads illustrative, no stage limit.",
-           size=K.SMALL, anchor="start", color="muted")
+    right.curve([(p, 3600 / euv(power_w=p)["t_scan"]) for p in ps], c[2], 1.75, dash="6 4")
+    right.curve([(p, euv(power_w=p)["wph"]) for p in ps], c[1], 2.6)
+    right.dot(250, _SN["wph"], c[1])
+    right.name(250, _SN["wph"], "250 W", dx=5, dy=17)
+    right.name(1e5, _CEIL, f"ceiling, {_CEIL:.0f}", dy=-10, anchor="end", color="ink2")
+    right.name(_KNEE, 1.7, "knee", dx=6, color="ink2")
+    right.name(9, 420, "scan time only", anchor="middle")
+    s.rich(0, 386, "Engine presets: ten Mo/Si mirrors at 0.70, mask 0.65, 300 mm wafer, 2 mm slit; overheads illustrative, no stage limit.",
+           color="muted")
     return s.render()
 
 

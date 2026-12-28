@@ -262,8 +262,8 @@ impl HhgSource {
                 sigma: sigma_from_coherence(coherence, 0.05),
             },
             transverse_coherence_fraction: coherence,
-            // The power is DERIVED from an assumed driver (an earlier version
-            // stored a flat 1 µW, and before that 1 mW, for every harmonic).
+            // The power is DERIVED from an assumed driver, not one flat value
+            // for every harmonic.
             driver_average_power_w: Some(DEFAULT_DRIVER_AVERAGE_POWER_W),
             conversion_efficiency: None,
             comb_passband_nm: None,

@@ -1,4 +1,4 @@
-/* explore/multipatterning.js — Multiple patterning arithmetic (owner: e9). Teaching toy, not the Rust engine.
+/* explore/multipatterning.js — Multiple patterning arithmetic. Teaching toy, not the Rust engine.
  * Which scheme reaches a target pitch on a given scanner, what it costs in masks, and how spacer geometry
  * turns mandrel-CD and spacer-thickness errors into pitch walk.
  *
@@ -178,24 +178,13 @@
     var dt2 = kit.rangeField({ label: "Second spacer error", unit: "nm", min: -5, max: 5, step: 0.5, value: DEF.dt2, onInput: run.touch,
       hint: "SAQP only" });
 
-    var out = kit.tiles([["single", "One exposure needs"], ["best", "Fewest masks"], ["walk", "Pitch walk, drawn scheme"], ["lines", "Final lines, drawn scheme"]]);
+    var out = kit.tiles([["single", "One exposure needs", "one exposure"], ["best", "Fewest masks", "fewest masks"], ["walk", "Pitch walk, drawn scheme", "pitch walk"], ["lines", "Final lines, drawn scheme"]]);
     var msg = kit.message();
     var speak = kit.announcer();
     var state = null;
 
     var k1Plot = kit.linePlot({
       root: root, label: "k₁ per exposure against final pitch", xLabel: "final pitch (nm)", panels: [{ yLabel: "k₁ per exposure" }],
-      extras: function (ctx, geom, pal) {   // a key for the two k₁ levels, bottom right: every scheme line runs above it
-        var x = geom.right - 6 * geom.k, y = geom.bottom[0] - 4 * geom.k;
-        ctx.save();
-        ctx.font = pal.font;
-        ctx.fillStyle = pal.muted;
-        ctx.textAlign = "right";
-        ctx.textBaseline = "bottom";
-        ctx.fillText("flat dashed line: floor 0.25", x, y);
-        ctx.fillText("flat solid line: practical k₁ " + kit.fixed(state.k1, 2), x, y - pal.fs * 1.35);
-        ctx.restore();
-      },
       readout: function (i) {
         return { title: "final pitch " + kit.fixed(state.x[i], 1) + " nm", rows: [1, 2, 3, 4].map(function (f) {
           return [f, f > 1, kit.fixed(state.k[f][i], 2), FACTOR_LABEL[f].replace(", ", " and ") + " k₁"];
@@ -222,8 +211,8 @@
     var xsData = kit.dataTable("Final lines over one mandrel period", ["Line", "Left edge (nm)", "Right edge (nm)", "CD (nm)", "Space after (nm)", "Pitch to next (nm)"], "Show the cross-section as a table");
 
     kit.layout(box, {
-      readouts: [out, msg, speak],
-      main: [k1Plot, xsPlot, kit.hint("H" + kit.HINT.slice(1))],
+      readouts: [out, speak],
+      main: [msg, kit.legend([1, 2, 3, 4].map(function (f) { return [f, FACTOR_LABEL[f], DASH[f]]; }).concat([[null, "practical k₁"]])), k1Plot, xsPlot, kit.hint(kit.HINT)],
       side: [kit.controls("Multiple patterning inputs", [
         kit.group("Scanner and target", [tool, pitch, k1]),
         kit.group("Masks and overlay", [cuts, overlay]),
@@ -334,7 +323,7 @@
         panels: [{
           min: 0, max: ymax,
           series: [1, 2, 3, 4].map(function (f) { return { y: ky[f], color: f, dash: DASH[f], label: FACTOR_LABEL[f] }; }),
-          refs: [{ y: p.k1, dashed: false }, { y: FLOOR }, { x: T, label: "target " + kit.nm(T, 0) }],
+          refs: [{ y: p.k1, dashed: false, label: "practical k₁ " + kit.fixed(p.k1, 2) }, { y: FLOOR, label: "floor 0.25" }, { x: T, label: "target " + kit.nm(T, 0), set: true }],
           points: [1, 2, 3, 4].map(function (f) { return { x: pitchAt(p) / f, y: p.k1, color: f, ring: true }; })
         }]
       });
@@ -348,8 +337,8 @@
       // Scheme table.
       table.headers(["Scheme", "Pitch per exposure", "k₁ per exposure", "Smallest final pitch at k₁ " + kit.fixed(p.k1, 2), "Masks", "Reaches " + kit.nm(T, 0) + "?", "Pitch walk"]);
       table.caption("Every scheme at the " + kit.nm(T, 0) + " target on " + toolName + ", practical k₁ " + kit.fixed(p.k1, 2));
-      tableNote.textContent = "Every scheme at the " + kit.nm(T, 0) + " target on " + toolName + ", practical k₁ " + kit.fixed(p.k1, 2) +
-        (win ? "; the highlighted row reaches it with the fewest masks." : "; none of them reaches it.");
+      kit.write(tableNote, "Every scheme at the " + kit.nm(T, 0) + " target on " + toolName + ", practical k₁ " + kit.fixed(p.k1, 2) +
+        (win ? "; the highlighted row reaches it with the fewest masks." : "; none of them reaches it."));
       table.rows(rows.map(function (r) {
         var walk = r.spacer ? (isFinite(r.walk) ? kit.nm(r.walk, 1) + " (spacer geometry)" : failed[r.id])
           : r.litho > 1 ? kit.nm(r.walk, 1) + " (2 × overlay)" : "none (one exposure)";

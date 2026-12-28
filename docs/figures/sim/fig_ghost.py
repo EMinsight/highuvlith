@@ -18,8 +18,6 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from matplotlib import pyplot as plt
-from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 import style as S
@@ -131,98 +129,63 @@ def witness_compute(fast: bool):
             "design_na": design.collection_na}
 
 
-DX = r"$\Delta x_-$"
-DK = r"$\Delta k_+$"
-
-
-def _along(ax, x: float, y_of, text: str, th: S.Theme, *, above: bool, colour: str, gap_px: float = 4.0):
-    """A label set parallel to a line y_of(x) on log axes (angle from display space; call after layout)."""
-    p0 = ax.transData.transform((x / 1.15, y_of(x / 1.15)))
-    p1 = ax.transData.transform((x * 1.15, y_of(x * 1.15)))
-    ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
-    nx, ny = -math.sin(math.radians(ang)), math.cos(math.radians(ang))
-    s = gap_px if above else -gap_px
-    ax.annotate(text, (x, y_of(x)), xytext=(s * nx * 72 / S.LOGICAL_DPI, s * ny * 72 / S.LOGICAL_DPI),
-                textcoords="offset points", rotation=ang, rotation_mode="anchor", ha="center",
-                va="bottom" if above else "top", color=colour, fontsize=S.SMALL_PT)
+DX, DK = "Δx₋", "Δk₊"
 
 
 def witness_draw(d, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 5.4))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(536)
+    S.heading(ground, 34, 18, "Position and momentum correlation of the pairs", th)
+    ax = S.place(fig, 34, 46, 590, 312)
+    S.style_axes(ax, th)
     ax.set_xscale("log")
     ax.set_yscale("log")
     x0, x1, y0, y1 = 50.0, 4000.0, 0.05, 3.0
     xs = np.geomspace(x0, x1, 200)
-    sep = 1e3 / xs          # Δx₋·Δk₊ = 1 (Δx in nm, Δk in rad/µm)
-    reid = 0.5e3 / xs
-    # entangled side (below the separable boundary), then the forbidden regions on top
-    ax.fill_between(xs, y0, sep, color=th.s(1), alpha=0.08, linewidth=0, zorder=0.5)
-    hatch_kw = dict(facecolor=th.band, edgecolor=th.axis, hatch="////", linewidth=0, zorder=0.8)
-    ax.fill_betweenx(d["dk_axis"], x0, d["dx_curve"], **hatch_kw)
-    ax.plot(d["dx_curve"], d["dk_axis"], color=th.ink2, linewidth=S.HAIR_PT * 1.2, zorder=0.9)
-    ax.add_patch(Rectangle((x0, y0), x1 - x0, d["dk_floor"] - y0, **hatch_kw))
-    ax.plot(xs, sep, color=th.ink, linewidth=S.LINE_PT, zorder=2)
-    ax.plot(xs, reid, color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
-    box = dict(boxstyle="square,pad=0.2", facecolor=th.surface, edgecolor="none", alpha=0.88)
-    ax.text(x0 * 1.07, y0 * 1.08, f"{DX} < 1/(2$k_{{max}}$ + {DK})\n$k_{{max}}$ = 2π·NA/λ, NA {d['na']:.2f}, "
-            f"{d['wavelength']:.0f} nm\n{d['dx_at_exp']:.0f} nm at the measured {DK},\n"
-            f"{d['dx_zero']:.0f} nm as {DK} $\\to$ 0",
-            color=th.ink2, fontsize=S.SMALL_PT, ha="left", va="bottom", bbox=box, zorder=6, linespacing=1.35)
-    ax.text(x1 / 1.05, d["dk_floor"] / 1.09, f"{DK} < 1/R = {d['dk_floor']:.3f} rad/µm (R = {d['radius']:.1f} µm)",
-            color=th.ink2, fontsize=S.SMALL_PT, ha="right", va="top", bbox=box, zorder=6)
-    ax.text(330, 0.115, "entangled side: below the solid line", color=th.ink2, fontsize=S.SMALL_PT, ha="left",
-            va="bottom", style="italic", zorder=6)
-    # the points
-    j, p, g, dp = d["journal"], d["preprint"], d["airy"], d["design"]
-    jx, jy = j["position_correlation_nm"], j["momentum_correlation_per_um"]
-    ax.errorbar([jx], [jy], xerr=[JOURNAL_ERR_NM], yerr=[JOURNAL_ERR_PER_UM], fmt="none", ecolor=th.s(1),
-                elinewidth=S.HAIR_PT * 1.4, capsize=3, zorder=3)
-    S.dot(ax, [jx], [jy], th.s(1), th, zorder=4)
-    S.dot(ax, [p["position_correlation_nm"]], [p["momentum_correlation_per_um"]], th.s(1), th, filled=False, zorder=4)
-    S.dot(ax, [g["position_correlation_nm"]], [g["momentum_correlation_per_um"]], th.s(2), th, marker="D", size_px=8.0, zorder=4)
-    S.dot(ax, [dp["position_correlation_nm"]], [dp["momentum_correlation_per_um"]], th.s(3), th, marker="s", size_px=8.0, zorder=4)
-    lab = dict(color=th.ink2, fontsize=S.SMALL_PT, bbox=box, zorder=6, linespacing=1.3)
-    vp = r"$\Delta x_-^2\Delta k_+^2$"
-    ax.text(jx, 0.405, f"measured, journal (2026)\n{jx:.0f} ± {JOURNAL_ERR_NM:.0f} nm, {jy:.3f} ± {JOURNAL_ERR_PER_UM} rad/µm\n"
-            f"{vp} = {j['variance_product']:.3f}", ha="center", va="top", **lab)
-    ax.annotate(f"preprint (2025, superseded)\n{p['position_correlation_nm']:.0f} nm, "
-                f"{p['momentum_correlation_per_um']:.3f} → {PREPRINT_REPORTED:.3f} (reported)",
-                (p["position_correlation_nm"], p["momentum_correlation_per_um"]), xytext=(2150, 0.98),
-                ha="center", va="bottom", arrowprops=dict(arrowstyle="-", color=th.ink2, lw=S.HAIR_PT, shrinkA=2,
-                                                          shrinkB=6), **lab)
-    ax.text(g["position_correlation_nm"], 0.6, f"scalar-Airy reference, same optics\n{g['position_correlation_nm']:.0f} nm, "
-            f"{g['momentum_correlation_per_um']:.3f} → {g['variance_product']:.3f}", ha="center", va="bottom", **lab)
-    ax.text(dp["position_correlation_nm"], 0.405, f"assumed design point\nNA {d['design_na']:.2f}, its floor "
-            f"{d['design_dx']:.0f} nm\n{dp['position_correlation_nm']:.0f} nm, "
-            f"{dp['momentum_correlation_per_um']:.3f} → {dp['variance_product']:.4f}", ha="center", va="top", **lab)
+    # what the experiment's optics cannot reach: a position floor on the left, a momentum floor below
+    band = dict(facecolor=th.band, edgecolor="none", linewidth=0, zorder=0.8)
+    ax.fill_betweenx(d["dk_axis"], x0, d["dx_curve"], **band)
+    ax.add_patch(Rectangle((x0, y0), x1 - x0, d["dk_floor"] - y0, **band))
+    ax.plot(xs, 1e3 / xs, color=th.ink, zorder=2)      # Δx₋·Δk₊ = 1 (Δx in nm, Δk in rad/µm)
+    ax.plot(xs, 0.5e3 / xs, color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
+    S.note(ax, (x0, d["dk_floor"]), f"below the position floor,\n{d['dx_at_exp']:.0f} nm at the measured {DK}", th, 10, 12,
+           path_effects=[])
+    S.note(ax, (x1, y0), f"below the momentum floor, 1/R = {d['dk_floor']:.3f} rad/µm", th, -10, 12, path_effects=[])
+    S.end_labels(ax, [(x1, 1e3 / x1, f"separable above:\n{DX} · {DK} = 1"),
+                      (x1, 0.5e3 / x1, f"Reid's criterion:\n{DX} · {DK} = ½")], th)
+    # the four pairs, named beside their marks; their numbers, with the errors the marks cover, are in the table
+    pairs = (("journal", "measured", 0, 10, dict(color=th.s(1))),
+             ("preprint", "preprint", 6, -9, dict(color=th.s(1), filled=False)),
+             ("airy", "scalar Airy", 0, -10, dict(color=th.s(2), marker="D", size_px=7.6)),
+             ("design", "design point", 0, 10, dict(color=th.s(3), marker="s", size_px=7.6)))
+    for key, name, dx, dy, mark in pairs:
+        x, y = d[key]["position_correlation_nm"], d[key]["momentum_correlation_per_um"]
+        S.dot(ax, [x], [y], mark["color"], th, zorder=4, **{k: v for k, v in mark.items() if k != "color"})
+        S.note(ax, (x, y), name, th, dx, dy, ha="left" if dx else "center")
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
-    ax.set_xticks([50, 100, 200, 500, 1000, 2000])
-    ax.set_xticklabels(["50", "100", "200", "500", "1000", "2000"])
-    ax.set_yticks([0.05, 0.1, 0.2, 0.5, 1, 2])
-    ax.set_yticklabels(["0.05", "0.1", "0.2", "0.5", "1", "2"])
+    ax.set_xticks([50, 100, 200, 500, 1000, 2000], ["50", "100", "200", "500", "1000", "2000"])
+    ax.set_yticks([0.05, 0.1, 0.2, 0.5, 1, 2], ["0.05", "0.1", "0.2", "0.5", "1", "2"])
     ax.minorticks_off()
-    ax.set_xlabel(r"Position correlation $\Delta x_- = \Delta(x_e - x_\gamma)$ at the emitter (nm)")
-    ax.set_ylabel(r"Momentum correlation $\Delta k_+ = \Delta(k_e + k_\gamma)$ (rad/µm)")
-    ax.set_title("Electron–photon pairs on the separability plane")
-    handles = [Line2D([], [], color=th.s(1), marker="o", linestyle="none", markersize=S.MARKER_PT,
-                      markeredgecolor=th.surface),
-               Line2D([], [], color=th.s(1), marker="o", linestyle="none", markersize=S.MARKER_PT,
-                      markerfacecolor=th.surface),
-               Line2D([], [], color=th.s(2), marker="D", linestyle="none", markersize=S.MARKER_PT * 0.95,
-                      markeredgecolor=th.surface),
-               Line2D([], [], color=th.s(3), marker="s", linestyle="none", markersize=S.MARKER_PT * 0.95,
-                      markeredgecolor=th.surface),
-               Rectangle((0, 0), 1, 1, facecolor=th.band, edgecolor=th.axis, hatch="////", linewidth=0)]
-    leg = ax.legend(handles, ["measured (journal)", "preprint, superseded", "computed: scalar-Airy reference",
-                              "assumed design point", "below the experiment's floors"], loc="upper right",
-                    fontsize=S.SMALL_PT, frameon=True, framealpha=0.9, facecolor=th.surface, edgecolor="none")
-    leg.set_zorder(7)
-    fig.tight_layout()
-    fig.canvas.draw()
-    _along(ax, 640.0, lambda x: 1e3 / x, f"separable states: {DX}·{DK} ≥ 1", th, above=True, colour=th.ink)
-    _along(ax, 400.0, lambda x: 0.5e3 / x, f"Reid (EPR steering): {DX}·{DK} < ½", th, above=True, colour=th.ink2)
+    ax.set_xlabel(f"Position correlation {DX} at the emitter (nm)")
+    ground.text(34, 38, f"Momentum correlation {DK} (rad/µm)", fontsize=S.SMALL_PT, color=th.ink2)
+
+    def cells(key, name, product):
+        p = d[key]
+        nm, per_um = f"{p['position_correlation_nm']:.0f}", f"{p['momentum_correlation_per_um']:.3f}"
+        if key == "journal":
+            nm, per_um = f"{nm} ± {JOURNAL_ERR_NM:.0f}", f"{per_um} ± {JOURNAL_ERR_PER_UM}"
+        return [name, f"{nm} nm", f"{per_um} rad/µm", product]
+    hollow = dict(color=th.s(1), markerfacecolor=th.surface, markeredgewidth=1.6 * S.PX, markersize=S.MARKER_PT * 0.93)
+    S.table(ground, 408, [(34, "left", "Pairs"), (490, "right", DX), (650, "right", DK),
+                          (S.COLUMN_PX, "right", f"{DX}² · {DK}²")],
+            [(dict(color=th.s(1)), cells("journal", "Measured, journal article (2026)",
+                                         f"{d['journal']['variance_product']:.3f}")),
+             (hollow, cells("preprint", "Measured, preprint (2025), superseded", f"{PREPRINT_REPORTED:.3f} as reported")),
+             (dict(color=th.s(2), marker="D", markersize=S.MARKER_PT * 0.86),
+              cells("airy", "Computed: scalar-Airy reference of the same optics", f"{d['airy']['variance_product']:.3f}")),
+             (dict(color=th.s(3), marker="s", markersize=S.MARKER_PT * 0.86),
+              cells("design", f"Assumed: design point, NA {d['design_na']:.2f}, floor {d['design_dx']:.0f} nm",
+                    f"{d['design']['variance_product']:.4f}"))], th)
     return fig
 
 
@@ -233,11 +196,11 @@ register(FigureSpec(
     draw=witness_draw,
     alt="Log-log plane of position against momentum correlation: the measured electron-photon pair (1164 nm, "
         "0.487 rad/µm, product 0.321) lies below the separable boundary, as do the superseded preprint value, a "
-        "scalar-Airy reference of the same optics and an assumed design point; hatched: the floors.",
+        "scalar-Airy reference of the same optics and an assumed design point; shaded: the floors.",
     caption="<strong>The measured pairs sit below the separable boundary: they are entangled.</strong> "
             "Separable states lie on or above Δx₋·Δk₊ = 1; the journal widths of Preimesberger et al. (2026) give "
             "Δx₋²·Δk₊² = 0.321 (hollow: the superseded preprint), while the scalar-Airy reference (707 nm) and the "
-            "assumed design point (207 nm) are computed, not measured. Hatched: the experiment's uncertainty floors; "
+            "assumed design point (207 nm) are computed, not measured. Shaded: the experiment's uncertainty floors; "
             "dashed: Reid's steering criterion, which the measured widths alone do not meet. "
             + _model("published widths as reported; the witness and the floors are closed forms"),
     pages=("processes/ghost-lithography.md",),
@@ -327,88 +290,55 @@ def exposure_compute(fast: bool):
     return out
 
 
-def _cbar(fig, mappable, ax, th: S.Theme, label: str):
-    """A colour bar in an inset beside ``ax`` (keeps the image axes the same size as their neighbours)."""
-    cax = ax.inset_axes([1.04, 0.0, 0.05, 1.0])
-    cb = fig.colorbar(mappable, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_label(label, color=th.ink2, fontsize=S.SMALL_PT)
-    return cb
-
-
 def exposure_draw(d, th: S.Theme):
-    # 8 in wide (labels ≥ 9 px at the 688 px column): the table goes under the edge trace
-    fig = plt.figure(figsize=(8.0, 7.6))
-    top = fig.add_gridspec(1, 3, left=0.08, right=0.895, top=0.91, bottom=0.6, wspace=0.5)
-    bot = fig.add_gridspec(2, 1, left=0.08, right=0.97, top=0.49, bottom=0.03, height_ratios=[1.0, 0.62], hspace=0.42)
-    axa, axb, axc = (fig.add_subplot(top[0, i]) for i in range(3))
-    axd = fig.add_subplot(bot[0, 0])
-    axt = fig.add_subplot(bot[1, 0])
-    ext = d["extent"]
+    fig, ground = S.canvas(536)
+    ext, side = d["extent"], 204
     lim = float(np.percentile(np.abs(np.concatenate([d["poisson_noise"].ravel(), d["counted_noise"].ravel()])), 99.5))
     lim = math.ceil(lim * 20) / 20
-    im = axa.imshow(d["expected"], origin="lower", extent=ext, cmap=S.field_cmap(), vmin=0, vmax=1.0,
-                    interpolation="nearest")
-    _cbar(fig, im, axa, th, "dose / clear-field dose")
-    axa.contour(d["expected"], levels=[d["threshold"]], extent=ext, origin="lower", colors=[th.s(4)],
+    axa, axb, axc = (S.place(fig, x0, 46, side, side) for x0 in (34, 309, 528))
+    im = axa.imshow(d["expected"], origin="lower", extent=ext, cmap=S.field_cmap(), vmin=0, vmax=1.0)
+    axa.contour(d["expected"], levels=[d["threshold"]], extent=ext, origin="lower", colors=[S.ON_FIELD.s(4)],
                 linewidths=S.HAIR_PT * 1.2)
     axa.set_title("(a) Expected dose")
-    cmap = S.diverging_cmap(th)
-    for ax, key, dose, title in ((axb, "poisson_noise", "poisson", "(b) Poisson: dose noise"),
-                                 (axc, "counted_noise", "counted", "(c) Counted: dose noise")):
-        m = ax.imshow(d[key], origin="lower", extent=ext, cmap=cmap, vmin=-lim, vmax=lim, interpolation="nearest")
+    axa.set_ylabel("y (nm)")
+    S.colorbar(fig, im, axa, th, "of clear field", ticks=[0, 0.5, 1.0])
+    for ax, key, dose, title in ((axb, "poisson_noise", "poisson", "(b) Poisson noise"),
+                                 (axc, "counted_noise", "counted", "(c) Counted noise")):
+        m = ax.imshow(d[key], origin="lower", extent=ext, cmap=S.diverging_cmap(th), vmin=-lim, vmax=lim)
         ax.contour(d[dose], levels=[d["threshold"]], extent=ext, origin="lower", colors=[th.ink],
-                   linewidths=S.HAIR_PT * 0.9)
+                   linewidths=S.HAIR_PT * 1.2)
         ax.set_title(title)
-    _cbar(fig, m, axc, th, "dose − expected (clear field = 1)")
+    axb.set_ylabel("Dose minus the expected dose")
+    S.colorbar(fig, m, axc, th, "of clear field", ticks=[-lim, 0, lim]).set_ticklabels([f"−{lim:g}", "0", f"+{lim:g}"])
     for ax in (axa, axb, axc):
         S.image_axes(ax, th)
         ax.set_xlabel("x (nm)")
         ax.set_xticks([-50, 0, 50])
         ax.set_yticks([-50, 0, 50])
-        ax.plot([d["edge_x"]], [ext[3]], marker="v", color=th.ink, markersize=S.MARKER_PT * 0.8, clip_on=False,
-                linestyle="none", zorder=5)
-    axa.set_ylabel("y, along the lines (nm)")
-    # (d) the traced edge
-    ax = axd
-    S.style_axes(ax, th, grid="y")
-    ax.axhline(0.0, color=th.axis, linewidth=S.HAIR_PT, zorder=1)
-    ax.plot(d["y"], d["dp"], color=th.s(1), linewidth=S.LINE_PT * 0.75, zorder=3, label="Poisson")
-    ax.plot(d["y"], d["dc"], color=th.s(2), linewidth=S.LINE_PT * 0.75, zorder=3, label="counted")
+        ax.plot([d["edge_x"]], [0.0], transform=S._offset(ax, 0, -4.5, ax.get_xaxis_transform()), marker="^", color=th.ink,
+                markersize=8.0 * S.PX, markeredgewidth=0, clip_on=False, linestyle="none", zorder=5)
+    axc.tick_params(labelleft=False)
+    axb.tick_params(labelleft=False)
+    # (d) the edge above the triangle, along the line
+    ax = S.place(fig, 34, 354, 350, 132)
+    S.style_axes(ax, th)
+    ax.plot(d["y"], d["dp"], color=th.s(1), zorder=3)
+    ax.plot(d["y"], d["dc"], color=th.s(2), zorder=3)
     ax.set_xlim(ext[2], ext[3])
-    span = max(np.nanmax(np.abs(d["dp"])), np.nanmax(np.abs(d["dc"])))
-    ax.set_ylim(-1.15 * span, 1.6 * span)
-    ax.set_xlabel("y, along the edge marked ▾ (nm)")
-    ax.set_ylabel("Edge displacement (nm)")
+    ax.set_ylim(-1.6, 1.6)
+    ax.set_yticks([-1, 0, 1])
+    ax.set_xticks([-50, 0, 50])
+    ax.set_xlabel("y, along the marked edge (nm)")
+    ax.set_ylabel("Displacement (nm)")
     ax.set_title("(d) One edge of the last field")
-    ax.legend(loc="upper left", ncol=2)
-    # the numbers, as a small table
-    axt.axis("off")
-    cols = (0.0, 0.3, 0.44)
-    rows = [("3σ edge roughness", "closed form", "sampled"),
-            ("Poisson", f"{d['ler_p_cf']:.2f} nm", f"{d['ler_p_mc']:.2f} nm"),
-            (f"counted (F = {d['fano']:.2f})", f"{d['ler_c_cf']:.2f} nm", f"{d['ler_c_mc']:.2f} nm"),
-            ("noise ratio, best case", f"{d['ratio_pred']:.3f}", f"{d['ratio_meas']:.3f}"),
-            (f"noise ratio, deposit CV² = {DEPOSIT_CV2:.0f}", f"{d['ratio_cv2']:.3f}", "—")]
-    yy = 0.95
-    for i, row in enumerate(rows):
-        if i == 3:
-            yy -= 0.05
-        for j, (c, cell) in enumerate(zip(cols, row)):
-            ax_kw = dict(transform=axt.transAxes, va="top", fontsize=S.SMALL_PT,
-                         color=th.ink if i == 0 else th.ink2, ha="left" if j == 0 else "right")
-            axt.text(c if j == 0 else c + 0.12, yy, cell, fontweight="semibold" if i == 0 else "normal", **ax_kw)
-        yy -= 0.19
-    axt.plot([0.0, 0.56], [0.77, 0.77], transform=axt.transAxes, color=th.axis, linewidth=S.HAIR_PT)
-    axt.text(0.64, 0.95, f"sampled: {d['realizations']} seeded fields, {d['rows']} rows\n"
-             f"closed forms: isolated edge, linearized",
-             transform=axt.transAxes, va="top", ha="left",
-             color=th.muted, fontsize=S.SMALL_PT, linespacing=1.3)
-    fig.suptitle(f"16 nm lines, 32 nm pitch · assumed addressed membrane writer · {d['dose']:.0f} µC/cm², "
-                 f"{d['blur']:.0f} nm resist blur, 1 nm address pixels", x=0.08, ha="left", y=0.99,
-                 fontsize=S.BASE_PT, color=th.ink2)
+    x0, x1, x2 = 424, 690, S.COLUMN_PX
+    S.table(ground, 312, [(x0, "left", "3σ edge roughness"), (x1, "right", "closed form"), (x2, "right", "sampled")],
+            [(dict(color=th.s(1)), ["Poisson", f"{d['ler_p_cf']:.2f} nm", f"{d['ler_p_mc']:.2f} nm"]),
+             (dict(color=th.s(2)),
+              [f"Counted, Fano factor {d['fano']:.2f}", f"{d['ler_c_cf']:.2f} nm", f"{d['ler_c_mc']:.2f} nm"])], th)
+    S.table(ground, 402, [(x0, "left", "Noise variance, counted over Poisson"), (x1, "right", ""), (x2, "right", "")],
+            [(None, ["Best case", f"{d['ratio_pred']:.3f}", f"{d['ratio_meas']:.3f}"]),
+             (None, [f"With a deposit CV² of {DEPOSIT_CV2:.0f}", f"{d['ratio_cv2']:.3f}", "–"])], th)
     return fig
 
 
@@ -421,10 +351,9 @@ register(FigureSpec(
         "Poisson and of a counted exposure on one colour scale, the counted one slightly calmer; one edge traced "
         "along the line for both, 3-sigma roughness 1.49 and 1.27 nm in closed form, at best.",
     caption="<strong>At best, counting the electrons cuts the dose-noise variance by about a quarter.</strong> 16 nm "
-            "lines on a 32 nm pitch at 20 µC/cm² from the assumed addressed membrane writer: (a) expected dose, "
-            "(b, c) Poisson and counted dose noise, one seeded realization each, (d) one traced edge. The ratio 0.72 and the fall in 3σ roughness from 1.49 to 1.27 nm are a "
-            "best case: the count fixes the number of primary electrons, not the energy each deposits (CV² = 5 gives "
-            "0.95). "
+            "lines and spaces at 20 µC/cm² from the assumed addressed membrane writer, after 3 nm of resist blur. Each "
+            "map is one seeded realization; the table's sampled values come from 16. This is a best case: the count "
+            "fixes the number of primary electrons, not the energy each deposits. "
             + _model("assumed design point; electrons as counted quanta in a Gaussian blur, no scattering or "
                      "resist chemistry"),
     pages=("processes/ghost-lithography.md",),
@@ -435,7 +364,7 @@ register(FigureSpec(
 # 2b. The ghost image: the experiment's grating, its image and its background
 # ---------------------------------------------------------------------------
 
-#: The published experiment's grating referred to the sample: 38.5 µm imaged 9.5 times (PairSource.tu_wien_2026 /
+#: The published experiment's grating referred to the sample: 38.5 µm demagnified 9.5 times (PairSource.tu_wien_2026 /
 #: GhostOptics.photon_magnification) is a 4.05 µm period there; half open, as on the page.
 IMAGE_MASK_PERIOD_UM = 38.5
 IMAGE_GRID = 128
@@ -489,42 +418,40 @@ def image_compute(fast: bool):
 
 
 def image_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=(7.2, 4.6))
-    top = fig.add_gridspec(1, 3, left=0.075, right=0.985, top=0.9, bottom=0.53, wspace=0.12)
-    bot = fig.add_gridspec(1, 1, left=0.075, right=0.985, top=0.39, bottom=0.11)
-    cmap = S.field_cmap()
-    ext = d["extent"]
-    panels = (("design", "(a) Mask at the sample"), ("ideal", "(b) Ghost image, β = 0"),
-              ("image", f"(c) With background, β = {d['beta']:.2f}"))
+    fig, ground = S.canvas(494)
+    ext, w, h = d["extent"], 222, 140
+    half = 0.5 * (ext[1] - ext[0]) * h / w       # the lines run on in y: a strip of the square field shows them
+    panels = (("design", "(a) Mask at the sample"), ("ideal", "(b) Ghost image"), ("image", "(c) With its background"))
+    axes = []
     for i, (key, title) in enumerate(panels):
-        ax = fig.add_subplot(top[0, i])
-        ax.imshow(d[key], origin="lower", extent=ext, cmap=cmap, vmin=0.0, vmax=1.0, interpolation="nearest",
-                  aspect="auto")
+        ax = S.place(fig, 34 + i * (w + 18), 46, w, h)
+        m = ax.imshow(d[key], origin="lower", extent=ext, cmap=S.field_cmap(), vmin=0.0, vmax=1.0)
         S.image_axes(ax, th)
-        ax.set_title(title, fontsize=S.BASE_PT)
+        ax.set_ylim(-half, half)
+        ax.set_title(title)
         ax.set_xticks([-4, 0, 4])
-        ax.set_yticks([-4, 0, 4] if i == 0 else [])
+        ax.set_yticks([-4, 0, 4])
         ax.set_xlabel("x (µm)")
-        if i == 0:
-            ax.set_ylabel("y (µm)")
-    ax = fig.add_subplot(bot[0, 0])
-    S.style_axes(ax, th, grid="y")
-    mid = d["design"].shape[0] // 2
-    x = d["x"]
+        axes.append(ax)
+        if i:
+            ax.tick_params(labelleft=False)
+    axes[0].set_ylabel("y (µm)")
+    S.colorbar(fig, m, axes[-1], th, "Dose", ticks=[0, 0.5, 1])
+    ax = S.place(fig, 34, 288, 610, 156)
+    S.style_axes(ax, th)
+    mid, x = d["design"].shape[0] // 2, d["x"]
     ax.step(x, d["design"][mid], where="mid", color=th.muted, linewidth=S.HAIR_PT * 1.3, zorder=2)
     ax.plot(x, d["ideal"][mid], color=th.s(1), zorder=3)
-    ax.plot(x, d["image"][mid], color=th.s(2), zorder=3, linestyle=(0, (4, 2)))
+    ax.plot(x, d["image"][mid], color=th.s(2), zorder=3)
     ax.set_xlim(x[0], x[-1])
-    ax.set_ylim(-0.02, 1.32)
+    ax.set_ylim(0, 1.1)
     ax.set_yticks([0, 0.5, 1])
     ax.set_xlabel("x (µm)")
-    ax.set_ylabel("relative dose")
-    ax.legend([Line2D([], [], color=th.muted, linewidth=S.HAIR_PT * 1.3), Line2D([], [], color=th.s(1)),
-               Line2D([], [], color=th.s(2), linestyle=(0, (4, 2)))],
-              ["mask", f"ghost image: visibility {d['vis_ideal']:.2f}",
-               f"with background: {d['vis_image']:.2f}"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.03))
-    ax.text(0.995, -0.30, f"{d['pitch'] / 1e3:.2f} µm period, address blur $\\sigma_w$ = {d['sigma'] / 1e3:.3f} µm",
-            transform=ax.transAxes, ha="right", va="top", color=th.muted, fontsize=S.SMALL_PT)
+    ax.set_ylabel("Dose (clear field = 1)")
+    ax.set_title("(d) Across the lines")
+    S.end_labels(ax, [(x[-1], 1.0, "mask"),
+                      (x[-1], d["image"][mid][-1], f"with β = {d['beta']:.2f}:\nvisibility {d['vis_image']:.2f}"),
+                      (x[-1], d["ideal"][mid][-1], f"ghost image:\nvisibility {d['vis_ideal']:.2f}")], th, min_gap_px=18)
     return fig
 
 
@@ -537,7 +464,7 @@ register(FigureSpec(
         "period; its ghost image blurred by the 1.164 micrometre address blur, visibility 0.25; the same image "
         "lifted by a uniform background of 0.16, visibility 0.19.",
     caption="<strong>The ghost image is the mask blurred by the address blur, then lifted by the background."
-            "</strong> The published experiment's grating, 38.5 µm imaged 9.5 times onto the sample (4.05 µm), "
+            "</strong> The published experiment's grating, 38.5 µm demagnified 9.5 times onto the sample (4.05 µm), "
             "blurred by its 1.164 µm position correlation, keeps a first-harmonic visibility of 0.25, the closed "
             "form (4/π)·exp(−2π²σ²/p²); the unheralded electrons add a uniform background β = 0.16 of the clear-field "
             "signal, which lowers it to 0.19. "
@@ -547,7 +474,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 2c. The counted dose building up: A1, a multi-pass exposure through the public API
+# 2c. The counted dose building up: a multi-pass exposure through the public API
 # ---------------------------------------------------------------------------
 
 #: k counted passes of exactly one gate per clear address pixel each (an integer per-pass quota, so the error-
@@ -693,64 +620,41 @@ def buildup_compute(fast: bool):
 
 
 def buildup_draw(d, th: S.Theme):
-    cmap = S.field_cmap()
-    ext = d["extent"]
-    k = d["k"]
+    ext, k, side = d["extent"], d["k"], 192  # 1.5 px per cell of the map: 3 whole pixels in the file
+    ramp = S.field_cmap().resampled(44)  # noise compresses badly: fewer steps, too fine to see, keep the file small
     figs = []
-    plt.rcParams["figure.max_open_warning"] = 0
-    d_max = float(d["doses"][-1])
     for n in range(1, k + 1):
-        fp, fc = d["frames"][n - 1]
-        fig = plt.figure(figsize=(S.ANIM_WIDTH_PX / S.LOGICAL_DPI, 4.5))
-        gs = fig.add_gridspec(1, 3, left=0.06, right=0.99, top=0.80, bottom=0.15, wspace=0.2,
-                              width_ratios=[1.0, 1.0, 1.0])
-        fig.text(0.06, 0.975, "16 nm lines, 32 nm pitch · assumed addressed membrane writer · one seeded field per pass",
-                 ha="left", va="top", color=th.ink, fontsize=S.BASE_PT)
-        fig.text(0.06, 0.915, "brightness: dose so far ÷ clear-field dose so far (0 to 1.4) · printed edge at ½",
-                 ha="left", va="top", color=th.ink2, fontsize=S.SMALL_PT)
-        for j, (field, title, ler, bar) in enumerate((
-                (fp, "Poisson", d["ler_p"][n - 1], f"dose so far {d['doses'][n - 1]:.1f} µC/cm²"),
-                (fc, "Counted", d["ler_c"][n - 1], f"quota so far {n} of {d['gates_total']} gates/pixel"))):
-            ax = fig.add_subplot(gs[0, j])
-            ax.imshow(field, origin="lower", extent=ext, cmap=cmap, vmin=0.0, vmax=1.4, interpolation="nearest")
-            ax.contour(field, levels=[d["threshold"]], extent=ext, origin="lower", colors=[th.s(4)],
-                       linewidths=S.HAIR_PT * 1.1)
+        fig, ground = S.canvas(300)
+        S.heading(ground, 34, 18, f"Pass {n} of {k}: {d['doses'][n - 1]:.0f} µC/cm²", th)
+        for j, (field, title, ler) in enumerate(zip(d["frames"][n - 1], ("Poisson", "Counted"),
+                                                    (d["ler_p"][n - 1], d["ler_c"][n - 1]))):
+            ax = S.place(fig, 34 + 214 * j, 58, side, side)
+            m = ax.imshow(field, origin="lower", extent=ext, cmap=ramp, vmin=0.0, vmax=1.4)
+            ax.contour(field, levels=[d["threshold"]], extent=ext, origin="lower", colors=[S.ON_FIELD.s(4)],
+                       linewidths=S.HAIR_PT * 1.3)
             S.image_axes(ax, th)
             ax.set_xticks([-50, 0, 50])
-            ax.set_yticks([-50, 0, 50] if j == 0 else [])
-            ax.tick_params(labelsize=S.SMALL_PT)
-            ax.set_title(f"{title}: 3σ edge {ler:.2f} nm", fontsize=S.BASE_PT, pad=13, color=th.ink)
-            # the progress bar, just above the panel, in the series colour of the right-hand plot
-            pb = ax.inset_axes([0.0, 1.012, 1.0, 0.03])
-            pb.set_xlim(0, 1)
-            pb.set_ylim(0, 1)
-            pb.axis("off")
-            pb.add_patch(Rectangle((0, 0), 1, 1, facecolor=th.band, edgecolor="none"))
-            pb.add_patch(Rectangle((0, 0), n / k, 1, facecolor=th.s(1 + j), edgecolor="none"))
-            ax.text(0.0, -0.13, bar, transform=ax.transAxes, ha="left", va="top", color=th.ink2,
-                    fontsize=S.SMALL_PT)
-        # the running roughness against the accumulated dose, closed forms behind
-        bx = fig.add_subplot(gs[0, 2])
-        S.style_axes(bx, th, grid="y")
-        bx.plot(d["cf_d"], d["cf"][:, 0], color=S.mix(th.s(1), th.surface, 0.5), linewidth=S.HAIR_PT * 1.5, zorder=2)
-        bx.plot(d["cf_d"], d["cf"][:, 1], color=S.mix(th.s(2), th.surface, 0.5), linewidth=S.HAIR_PT * 1.5, zorder=2)
-        for key, col in (("ler_p", th.s(1)), ("ler_c", th.s(2))):
-            bx.plot(d["doses"][:n], d[key][:n], color=col, linewidth=S.LINE_PT * 0.6, zorder=3)
-            bx.plot(d["doses"][n - 1:n], d[key][n - 1:n], color=col, marker="o", markersize=4.5,
-                    markeredgecolor=th.surface, markeredgewidth=1.0, zorder=4, linestyle="none")
-        bx.set_xlim(0, d_max * 1.04)
+            ax.set_yticks([-50, 0, 50])
+            ax.set_xlabel("x (nm)")
+            ground.text(34 + 214 * j, 49, f"{title}: 3σ edge {ler:.2f} nm", fontsize=S.SMALL_PT, color=th.ink2)
+        ax.tick_params(labelleft=False)
+        S.colorbar(fig, m, ax, th, "of clear field", ticks=[0, 0.5, 1.0])
+        # the running roughness against the accumulated dose, its closed forms behind
+        bx = S.place(fig, 530, 58, 190, side)
+        S.style_axes(bx, th)
+        for slot, key in enumerate(("ler_p", "ler_c"), start=1):
+            bx.plot(d["cf_d"], d["cf"][:, slot - 1], color=S.mix(th.s(slot), th.surface, 0.5), zorder=2)
+            bx.plot(d["doses"][:n], d[key][:n], color=th.s(slot), zorder=3)
+            S.dot(bx, d["doses"][n - 1:n], d[key][n - 1:n], th.s(slot), th, zorder=4)
+        bx.set_xlim(0, 104)
         bx.set_ylim(0, 3.4)
-        bx.set_xticks([0, 25, 50, 75, 100])
+        bx.set_xticks([0, 50, 100])
         bx.set_yticks([0, 1, 2, 3])
-        bx.tick_params(labelsize=S.SMALL_PT)
-        bx.set_xlabel("dose so far (µC/cm²)", fontsize=S.SMALL_PT, labelpad=2)
-        bx.set_title("3σ edge roughness (nm)", fontsize=S.BASE_PT, pad=13, color=th.ink)
-        bx.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2)),
-                   Line2D([], [], color=th.muted, linewidth=S.HAIR_PT * 1.5)],
-                  ["Poisson, sampled", "counted, sampled", "closed forms"], loc="upper right", fontsize=S.SMALL_PT)
-        bx.text(0.97, 0.60, f"pass {n} of {k}", transform=bx.transAxes, ha="right", va="top", color=th.ink2,
-                fontsize=S.SMALL_PT)
-        figs.append(fig)
+        bx.set_xlabel("Dose so far (µC/cm²)")
+        ground.text(530, 49, "3σ edge roughness (nm)", fontsize=S.SMALL_PT, color=th.ink2)
+        end = d["cf_d"].searchsorted(104) - 1
+        S.end_labels(bx, [(104, d["cf"][end, 0], "Poisson"), (104, d["cf"][end, 1], "counted")], th, dx_px=6)
+        figs.append(S.finish(fig, th))
     return figs
 
 
@@ -762,12 +666,10 @@ register(FigureSpec(
     alt="Animation: the dose of 16 nm lines builds up over 18 passes to 100 microcoulombs per square centimetre, "
         "Poisson left, counted right, the printed edges settling as the noise falls; beside them the 3-sigma edge "
         "roughness falls with dose, the counted curve below the Poisson one.",
-    caption="<strong>Watch the noise settle: in closed form, the counted roughness is below the Poisson one at every dose."
-            "</strong> 16 nm lines from the assumed addressed membrane writer (no such writer exists), delivered in "
-            "18 counted passes of one gate per address pixel, each seeded independently, so every frame has the "
-            "statistics of one exposure at the dose so far, up to 100 µC/cm² (the static figure uses 20). The "
-            "closed-form variance ratio 0.72 is a best case: the count fixes the number of primary electrons, not "
-            "the energy each deposits. "
+    caption="<strong>Watch the noise settle: in closed form, the counted roughness is below the Poisson one at every "
+            "dose.</strong> 16 nm lines from the assumed addressed membrane writer (no such writer exists), in 18 "
+            "independently seeded passes. The closed forms, the smooth curves, are a best case: the count fixes the "
+            "number of primary electrons, not the energy each deposits. "
             + _model("assumed design point; one seeded realization per pass"),
     pages=("processes/ghost-lithography.md",),
     subdir="anim",
@@ -865,7 +767,7 @@ def noise_compute(fast: bool):
     assert abs(fanos["membrane"] - 0.656) < 2e-3 and abs(fanos["chip"] - 0.448) < 2e-3, fanos
     assert abs(nr["membrane"] - 0.7226) < 2e-4 and abs(nr["chip"] - 0.6201) < 2e-4, nr
     assert abs(nr_cv2["membrane"] - 0.954) < 1e-3, nr_cv2
-    # the caption's equivalent doses (dose / ratio): 1.4, 1.6 and, diluted, 1.05
+    # the page's equivalent doses (dose / ratio): 1.4, 1.6 and, diluted, 1.05
     assert round(1 / nr["membrane"], 1) == 1.4 and round(1 / nr["chip"], 1) == 1.6, nr
     assert round(1 / nr_cv2["membrane"], 2) == 1.05, nr_cv2
     for key in writers:   # each control's curve is the generic closed form at that writer's pixel Fano factor
@@ -902,91 +804,66 @@ def noise_compute(fast: bool):
 
 
 def noise_draw(d, th: S.Theme):
-    # two rows at the page column (D3); (a)'s legend sits between them
-    fig, (ax, bx) = plt.subplots(2, 1, figsize=(7.2, 10.2), gridspec_kw={"hspace": 0.62})
-    for a in (ax, bx):
-        S.style_axes(a, th, grid="both")
+    fig, ground = S.canvas(462)
+    S.key_row(ground, 34, 12, [S.swatch(th.ink2, th, "o"), S.swatch(th.ink2, th, "o", filled=False)],
+              ["the writer's own address blur", "sampled (Monte Carlo, seeded)"], columnspacing=1.6)
+    ax, bx = S.place(fig, 34, 74, 336, 250), S.place(fig, 436, 74, 254, 250)
     colours = {"lossless": th.s(3), "chip": th.s(2), "membrane": th.s(1)}
+    pale = {key: S.mix(col, th.surface, 0.5) for key, col in colours.items()}
+    S.style_axes(ax, th)
     ax.set_xscale("log")
-    # where the Monte Carlo is valid: address blur at least one 1 nm address pixel
-    ax.axvspan(0.1, d["mc_min"], color=th.band, alpha=0.6, linewidth=0, zorder=0.3)
-    ax.axvline(d["mc_min"], color=th.ink2, linewidth=S.HAIR_PT * 1.2, linestyle=(0, (1.5, 2.5)), zorder=1)
-    ax.text(0.107, 0.885, "closed\nform only\n" r"($\sigma_w$ < pixel)", ha="left", va="top",
-            color=th.ink2, fontsize=S.SMALL_PT, linespacing=1.3)
     for key in ("lossless", "chip", "membrane"):
         ax.plot(d["ratio"], d["curves"][key], color=colours[key], zorder=3)
-    ax.plot(d["ratio"], d["diluted"], color=colours["membrane"], linewidth=S.LINE_PT * 0.8,
-            linestyle=(0, (1.5, 2.0)), zorder=3)
+    ax.plot(d["ratio"], d["diluted"], color=colours["membrane"], linestyle=(0, (1.2, 1.4)), zorder=3)
     for key in ("lossless", "chip"):
-        xs = [p[0] for p in d["mc"][key]]
-        ys = [p[1] for p in d["mc"][key]]
-        S.dot(ax, xs, ys, colours[key], th, filled=False, zorder=4, size_px=9.0)
+        S.dot(ax, *zip(*[p[:2] for p in d["mc"][key]]), colours[key], th, filled=False, zorder=4)
     for key in ("membrane", "chip"):   # the two writers' operating points
         S.dot(ax, [d["blur"][key] / NOISE_BLUR], [d["nr"][key]], colours[key], th, zorder=5)
-    fm, fc = d["fanos"]["membrane"], d["fanos"]["chip"]
-    lab = dict(color=th.ink2, fontsize=S.SMALL_PT)
-    handles = [Line2D([], [], color=colours["membrane"]), Line2D([], [], color=colours["chip"]),
-               Line2D([], [], color=colours["lossless"]),
-               Line2D([], [], color=colours["membrane"], linewidth=S.LINE_PT * 0.8, linestyle=(0, (1.5, 2.0))),
-               Line2D([], [], color=th.ink2, marker="o", linestyle="none", markersize=S.MARKER_PT * 0.95,
-                      markerfacecolor=th.surface, markeredgewidth=1.2),
-               Line2D([], [], color=th.ink2, marker="o", linestyle="none", markersize=S.MARKER_PT,
-                      markeredgecolor=th.surface)]
-    ax.legend(handles, [f"F = {fm:.2f}: membrane writer (assumed)", f"F = {fc:.2f}: chip-fed probe (assumed)",
-                        "F = 0: lossless channel", f"membrane, deposit CV² = {DEPOSIT_CV2:.0f}",
-                        "Monte Carlo, seeded", "operating point"],
-              loc="upper left", bbox_to_anchor=(-0.02, -0.13), ncol=2, columnspacing=1.2)
-    ax.text(0.97, 0.03, r"small-pixel limit $1 - (1 - F)\,\sigma_b^2/(\sigma_b^2 + \sigma_w^2)$" "\n"
-            rf"$\sigma_b$ = {NOISE_BLUR:.0f} nm, {NOISE_PIXEL:.0f} nm address pixels",
-            transform=ax.transAxes, ha="right", va="bottom", linespacing=1.4, **lab)
     ax.set_xlim(0.1, 10)
-    ax.set_ylim(0, 1.05)
-    ax.set_xticks([0.1, 0.3, 1, 3, 10])
-    ax.set_xticklabels(["0.1", "0.3", "1", "3", "10"])
+    ax.set_ylim(0, 1.1)
+    ax.set_yticks([0, 0.5, 1.0])
+    ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     ax.minorticks_off()
-    ax.set_xlabel(r"Address blur / resist blur  $\sigma_w/\sigma_b$")
-    ax.set_ylabel("Dose-noise variance / Poisson")
-    ax.set_title("(a) Counting helps only beyond the address blur")
+    ax.set_xlabel("Address blur over resist blur")
+    ax.set_ylabel("Counted over Poisson")
+    ax.set_title("(a) Variance of the dose noise")
+    S.note(ax, (0.1, d["diluted"][0]), f"with a deposit CV² of {DEPOSIT_CV2:.0f}", th, 6, -5)
+    S.note(ax, (0.1, d["curves"]["membrane"][0]), "membrane writer", th, 6, -5)
+    S.note(ax, (0.1, d["curves"]["chip"][0]), "chip-fed probe", th, 6, -5)
+    S.note(ax, (1.0, 0.5), "lossless channel", th, 12, -8)
     # (b) roughness against dose
+    S.style_axes(bx, th)
     bx.set_xscale("log")
     bx.set_yscale("log")
     doses = d["doses"]
-    for key in ("membrane", "chip"):
+    for key in ("chip", "membrane"):
         pois, cnt = d["ler"][key]
-        bx.plot(doses, pois, color=S.mix(colours[key], th.surface, 0.45), linewidth=S.LINE_PT * 0.7, zorder=2)
-        bx.plot(doses, cnt, color=colours[key], zorder=3 if key == "membrane" else 2.5,
-                linestyle="-" if key == "membrane" else (0, (1.5, 2.5)))
+        bx.plot(doses, pois, color=pale[key], zorder=2)
+        bx.plot(doses, cnt, color=colours[key], zorder=3, linestyle="-" if key == "membrane" else (0, (1.2, 2.4)),
+                **({} if key == "membrane" else {"path_effects": S.halo(th, 4.0)}))
     for dose, lp, lc in d["ler_mc"]:
-        S.dot(bx, [dose], [lp], S.mix(colours["membrane"], th.surface, 0.45), th, filled=False, zorder=4)
+        S.dot(bx, [dose], [lp], pale["membrane"], th, filled=False, zorder=4)
         S.dot(bx, [dose], [lc], colours["membrane"], th, filled=False, zorder=4)
-    S.limit_line(bx, 100.0, th, "100 µC/cm²", axis="x", where=0.97, side="left", va="top")
     bx.set_xlim(10, 1000)
     bx.set_ylim(0.15, 3.0)
-    bx.set_xticks([10, 30, 100, 300, 1000])
-    bx.set_xticklabels(["10", "30", "100", "300", "1000"])
-    bx.set_yticks([0.2, 0.3, 0.5, 1, 2])
-    bx.set_yticklabels(["0.2", "0.3", "0.5", "1", "2"])
+    bx.set_xticks([10, 100, 1000], ["10", "100", "1000"])
+    bx.set_yticks([0.2, 0.5, 1, 2], ["0.2", "0.5", "1", "2"])
     bx.minorticks_off()
     bx.set_xlabel("Dose (µC/cm²)")
-    bx.set_ylabel("Edge roughness, 3σ (nm)")
-    bx.set_title("(b) Shot-noise roughness of an edge")
-    bm, bc = d["blur"]["membrane"], d["blur"]["chip"]
-    j = int(np.argmin(np.abs(doses - 100.0)))
-    pm, cm = d["ler"]["membrane"][0][j], d["ler"]["membrane"][1][j]
-    pc, cc = d["ler"]["chip"][0][j], d["ler"]["chip"][1][j]
-    i = len(doses) - 1
-    S.end_labels(bx, [
-        (doses[i], d["ler"]["chip"][0][i], f"Poisson, {bc:.0f} nm probe"),
-        (doses[i], d["ler"]["membrane"][0][i], f"Poisson, {bm:.2f} nm blur"),
-        (doses[i], d["ler"]["membrane"][1][i], "counted, both writers"),
-    ], th, dx_px=6, min_gap_px=13)
-    bx.text(0.03, 0.13, "counted lines coincide\n(membrane solid,\nchip probe dotted)", transform=bx.transAxes,
-            ha="left", va="bottom", linespacing=1.35, **lab)
-    bx.text(0.97, 0.97, f"at 100 µC/cm², 3σ:\nmembrane {pm:.2f} → {cm:.2f} nm\nchip probe {pc:.2f} → {cc:.2f} nm",
-            transform=bx.transAxes, ha="right", va="top", linespacing=1.35, **lab)
-    handles = [Line2D([], [], color=th.ink2, marker="o", linestyle="none", markersize=S.MARKER_PT * 0.95,
-                      markerfacecolor=th.surface, markeredgewidth=1.2)]
-    bx.legend(handles, ["sampled (membrane)"], loc="lower left")
+    bx.set_ylabel("3σ (nm)")
+    bx.set_title("(b) Edge roughness")
+    S.end_labels(bx, [(1000.0, d["ler"]["chip"][0][-1], "Poisson, probe"),
+                      (1000.0, d["ler"]["membrane"][0][-1], "Poisson, writer"),
+                      (1000.0, d["ler"]["membrane"][1][-1], "counted, both")], th)
+    rows = []
+    for key, name in (("membrane", "Membrane writer"), ("chip", "Chip-fed probe")):
+        pois, cnt = (ler[int(np.argmin(np.abs(doses - 100.0)))] for ler in d["ler"][key])
+        rows.append((dict(color=colours[key]),
+                     [name, f"{d['fanos'][key]:.2f}", f"{d['blur'][key]:.2f} nm", f"{d['nr'][key]:.2f}",
+                      f"{d['nr_cv2'][key]:.2f}", f"{pois:.2f} nm", f"{cnt:.2f} nm"]))
+    S.table(ground, 378, [(34, "left", "Assumed design point"), (262, "right", "Fano factor"), (358, "right", "address blur"),
+                          (438, "right", "variance"), (548, "right", f"with CV² = {DEPOSIT_CV2:.0f}"),
+                          (676, "right", "3σ, Poisson"), (S.COLUMN_PX, "right", "3σ, counted")], rows, th)
     return fig
 
 
@@ -998,12 +875,10 @@ register(FigureSpec(
     alt="Left: dose-noise variance over Poisson against address blur over resist blur for Fano factors 0, 0.45 "
         "and 0.66, rising to 1 once the address blur exceeds the resist blur, Monte Carlo markers on the lines, a "
         "dotted diluted curve near 1. Right: 3-sigma edge roughness against dose, Poisson and counted.",
-    caption="<strong>A count is worth something only on scales longer than the address blur, and only at best."
-            "</strong> (a) Closed-form dose-noise variance of a counted exposure over Poisson for a lossless channel "
-            "and the two assumed design points, with seeded Monte Carlo markers where the sampler is valid; (b) 3σ "
-            "edge roughness against dose, Poisson (pale) and counted. Counting fixes primaries, not deposited energy: "
-            "with a deposit CV² = 5 the membrane's ratio 0.72 becomes 0.95 (dotted), and its gain of 1.4 times the "
-            "dose (1.6 for the probe) shrinks to 1.05. "
+    caption="<strong>A count is worth something only on scales longer than the address blur, and only at best.</strong> "
+            "The lines are closed forms for two assumed design points and a lossless channel (3 nm resist blur, 1 nm "
+            "address pixels); markers stand where the sampler is valid. Counting fixes primaries, not deposited energy: "
+            "a deposit CV² of 5 takes most of the gain away. "
             + _model("closed forms with seeded Monte Carlo markers; primary-counting noise only"),
     pages=("processes/ghost-lithography.md",),
 ))
@@ -1043,7 +918,8 @@ def ladder_compute(fast: bool):
         # charge over the full-acceptance current, times the quota-fill wait, re-evaluated here
         t = fill_full * LADDER_DOSE * 1e-6 * WAFER_CM2 / (full["delivered_current_pa"] * 1e-12) / SECONDS_PER_YEAR
         assert abs(t / dq["wafer_time_years"] - 1.0) < 1e-6, (key, t, dq["wafer_time_years"])
-        assert abs(b["delivered_rate_hz"] * ELECTRON_CHARGE_C * 1e12 - b["delivered_current_pa"]) < 1e-6 * b["delivered_current_pa"] + 1e-12
+        current = b["delivered_current_pa"]
+        assert abs(b["delivered_rate_hz"] * ELECTRON_CHARGE_C * 1e12 - current) < 1e-6 * current + 1e-12
         rates = [r for _, r in stages]
         assert all(a >= c for a, c in zip(rates, rates[1:])), f"{key}: the ladder must descend"
     refs = {"probe": 1e-9, "multibeam": MULTI_BEAM_A}
@@ -1080,75 +956,52 @@ def _years(seconds: float) -> str:
     return f"{S.sci(y, 2)} years"
 
 
-#: Type sizes of the ladder (pt): it is read at page width, so a step above the shared chart sizes.
-LADDER_PT, LADDER_HEAD_PT = 10.5, 11.0
-
-
 def ladder_draw(d, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 6.6))
+    fig, ground = S.canvas(424)
+    S.heading(ground, 0, 18, f"What is left of a {_amp(1e-9)} beam, as a current", th)
+    S.key_row(ground, 0, 40, [S.swatch(th.s(1), th, "o"), S.swatch(th.s(2), th, "o"), S.swatch(th.ink2, th, "o", filled=False)],
+              ["membrane writer (assumed)", "chip-fed probe (assumed)", "reference, not model output"], columnspacing=1.6)
+    names = [name for name, _rate, _amps in d["writers"]["membrane"]["stages"]]
+    refs = (("ungated probe", "probe", ""), ("multi-beam mask writer, published", "multibeam", "up to "))
+    row = 30.0
+    ax = S.place(fig, 216, 58, 560, row * (len(names) + len(refs)))
     S.style_axes(ax, th, grid="x")
     ax.set_xscale("log")
-    x0, x1 = 1e-16, 3e-5
-    ax.set_xlim(x0, x1)
-    groups = (("membrane", "Membrane writer, addressed, half-open pattern (assumed design point)", th.s(1)),
-              ("chip", "Scanned probe, photonic-chip source (assumed design point)", th.s(2)))
-    box = dict(boxstyle="square,pad=0.1", facecolor=th.surface, edgecolor="none")
-    y = 0.0
-    ticks, labels, heads = [], [], []
-    for key, title, colour in groups:
-        w = d["writers"][key]
-        heads.append((y + 0.25, title))
-        y -= 0.85
-        for i, (name, rate, amps) in enumerate(w["stages"]):
-            last = i == len(w["stages"]) - 1
-            S.rounded_bars(ax, [y], [amps], colour if last else S.mix(colour, th.surface, 0.35), th,
-                           thickness_px=16, base=x0)
-            txt = f"{_amp(amps)}  ·  {S.sci(rate, 2)} /s"
-            if last:
-                txt += f"\nwafer at {d['dose']:.0f} µC/cm²: {_years(w['wafer_years'] * SECONDS_PER_YEAR)}"
-                if key == "membrane":
-                    txt += (f"\n({_amp(w['full_pa'] * 1e-12)} with every herald accepted,\n"
-                            f"× {w['fill_full']:.2f} waiting for the slowest pixel)")
-            multi = txt.count("\n") > 1
-            S.end_label(ax, amps, y, txt, th, dx_px=6, dy_px=11 if multi else 0, va="top" if multi else "center",
-                        linespacing=1.25, zorder=4, fontsize=LADDER_PT, bbox=box)
-            ticks.append(y)
-            labels.append(name)
-            y -= 1.0 if not (last and key == "membrane") else 1.75
-        y -= 0.35
-    # the references: hollow, dashed, in their own group (published or arithmetic, not model output)
-    heads.append((y + 0.25, "References, not model output: charge over current, D·A/I"))
-    y -= 0.85
-    for key, name, note in (("probe", "ungated 1 nA probe", "1 nA"),
-                            ("multibeam", "multi-beam mask writer (published)", "up to 1 µA in total")):
-        amps, secs = d["refs"][key]
-        bar = S.RoundedBar(y, amps, x0, 22.0, 4.0, True, facecolor="none", edgecolor=th.ink2,
-                           linewidth=S.HAIR_PT * 1.4, linestyle=(0, (4, 3)), zorder=2)
-        ax.add_patch(bar)
-        ax.annotate(f"{note}  ·  wafer: {_years(secs)}", (x0, y), xytext=(8 * 72 / S.LOGICAL_DPI, 0),
-                    textcoords="offset points", ha="left", va="center", color=th.ink2, fontsize=LADDER_PT)
-        ticks.append(y)
-        labels.append(name)
-        y -= 1.0
-    ax.set_yticks(ticks)
-    ax.set_yticklabels(labels, fontsize=LADDER_PT)
-    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(3e-15, 4e-6)
+    ax.set_ylim(len(names) + len(refs), 0)
     ax.spines["left"].set_visible(False)
-    ax.set_ylim(y + 0.45, 0.6)
-    for yy, title in heads:
-        ax.text(x0, yy, title, ha="left", va="center", color=th.ink, fontsize=LADDER_HEAD_PT, fontweight="semibold",
-                zorder=4, bbox=box)
-    ax.set_xticks([1e-15, 1e-12, 1e-9, 1e-6])
-    ax.set_xticklabels(["1 fA", "1 pA", "1 nA", "1 µA"], fontsize=LADDER_PT)
-    ax.set_xlabel("Rate as a current: particles per second × e", fontsize=LADDER_PT)
-    fig.tight_layout()
+    for k in range(1, len(names) + len(refs)):
+        ax.axhline(k, color=th.axis if k == len(names) else th.grid, linewidth=S.HAIR_PT, zorder=0.5)
+    for slot, key in enumerate(("membrane", "chip"), start=1):
+        stages = d["writers"][key]["stages"]
+        # down through a row, then along the line between two rows to what the next step leaves
+        path = [(stages[0][2], 0.5)] + [(a, k + 1) for k in range(len(stages) - 1) for a in (stages[k][2], stages[k + 1][2])]
+        ax.plot(*zip(*path, (stages[-1][2], len(stages) - 0.5)), color=S.mix(th.s(slot), th.surface, 0.55),
+                transform=S._offset(ax, 0, 1 if slot == 1 else -1), zorder=2, solid_joinstyle="miter")
+        for k, (_name, rate, a) in enumerate(stages):
+            S.dot(ax, [a], [k + 0.5], th.s(slot) if k else th.ink, th, zorder=4)
+            if k or slot == 1:
+                S.note(ax, (a, k + 0.5), f"{_amp(a)}, {S.sci(rate, 2)} /s", th, 10, 0)
+    for k, (_name, key, prefix) in enumerate(refs):
+        a = d["refs"][key][0]
+        S.dot(ax, [a], [len(names) + k + 0.5], th.ink2, th, filled=False, zorder=4)
+        S.note(ax, (a, len(names) + k + 0.5), prefix + _amp(a), th, -10 if key == "multibeam" else 10, 0)
+    ax.set_xticks([1e-14, 1e-12, 1e-10, 1e-8, 1e-6], ["10 fA", "1 pA", "100 pA", "10 nA", "1 µA"])
+    ax.set_yticks(np.arange(len(names) + len(refs)) + 0.5, names + [r[0] for r in refs])
+    ax.minorticks_off()
+    ax.tick_params(axis="y", length=0)
+    m, c = d["writers"]["membrane"], d["writers"]["chip"]
+    hollow = dict(color=th.ink2, markerfacecolor=th.surface, markeredgewidth=1.6 * S.PX, markersize=S.MARKER_PT * 0.93)
+    rows = [(dict(color=th.s(1)), ["Membrane writer, addressed", f"{_amp(m['full_pa'] * 1e-12)}, every herald accepted",
+                                   f"× {m['fill_full']:.2f}", _years(m["wafer_years"] * SECONDS_PER_YEAR)]),
+            (dict(color=th.s(2)), ["Chip-fed probe, scanned", _amp(c["full_pa"] * 1e-12), "–",
+                                   _years(c["wafer_years"] * SECONDS_PER_YEAR)])]
+    rows += [(hollow, [name.split(",")[0].capitalize(), prefix + _amp(d["refs"][key][0]), "–",
+                       _years(d["refs"][key][1])]) for name, key, prefix in refs]
+    columns = [(0, "left", "Time for a 300 mm wafer"), (450, "right", "delivered current"),
+               (600, "right", "wait, slowest pixel"), (S.COLUMN_PX, "right", f"at {d['dose']:.0f} µC/cm²")]
+    S.table(ground, 292, columns, rows, th)
     return fig
-
-
-def _offset_px(ax, dx: float, dy: float):
-    from matplotlib.transforms import offset_copy  # noqa: PLC0415
-
-    return offset_copy(ax.transData, fig=ax.figure, x=dx * 72 / S.LOGICAL_DPI, y=dy * 72 / S.LOGICAL_DPI, units="points")
 
 
 register(FigureSpec(
@@ -1156,14 +1009,13 @@ register(FigureSpec(
     group=GROUP,
     compute=ladder_compute,
     draw=ladder_draw,
-    alt="Log bars from a 1 nA beam down to the electrons delivered: 11 fA for the assumed membrane writer, 6.5 pA "
-        "for the assumed chip-fed probe, with hollow dashed references at 1 nA and 1 µA and the time a 300 mm "
+    alt="Steps on a log axis from a 1 nA beam down to the electrons delivered: 11 fA for the assumed membrane writer, "
+        "6.5 pA for the assumed chip-fed probe, with hollow references at 1 nA and 1 µA; below, the time a 300 mm "
         "wafer's charge takes at 100 µC/cm²: 260,000 years, 347 years, 2.2 years, 20 hours.",
-    caption="<strong>Heralding spends the beam current: 1 nA becomes femtoamperes or picoamperes.</strong> Each bar "
-            "is a rate of the counting budget, as a current, for two assumed design points (no such writer exists), "
-            "with the time a 300 mm wafer's charge takes at 100 µC/cm² (× 2.58 for the addressed writer's "
-            "slowest-pixel wait). Hollow dashed bars are references, not model output: an ungated 1 nA probe and a "
-            "multi-beam mask writer's published total of up to 1 µA, both D·A/I. "
+    caption="<strong>Heralding spends the beam current: 1 nA becomes femtoamperes or picoamperes.</strong> The dots are "
+            "the rates of the counting budget for two assumed design points; no such writer exists. The wafer times are "
+            "charge over current, D·A/I, and the addressed writer also waits for its slowest pixel. The two references, "
+            "an ungated probe and a mask writer's published total, are not model output. "
             + _model("assumed design points; charge over current, no other overheads"),
     pages=("processes/ghost-lithography.md",),
 ))

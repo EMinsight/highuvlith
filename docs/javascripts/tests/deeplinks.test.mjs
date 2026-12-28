@@ -1,4 +1,4 @@
-// Drift test for explorer deep links (owner: p0b). Every link in docs/**/*.md that carries `?calc=` must
+// Drift test for explorer deep links. Every link in docs/**/*.md that carries `?calc=` must
 //   1. name an explorer the scripts register (playground.js core widgets, explore/<name>.js modules),
 //   2. point at a page that holds that explorer's `<div … data-huv-calc="<name>">` placeholder,
 //   3. use only `scenario=` ids that exist in that explorer's `meta.scenarios`, and

@@ -1,8 +1,8 @@
 """Mask and process figures: Bossung curves + ED window, MEEF, the v1 -> v2 L/S geometry fix,
-the mask primitives with their exact spectra (I9) and commensurate vs incommensurate grids (I9b).
+the mask primitives with their exact spectra and commensurate vs incommensurate grids.
 
-Captions follow the DESIGN §4.6 grammar (a ``<strong>`` lead, ≤ 3 sentences, an ``<em>Model: …</em>``
-trailer whose labels resolve to capability-matrix rows through ``MASK_ROWS``).
+Captions follow the grammar of ``docs/figures/README.md`` (a ``<strong>`` lead, ≤ 3 sentences, an
+``<em>Model: …</em>`` trailer whose labels resolve to capability-matrix rows through ``MASK_ROWS``).
 """
 
 from __future__ import annotations
@@ -10,13 +10,13 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
-from matplotlib import pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Circle, Rectangle
 
 import style as S
 from common import FigureSpec, native, register
 
-#: Caption labels of this file → the exact capability-matrix rows they abbreviate (DESIGN §5.0).
+#: Caption labels of this file → the exact capability-matrix rows they abbreviate.
 MASK_ROWS = {
     "Hopkins imaging": "Hopkins imaging (factorized TCC/SOCS)",
     "exact thin-mask spectra": "Exact thin-mask spectrum",
@@ -65,70 +65,61 @@ def pw_compute(fast: bool):
 
 
 def pw_draw(d, th: S.Theme):
-    fig, axes = plt.subplots(1, 3, figsize=S.page_figsize(4.4),
-                             gridspec_kw={"wspace": 0.42, "width_ratios": [1.1, 1.1, 0.9]})
+    fig, _ground = S.canvas(334)
     s = d["summary"]
-    dts = s["dose_to_size_mj_cm2"]
-    # (a) Bossung curves: ordered doses -> the ordinal one-hue ramp
-    ax = axes[0]
+    boxes = ((s["dof_at_5pct_el"], th.s(2)), (d["max_area"], th.s(3)))
+    # (a) Bossung curves: ordered doses -> the ordinal one-hue ramp, each named at its vertex
+    ax = S.place(fig, 34, 46, 236, 240)
     S.style_axes(ax, th)
     ax.axhspan(PW_CD * (1 - PW_TOL / 100), PW_CD * (1 + PW_TOL / 100), color=th.band, zorder=0, lw=0)
-    cols = S.ordinal(th, len(d["bossung"]))
-    handles, labels = [], []
-    for col, (dose, y) in zip(cols, sorted(d["bossung"].items())):
+    for col, (dose, y) in zip(S.ordinal(th, len(d["bossung"])), sorted(d["bossung"].items())):
         ax.plot(d["fine_focus"], y, color=col, zorder=3)
-        handles.append(plt.Line2D([], [], color=col))
-        labels.append(f"{dose:.1f}" + ("  (dose-to-size)" if abs(dose - dts) < 1e-6 else ""))
+        S.note(ax, (0, float(np.interp(0.0, d["fine_focus"], y))), f"{dose:.1f}", th, 0, 3)
+    S.note(ax, (219, PW_CD), f"±{PW_TOL:.0f} %", th, path_effects=[])
     ax.set_xlim(-300, 300)
     ax.set_ylim(30, 100)
+    ax.set_xticks([-300, -150, 0, 150, 300])
+    ax.set_yticks([40, 60, 80, 100])
     ax.set_xlabel("Focus (nm)")
-    ax.set_ylabel("Printed line CD (nm)")
+    ax.set_ylabel("Printed line (nm), by dose in mJ/cm²")
     ax.set_title("(a) Bossung curves")
-    handles.append(plt.Rectangle((0, 0), 1, 1, facecolor=th.band, edgecolor=th.axis, linewidth=S.HAIR_PT))
-    labels.append("±10 % CD band")  # in the key, not on the plot: every dose curve crosses the band
-    ax.legend(handles, labels, title="Dose (mJ/cm²)", title_fontsize=S.SMALL_PT, loc="upper left",
-              bbox_to_anchor=(-0.25, -0.2), ncol=2, columnspacing=0.8, fontsize=S.SMALL_PT, alignment="left")
     # (b) process window in focus-dose space
-    ax2 = axes[1]
-    S.style_axes(ax2, th, grid="both")
+    ax2 = S.place(fig, 316, 46, 236, 240)
+    S.style_axes(ax2, th)
     z = d["focus"]
-    lo = np.array([np.nan if lim is None else lim[0] for lim in d["dose_limits"]])
-    hi = np.array([np.nan if lim is None else lim[1] for lim in d["dose_limits"]])
+    lo, hi = (np.array([np.nan if lim is None else lim[k] for lim in d["dose_limits"]]) for k in (0, 1))
     ax2.fill_between(z, lo, hi, color=th.s(1), alpha=0.18, lw=0, zorder=1)
-    ax2.plot(z, lo, color=th.s(1), linewidth=S.LINE_PT * 0.75, zorder=2)
-    ax2.plot(z, hi, color=th.s(1), linewidth=S.LINE_PT * 0.75, zorder=2)
-    r5 = s["dof_at_5pct_el"]
-    ma = d["max_area"]
-    for rect, slot in ((r5, 2), (ma, 3)):
-        ax2.add_patch(Rectangle((rect["focus_min_nm"], rect["dose_min_mj_cm2"]), rect["dof_nm"],
-                                rect["dose_max_mj_cm2"] - rect["dose_min_mj_cm2"], fill=False,
-                                edgecolor=th.s(slot), linewidth=S.LINE_PT, zorder=4))
+    for edge in (lo, hi):
+        ax2.plot(z, edge, color=th.s(1), zorder=2)
+    for box, color in boxes:
+        ax2.add_patch(Rectangle((box["focus_min_nm"], box["dose_min_mj_cm2"]), box["dof_nm"],
+                                box["dose_max_mj_cm2"] - box["dose_min_mj_cm2"], fill=False,
+                                edgecolor=color, linewidth=S.LINE_PT, zorder=4))
+        size = f"{box['dof_nm']:.0f} nm × {box['exposure_latitude_pct']:.2g} %"
+        S.note(ax2, (box["focus_max_nm"], box["dose_max_mj_cm2"]), size, th, 6, 1, va="center")
     ax2.set_xlim(-300, 300)
-    finite = np.isfinite(lo) & np.isfinite(hi)
-    ax2.set_ylim(np.floor(np.nanmin(lo[finite]) - 0.5), np.ceil(np.nanmax(hi[finite]) + 0.5))
+    ax2.set_ylim(17, 24)
+    ax2.set_xticks([-300, -150, 0, 150, 300])
+    ax2.set_yticks([18, 20, 22, 24])
     ax2.set_xlabel("Focus (nm)")
     ax2.set_ylabel("Dose (mJ/cm²)")
     ax2.set_title("(b) Process window")
-    ax2.legend([plt.Rectangle((0, 0), 1, 1, facecolor=th.s(1), alpha=0.35, edgecolor=th.s(1)),
-                plt.Line2D([], [], color=th.s(2)), plt.Line2D([], [], color=th.s(3))],
-               ["CD within ±10 %",
-                f"largest DOF at 5 % EL:\n{r5['dof_nm']:.0f} nm",
-                f"max DOF × EL: {ma['dof_nm']:.0f} nm,\n{ma['exposure_latitude_pct']:.1f} % EL"],
-               loc="upper left", bbox_to_anchor=(-0.12, -0.2), ncol=1, fontsize=S.SMALL_PT)
     # (c) EL vs DOF
-    ax3 = axes[2]
+    ax3 = S.place(fig, 598, 46, 176, 240)
     S.style_axes(ax3, th)
     dof, el = d["el_dof"]
-    ax3.plot(dof, el, color=th.s(1), zorder=3)
-    ax3.set_xlim(0, float(dof[el > 0.05].max()) * 1.15 if np.any(el > 0.05) else float(dof.max()))
-    ax3.set_ylim(0, float(np.ceil(el.max() / 2) * 2))
+    reach = el > 1e-9
+    reach[np.argmin(reach)] = True  # up to and including the depth at which no latitude is left
+    ax3.plot(dof[reach], el[reach], color=th.s(1), zorder=3)
+    for box, color in boxes:
+        S.dot(ax3, [box["dof_nm"]], [box["exposure_latitude_pct"]], color, th, zorder=5)
+    ax3.set_xlim(0, 320)
+    ax3.set_ylim(0, 12)
+    ax3.set_xticks([0, 100, 200, 300])
+    ax3.set_yticks([0, 5, 10])
     ax3.set_xlabel("Depth of focus (nm)")
     ax3.set_ylabel("Exposure latitude (%)")
-    ax3.set_title("(c) EL vs DOF")
-    S.dot(ax3, [r5["dof_nm"]], [5.0], th.s(2), th)
-    S.end_label(ax3, r5["dof_nm"], 5.0, f"{r5['dof_nm']:.0f} nm\nat 5 %", th, dx_px=7, dy_px=14, ha="left",
-                linespacing=1.2)
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.93, bottom=0.36)
+    ax3.set_title("(c) The trade-off")
     return fig
 
 
@@ -142,10 +133,10 @@ register(FigureSpec(
         "exposure-latitude and maximum-area rectangles; and exposure latitude versus depth of focus.",
     caption="<strong>65 nm lines on a 180 nm pitch: Bossung curves, the process window they bound, and EL against "
             "DOF.</strong> F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7, 2 % flare, from "
-            "<code>BatchSimulator.process_window</code>: printed CD per (dose, focus) with a constant-threshold "
-            "resist; the window shows the continuous dose limits, the largest-DOF window at 5 % exposure latitude and "
-            "the max-area rectangle. <em>Model: process window / ED analysis 🔶 (constant threshold; no resist blur, "
-            "diffusion or development; CD on the y = 0 cut).</em>",
+            "<code>BatchSimulator.process_window</code>: printed CD per (dose, focus) with a constant-threshold resist "
+            "(shaded: ±10 %); the window shows the continuous dose limits, the deepest box at 5 % exposure latitude "
+            "and the box of largest area, both marked again in (c). <em>Model: process window / ED analysis 🔶 "
+            "(constant threshold; no resist blur, diffusion or development; CD on the y = 0 cut).</em>",
     pages=("metrics-and-process-window.md", "python-api.md"),
     hero_on=("metrics-and-process-window.md",),
     extra=_EXTRA,
@@ -189,41 +180,43 @@ def meef_compute(fast: bool):
 
 
 def meef_draw(d, th: S.Theme):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=S.page_figsize(4.4), gridspec_kw={"wspace": 0.32})
-    for ax in (ax1, ax2):
-        S.style_axes(ax, th)
-    handles, labels = [], []
+    fig, ground = S.canvas(452)
+    ax1, ax2 = S.place(fig, 34, 46, 290, 240), S.place(fig, 424, 46, 290, 240)
+    ends, rows = ([], []), []
     for slot, pitch in enumerate(MEEF_PITCHES, start=1):
         e = d[pitch]
-        k1 = pitch / 2 * 0.75 / 157.63
         bias = e["mask"] - pitch / 2
-        ax1.plot(bias, e["wafer"] - pitch / 2, color=th.s(slot), zorder=3)
         meef = np.gradient(e["wafer"], e["mask"])
-        ax2.plot(bias, meef, color=th.s(slot), zorder=3)
+        for ax, y, end in zip((ax1, ax2), (e["wafer"] - pitch / 2, meef), ends):
+            ax.plot(bias, y, color=th.s(slot), zorder=3)
+            last = np.flatnonzero(np.isfinite(y))[-1]  # at 180 nm the space closes before +25 nm
+            end.append((float(bias[last]), float(y[last]), f"{pitch:.0f} nm"))
         m0 = float(np.interp(0.0, bias, meef))
-        S.dot(ax2, [0.0], [m0], th.s(slot), th, clip_on=False)
-        handles.append(plt.Line2D([], [], color=th.s(slot)))
-        labels.append(f"pitch {pitch:.0f} nm, 1:1 lines (" + r"$k_1$" + f" {k1:.2f}); MEEF at nominal {m0:.2f}")
-    lim = 25
-    ax1.plot([-lim, lim], [-lim, lim], color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
-    ax1.text(-lim + 1, 42, "dashed: MEEF = 1 (wafer follows mask)", color=th.ink2, fontsize=S.SMALL_PT, ha="left",
-             va="top")
-    ax1.set_xlim(-lim, lim)
-    ax1.set_ylim(-45, 45)
-    ax1.set_xlabel("Mask CD bias, wafer scale (nm)")
-    ax1.set_ylabel("Printed CD change (nm)")
-    ax1.set_title("(a) Printed CD vs mask bias")
+        S.dot(ax2, [0.0], [m0], th.s(slot), th, zorder=5)
+        rows.append((dict(color=th.s(slot)), [f"{pitch:.0f} nm", f"{pitch / 2 * 0.75 / 157.63:.2f}", f"{m0:.2f}"]))
+    ax1.plot([-25, 25], [-25, 25], color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
     ax2.axhline(1.0, color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
-    ax2.set_xlim(-lim, lim)
+    for ax in (ax1, ax2):
+        S.style_axes(ax, th)
+        ax.set_xlim(-25, 25)
+        ax.set_xticks([-20, -10, 0, 10, 20])
+        ax.set_xlabel("Bias of the mask line, wafer scale (nm)")
+    ax1.set_ylim(-50, 90)
+    ax1.set_yticks([-40, 0, 40, 80])
+    ax1.set_ylabel("Change of the printed line (nm)")
+    ax1.set_title("(a) Printed width")
     ax2.set_ylim(0, 4)
-    ax2.set_xlabel("Mask CD bias, wafer scale (nm)")
-    ax2.set_ylabel("MEEF = ∂CD(wafer) / ∂CD(mask)")
-    ax2.set_title("(b) Mask error enhancement factor")
-    ax2.annotate("180 nm: the space closes,\nMEEF climbs past 4", xy=(16.2, 3.5), xytext=(13, 3.5),
-                 color=th.ink2, fontsize=S.SMALL_PT, ha="right", va="center",
-                 arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=1, shrinkB=1))
-    fig.legend(handles, labels, loc="lower left", ncol=1, bbox_to_anchor=(0.06, 0.0))
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.93, bottom=0.295)
+    ax2.set_yticks([0, 1, 2, 3, 4])
+    ax2.set_ylabel("Printed change per mask change")
+    ax2.set_title("(b) Its slope, the MEEF")
+    # the 180 nm curve leaves (b) through the top: its name stands there
+    e = d[180.0]
+    out = float(np.interp(4.0, np.gradient(e["wafer"], e["mask"])[25:], e["mask"][25:] - 90.0))
+    S.end_labels(ax1, ends[0], th)
+    S.end_labels(ax2, ends[1][1:], th)
+    S.note(ax2, (out, 4.0), "180 nm", th, 8, -8)
+    columns = [(34, "left", "Pitch of 1:1 lines"), (300, "right", "k₁"), (560, "right", "MEEF at the nominal width")]
+    S.table(ground, 350, columns, rows, th)
     return fig
 
 
@@ -235,12 +228,11 @@ register(FigureSpec(
     alt="Two charts for 1:1 lines at pitches 180, 240 and 360 nm: printed CD change versus mask bias against "
         "the MEEF = 1 diagonal, and the mask error enhancement factor, which is about 1 at the larger pitches "
         "and well above 1 at 180 nm.",
-    caption="<strong>Mask error enhancement grows as k<sub>1</sub> falls.</strong> For 1:1 lines at three pitches "
-            "(F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7, 2 % flare) the threshold is set so the nominal line prints on "
-            "size; the mask line is then biased by ±25 nm (wafer scale) and the printed CD measured with the "
-            "sub-pixel crossing finder. MEEF = dCD<sub>wafer</sub>/dCD<sub>mask</sub> rises well above 1 at 180 nm "
-            "pitch. <em>Model: exact thin-mask spectra ✅ · Hopkins imaging ✅ · MEEF metrics ✅ · process window / "
-            "ED analysis 🔶 (constant-threshold resist).</em>",
+    caption="<strong>Mask error enhancement grows as k<sub>1</sub> falls.</strong> At each pitch the threshold is set "
+            "so the nominal line prints on size, then only the mask line is biased. At a MEEF "
+            "(dCD<sub>wafer</sub>/dCD<sub>mask</sub>) of 1, dashed, the wafer follows the mask; at 180 nm pitch it "
+            "rises well above. F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7, 2 % flare. <em>Model: exact thin-mask spectra ✅ "
+            "· Hopkins imaging ✅ · MEEF metrics ✅ · process window / ED analysis 🔶 (constant-threshold resist).</em>",
     pages=("metrics-and-process-window.md",),
     extra=_EXTRA,
 ))
@@ -254,7 +246,7 @@ GEO_CD, GEO_PITCH, GEO_FIELD = 65.0, 180.0, 256.0  # v1 simulate_line_space defa
 
 
 def _v1_line_space_profile(cd: float, pitch: float, field: float, n: int) -> np.ndarray:
-    """Re-implementation of v1 ``Mask::line_space`` + ``rasterize`` (commit 8f46982) on one row.
+    """Re-implementation of v1 ``Mask::line_space`` + ``rasterize`` on one row.
 
     v1 painted nine ABSORBER rectangles of width ``pitch - cd`` centred on x = k*pitch
     (k = -4..4) on a clear background, sampled at pixel centres (no antialiasing), on
@@ -297,36 +289,39 @@ def _periodic_steps(profile, pixel, field, x_lo, x_hi):
 
 def geometry_draw(d, th: S.Theme):
     x_lo, x_hi = -400.0, 400.0
-    fig, axes = plt.subplots(3, 1, figsize=S.page_figsize(4.8), sharex=True, gridspec_kw={"hspace": 1.0})
-    rows = [
-        ("Intended: 65 nm opaque lines on a 180 nm pitch", None),
-        ("v1 (re-drawn from the v1 source, commit 8f46982): absorber = pitch − CD, laid on the 256 nm default "
-         "field; the FFT repeats that field every 256 nm, leaving a 12 nm sliver at the seam", "v1"),
-        ("v2 (rasterized by today's MaskConfig.line_space): one 180 nm unit cell, commensurate grid, "
-         "antialiased edges", "v2"),
-    ]
-    for ax, (title, key) in zip(axes, rows):
+    fig, ground = S.canvas(316)
+    rows = (("Intended", None, ()), ("v1: the 256 nm field repeats", "v1", ((0.0, "115 nm"), (128.0, "12 nm"))),
+            ("v2: the 180 nm cell repeats", "v2", ((0.0, "65 nm"),)))
+    S.key_row(ground, 502, 14, [S.swatch(th.muted, th, "box"), S.swatch(th.ink, th, "dash")],
+              ["absorber", "edge of the simulated field"], columnspacing=1.4)
+    for k, (title, key, widths) in enumerate(rows):
+        y0 = 30 + 88 * k
+        S.heading(ground, 34, y0 - 12, title, th)
+        ax = S.place(fig, 34, y0, 734, 44)
+        S.bare(ax)
+        ax.set_xlim(x_lo, x_hi)
+        ax.set_ylim(0, 1)
+        ax.axhspan(0, 1, color=th.band, lw=0, zorder=0)
         if key is None:
-            xs = np.arange(x_lo - 200, x_hi + 200, 0.25)
-            phase = np.mod(xs + GEO_PITCH / 2, GEO_PITCH) - GEO_PITCH / 2
-            ys = np.where(np.abs(phase) <= GEO_CD / 2, 0.0, 1.0)
-            ax.fill_between(xs, 0, 1 - ys, step=None, color=th.ink2, lw=0)
+            for line in range(-3, 4):
+                ax.add_patch(Rectangle((line * GEO_PITCH - GEO_CD / 2, 0), GEO_CD, 1, facecolor=th.muted, linewidth=0))
+            widths = ((0.0, "65 nm"),)
         else:
             field = GEO_FIELD if key == "v1" else d["v2_field"]
             xs, ys = _periodic_steps(d[key], d[f"{key}_pixel"], field, x_lo, x_hi)
-            ax.fill_between(xs, 0, 1 - ys, step="post", color=th.ink2, lw=0)
-            for k in range(-3, 4):  # field (FFT period) boundaries
-                xb = -field / 2 + k * field
+            ax.fill_between(xs, 0, 1 - ys, step="post", color=th.muted, lw=0)
+            for cell in range(-3, 4):  # field (FFT period) boundaries
+                xb = -field / 2 + cell * field
                 if x_lo < xb < x_hi:
-                    ax.axvline(xb, color=th.s(2), linewidth=S.HAIR_PT * 1.3, linestyle=(0, (3, 2)))
-        ax.set_ylim(0, 1)
-        ax.set_xlim(x_lo, x_hi)
-        ax.set_yticks([])
-        for side in ("left", "top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.spines["bottom"].set_color(th.axis)
-        ax.set_title(title, fontsize=S.SMALL_PT, fontweight="normal", color=th.ink2, loc="left", wrap=True)
-    axes[-1].set_xlabel("x (nm). Filled = absorber; dashed = edge of the simulated field (the FFT period)")
+                    ax.axvline(xb, color=th.ink, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)))
+        for x, width in widths:
+            narrow = width == "12 nm"
+            S.note(ax, (x, 0.5), width, th, 12 if narrow else 0, color=th.ink if narrow else th.surface, fontweight="semibold",
+                   path_effects=[])
+    ax.spines["bottom"].set_visible(True)
+    ax.spines["bottom"].set_color(th.axis)
+    ax.set_xticks([-400, -200, 0, 200, 400])
+    ax.set_xlabel("x (nm)")
     return fig
 
 
@@ -349,7 +344,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 4. I9 — mask primitives and their exact spectra (the canonical F2 / NA 0.75 / σ 0.7 scene)
+# 4. Mask primitives and their exact spectra (the canonical F2 / NA 0.75 / σ 0.7 scene)
 # ---------------------------------------------------------------------------
 
 PRIM_LAMBDA, PRIM_NA, PRIM_SIGMA = 157.63, 0.75, 0.7
@@ -426,91 +421,79 @@ def primitives_compute(fast: bool):
 
 
 def primitives_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=S.page_figsize(8.6))
-    # three rows for the 688 px column: (a)–(c) rasters, (d)–(e) the AttPSM pair and (g) the 2-D spectrum, (f) full width
-    gs = fig.add_gridspec(3, 6, height_ratios=[1.0, 1.0, 1.0], hspace=0.75, wspace=1.1, left=0.085, right=0.92,
-                          top=0.96, bottom=0.075)
-    slots = {"ls": gs[0, 0:2], "contacts": gs[0, 2:4], "serif": gs[0, 4:6], "att_amp": gs[1, 0:2], "att_phase": gs[1, 2:4]}
+    fig, ground = S.canvas(560)
     cmap = S.field_cmap()
-    half = d["field"] / 2
-    ext = [-half, half, -half, half]
-    shalf = d["serif_field"] / 2
-    sext = [-shalf, shalf, -shalf, shalf]
-    order = ("ls", "contacts", "serif", "att_amp", "att_phase")
-    letters = "abcde"
-    for k, key in enumerate(order):
-        ax = fig.add_subplot(slots[key])
+    size, step = 126, 154
+    # (a)-(e): five rasters on one scale of ±180 nm
+    heads = {"ls": ("(a) Grating", "line_space(65, 180)"), "contacts": ("(b) Contact holes", "contact_hole(90, 180)"),
+             "serif": ("(c) Serifs", "rectangle and polygons"), "att_amp": ("(d) AttPSM, |t|", "the same shape, T = 6 %"),
+             "att_phase": ("(e) Its phase", "the same shape")}
+    for k, (key, (title, source)) in enumerate(heads.items()):
         p = d["panels"][key]
-        e = ext if key in ("ls", "contacts") else sext
-        if key == "att_phase":
-            im = ax.imshow(p["t"], origin="lower", extent=e, cmap=S.diverging_cmap(th), vmin=-180, vmax=180,
-                           interpolation="nearest")
-        else:
-            im = ax.imshow(p["t"], origin="lower", extent=e, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
-        if key not in ("ls", "contacts"):
-            ax.set_xlim(-SERIF_VIEW, SERIF_VIEW)
-            ax.set_ylim(-SERIF_VIEW, SERIF_VIEW)
+        x0 = 34 + step * k
+        ax = S.place(fig, x0, 46, size, size)
+        half = (d["field"] if key in ("ls", "contacts") else d["serif_field"]) / 2
+        phase = key == "att_phase"
+        ax.imshow(p["t"], origin="lower", extent=[-half, half, -half, half], cmap=S.diverging_cmap(th) if phase else cmap,
+                  vmin=-180 if phase else 0, vmax=180 if phase else 1, interpolation="nearest")
+        ax.set_xlim(-SERIF_VIEW, SERIF_VIEW)
+        ax.set_ylim(-SERIF_VIEW, SERIF_VIEW)
         S.image_axes(ax, th)
-        ax.set_title(f"({letters[k]}) {p['title']}", fontsize=S.SMALL_PT + 0.5, loc="left")
-        ax.set_xlabel("x (nm)")
-        if k in (0, 3):
-            ax.set_ylabel("y (nm)")
-        else:
-            ax.tick_params(labelleft=False)
-        ax.text(0.5, -0.3, f"spectrum: {p['method']}", transform=ax.transAxes, ha="center", va="top",
-                color=th.ink2, fontsize=S.SMALL_PT)
-        if k in (3, 4):
-            cb = S.colorbar(fig, im, ax, th, "", fraction=0.05, pad=0.04)
-            if k == 4:
-                cb.set_ticks([-180, 0, 180])
+        ax.set_xticks([-100, 0, 100])
+        ax.set_yticks([-100, 0, 100])
+        S.heading(ground, x0, 18, title, th)
+        ground.text(x0, 37, source, fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(x0, 222, f"{p['method']} spectrum", fontsize=S.SMALL_PT, color=th.ink2)
+        ax.set_xlabel("x (nm)", labelpad=2)
+        ax.tick_params(labelleft=False)
+        if key == "att_amp":
+            ax.text(62, 0, "0.24", ha="left", va="center", fontsize=S.SMALL_PT, color="#0b0b0b")
+        elif phase:
+            ax.text(62, 0, "180°", ha="left", va="center", fontsize=S.SMALL_PT, color=th.ink)
     # (f) the grating's exact spectrum on the two-period field
-    axf = fig.add_subplot(gs[2, :])
-    S.style_axes(axf, th, grid="y")
+    axf = S.place(fig, 34, 308, 460, 204)
+    S.style_axes(axf, th)
     m, s = d["ls_spectrum"]
     nonzero = s > 0
     floor = 1e-4
     axf.set_yscale("log")
-    axf.set_ylim(floor, 1.5)
+    axf.set_ylim(floor, 4)
+    axf.set_yticks([1e-4, 1e-3, 1e-2, 1e-1, 1], ["$10^{-4}$", "$10^{-3}$", "$10^{-2}$", "$10^{-1}$", "1"])
+    axf.minorticks_off()
     axf.vlines(m[nonzero], floor, s[nonzero], color=th.s(1), linewidth=S.LINE_PT, zorder=3)
-    axf.plot(m[nonzero], s[nonzero], linestyle="none", marker="o", markersize=S.MARKER_PT * 0.75, color=th.s(1),
-             zorder=4)
-    axf.plot(m[~nonzero], np.full((~nonzero).sum(), floor * 1.25), linestyle="none", marker="o",
-             markersize=S.MARKER_PT * 0.75, markerfacecolor="none", markeredgecolor=th.s(2), zorder=4)
-    axf.text(12.4, 0.9, "hollow: odd m, exactly 0\n(off-harmonic bins)", color=th.s(2), fontsize=S.SMALL_PT,
-             ha="right", va="top", linespacing=1.3)
+    S.dot(axf, m[nonzero], s[nonzero], th.s(1), th, 7.0, zorder=4)
+    S.dot(axf, m[~nonzero], np.full((~nonzero).sum(), floor), th.s(2), th, 7.0, zorder=4, filled=False)
     bins_per_um = d["field"] / 1000.0  # bin m ↔ m / field cycles per nm
-    for f_, lab, side in ((d["f_na"], "NA/λ", "left"), (d["f_support"], "(1+σ)·NA/λ", "right")):
-        mb = f_ * bins_per_um
-        for sign in (1, -1):
-            S.limit_line(axf, sign * mb, th, lab if sign > 0 else None, where=0.56, side=side)
-    axf.set_xlim(-12.5, 12.5)
-    axf.set_xticks(range(-12, 13, 2))
-    axf.set_xlabel(f"FFT bin m  (f = m / {d['field']:.0f} nm; grating orders at even m = 2q)")
-    axf.set_ylabel("|S(m)| / N²  (clear field = 1)")
-    axf.set_title("(f) line_space(65, 180): |S| along f$_x$ on the two-period field", fontsize=S.SMALL_PT + 0.5,
-                  loc="left")
-    # (g) the serif pattern's 2-D spectrum inside the pupil circles
-    axg = fig.add_subplot(gs[1, 4:6])
+    for f_, name, side in ((d["f_na"], "NA/λ", "left"), (d["f_support"], "(1 + σ) NA/λ", "right")):
+        S.limit_line(axf, f_ * bins_per_um, th, name, where=0.99, side=side)
+        S.limit_line(axf, -f_ * bins_per_um, th)
+    S.key_row(ground, 390, 293, [S.swatch(th.s(2), th, "o", filled=False, size_px=7.0)], ["exactly 0"])
+    axf.set_xlim(-12.6, 12.6)
+    axf.set_xticks(range(-12, 13, 4))
+    axf.set_xlabel(f"Frequency in steps of 1/{d['field']:.0f} nm")
+    axf.set_ylabel("|S| (clear field = 1)")
+    axf.set_title("(f) Spectrum of the grating")
+    # (g) the serif pattern's 2-D spectrum and the pupil circles
+    axg = S.place(fig, 548, 308, 178, 204)
     sp = d["serif_spectrum"]
     f = sp["f"]
-    logs = np.log10(np.maximum(sp["s"], 1e-7))
-    lim = 1.9 * d["f_support"]
-    im = axg.imshow(logs, origin="lower", extent=[f[0], f[-1], f[0], f[-1]], cmap=cmap, vmin=-6, vmax=0,
-                    interpolation="nearest")
-    for r, lab in ((d["f_na"], "NA/λ"), (d["f_support"], "(1+σ)NA/λ")):
-        axg.add_patch(Circle((0, 0), r, fill=False, edgecolor=th.ink2, linewidth=S.HAIR_PT * 1.3,
+    lim = 1.7 * d["f_support"]
+    im = axg.imshow(np.log10(np.maximum(sp["s"], 1e-7)), origin="lower", extent=[f[0], f[-1], f[0], f[-1]], cmap=cmap,
+                    vmin=-6, vmax=0, interpolation="nearest", aspect="auto")
+    for r, name in ((d["f_na"], "NA/λ"), (d["f_support"], "(1 + σ) NA/λ")):
+        axg.add_patch(Circle((0, 0), r, fill=False, edgecolor="#ffffff", linewidth=S.HAIR_PT * 1.3,
                              linestyle=(0, (4, 3))))
-        axg.text(0.0, r + 0.25, lab, color=th.ink2, fontsize=S.SMALL_PT, ha="center", va="bottom",
-                 bbox=dict(boxstyle="round,pad=0.1", facecolor=th.surface, edgecolor="none", alpha=0.8))
+        S.note(axg, (0, r), name, th, 0, 4, color="#ffffff", path_effects=[])
     axg.set_xlim(-lim, lim)
-    axg.set_ylim(-lim, lim)
-    axg.set_aspect("equal")
+    axg.set_ylim(-lim * 204 / 178, lim * 204 / 178)
+    axg.set_xticks([-10, 0, 10])
+    axg.set_yticks([-10, 0, 10])
     S.image_axes(axg, th)
     axg.set_xlabel("f$_x$ (cycles/µm)")
-    axg.set_title("(g) serif line: log₁₀ |S| / N²\nand the pupil".replace("₁₀", "$_{10}$"),
-                  fontsize=S.SMALL_PT + 0.5, loc="left", linespacing=1.3)
-    S.colorbar(fig, im, axg, th, "log₁₀ |S| / N²".replace("₁₀", "$_{10}$"), fraction=0.05, pad=0.04)
-    axg.set_xlabel(f"f$_x$, f$_y$ (cycles/µm)\nF$_2$ {d['lambda']:.2f} nm, NA {d['na']:.2f}, σ {d['sigma']:.1f}", linespacing=1.4)
+    axg.set_ylabel("f$_y$")
+    axg.set_title("(g) Serif spectrum")
+    bar = S.colorbar(fig, im, axg, th, "|S|", ticks=[-6, -4, -2, 0])
+    bar.set_ticklabels(["$10^{-6}$", "$10^{-4}$", "$10^{-2}$", "1"])
     return fig
 
 
@@ -521,13 +504,12 @@ register(FigureSpec(
     draw=primitives_draw,
     alt="Top: rasterized transmittance of a 65/180 nm grating, a 90 nm contact array, a serif line, and the "
         "same line as an attenuated PSM (amplitude 0.24, phase 180 degrees). Bottom: the grating's spectrum "
-        "with exactly zero off-harmonic orders, and the serif pattern's 2-D spectrum inside the pupil circles."
-    ,
-    caption="<strong>Mask primitives have exact spectra; the grating's off-harmonic orders are exactly zero.</strong> "
-            "Top, <code>MaskConfig.rasterize</code> of the 65/180 nm grating, a 90/180 nm contact array, a serifed "
-            "line and that line as an attenuated PSM (|t| = √0.06, phase 180°), each with its "
-            "<code>spectrum_method</code>. Below, the grating's first orders lie outside NA/λ, inside the (1+σ)NA/λ "
-            "support of F<sub>2</sub> 157.63 nm, NA 0.75, σ 0.7: only off-axis source points image them. <em>Model: "
+        "with exactly zero off-harmonic orders, and the serif pattern's 2D spectrum inside the pupil circles.",
+    caption="<strong>Gratings and contact arrays have exact spectra; the grating's off-harmonic orders are exactly "
+            "zero.</strong> Top, masks from <code>MaskConfig.rasterize</code>; (d, e) show the serifed line as an "
+            "attenuated PSM. Its polygons overlap the rectangle, so (c–e) use the raster spectrum. Below, the grating's "
+            "first orders lie outside NA/λ, inside the (1+σ)NA/λ support at 157.63 nm, NA 0.75, σ 0.7: only "
+            "off-axis source points image them. <em>Model: "
             "exact thin-mask spectra ✅ · antialiased rasterization ✅ · mask model 🔶 (Kirchhoff thin mask; "
             "alternating-PSM phase regions not modelled).</em>",
     pages=("masks.md", "python-api.md"),
@@ -536,7 +518,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 5. I9b — commensurate versus incommensurate grids on the canonical run
+# 5. Commensurate versus incommensurate grids on the canonical run
 # ---------------------------------------------------------------------------
 
 
@@ -586,87 +568,60 @@ def _tile_periodic(x, y, field, reps=(-1, 0, 1)):
 
 
 def commensurate_draw(d, th: S.Theme):
-    fig, axes = plt.subplots(3, 2, figsize=(S.FULL_WIDTH, 7.0), gridspec_kw={"hspace": 0.78, "wspace": 0.26,
-                                                                             "height_ratios": [0.7, 1.1, 1.1],
-                                                                             "top": 0.9, "bottom": 0.085})
+    fig, ground = S.canvas(542)
     x_lo, x_hi = -312.0, 312.0  # both windows end in clear regions of every tiled field
-    cols = (("inc", f"(a) incommensurate: 256 px × 1 nm = 256 nm field\n({d['inc']['periods']:.2f} periods)", 2),
-            ("com", f"(b) commensurate: 256 px × {d['com']['pixel']:.4g} nm = 180 nm field\n(1 period)", 1))
-    for j, (key, title, slot) in enumerate(cols):
+    cols = (("inc", f"(a) A 256 nm field, {d['inc']['periods']:.2f} periods"), ("com", "(b) A 180 nm field, one period"))
+    for j, (key, title) in enumerate(cols):
         r = d[key]
-        field = r["field"]
-        # row 1: the raster, repeated as the FFT sees it
-        ax = axes[0, j]
-        xs = np.concatenate([(-field / 2 + k * field) + np.arange(r["t"].size) * r["pixel"] for k in (-2, -1, 0, 1, 2)])
-        ys = np.concatenate([r["t"] for _ in range(5)])
-        keep = (xs >= x_lo) & (xs <= x_hi)
-        xs, ys = xs[keep], ys[keep]
-        ax.fill_between(np.append(xs, xs[-1] + r["pixel"]), 0, 1 - np.append(ys, ys[-1]), step="post",
-                        color=th.ink2, lw=0, edgecolor="none", antialiased=False)
-        for k in range(-3, 4):
-            xb = -field / 2 + k * field
-            if x_lo < xb < x_hi:
-                ax.axvline(xb, color=th.s(slot), linewidth=S.HAIR_PT * 1.3, linestyle=(0, (3, 2)))
+        field, x0 = r["field"], 34 + 402 * j
+        S.heading(ground, x0, 18, title, th)
+        ground.text(x0, 37, f"contrast {r['contrast']:.3f}, NILS {r['nils']:.2f}, printed line {r['cd']:.1f} nm",
+                    fontsize=S.SMALL_PT, color=th.ink2)
+        # the raster, repeated as the FFT sees it, over the image it makes
+        ax = S.place(fig, x0, 50, 338, 14)
+        S.bare(ax)
+        ax.imshow(np.tile(r["t"], (1, 5)), extent=[-2.5 * field, 2.5 * field, 0, 1], aspect="auto", vmin=0, vmax=1,
+                  cmap=LinearSegmentedColormap.from_list("huv_mask", [th.muted, th.band]), interpolation="nearest")
         ax.set_xlim(x_lo, x_hi)
         ax.set_ylim(0, 1)
-        ax.set_yticks([])
-        for side in ("left", "top", "right"):
-            ax.spines[side].set_visible(False)
-        ax.spines["bottom"].set_color(th.axis)
-        ax.set_title(title, fontsize=S.SMALL_PT + 0.5, loc="left", color=th.ink)
-        ax.set_xlabel("x (nm); filled = absorber, dashed = field edge", fontsize=S.SMALL_PT)
-        # row 2: the spectrum
-        ax2 = axes[1, j]
-        S.style_axes(ax2, th, grid="y")
-        ax2.set_yscale("log")
-        floor = 1e-5
-        sel = r["s"] > floor
-        order = np.argsort(r["f"])
-        f, s = r["f"][order], r["s"][order]
-        sel = sel[order]
-        ax2.vlines(f[sel], floor, s[sel], color=th.s(slot), linewidth=S.LINE_PT * 0.8, zorder=3)
-        ax2.plot(f[sel], s[sel], linestyle="none", marker="o", markersize=S.MARKER_PT * 0.55, color=th.s(slot),
-                 zorder=4)
-        # the limit labels sit above the frame, upright, clear of the stems
-        for f_, lab, ha in ((d["f_na"], "NA/λ", "right"), (d["f_support"], "(1+σ)NA/λ", "left")):
-            S.limit_line(ax2, f_, th, None)
-            S.limit_line(ax2, -f_, th, None)
-            ax2.text(f_ + (0.3 if ha == "right" else -0.3), 1.02, lab, transform=ax2.get_xaxis_transform(), ha=ha,
-                     va="bottom", color=th.ink2, fontsize=S.SMALL_PT)
-        for q in range(-2, 3):  # where the grating's orders belong: multiples of 1/180 nm
-            if q:
-                ax2.plot([q * 1000 / 180.0], [floor * 1.6], marker="^", markersize=S.MARKER_PT * 0.7,
-                         color=th.ink2, linestyle="none", clip_on=False, zorder=5)
-        ax2.set_xlim(-14, 14)
-        ax2.set_ylim(floor, 1.5)
-        ax2.set_xlabel("spatial frequency (cycles/µm); ▲ = grating orders q/180 nm" if j == 0 else "spatial frequency (cycles/µm)")
-        if j == 0:
-            ax2.set_ylabel("|S| / N²")
-        n_bins = int((r["s"] > 1e-6).sum())
-        ax2.set_title((f"spectrum: all {r['s'].size} bins non-zero,\nnone of them on a grating order" if key == "inc"
-                       else f"spectrum: every bin is a grating order\n({n_bins} of {r['s'].size} non-zero)"),
-                      fontsize=S.SMALL_PT + 0.5, loc="left", pad=16)
-        # row 3: the aerial image
-        ax3 = axes[2, j]
-        S.style_axes(ax3, th, grid="both")
-        xs3, ys3 = _tile_periodic(r["x"], r["i"], field, reps=(-2, -1, 0, 1, 2))
-        o = np.argsort(xs3)
-        ax3.plot(xs3[o], ys3[o], color=th.s(slot), zorder=3)
-        ax3.axhline(0.3, color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
+        ax2 = S.place(fig, x0, 86, 338, 176)
+        S.style_axes(ax2, th)
+        xs, ys = _tile_periodic(r["x"], r["i"], field, reps=(-2, -1, 0, 1, 2))
+        o = np.argsort(xs)
+        ax2.plot(xs[o], ys[o], color=th.s(1), zorder=3)
+        S.limit_line(ax2, 0.3, th, axis="y")
         for k in range(-3, 4):
             xb = -field / 2 + k * field
             if x_lo < xb < x_hi:
-                ax3.axvline(xb, color=th.s(slot), linewidth=S.HAIR_PT * 1.3, linestyle=(0, (3, 2)), zorder=1)
-        ax3.set_xlim(x_lo, x_hi)
-        ax3.set_ylim(0, 1.0)
-        ax3.set_xlabel("x (nm)")
-        if j == 0:
-            ax3.set_ylabel("Relative intensity")
-        note = "wrong period and contrast" if key == "inc" else "the canonical run"
-        ax3.set_title(f"image: contrast {r['contrast']:.3f}, NILS {r['nils']:.2f}, CD {r['cd']:.1f} nm\n{note}",
-                      fontsize=S.SMALL_PT + 0.5, loc="left")
-    fig.suptitle("65 nm lines on a 180 nm pitch — F$_2$ 157.63 nm, NA 0.75, σ 0.7: one grating, two fields",
-                 fontsize=S.TITLE_PT, y=0.99)
+                for a in (ax, ax2):
+                    a.axvline(xb, color=th.s(2), linewidth=S.HAIR_PT * 1.3, zorder=2)
+        ax2.set_xlim(x_lo, x_hi)
+        ax2.set_ylim(0, 1.1)
+        ax2.set_yticks([0, 0.5, 1.0])
+        ax2.set_xticks([-300, -150, 0, 150, 300])
+        ax2.set_xlabel("x (nm)")
+        S.note(ax2, (field / 2, 0), "field edge", th, 6, 6)
+        ground.text(x0, 79, "Relative intensity (clear field = 1)", fontsize=S.SMALL_PT, color=th.ink2)
+        # its spectrum, with triangles where the orders of the endless grating belong
+        ax3 = S.place(fig, x0, 354, 338, 140)
+        S.style_axes(ax3, th)
+        ax3.set_yscale("log")
+        floor = 1e-5
+        f, s = r["f"], r["s"]
+        sel = s > floor
+        ax3.vlines(f[sel], floor, s[sel], color=th.s(1), linewidth=S.LINE_PT * 0.8, zorder=3)
+        S.dot(ax3, f[sel & (np.abs(f) <= 14)], s[sel & (np.abs(f) <= 14)], th.s(1), th, 5.0, zorder=4)
+        for f_, name, side in ((d["f_na"], "NA/λ", "left"), (d["f_support"], "(1 + σ) NA/λ", "right")):
+            S.limit_line(ax3, f_, th, name, where=0.99, side=side)
+            S.limit_line(ax3, -f_, th)
+        S.pointers(ax3, [q * 1000 / 180.0 for q in (-2, -1, 1, 2)], [th.ink] * 4, th)
+        ax3.set_xlim(-14, 14)
+        ax3.set_ylim(floor, 8)
+        ax3.set_yticks([1e-4, 1e-2, 1], ["$10^{-4}$", "$10^{-2}$", "1"])
+        ax3.minorticks_off()
+        ax3.set_xlabel("Spatial frequency (cycles/µm)")
+        ax3.set_ylabel("|S| (clear field = 1)")
+        ax3.set_title(f"Spectrum: the orders fall {'between' if key == 'inc' else 'on'} the bins")
     return fig
 
 
@@ -677,14 +632,13 @@ register(FigureSpec(
     draw=commensurate_draw,
     alt="Two columns for 65 nm lines on a 180 nm pitch: on a 256 nm field at 1 nm the FFT cuts the grating at "
         "1.42 periods, the spectrum leaks into every bin and the image has the wrong period and contrast; on "
-        "the commensurate 0.703 nm pixel only the harmonics remain and the contrast is 0.454."
-    ,
-    caption="<strong>Whole periods give clean harmonics; a truncated field leaks into every bin.</strong> Left, the "
-            "canonical grating on the old 256 nm default field (1.42 periods): a defect at the field edge, and the "
-            "image gets the wrong period and contrast; right, <code>commensurate_grid(256, 1.0)</code> picks a 0.703 "
-            "nm pixel (one period): harmonics only, the canonical contrast. The engine warns on the left-hand case "
-            "and the CLI auto-adjusts; it occurs only when a user opts out. <em>Model: commensurate grids ✅ · exact "
-            "thin-mask spectra ✅ · Hopkins imaging ✅.</em>",
+        "the commensurate 0.703 nm pixel only the harmonics remain and the contrast is 0.454.",
+    caption="<strong>Whole periods give clean harmonics; a truncated field leaks into every bin.</strong> The canonical "
+            "grating, 65 nm lines on a 180 nm pitch: cut at 1.42 periods, it images with the wrong period and contrast; "
+            "<code>commensurate_grid(256, 1.0)</code> picks a field of one period. Triangles mark the grating's own "
+            "orders. The engine warns about the left-hand case; the <code>simulate_*</code> functions and the CLI avoid it by "
+            "default. <em>Model: "
+            "commensurate grids ✅ · exact thin-mask spectra ✅ · Hopkins imaging ✅.</em>",
     pages=("masks.md",),
     extra=_EXTRA,
 ))

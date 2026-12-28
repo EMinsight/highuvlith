@@ -1,35 +1,34 @@
-"""Source figures: power chains (S1), coherence → pupil (S2), per-family physics (S3a–c), the power
+"""Source figures: power chains, coherence → pupil, per-family physics, the power
 landscape, dose-limited throughput, the X-ray spectra and the spectra + pupil gallery.
 
 Simulator numbers come from the presets' ``derived_quantities()`` / ``average_power_w`` /
 ``wafer_throughput`` / ``spectrum`` / ``pupil_fill`` / ``spectral_flux_density``; published numbers
-come from ``data/source_power_vs_wavelength.csv`` (one citation + URL per row). Every bar of a power
-chain is a number the code reports (or a product of two it reports, named as such in the row label);
-hatched, ringed and hollow bars follow ``tokens.PROVENANCE`` and every chain figure carries the legend.
+come from ``data/source_power_vs_wavelength.csv`` (one citation + URL per row). Every value of a power
+chain is a number the code reports (or a product of two it reports, named as such in the column heading);
+the table under each chain names its ``tokens.PROVENANCE`` class, and a mark is filled where the value is
+measured, calibrated or of a reported order of magnitude and open where it is assumed or projected. "Reported"
+is a class of the literature, and it covers numbers the engine computes for a published machine; the power a
+preset returns is "the power the code reports", never just "reported".
 
 Physical asserts live in ``compute()`` (``make_all.py --verify --group sources`` runs them without
 drawing): every ``derived_quantity`` name a chain uses exists for its preset, the coherence → σ bridge
 reproduces each preset's pupil, the 1 kW waterfall arithmetic equals the engine's, the LPA-FEL sweep
 reproduces the preset's saturation length, the SASE rms equals 1/√M, and the bending-magnet
-``xray_spectrum()`` probe decides panel (d) of the synchrotron figure (the caption names the branch).
+curve of the synchrotron figure integrates to the engine's power per mrad.
 """
 
 from __future__ import annotations
 
 import csv
 import math
-import re
 import sys
-import textwrap
 
 import numpy as np
-from matplotlib import patheffects
 from matplotlib import pyplot as plt
-from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Rectangle
 
 import style as S
-from common import HERE, FigureSpec, fmt_si, native, register
+from common import FINE, HERE, FigureSpec, fmt_si, native, register, stated
 
 _REF = HERE.parent / "reference"
 if str(_REF) not in sys.path:
@@ -42,11 +41,6 @@ EV_J = 1.602176634e-19
 HC_EV_NM = 1239.84193
 TP_DOSE = 30.0
 
-#: Two-panel strips are drawn 7.6 in wide (they were 9.6): the page shows them in one 688 px column, where their
-#: 7.5 pt labels now land at >= 9.5 px instead of 7.5 px (DESIGN §5.0 width class).
-STRIP_W = 7.6
-#: Crowded strips are stacked into rows at the column's width instead.
-PAGE_W = 7.2
 HVM_BAND_W = (250.0, 1000.0)  # production 13.5 nm need at IF: NXE:3400B → the stated 1 kW target
 
 # Capability-matrix rows the captions name (resolved through extra["model_rows"]; the chips on the
@@ -75,10 +69,10 @@ ROW_PHYSICS = "Machine-parameter physics layer"
 PRESETS = (
     ("krf", lambda S_: S_.krf_laser(), "KrF laser", None, "measured"),
     ("arf", lambda S_: S_.arf_laser(), "ArF laser", None, "measured"),
-    ("f2", lambda S_: S_.f2_laser(), "F$_2$ laser", None, "measured"),
-    ("ar2", lambda S_: S_.ar2_laser(), "Ar$_2$ (hypothetical)", None, "projection"),
+    ("f2", lambda S_: S_.f2_laser(), "F₂ laser", None, "measured"),
+    ("ar2", lambda S_: S_.ar2_laser(), "Ar₂ (hypothetical)", None, "projection"),
     ("lpa_fel", lambda S_: S_.lpa_fel_bella_25nm(), "LPA-FEL 25 nm", None, "projection"),
-    ("lpp_sn", lambda S_: S_.lpp_sn_13nm5(), "Sn LPP, CO$_2$ drive", "Sn LPP", "measured"),
+    ("lpp_sn", lambda S_: S_.lpp_sn_13nm5(), "Sn LPP, CO₂ drive", "Sn LPP", "measured"),
     # NXE:3800E class: 500 W at IF is the sourced shipping figure (only the 43 kW drive is assumed)
     ("lpp_sn_500", lambda S_: S_.lpp_sn_13nm5_500w(), "Sn LPP, NXE:3800E class", "Sn LPP", "measured"),
     ("lpp_sn_1um", lambda S_: S_.lpp_sn_13nm5(drive_laser="solid_state_1um"), "Sn LPP, 1 µm drive", "Sn LPP",
@@ -89,7 +83,7 @@ PRESETS = (
     ("lpp_tb", lambda S_: S_.lpp_tb_6nm5(), "Tb LPP 6.5 nm", None, "projection"),
     ("dpp_sn", lambda S_: S_.dpp_sn_13nm5(), "Sn LDP", "Discharge plasma", "measured"),
     ("dpp_xe", lambda S_: S_.dpp_xe_13nm5(), "Xe DPP", "Discharge plasma", "measured"),
-    ("sync_euv", lambda S_: S_.synchrotron_compact_euv(), "compact undulator", "Storage-ring undulator", "measured"),
+    ("sync_euv", lambda S_: S_.synchrotron_compact_euv(), "Compact undulator", "Storage-ring undulator", "measured"),
     ("flash", lambda S_: S_.xfel_flash_13nm5(), "FLASH-class", "Linac FEL", "measured"),
     ("fermi", lambda S_: S_.xfel_fermi_seeded(), "FERMI-class", "Linac FEL", "measured"),
     ("cw_sc", lambda S_: S_.xfel_cw_sc_13nm5(), "CW-SC linac FEL", "Linac FEL", "projection"),
@@ -175,17 +169,8 @@ def _pct(x: float) -> str:
 
 
 # ===========================================================================
-# S1. Power chains: one draw helper, one FigureSpec per family panel, the composite, the waterfall
+# Power chains: one draw helper, one FigureSpec per family panel, the composite, the waterfall
 # ===========================================================================
-
-#: Provenance classes drawn (legend order). Every chain figure draws the legend.
-PROV_LEGEND = (
-    ("measured", "measured / shipping (demonstrated machine class)"),
-    ("calibrated", "calibrated to a published pair"),
-    ("reported", "reported order of magnitude"),
-    ("assumed", "model assumption"),
-    ("projection", "projection / design point / what-if"),
-)
 
 _CHAINS_CACHE: dict | None = None
 
@@ -202,13 +187,28 @@ def _chain(label: str, slot: int, values: list, prov: list, short: str | None = 
     return {"label": label, "short": short or label, "slot": slot, "values": values, "prov": prov}
 
 
-def _panel(key: str, title: str, row: str, rows: list, chains: list, factors: list, *, hvm: bool,
-           anchors: list | None = None, note: str = "") -> dict:
-    assert len(factors) == len(rows) - 1, key
-    for c in chains:
-        assert len(c["values"]) == len(rows), (key, c["label"])
-    return {"key": key, "title": title, "row": row, "rows": rows, "chains": chains, "factors": factors,
-            "hvm": hvm, "anchors": anchors or [], "note": note}
+def _panel(key: str, title: str, row: str, rows: list, chains: list, *, hvm: bool, reported: int | tuple[int, ...],
+           links: list | None = None, factors: dict | None = None, names: str | tuple[str, ...] = "end",
+           anchors: list | None = None, anchor_key: str = "", sheet_title: str = "",
+           sheet_planes: tuple[int, ...] | None = None) -> dict:
+    """One family. ``reported`` is the plane of ``average_power_w`` (one index, or one per chain); ``links`` the
+    pairs of planes a chain joins (default: consecutive ones, each the product of the last and a factor);
+    ``factors`` = {plane: text} replaces the printed ratio after that plane; ``names`` puts a chain's name at the
+    ``start`` or the ``end`` of its line; ``anchors`` = (plane, slot, watts, text) are measured values from elsewhere;
+    ``sheet_planes`` limits what the composite sheet draws of the family."""
+    assert all(len(c["values"]) == len(rows) for c in chains), key
+    per_chain = lambda v: v if isinstance(v, tuple) else (v,) * len(chains)  # noqa: E731
+    return {"key": key, "title": title, "sheet_title": sheet_title or title, "row": row, "rows": rows, "chains": chains,
+            "hvm": hvm, "reported": {c["short"]: i for c, i in zip(chains, per_chain(reported))},
+            "links": links or [(i, i + 1) for i in range(len(rows) - 1)], "factors": factors or {},
+            "names": per_chain(names), "anchors": anchors or [], "anchor_key": anchor_key,
+            "sheet_planes": sheet_planes or tuple(range(len(rows)))}
+
+
+def _reports(src, watts: float) -> float:
+    """``watts``, asserted to be the average power the preset reports (the plane the sheet emphasises)."""
+    assert abs(watts - src.average_power_w) <= 1e-6 * watts, (watts, src.average_power_w)
+    return watts
 
 
 def _all_chains() -> dict:
@@ -224,7 +224,7 @@ def _all_chains() -> dict:
     rows = [("drive laser", "laser output"), ("in-band emission", "into 2π sr, at the source"),
             ("in-band power", "at intermediate focus"), ("power on the wafer", "model optics train")]
     lpp = (
-        ("Sn, CO$_2$ 10.6 µm (NXE:3400B chain)", "Sn CO$_2$", S_.lpp_sn_13nm5(), "euv", "reported", "reported", "calibrated"),
+        ("Sn, CO₂ 10.6 µm (NXE:3400B chain)", "Sn CO₂", S_.lpp_sn_13nm5(), "euv", "reported", "reported", "calibrated"),
         ("Sn, NXE:3800E class", "Sn 500 W", S_.lpp_sn_13nm5_500w(), "euv", "assumed", "assumed", "measured"),
         ("Sn, 1 µm solid-state drive", "Sn 1 µm", S_.lpp_sn_13nm5(drive_laser="solid_state_1um"), "euv", "assumed",
          "reported", "projection"),
@@ -241,20 +241,16 @@ def _all_chains() -> dict:
         if "conversion_efficiency_default" in dq:
             ce[short] = dq["conversion_efficiency_default"]
             drive = p2pi / ce[short]
-        if short == "Sn CO$_2$":
+        if short == "Sn CO₂":
             eta = pif / (p2pi * fet)
         pw, t, _r = _wafer(src, preset)
         tw[preset] = t
-        chains.append(_chain(label, j, [drive, p2pi, pif, pw], [p_drive, p_2pi, p_if, "assumed"], short))
+        chains.append(_chain(label, j, [drive, p2pi, _reports(src, pif), pw], [p_drive, p_2pi, p_if, "assumed"], short))
     assert eta is not None and abs(eta - 250.0 / 1290.0) < 1e-6, f"Sn chain η₂π→IF = {eta} (expected 250/1290)"
-    panels["lpp"] = _panel(
-        "lpp", "Laser-produced plasma", ROW_LPP, rows, chains,
-        [f"× CE: {_pct(ce['Sn CO$_2$'])} CO$_2$ (reported, NXE:3400B) · {_pct(ce['Sn 1 µm'])} 1 µm (reported, laboratory) · "
-         f"{_pct(ce['Sn 2 µm'])} 2 µm (projection); the Gd/Tb chains start at the in-band emission the code reports",
-         f"× η$_{{2π→IF}}$ = {eta:.3f} (calibrated: 250 W / 1290 W on the Sn chain, reused for Gd/Tb) × étendue fraction {fet:g} "
-         "(assumed NXE-like geometry)",
-         f"× {_pct(tw['euv'])} Mo/Si column (0.70¹⁰ × 0.65, assumed) · {_pct(tw['beuv'])} La/B column for Gd/Tb (0.641¹¹)"],
-        hvm=True)
+    for value, text in ((ce["Sn CO₂"], "0.06"), (ce["Sn 1 µm"], "0.03"), (ce["Sn 2 µm"], "0.045"), (eta, "0.194"), (fet, "1"),
+                        (tw["euv"], "0.0184"), (0.70 ** 10 * 0.65, "0.0184"), (tw["beuv"], "0.00751"), (0.641 ** 11, "0.0075")):
+        stated(value, text)
+    panels["lpp"] = _panel("lpp", "Laser-produced plasma", ROW_LPP, rows, chains, hvm=True, reported=2)
 
     # ---- DPP: electrical → into 2π → collected → at IF → on the wafer ---------------------------
     rows = [("electrical input", "capacitor bank"), ("in-band emission", "into 2π sr, at the source"),
@@ -270,17 +266,15 @@ def _all_chains() -> dict:
         pelec = p2pi + heat  # the code reports P_2π and the electrical input not radiated in band
         pw, t, _r = _wafer(src, "euv")
         facts[short] = dict(ce=p2pi / pelec, coll=coll / p2pi, fg=fg, t=t)
-        chains.append(_chain(label, j, [pelec, p2pi, coll, pif, pw], ["assumed", p2, "assumed", "assumed", "assumed"], short))
-    panels["dpp"] = _panel(
-        "dpp", "Discharge-produced plasma", ROW_DPP, rows, chains,
-        [f"× CE = {_pct(facts['Sn LDP']['ce'])} Sn · {_pct(facts['Xe DPP']['ce'])} Xe (reported order of magnitude; electrical input implied)",
-         f"× Ω$_c$/2π × η$_c$ = {facts['Sn LDP']['coll']:.3f} (1.5 sr collector, throughput 0.4: assumed)",
-         f"× étendue fraction {facts['Sn LDP']['fg']:.2f} Sn · {facts['Xe DPP']['fg']:.2f} Xe (G$_{{ill}}$ = 3.3 mm²·sr assumed)",
-         f"× {_pct(facts['Sn LDP']['t'])} Mo/Si column (assumed)"],
-        hvm=True)
+        chains.append(_chain(label, j, [pelec, p2pi, coll, _reports(src, pif), pw],
+                             ["assumed", p2, "assumed", "assumed", "assumed"], short))
+    for value, text in ((facts["Sn LDP"]["ce"], "0.02"), (facts["Xe DPP"]["ce"], "0.005"), (facts["Sn LDP"]["coll"], "0.095"),
+                        (facts["Sn LDP"]["fg"], "1.00"), (facts["Xe DPP"]["fg"], "0.73")):
+        stated(value, text)
+    panels["dpp"] = _panel("dpp", "Discharge-produced plasma", ROW_DPP, rows, chains, hvm=True, reported=3)
 
     # ---- HHG: driver → harmonic (vs the measured record) → driver a 250 W source would need -----
-    rows = [("driver average power", "laser output, assumed"), ("single-harmonic power", "derived; diamond = measured record")]
+    rows = [("driver average power", "laser output, assumed"), ("single-harmonic power", "driver × conversion efficiency")]
     chains, anchors, eff = [], [], {}
     for j, (label, short, src) in enumerate((("Ne, harmonic 59 → 13.56 nm", "Ne 13.5 nm", S_.hhg_ne_13nm5()),
                                              ("Ar, harmonic 27 → 29.6 nm", "Ar 29.6 nm", S_.hhg_ar_30nm())), start=1):
@@ -289,12 +283,11 @@ def _all_chains() -> dict:
         driver = p / ceff
         eff[short] = ceff
         assert p <= rec, f"{label}: the derived power exceeds the measured record; the caption says it stays below"
-        chains.append(_chain(label, j, [driver, p], ["assumed", "assumed"], short))
-        anchors.append((1, j, rec, f"measured record {_fmt_w(rec)}", "measured"))
-    panels["hhg"] = _panel(
-        "hhg", "High-harmonic generation", ROW_HHG, rows, chains,
-        [f"× η = {_pct(eff['Ne 13.5 nm'])} Ne · {_pct(eff['Ar 29.6 nm'])} Ar (order-of-magnitude conversion efficiency, ±1 decade)"],
-        hvm=True, anchors=anchors)
+        chains.append(_chain(label, j, [driver, _reports(src, p)], ["assumed", "assumed"], short))
+        anchors.append((1, j, rec, f"record {_fmt_w(rec)}"))
+    stated(math.log10(HVM_BAND_W[0] / chains[0]["values"][1]), "8.4")  # "more than eight decades"
+    panels["hhg"] = _panel("hhg", "High-harmonic generation", ROW_HHG, rows, chains, hvm=True, reported=1, names="start",
+                           anchors=anchors, anchor_key="record curve")
 
     # ---- ICS: beam and laser inputs → collected in-band power --------------------------------------
     src = S_.ics_compact_euv_13nm5()
@@ -302,15 +295,14 @@ def _all_chains() -> dict:
     pbeam, plaser, pav, nph, fcol, ncol, eph = _need(dq, "ICS", "electron_beam_power", "laser_average_power", "average_power",
                                                        "photons_per_collision", "collected_fraction",
                                                        "collected_photons_per_collision", "photon_energy")
-    rate = src.rep_rate_hz
+    for value, text in ((nph, "1.7e6"), (fcol, "0.028"), (nph * fcol, "4.8e4"), (ncol, "4.8e4"), (eph, "91.8"), (src.rep_rate_hz, "1e8")):
+        stated(value, text)
     rows = [("electron-beam power", "accelerator, 10 mA at 1.73 MeV"), ("circulating laser power", "enhancement cavity"),
             ("in-band power", "2 % band, collected")]
     panels["ics"] = _panel(
         "ics", "Inverse Compton scattering", ROW_ICS, rows,
-        [_chain("compact EUV design point", 1, [pbeam, plaser, pav], ["assumed", "assumed", "projection"], "ICS design")],
-        ["collision of the two beams at 10 µm spots, 100 MHz (design point)",
-         f"Thomson luminosity: {nph:.3g} photons per collision × {_pct(fcol)} collected = {ncol:.3g} × {eph:.1f} eV × {rate:.3g} Hz"],
-        hvm=True)
+        [_chain("compact EUV design point", 1, [pbeam, plaser, _reports(src, pav)], ["assumed", "assumed", "projection"], "design point")],
+        hvm=True, reported=2, links=[(0, 2), (1, 2)], factors={1: ""})
 
     # ---- SSMB: full-bunching coherent power → × b² → stored projection; incoherent floor ---------
     src = S_.ssmb_euv_13nm5()
@@ -319,12 +311,13 @@ def _all_chains() -> dict:
     assert abs(pfull * b * b - pcoh) < 1e-6 * pcoh, "SSMB coherent power ≠ P(b=1)·b²"
     rows = [("coherent power at b = 1", "radiator, full bunching"), (f"coherent power at b = {b:.3f}", "stored design projection"),
             ("incoherent power", "same radiator and current")]
+    for value, text in ((b, "0.146"), (b * b, "0.021"), (pcoh / pinc, "597")):
+        stated(value, text)
     panels["ssmb"] = _panel(
         "ssmb", "SSMB storage ring", ROW_SSMB, rows,
-        [_chain("Tsinghua-class design point (400 MeV, 1 A)", 1, [pfull, pcoh, pinc], ["projection", "projection", "projection"], "SSMB 1 kW")],
-        [f"× b² = {b:.3f}² = {b * b:.4f} (assumed; no bunching factor has been demonstrated at any EUV harmonic)",
-         f"÷ coherent enhancement N|b|²(I_pk/e)λ/c = {pcoh / pinc:.3g}"],
-        hvm=True)
+        [_chain("Tsinghua-class design point (400 MeV, 1 A)", 1, [pfull, _reports(src, pcoh), pinc],
+                ["projection", "projection", "projection"], "design point")],
+        hvm=True, reported=1, factors={1: f"÷ {pcoh / pinc:.3g}"})
 
     # ---- Smith–Purcell: ideal coupling → × ε (assumed) → estimate; vdW-crystal anchor ------------
     euv = S_.smith_purcell()
@@ -337,60 +330,56 @@ def _all_chains() -> dict:
     vdw_anchor = 80.0 * 10.0 * v_ev * EV_J  # Huang et al. 2023: ~80 photons/s per nA, at 10 nA and this photon energy
     ratio = v_est / vdw_anchor
     assert 3e4 < ratio < 8e4, f"vdW ratio {ratio:.3g} — the caption says ~5×10⁴"
-    rows = [("ideal coupling, ε = 1, h = 0", "heuristic scale, not a limit"), (f"estimate at ε = {eps:.0e}", "assumed coupling"),
-            ("measured vdW-crystal yield", "Huang 2023: ~80 photons/s per nA")]
+    rows = [("ideal coupling, ε = 1, h = 0", "heuristic scale, not a limit"), (f"estimate at ε = {_sci(eps, 0).replace('1×', '')}", "assumed coupling"),
+            ("measured vdW-crystal yield", "Huang 2023, ~80 photons/s per nA")]
     panels["smith-purcell"] = _panel(
         "smith-purcell", "Smith–Purcell grating", ROW_SP, rows,
-        [_chain("13.5 nm preset (4.43 nm grating, 30 keV, 10 nA)", 1, [e_ideal, e_est, None], ["projection", "assumed", "assumed"], "13.5 nm preset"),
-         _chain("0.335 nm crystal period (1.02 nm, 1.2 keV)", 2, [v_ideal, v_est, vdw_anchor], ["projection", "assumed", "measured"], "crystal period")],
-        [f"× ε = {eps:.0e} (assumed)", f"the estimate sits {ratio:.2g}× above the measured yield at the crystal period"],
-        hvm=True)
+        [_chain("13.5 nm preset (4.43 nm grating, 30 keV, 10 nA)", 1, [e_ideal, _reports(euv, e_est), None],
+                ["projection", "assumed", "assumed"], "13.5 nm"),
+         _chain("0.335 nm crystal period (1.02 nm, 1.2 keV)", 2, [v_ideal, v_est, vdw_anchor],
+                ["projection", "assumed", "measured"], "crystal")],
+        hvm=True, reported=1, links=[(0, 1)], names="start")
 
     # ---- X-ray tube: beam power → bremsstrahlung → after the Be window → through 1 cm² at 100 mm --
     rows = [("electron-beam power", "V × I on the anode"), ("bremsstrahlung generated", "4π, before the window"),
-            ("X-rays after the Be window", "4π-equivalent, E ≥ 1 keV, + lines"), ("through 1 cm² at 100 mm", "isotropic point source")]
-    chains, etas = [], {}
+            ("X-rays after the Be window", "4π-equivalent, E\u00a0≥\u00a01\u00a0keV, + lines"), ("through 1 cm² at 100 mm", "isotropic point source")]
+    chains = []
     for j, (anode, label) in enumerate((("W", "W, 60 kV × 30 mA"), ("Mo", "Mo, 50 kV × 40 mA"), ("Cu", "Cu, 40 kV × 40 mA"),
                                         ("Rh", "Rh, 50 kV × 40 mA")), start=1):
         src = S_.xray_tube(anode)
         dq = _dq(src)
         pb, eta_b, pbr, px, pd = _need(dq, f"tube {anode}", "beam_power_w", "bremsstrahlung_efficiency", "bremsstrahlung_power_w",
                                        "xray_power_w", "power_density_at_100mm")
-        etas[anode] = eta_b
-        chains.append(_chain(label, j, [pb, pbr, px, pd * 1e-3], ["reported", "reported", "assumed", "assumed"], anode))
-    panels["xray-tube"] = _panel(
-        "xray-tube", "Hard X-ray tube", ROW_TUBE, rows, chains,
-        [f"× η = 1.1×10⁻⁹ Z V: {_pct(etas['W'])} W · {_pct(etas['Mo'])} Mo · {_pct(etas['Cu'])} Cu · {_pct(etas['Rh'])} Rh (empirical thick-target law, ±20 %)",
-         "+ characteristic lines (empirical (U − 1)^1.67 law, ±×2) − Be-window absorption; no anode self-absorption",
-         "× 1 cm² / 4π (100 mm)² (isotropic; a LIGA mask plane)"],
-        hvm=False)
+        assert abs(pbr / pb - eta_b) < 1e-9, f"tube {anode}: bremsstrahlung ≠ beam power × η"
+        chains.append(_chain(label, j, [pb, pbr, _reports(src, px), pd * 1e-3], ["reported", "reported", "assumed", "assumed"], anode))
+    assert all(abs(math.log(mo / rh)) < 0.075 for mo, rh in zip(chains[1]["values"], chains[3]["values"])), "the caption: Mo ≈ Rh"
+    panels["xray-tube"] = _panel("xray-tube", "Hard X-ray tube", ROW_TUBE, rows, chains, hvm=False, reported=2)
 
     # ---- Betatron: X-ray average power → coherent part -------------------------------------------
     src = S_.betatron()
     dq = _dq(src)
     pav, zeta, nsh, emean = _need(dq, "betatron", "average_power_w", "coherent_fraction", "photons_per_shot", "mean_photon_energy_kev")
     rows = [("X-ray average power", "all angles and energies, 10 Hz"), ("coherent part", "× ζ, Kim's form, both planes")]
+    for value, text in ((nsh, "8.7e8"), (emean, "2.48"), (zeta, "3.5e-6")):
+        stated(value, text)
     panels["betatron"] = _panel(
         "betatron", "Laser-wakefield betatron", ROW_BETATRON, rows,
-        [_chain("100 TW-class LWFA preset (200 MeV, 10¹⁹ cm⁻³)", 1, [pav, pav * zeta], ["projection", "projection"], "betatron")],
-        [f"× ζ = {zeta:.2g} ({nsh:.2g} photons × {emean:.2f} keV per shot; the K = 8.3 wiggler regime is incoherent)"],
-        hvm=False)
+        [_chain("100 TW-class LWFA preset (200 MeV, 10¹⁹ cm⁻³)", 1, [_reports(src, pav), pav * zeta], ["projection", "projection"], "preset")],
+        hvm=False, reported=0, sheet_title="Wakefield betatron")
 
     # ---- SXRL: peak power → average power (reported anchors) ---------------------------------------
     rows = [("peak power", "pulse energy ÷ pulse duration"), ("average power", "pulse energy × repetition rate")]
     chains = []
-    for j, (label, short, src, prov) in enumerate((("Ni-like Ag 13.9 nm (10 µJ × 10 Hz)", "Ag 13.9", S_.sxrl_ag_13nm9(), "reported"),
-                                                   ("Ni-like Cd 13.2 nm (0.1 µJ × 10 Hz)", "Cd 13.2", S_.sxrl("cd_13nm2"), "reported"),
-                                                   ("Ni-like Mo 18.9 nm (1 µJ × 100 Hz)", "Mo 18.9", S_.sxrl("mo_18nm9"), "reported"),
-                                                   ("Ne-like Ar 46.9 nm (13 µJ × 12 Hz)", "Ar 46.9", S_.sxrl_ar_46nm9(), "reported")),
+    for j, (label, short, src, prov) in enumerate((("Ni-like Ag 13.9 nm (10 µJ × 10 Hz)", "Ag 13.9 nm", S_.sxrl_ag_13nm9(), "reported"),
+                                                   ("Ni-like Cd 13.2 nm (0.1 µJ × 10 Hz)", "Cd 13.2 nm", S_.sxrl("cd_13nm2"), "reported"),
+                                                   ("Ni-like Mo 18.9 nm (1 µJ × 100 Hz)", "Mo 18.9 nm", S_.sxrl("mo_18nm9"), "reported"),
+                                                   ("Ne-like Ar 46.9 nm (13 µJ × 12 Hz)", "Ar 46.9 nm", S_.sxrl_ar_46nm9(), "reported")),
                                                   start=1):
         dq = _dq(src)
         ppk, pav = _need(dq, label, "peak_power_w", "average_power_w")
-        chains.append(_chain(label, j, [ppk, pav], ["assumed", prov], short))
-    panels["sxrl"] = _panel(
-        "sxrl", "Plasma soft-X-ray laser", ROW_SXRL, rows, chains,
-        ["× duty cycle τ × f (assumed ps / ns durations; Ar and Mo pulse–rate splits published, Ag and Cd assumed to match reported powers)"],
-        hvm=True)
+        chains.append(_chain(label, j, [ppk, _reports(src, pav)], ["assumed", prov], short))
+    panels["sxrl"] = _panel("sxrl", "Plasma soft-X-ray laser", ROW_SXRL, rows, chains, hvm=True, reported=1,
+                            sheet_title="Soft-X-ray laser")
 
     # ---- NOON: entangled beam vs the classical laser; the pair rate a 1 s exposure would need ------
     src = S_.entangled_noon()
@@ -398,15 +387,14 @@ def _all_chains() -> dict:
     pph, need = _need(dq, "NOON", "photon_power", "pair_rate_for_1s_bound")
     pair_rate = 1e6  # the factory's default pair_rate_hz (the preset's own input)
     f2 = S_.f2_laser()
-    rows = [("entangled beam, photon power", "10⁶ pairs/s × 2 × 7.87 eV"), ("pairs to clear 1 cm² in 1 s", "at the loosest σ$_E$ bound, 10²² pairs/s"),
-            ("classical F$_2$ laser, for scale", "laser output")]
+    rows = [("entangled beam, photon power", "10⁶ pairs/s × 2 × 7.87 eV"), ("pairs to clear 1 cm² in 1 s", "10²² pairs/s at the loosest cross-section bound"),
+            ("classical F₂ laser, for scale", "laser output")]
+    stated(need, "1e22")
     panels["noon"] = _panel(
         "noon", "Entangled-photon NOON source", ROW_NOON, rows,
-        [_chain("NOON N = 2 at 157.63 nm", 1, [pph, pph * need / pair_rate, None], ["assumed", "projection", "assumed"], "NOON"),
-         _chain("F$_2$ excimer laser", 2, [None, None, float(f2.average_power_w)], ["assumed", "assumed", "reported"], "F$_2$")],
-        [f"× {need / pair_rate:.0e}: the pair rate the ETPA cross-section bound (10⁻²³ cm²) demands for a 1 s exposure",
-         "the classical dose is 2.4 × 10¹⁶ photons/cm² at 30 mJ/cm²"],
-        hvm=False)
+        [_chain("NOON, N = 2, at 157.63 nm", 1, [pph, pph * need / pair_rate, None], ["assumed", "projection", "assumed"], "NOON pairs"),
+         _chain("F₂ excimer laser", 2, [None, None, float(f2.average_power_w)], ["assumed", "assumed", "reported"], "F₂ laser")],
+        hvm=False, reported=0, links=[(0, 1)], sheet_title="Entangled photons", sheet_planes=(0,))
 
     # ---- Synchrotron: undulator total → central cone → coherent; LIGA bending magnet per mrad -----
     und, bm = S_.synchrotron_compact_euv(), S_.synchrotron_liga_bending_magnet()
@@ -414,24 +402,28 @@ def _all_chains() -> dict:
     ptot, pline, lfrac, zeta, pcoh = _need(du, "undulator", "total_undulator_power", "central_cone_power", "line_power_fraction",
                                            "coherent_fraction", "coherent_power")
     pmrad, pmono = _need(db, "bending magnet", "power_per_mrad", "mono_power_per_mrad")
-    rows = [("total undulator power", "all harmonics, all angles"), ("central-cone line power", "n = 1 line = average_power_w"),
+    rows = [("total undulator power", "all harmonics, all angles"), ("central-cone line power", "first harmonic, the source power"),
             ("coherent power", "× ζ, matched-beta upper bound"), ("white beam, per mrad", "KARA-class bend, 2.5 GeV, 1.5 T"),
-            ("monochromatised, per mrad", "0.2 nm, 0.1 % band")]
+            ("monochromatic, per mrad", "0.2 nm, 0.1 % band")]
+    for value, text in ((pline, "0.23"), (ptot, "21"), (lfrac, "0.011"), (zeta, "0.089")):
+        stated(value, text)
+    # the power in the line does not depend on the number of periods, the total is proportional to it
+    half = _dq(S_.synchrotron_undulator(num_periods=50))
+    assert math.isclose(half["central_cone_power"], pline, rel_tol=1e-9)
+    assert math.isclose(half["total_undulator_power"], ptot / 2, rel_tol=1e-9)
     panels["synchrotron"] = _panel(
         "synchrotron", "Synchrotron", ROW_SYNC, rows,
-        [_chain("compact EUV undulator (538 MeV, K = 1, N = 100, 200 mA)", 1, [ptot, pline, pcoh, None, None],
-                ["assumed", "assumed", "assumed", "assumed", "assumed"], "compact undulator"),
+        [_chain("compact EUV undulator (538 MeV, K = 1, N = 100, 200 mA)", 1, [ptot, _reports(und, pline), pcoh, None, None],
+                ["assumed", "assumed", "assumed", "assumed", "assumed"], "undulator"),
          _chain("LIGA bending magnet", 2, [None, None, None, pmrad, pmono],
                 ["reported", "reported", "reported", "reported", "reported"], "bending magnet")],
-        [f"× line fraction {_pct(lfrac)} (πα Q$_1$ (I/e) E$_γ$: N cancels)", f"× ζ = {zeta:.3f} ($ζ_x$ × $ζ_y$; real lattices are not matched)",
-         "the bending-magnet rows are a different machine (KARA-class white beam); units W per mrad",
-         "× 0.1 % band at the 0.2 nm selection (S(E/E$_c$) at y = 0.99)"],
-        hvm=True, anchors=[(1, 1, 11e-3, "PSI XIL-II: ≈ 11 mW delivered to the sample (page value)", "measured")])
+        hvm=True, reported=(1, 3), links=[(0, 1), (1, 2), (3, 4)], names=("end", "start"),
+        anchors=[(1, 1, 11e-3, "XIL-II, ≈ 11 mW")], anchor_key="measured at the\nsample, PSI XIL-II")
 
     # ---- XFEL: beam power → FEL power (× efficiency) → on the wafer ----------------------------------
-    rows = [("average electron-beam power", "to dump or energy-recover"), ("FEL average power", "pulse energy × repetition rate"),
+    rows = [("average electron-beam power", "to the dump or recovered"), ("FEL average power", "pulse energy × repetition rate"),
             ("power on the wafer", "model optics train")]
-    chains, effs = [], {}
+    chains = []
     for j, (label, short, src, prov) in enumerate((("FLASH-class SASE (100 µJ × 1 kHz)", "FLASH", S_.xfel_flash_13nm5(), "reported"),
                                                    ("FERMI-class seeded (20 µJ × 50 Hz)", "FERMI", S_.xfel_fermi_seeded(), "reported"),
                                                    ("CW-SC linac (1 MHz) — projection", "CW-SC", S_.xfel_cw_sc_13nm5(), "projection"),
@@ -440,13 +432,9 @@ def _all_chains() -> dict:
         dq = _dq(src)
         pb, pav, eff = _need(dq, label, "beam_power_average", "average_power", "fel_efficiency")
         pw, t, _r = _wafer(src, "euv")
-        effs[short] = eff
-        chains.append(_chain(label, j, [pb, pav, pw], ["assumed", prov, "assumed"], short))
-    panels["xfel"] = _panel(
-        "xfel", "X-ray free-electron laser", ROW_XFEL, rows, chains,
-        [f"× FEL efficiency ≈ ρ at saturation: {_pct(effs['FLASH'])} FLASH · {_pct(effs['FERMI'])} FERMI · {_pct(effs['CW-SC'])} CW-SC · {_pct(effs['ERL'])} ERL",
-         f"× {_pct(t)} Mo/Si column (assumed)"],
-        hvm=True)
+        assert abs(pav / pb - eff) < 1e-6 * eff, f"{label}: FEL power ≠ beam power × efficiency"
+        chains.append(_chain(label, j, [pb, _reports(src, pav), pw], ["assumed", prov, "assumed"], short))
+    panels["xfel"] = _panel("xfel", "X-ray free-electron laser", ROW_XFEL, rows, chains, hvm=True, reported=1)
 
     # ---- LPA-FEL: peak beam power → Ming-Xie saturation → × duty → average; the stored pulse energy --
     und_kw = dict(undulator_period_mm=20.0, num_periods=200, peak_current_a=1000.0, norm_emittance_um=0.5, beta_m=1.0)
@@ -464,29 +452,28 @@ def _all_chains() -> dict:
                                                "average_power", "ming_xie_lambda", "energy_spread_over_rho")
         duty = float(src.pulse_duration_fs) * 1e-15 * float(src.rep_rate_hz)
         assert abs(psat * float(src.pulse_duration_fs) * 1e-15 - esat) < 1e-6 * esat, f"{label}: saturation energy ≠ power × τ"
-        lam[short] = (mx, ratio, duty)
-        chains.append(_chain(label, j, [pb * duty, esat * src.rep_rate_hz, pav], ["assumed", "projection", prov_last], short))
-    panels["lpa-fel"] = _panel(
-        "lpa-fel", "Laser-plasma-accelerator FEL", ROW_LPA, rows, chains,
-        [f"× 1.6 ρ (L$_g$/L$_{{g,3D}}$)²: Λ = {lam['25 nm'][0]:.1f} at 25 nm ($σ_δ$ = {lam['25 nm'][1]:.2f} ρ, no practical gain) · "
-         f"Λ = {lam['420 nm'][0]:.1f} at 420 nm; both beams illustrative, not BELLA's",
-         "the stored 5 µJ (25 nm) and 1 µJ (420 nm) are assumptions, not outputs of the gain physics"],
-        hvm=True)
+        lam[short] = (mx, ratio)
+        chains.append(_chain(label, j, [pb * duty, esat * src.rep_rate_hz, _reports(src, pav)], ["assumed", "projection", prov_last], short))
+    for value, text in ((lam["25 nm"][0], "49"), (lam["25 nm"][1], "1.9"), (lam["420 nm"][0], "6")):
+        stated(value, text)
+    panels["lpa-fel"] = _panel("lpa-fel", "Laser-plasma-accelerator FEL", ROW_LPA, rows, chains, hvm=True, reported=2,
+                               links=[(0, 1)], names="start", sheet_title="LPA-FEL")
 
     # ---- Excimer lasers: output → on the wafer (refractive column) ----------------------------------
     for key, title, row, members in (("duv", "DUV/UV heritage lasers", ROW_DUV, (("ArF 193.368 nm (15 mJ × 6 kHz)", "ArF", S_.arf_laser(), "reported"),
                                                                                   ("KrF 248.3 nm (10 mJ × 4 kHz)", "KrF", S_.krf_laser(), "reported"))),
-                                     ("vuv", "VUV excimer lasers", ROW_VUV, (("F$_2$ 157.63 nm (10 mJ × 4 kHz)", "F$_2$", S_.f2_laser(), "reported"),
-                                                                             ("Ar$_2$ 126 nm — hypothetical", "Ar$_2$", S_.ar2_laser(), "projection")))):
+                                     ("vuv", "VUV excimer lasers", ROW_VUV, (("F₂ 157.63 nm (10 mJ × 4 kHz)", "F₂", S_.f2_laser(), "reported"),
+                                                                             ("Ar₂ 126 nm — hypothetical", "Ar₂", S_.ar2_laser(), "projection")))):
         rows = [("laser output", "pulse energy × repetition rate"), ("power on the wafer", "refractive column: optics 0.3, mask 0.9")]
         chains = []
         for j, (label, short, src, prov) in enumerate(members, start=1):
             dq = _dq(src)
             (pav,) = _need(dq, label, "average_power")
             pw, t, _r = _wafer(src, "refractive")
-            chains.append(_chain(label, j, [pav, pw], [prov, "assumed"], short))
-        panels[key] = _panel(key, title, row, rows, chains, [f"× {_pct(t)} (optics transmission 0.3 × mask 0.9, assumed; Hg lamps carry no power model)"],
-                             hvm=False)
+            stated(t, "0.27")
+            chains.append(_chain(label, j, [_reports(src, pav), pw], [prov, "assumed"], short))
+        panels[key] = _panel(key, title, row, rows, chains, hvm=False, reported=0,
+                             sheet_title={"duv": "DUV excimer lasers", "vuv": "VUV excimer lasers"}[key])
 
     _CHAINS_CACHE = panels
     return panels
@@ -494,158 +481,183 @@ def _all_chains() -> dict:
 
 # ---- the draw helper ------------------------------------------------------------------------------
 
-_ROW_H_IN = (0.38, 0.14)  # family panel: row pitch = 0.38 + 0.14 × chains (inches); bars take 62 % of it, so
-#: every bar gets >= 12 px of pitch and its end label (8 pt, ~11 px tall) never sits on the next bar
-#: family panels are 7.2 in wide, so the page column (688 px) shows them at about 1:1 (DESIGN §5.0 width class)
-_PANEL_W_IN = 7.2
-# the sheet: the same type sizes as the family panels (the page renders the sheet at column width, so smaller
-# type would land near 6 px), hence a pitch that holds a stack of end labels on the last row (6 × 10.5 px for LPP)
-_ROW_H_COMPACT = (0.26, 0.065)
-#: row labels on the sheet wrap at this many characters so the y-label zone stays ≈ 1.45 in per column
-_SHEET_WRAP = 22
-#: sheet-only titles for the two panels whose full title would run into the grade chip on a 2.4 in title line
-#: (the family panels keep the full title)
-_SHEET_TITLES = {"lpa-fel": "LPA-FEL", "noon": "Entangled-photon source"}
-_UNIT_RE = re.compile(r"(\d)\s+(mm|nm|µm|cm²|cm|mrad|kW|mW|W|s)(?!\w)")
+#: Left column of a family panel (tick labels and the key above, chain names below), in px.
+_NAMES_W = 192
+#: One chain in the table under the chart: its value and, below it, the provenance in words.
+_CHAIN_ROW_H = 42
+#: Provenance classes drawn as filled marks; the others (assumed, projection) are open.
+_FILLED = ("measured", "calibrated", "reported")
 
 
-def _wrap_row_label(text: str, width: int = _SHEET_WRAP) -> str:
-    """A row label wrapped for the sheet; ``b = 1``, ``100 mm`` and ``per mrad`` stay on one line."""
-    keep = _UNIT_RE.sub(lambda m: f"{m.group(1)}\u00a0{m.group(2)}", text)
-    keep = keep.replace(" = ", "\u00a0=\u00a0").replace("per mrad", "per\u00a0mrad")
-    return textwrap.fill(keep, width).replace("\u00a0", " ")
+def _si_decades(lo: float, hi: float, height_px: float) -> list[float]:
+    """Decade ticks that read in SI units: every decade where they stand 24 px apart, else every third."""
+    a, b = math.log10(lo), math.log10(hi)
+    step = 1 if height_px / (b - a) >= 24 else 3
+    return [10.0 ** e for e in range(step * math.ceil(a / step), math.floor(b) + 1, step)]
 
 
-def _halo(th: S.Theme, width_px: float = 3.0) -> list:
-    """A surface-coloured outline behind a label, so a bar or grid line passing under it never cuts the glyphs."""
-    return [patheffects.withStroke(linewidth=width_px * 72 / S.LOGICAL_DPI, foreground=th.surface)]
+def _factor(ratio: float, plain: bool) -> str:
+    """The printed step from one plane to the next: a percentage, or a plain number where it passes 1."""
+    if ratio >= 1e3 or ratio < 1e-4:
+        return "× " + _sci(ratio, 1).replace("1.0×", "")
+    if plain:
+        return f"× {ratio:.2f}"
+    return f"× {ratio * 100:.{3 if ratio >= 1e-3 else 2}g} %"
 
 
-def _bar_style(kind: str, colour: str, th: S.Theme) -> dict:
-    """``tokens.PROVENANCE`` for a chain bar: measured filled, calibrated filled **and ringed** in ink (so the two
-    never look alike), reported at 60 %, assumed hatched, projection hollow and dashed."""
-    st = S.provenance_style(kind, colour, th)
-    if kind == "measured":
-        st.update(edgecolor=colour)
-    elif kind == "calibrated":
-        st.update(edgecolor=th.ink, linewidth=1.5 * 72 / S.LOGICAL_DPI)
-    return st
+def _split_label(label: str) -> tuple[str, str]:
+    """``name (detail) — status`` as (name, "detail, status")."""
+    name, _sep, status = label.partition(" — ")
+    name, _sep, detail = name.partition(" (")
+    return name, ", ".join(t for t in (detail.rstrip(")"), status) if t)
 
 
-def _row_pitch(nchains: int, compact: bool) -> float:
-    a, b = _ROW_H_COMPACT if compact else _ROW_H_IN
-    return a + b * nchains
+def _headings(ground, planes, centre, slot: float, y: float, th: S.Theme) -> float:
+    """The plane names over their columns; returns the depth of the deepest one."""
+    depth = 0.0
+    for x, (name, sub) in zip(centre, planes):
+        t = ground.text(x, y, _cap(name), ha="center", va="top", fontsize=S.BASE_PT, fontweight="semibold", color=th.ink,
+                        linespacing=1.15)
+        h = S.wrap(t, slot - 12) + 5
+        t.set_x(min(x, S.COLUMN_PX - 1 - S.text_width(t) / 2))  # one long word may be wider than its column
+        t = ground.text(x, y + h, sub, ha="center", va="top", fontsize=S.SMALL_PT, color=th.ink2, linespacing=1.2)
+        depth = max(depth, h + S.wrap(t, slot - 10))
+    return depth
 
 
-def draw_waterfall(ax, panel: dict, th: S.Theme, *, compact: bool = False, xlim: tuple[float, float] | None = None,
-                   chip: bool = True) -> None:
-    """One family's power chain as a horizontal log-power waterfall on ``ax``.
+def _planes(panel: dict) -> tuple[float, list[float]]:
+    """(column width, column centres) of a chain's planes, in px."""
+    n = len(panel["rows"])
+    slot = (S.COLUMN_PX - _NAMES_W) / n
+    return slot, [_NAMES_W + (i + 0.5) * slot for i in range(n)]
 
-    Rows are the stages (top → bottom), one bar per chain and row; bar styles follow
-    ``tokens.PROVENANCE``; the value label at every bar end is the number the code reports;
-    ``compact`` (the composite sheet) drops the factor and plane texts and labels only the last
-    row (every row of a single-chain panel); its type sizes are the family panels' — the sheet is
-    rendered at column width on the page, where anything smaller is illegible — so long row
-    labels wrap at ``_SHEET_WRAP`` characters instead of shrinking.
-    """
-    rows, chains = panel["rows"], panel["chains"]
-    n, nrows = len(chains), len(rows)
-    S.style_axes(ax, th, grid="x")
-    ax.set_xscale("log")
+
+def _chain_heights(panel: dict, th: S.Theme) -> tuple[float, float, float]:
+    """Heights in px of a chain's headings, chart and table."""
+    slot, centre = _planes(panel)
+    fig, ground = S.canvas(1000)
+    depth = _headings(ground, panel["rows"], centre, slot, 0, th)
+    plt.close(fig)
+    n = len(panel["chains"])
+    return depth, 168 + 14 * n * (n > 1), _CHAIN_ROW_H * n
+
+
+def chain_draw(panel: dict, th: S.Theme):
+    """One family's power chain under its name and grade."""
+    top = 40
+    fig, ground = S.canvas(top + sum(_chain_heights(panel, th)) + 28)
+    ground.text(0, 14, panel["title"], fontsize=S.TITLE_PT, fontweight="semibold", color=th.ink)
+    S.chip(ground, _grade(panel["row"]), (S.COLUMN_PX - 5, 9.5), th, ha="right")
+    _put_chain(fig, ground, panel, top, th)
+    return fig
+
+
+def _put_chain(fig, ground, panel: dict, top: float, th: S.Theme) -> None:
+    """Planes from left to right, power falling on a log axis, and under it a table that gives every value
+    with its provenance in words and the factor that leads to the next plane."""
+    planes, chains = panel["rows"], panel["chains"]
+    n = len(planes)
+    slot, centre = _planes(panel)
+    depth, chart_h, _table_h = _chain_heights(panel, th)
+    chart_y = top + depth + 14
+    table_y = chart_y + chart_h + 14
+    _headings(ground, planes, centre, slot, top, th)
+    for x in centre:
+        ground.plot([x, x], [chart_y - 4, table_y - 6], color=th.grid, lw=S.HAIR_PT, zorder=0)
+
+    # ---- the chart
+    ax = S.place(fig, _NAMES_W, chart_y, S.COLUMN_PX - _NAMES_W, chart_h)
+    S.style_axes(ax, th, grid="y")
+    ax.spines["bottom"].set_visible(False)
+    ax.set_yscale("log")
     vals = [v for c in chains for v in c["values"] if v] + [a[2] for a in panel["anchors"]]
-    lo, hi = (min(vals), max(vals))
+    lo, hi = min(vals), max(vals)
     if panel["hvm"]:
         hi = max(hi, HVM_BAND_W[1])
-    if xlim is None:
-        xlim = (10 ** (math.floor(math.log10(lo)) - 1), 10 ** (math.ceil(math.log10(hi)) + 2.6))
-    base = xlim[0]
-    ax.set_xlim(*xlim)
-    top = 0.58
-    ax.set_ylim(-(nrows - 1) - 0.62, top)
-    ax.tick_params(axis="y", length=0)
+        ax.axhspan(*HVM_BAND_W, color=_band(th), zorder=0, lw=0)
+    pad = 0.06 * math.log10(hi / lo) + 0.12
+    ax.set_ylim(lo * 10 ** -pad, hi * 10 ** pad)
+    ax.set_xlim(0, n)
+    ax.set_xticks([])
+    ticks = _si_decades(*ax.get_ylim(), chart_h)
+    ax.set_yticks(ticks, [_fmt_w(t) for t in ticks])
+    ax.minorticks_off()
+    bottom, ceiling = ax.get_ylim()
+    same = (ceiling / bottom) ** (1.5 / chart_h)  # values closer than this factor stand within 1.5 px of each other
+
+    def on_top(ch, other, plane: int) -> bool:
+        a, b = ch["values"][plane], other["values"][plane]
+        return bool(a and b) and max(a, b) < same * min(a, b)
+
+    for j, ch in enumerate(chains):
+        colour = th.s(ch["slot"])
+        for a, b in panel["links"]:
+            if ch["values"][a] and ch["values"][b]:
+                # a line that runs on top of an earlier one is dashed, so that both colours show
+                covers = any(on_top(ch, other, a) and on_top(ch, other, b) for other in chains[:j])
+                ax.plot([a + 0.5, b + 0.5], [ch["values"][a], ch["values"][b]], color=colour, lw=S.LINE_PT, zorder=3,
+                        linestyle=(0, (4, 4)) if covers else "-", dash_capstyle="butt")
+        for i, v in enumerate(ch["values"]):
+            if v:
+                S.dot(ax, [i + 0.5], [v], colour, th, zorder=4, filled=ch["prov"][i] in _FILLED, size_px=9.0)
+    for side, dx in (("start", -11), ("end", 11)):
+        names = []
+        for ch, at in zip(chains, panel["names"]):
+            if at == side:
+                i = (min if side == "start" else max)(i for i, v in enumerate(ch["values"]) if v)
+                names.append((i + 0.5, ch["values"][i], ch["short"]))
+        if names:
+            S.end_labels(ax, names, th, dx_px=dx, ha="right" if dx < 0 else "left", color=th.ink)
+    for plane, slot_no, value, text in panel["anchors"]:
+        side = 1 if plane == n - 1 else -1  # into the free half of the column
+        x = plane + 0.5 + side * 18 / slot
+        S.dot(ax, [x], [value], th.s(slot_no), th, marker="D", size_px=8.0, zorder=5)
+        S.note(ax, (x, value), text, th, dx_px=9 * side)
+
+    # ---- the key, in the free corner beside the axis
+    entries = [("o", True, "measured, calibrated\nor of a reported\norder of magnitude"), ("o", False, "assumed\nor projected")]
+    if panel["anchors"]:
+        entries.append(("D", True, panel["anchor_key"]))
     if panel["hvm"]:
-        ax.axvspan(*HVM_BAND_W, color=th.band, zorder=0, lw=0)
-        if not compact:  # one line in the free strip above the top row's bars, where no value label can reach it
-            ax.text(math.sqrt(HVM_BAND_W[0] * HVM_BAND_W[1]), top - 0.03, "HVM need at IF: 250 W → 1 kW", ha="center",
-                    va="top", fontsize=S.SMALL_PT - 1, color=th.ink2, zorder=1)
-    span = 0.72 if compact else (0.62 if n > 2 else 0.52)  # two-chain panels: room for a two-line factor
-    pitch = span / n
-    hbar = pitch * (0.82 if n > 1 else 0.6)
-    for i, (label, plane) in enumerate(rows):
-        y0 = -i
-        items = []
-        for j, ch in enumerate(chains):
-            v = ch["values"][i]
-            if v is None or not math.isfinite(v) or v <= 0:
-                continue
-            yc = y0 - (j - (n - 1) / 2) * pitch
-            colour = th.s(ch["slot"])
-            style = _bar_style(ch["prov"][i], colour, th)
-            ax.add_patch(Rectangle((base, yc - hbar / 2), v - base, hbar, zorder=3, **style))
-            text = _fmt_w(v)
-            x_label = v
-            for (row_i, slot, value, label, prov) in panel["anchors"]:
-                if row_i == i and slot == ch["slot"]:
-                    S.dot(ax, [value], [yc], colour, th, marker="D", filled=(prov == "measured"), size_px=7.5, zorder=5)
-                    if value > x_label:  # the label starts past the diamond
-                        x_label, text = value, "  " + text
-                    if not compact:
-                        text += f" · ◆ {label}"
-            if i == nrows - 1 and (n > 1 or not compact):
-                text += f"  {ch['short'] if compact else ch['label']}"
-            if not compact or i == nrows - 1 or n == 1:
-                items.append((x_label, yc, text))
-        if items:
-            S.end_labels(ax, items, th, min_gap_px=10.5, dx_px=4, fontsize=S.SMALL_PT - 0.5, path_effects=_halo(th))
-        if not compact:  # the plane right under its stage name (the stage label sits 3.5 px above the row centre)
-            ax.text(0.0, y0, plane, transform=S._offset(ax, -3.5, -1.5, ax.get_yaxis_transform()), ha="right", va="top",
-                    fontsize=S.SMALL_PT - 1.5, color=th.muted, clip_on=False)
-    if not compact:
-        for i, text in enumerate(panel["factors"]):
-            arrow = r"$\downarrow$ " if "$" in text else "↓ "  # the plain arrow has no glyph in the mathtext font set
-            wrapped = "\n".join(textwrap.wrap(arrow + text, width=124, subsequent_indent="   "))
-            ax.text(base * 1.25, -i - 0.5, wrapped, fontsize=S.SMALL_PT - 1.5, color=th.muted, va="center", ha="left",
-                    zorder=4, clip_on=False, linespacing=1.15)
-    ax.set_yticks([-i for i in range(nrows)])
-    ax.set_yticklabels([_wrap_row_label(r[0]) if compact else r[0] for r in rows], fontsize=S.SMALL_PT)
-    for lab in ax.get_yticklabels():
-        lab.set_va("center" if compact else "bottom")
-        if not compact:
-            lab.set_y(lab.get_position()[1])
-    if not compact:
-        # the stage name sits above its plane label: nudge the tick labels up by a few points
-        for lab in ax.get_yticklabels():
-            lab.set_transform(S._offset(ax, 0, 3.5, lab.get_transform()))
-    title = _SHEET_TITLES.get(panel["key"], panel["title"]) if compact else panel["title"]
-    ax.set_title(title, fontsize=(S.SMALL_PT + 0.5 if compact else S.TITLE_PT), pad=(5 if compact else 9))
-    if chip:  # in the title line, right-aligned, never over a bar: a few points above the axes' top edge
-        ax.figure.canvas.draw()
-        px = ax.transAxes.transform((1.0, 1.0)) + np.array([0.0, (9.0 if compact else 11.0) * ax.figure.dpi / 72])
-        _x, y_chip = ax.transData.inverted().transform(px)
-        S.chip(ax, _grade(panel["row"]), (xlim[1], y_chip), th, ha="right", va="center", size_pt=S.SMALL_PT * 0.95)
+        entries.append((None, True, "production need at\nintermediate focus,\n250 W to 1 kW"))
+    y = chart_y + 8
+    for marker, filled, text in entries:
+        if marker:
+            S.dot(ground, [6], [y], th.ink2, th, marker=marker, filled=filled, size_px=9.0 if marker == "o" else 8.0)
+        else:
+            ground.add_patch(Rectangle((0, y - 5), 12, 10, facecolor=_band(th), edgecolor="none"))
+        ground.text(20, y - 7, text, va="top", fontsize=S.SMALL_PT, color=th.ink2, linespacing=1.2)
+        y += 22 + 14.2 * text.count("\n")
+
+    # ---- the table
+    plain = {a: any(ch["values"][a] and ch["values"][b] and ch["values"][b] > 0.95 * ch["values"][a] for ch in chains)
+             for a, b in panel["links"]}
+    for j, ch in enumerate(chains):
+        y = table_y + j * _CHAIN_ROW_H
+        ground.plot([0, S.COLUMN_PX], [y, y], color=th.grid, lw=S.HAIR_PT)
+        S.dot(ground, [6], [y + 13.5], th.s(ch["slot"]), th, size_px=9.0)
+        name, detail = _split_label(ch["label"])
+        ground.text(20, y + 18, name, fontsize=S.BASE_PT, color=th.ink)
+        ground.text(20, y + 34, detail, fontsize=S.SMALL_PT, color=th.ink2)
+        for i, v in enumerate(ch["values"]):
+            if v:
+                ground.text(centre[i], y + 18, _fmt_w(v), ha="center", fontsize=S.BASE_PT, color=th.ink)
+                ground.text(centre[i], y + 34, ch["prov"][i], ha="center", fontsize=S.SMALL_PT, color=th.ink2)
+        for a, b in panel["links"]:
+            va, vb = ch["values"][a], ch["values"][b]
+            if va and vb and b == a + 1:
+                ground.text((centre[a] + centre[b]) / 2, y + 18, panel["factors"].get(a, _factor(vb / va, plain[a])),
+                            ha="center", fontsize=S.SMALL_PT, color=th.ink2)
 
 
-def _prov_handles(th: S.Theme):
-    handles, labels = [], []
-    for kind, text in PROV_LEGEND:
-        handles.append(Patch(**_bar_style(kind, th.s(1), th)))
-        labels.append(text)
-    handles.append(Line2D([], [], linestyle="none", marker="D", markerfacecolor=th.s(1), markeredgecolor=th.s(1), markersize=S.MARKER_PT * 0.8))
-    labels.append("measured anchor (diamond)")
-    return handles, labels
+def _band(th: S.Theme) -> str:
+    """Fill of the 250 W to 1 kW band: visible on the surface, behind every mark."""
+    return S.mix(th.surface, th.ink2, 0.2 if th.name == "dark" else 0.13)
 
 
-def _panel_figure(panel: dict, th: S.Theme):
-    n = len(panel["chains"])
-    rows_h = len(panel["rows"]) * _row_pitch(n, False)
-    fig = plt.figure(figsize=(_PANEL_W_IN, rows_h + 1.75))
-    ax = fig.add_axes([0.27, 0.95 / (rows_h + 1.75), 0.69, rows_h / (rows_h + 1.75)])
-    draw_waterfall(ax, panel, th)
-    ax.set_xlabel("power (W) — the plane is named on each row", fontsize=S.SMALL_PT)
-    handles, labels = _prov_handles(th)
-    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=S.SMALL_PT - 1, bbox_to_anchor=(0.5, 0.0),
-               handlelength=1.4, columnspacing=1.2)
-    return fig
+def _cap(text: str) -> str:
+    """Sentence case for a heading; a symbol or an abbreviation keeps its form."""
+    return text if text[:2].isupper() or not text[0].isalpha() else text[0].upper() + text[1:]
 
 
 def _panel_compute(key: str):
@@ -656,130 +668,132 @@ def _panel_compute(key: str):
     return compute
 
 
-def _panel_draw(panel: dict, th: S.Theme):
-    return _panel_figure(panel, th)
-
-
-# Family panels: (key, page, alt, caption). Captions state the provenance of every hatched / hollow bar
-# and end in the family's matrix grade (Appendix C form) resolved through model_rows.
+# Family panels: page, alt, caption. The table in the figure gives every value and its provenance; the caption gives
+# what the table cannot (the assumption the result rests on, what the model leaves out) and ends in the family's
+# matrix grade, resolved through model_rows.
 _PANEL_PAGES = {
     "lpp": ("sources/lpp.md",
-            "Log-power waterfall of six laser-produced-plasma chains from drive laser through in-band emission into 2π and "
-            "power at intermediate focus to the wafer: the tin CO₂ chain lands on 250 W at IF, the NXE:3800E class on 500 W, "
-            "the Gd and Tb 6.x nm projections near 12 W.",
-            "<strong>From the drive laser to the wafer, six LPP chains.</strong> Each bar is a number the code "
-            "reports: drive × conversion efficiency gives the in-band emission into 2π sr, × η₂π→IF × f_étendue the "
-            "power at intermediate focus, × the Mo/Si (or La/B) column the power on the wafer. η = 250/1290 is "
-            "calibrated (the ringed bar) so the NXE:3400B chain lands on its published 250 W; the 2 µm efficiency and "
-            "the Gd/Tb powers are projections, and the 500 W chain assumes a doubled drive. <em>Model: Laser-produced "
-            "plasma ✅ (🔶 CE defaults, étendue; 🧪 Gd/Tb power) · Dose-limited wafer throughput 🔶.</em>"),
+            "Six laser-produced-plasma chains on a log power axis, from drive laser through in-band emission into 2π and "
+            "intermediate focus to the wafer, with a table of every value: the tin CO₂ chain reaches 250 W at intermediate focus, "
+            "the NXE:3800E class 500 W, the Gd and Tb 6.x nm projections about 12 W.",
+            "<strong>Of six LPP chains, only CO₂-driven tin reaches the production band.</strong> The three factors are the "
+            "conversion efficiency, the transport to the intermediate focus and the optics to the wafer. The transport, 19.4 %, "
+            "is calibrated on the NXE:3400B's published 250 W and reused for every chain, which is optimistic for Gd and Tb. An "
+            "étendue fraction of 1 and the optics trains are assumed. "
+            "<em>Model: Laser-produced plasma ✅ (🔶 CE defaults, étendue; 🧪 Gd/Tb power) · Dose-limited wafer throughput 🔶.</em>"),
     "dpp": ("sources/dpp.md",
-            "Log-power waterfall of the Sn LDP and Xe DPP chains from electrical input through in-band emission into 2π, collected power "
-            "and power at intermediate focus to the wafer: 360 W into 2π becomes 34 W at IF for tin, 10 W becomes 0.7 W for xenon.",
-            "<strong>Where a discharge plasma's watts go.</strong> The two planes the literature quotes are both on the chart: the "
-            "in-band emission into 2π sr at the source (the DPP convention, anchored on the TRINITI 360 W and Energetiq 10 W reports) "
-            "and the power at intermediate focus after the collector and the étendue cut. The pinch size, collector solid angle and "
-            "throughput and the illuminator étendue are assumptions, as is the optics train to the wafer. "
+            "The Sn LDP and Xe DPP chains on a log power axis, from electrical input through in-band emission into 2π, collected "
+            "power and power at intermediate focus to the wafer, with a table of every value: 360 W into 2π becomes 34 W at "
+            "intermediate focus for tin, 10 W becomes 0.7 W for xenon.",
+            "<strong>Of 360 W at a tin discharge, 34 W reach the intermediate focus.</strong> Only the emission into 2π sr is a "
+            "reported value; the grey band applies at the intermediate focus, not to that column. Efficiencies known to an "
+            "order of magnitude imply the electrical input. Pinch size, collector, illuminator étendue and the optics to the "
+            "wafer are assumptions. "
             "<em>Model: Discharge-produced plasma 🔶 · Dose-limited wafer throughput 🔶.</em>"),
     "hhg": ("sources/hhg.md",
-            "Log-power waterfall for the neon 13.56 nm and argon 29.6 nm HHG presets: an assumed driver power times an "
-            "order-of-magnitude conversion efficiency gives 0.90 µW and 30 µW, each below the measured record at its photon "
-            "energy and far below the 250 W band.",
-            "<strong>An assumed driver, an order-of-magnitude efficiency, a measured record beside it.</strong> The harmonic power is "
-            "driver power × conversion efficiency (±1 decade); the diamond is the best measured single-harmonic power at that photon "
-            "energy, which both presets stay below; the band marks the 250 W a production source delivers at IF, nine decades up. "
+            "The neon 13.56 nm and argon 29.6 nm HHG presets on a log power axis: an assumed driver power times an "
+            "order-of-magnitude conversion efficiency gives 0.90 µW and 30 µW, each below the record curve at its photon "
+            "energy and far below the 250 W to 1 kW band.",
+            "<strong>An assumed driver, an order-of-magnitude efficiency, a record curve beside it.</strong> The harmonic power is "
+            "driver power × conversion efficiency (±1 decade); the diamond is the engine's record curve at that photon energy, "
+            "interpolated between measured records at 30 and 92 eV; both presets stay below it. The band marks what a production source delivers at intermediate focus, more than "
+            "eight decades above the neon preset. "
             "<em>Model: High-harmonic generation ✅ (🔶 harmonic intensities).</em>"),
     "ics": ("sources/inverse-compton.md",
-            "Log-power waterfall of the inverse-Compton design point: 17 kW of electron-beam power and 1 MW of circulating laser power "
+            "The inverse-Compton design point on a log power axis: 17 kW of electron-beam power and 1 MW of circulating laser power "
             "produce 71 µW in the 2 % band, 3.5 million times short of the 250 W to 1 kW band drawn behind it.",
-            "<strong>Two large inputs, one small output.</strong> The Thomson luminosity of the design point yields 1.7 × 10⁶ photons per "
-            "collision, 2.8 % of them inside the 2 % Mo/Si band; at 100 MHz that is 71 µW. The beam and cavity numbers are the design "
-            "point's own assumptions; no operating Compton source has produced EUV. "
+            "<strong>Two large inputs, one small output.</strong> The output follows from the Thomson cross-section for two "
+            "beams that collide head-on at 10 µm spots, and counts only the light inside the 2 % Mo/Si band. The beam and "
+            "cavity numbers are the design point's own assumptions; no operating Compton source has produced EUV. "
             "<em>Model: Inverse Compton scattering 🧪.</em>"),
     "ssmb": ("sources/ssmb.md",
-             "Log-power waterfall for the SSMB design point: 47 kW of coherent power at full bunching, times an assumed bunching factor "
+             "The SSMB design point on a log power axis: 47 kW of coherent power at full bunching, times an assumed bunching factor "
              "squared, gives the stored 1 kW projection, with the 1.7 W incoherent floor of the same radiator below it.",
-             "<strong>1 kW rests on b² = 0.021.</strong> The radiator and current give 47 kW at full bunching; the stored 1 kW projection "
-             "needs a bunching factor of 0.146 sustained every turn, which no SSMB experiment has shown at any EUV harmonic (the two "
-             "one-turn tests were at 1064 nm). Without bunching the same radiator radiates 1.7 W incoherently. "
+             "<strong>1 kW rests on b² = 0.021.</strong> The projection needs a bunching factor b of 0.146 on every turn, which "
+             "no SSMB experiment has shown at any EUV harmonic: the two tests lasted one turn each, at 1064 nm. Without "
+             "bunching, the same radiator would give 1.7 W. The powers are at the radiator, the production need at the "
+             "intermediate focus. "
              "<em>Model: SSMB storage ring 🧪.</em>"),
     "smith-purcell": ("sources/smith-purcell.md",
-                      "Log-power waterfall for the Smith–Purcell preset and a crystal-period case: ideal-coupling scale, the estimate at an "
-                      "assumed coupling of 0.001, and the measured van-der-Waals-crystal yield, which the crystal-period estimate exceeds "
-                      "by about fifty thousand times.",
+                      "The Smith–Purcell preset and a crystal-period case on a log power axis: the ideal-coupling scale, the estimate at "
+                      "an assumed coupling of 0.001, and the measured van-der-Waals-crystal yield, which the crystal-period estimate "
+                      "exceeds by about fifty thousand times.",
                       "<strong>Sub-nanowatts, and the measured anchor is fifty thousand times lower still.</strong> The power estimate is "
                       "photons per electron α·ε·N·exp(−h/h_int) × beam current × photon energy with ε = 10⁻³ assumed; the measured "
                       "van-der-Waals-crystal X-ray yield (~80 photons/s per nA) sits about 5 × 10⁴ below the estimate at the crystal period. "
                       "Smith–Purcell emission has been demonstrated only to ~230 nm. "
                       "<em>Model: Smith–Purcell free-electron grating 🧪.</em>"),
     "xray-tube": ("sources/xray-tube.md",
-                  "Log-power waterfall for the W, Mo, Cu and Rh tube presets from electron-beam power through generated "
-                  "bremsstrahlung and the X-rays after the beryllium window to the power through 1 cm² at 100 mm: 1.8 kW of "
+                  "The W, Mo, Cu and Rh tube presets on a log power axis, from electron-beam power through bremsstrahlung and "
+                  "the X-rays after the beryllium window to the power through 1 cm² at 100 mm, with a table of every value: 1.8 kW of "
                   "beam power becomes 8.9 W of X-rays and 7 mW per cm² at the mask plane.",
-                  "<strong>Ninety-nine percent of the beam heats the anode.</strong> The thick-target efficiency η = 1.1 × 10⁻⁹ Z·V is "
-                  "an empirical law (±20 %), the characteristic lines follow the empirical (U − 1)^1.67 law (±×2), and the model "
-                  "neglects anode self-absorption, the heel effect and backscatter; the last row is the isotropic flux through 1 cm² "
-                  "at 100 mm, the plane LIGA exposure times are computed in. "
+                  "<strong>Ninety-nine percent of the beam heats the anode.</strong> Behind the window the power can rise: the "
+                  "characteristic lines are added there, and the beryllium takes only soft photons. Mo and Rh, both at 2 kW, stay "
+                  "within about 7 % of each other, so their lines coincide. Both yields are empirical, "
+                  "the continuum's good to about 20 %, the lines' to a factor of two or three. Backscatter, the heel effect and "
+                  "anode self-absorption, which removes much of the soft continuum, are neglected. "
                   "<em>Model: Hard X-ray tube 🔶 (✅ lines, edges, Duane–Hunt, Be window).</em>"),
     "betatron": ("sources/betatron.md",
-                 "Log-power bars for the laser-wakefield betatron preset: 3.5 µW of average X-ray power at 10 Hz and its coherent part "
-                 "near ten picowatts.",
+                 "The laser-wakefield betatron preset on a log power axis: 3.5 µW of average X-ray power at 10 Hz and its coherent part "
+                 "near twelve picowatts.",
                  "<strong>Microwatts of keV X-rays, incoherent.</strong> 8.7 × 10⁸ photons per shot at a mean energy of 2.48 keV, "
                  "ten times a second, give 3.5 µW; the K = 8.3 wiggler regime leaves a coherent fraction of 3.5 × 10⁻⁶. The preset "
                  "is illustrative within published ranges, not a specific machine; it feeds LIGA as a synchrotron-like spectrum, not "
                  "projection imaging. "
                  "<em>Model: Laser-wakefield betatron X-rays 🧪.</em>"),
     "sxrl": ("sources/soft-xray-laser.md",
-             "Log-power waterfall for four plasma soft-X-ray-laser presets from peak power to average power: megawatt-class "
-             "pulses become 1 µW to 0.16 mW averages at 10 to 100 Hz.",
+             "Four plasma soft-X-ray-laser presets on a log power axis, from peak power to average power, with a table of every value: "
+             "pulses of 11 kW to 2 MW become averages of 1 µW to 0.16 mW at 10 to 100 Hz.",
              "<strong>Peak power is not average power.</strong> Pulse energy ÷ duration gives the kW–MW peaks; pulse energy × repetition "
              "rate the averages, which reproduce the reported orders of magnitude (the Ar and Mo pulse–rate splits are published; the Ag "
              "and Cd splits and all durations are assumptions). "
              "<em>Model: Plasma soft-X-ray laser ✅ (🔶 assumed splits, no gain).</em>"),
     "noon": ("sources/entangled-photon.md",
-             "Log-power bars for the entangled NOON source: 2.5 picowatts of photon power at a million pairs per second, the "
+             "The entangled NOON source on a log power axis: 2.5 picowatts of photon power at a million pairs per second, the "
              "25 kW-equivalent pair rate a one-second exposure would need at the cross-section bound, and a 40 W F₂ laser for scale.",
              "<strong>Picowatts against a 40 W laser.</strong> A million pairs per second of N = 2 photons at 157.63 nm is 2.5 pW; "
              "clearing 1 cm² in one second at the loosest independent ETPA cross-section bound (10⁻²³ cm²) would need 10²² pairs per "
-             "second, drawn hollow because no such source exists. "
+             "second, 10¹⁶ times as many, and no such source exists. The classical dose is 2.4 × 10¹⁶ photons/cm² at 30 mJ/cm². "
              "<em>Model: Entangled-photon (NOON) source 🧪.</em>"),
     "synchrotron": ("sources/synchrotron.md",
-                    "Log-power waterfall for the compact EUV undulator from 21 W of total radiated power to 0.23 W in the central-cone "
-                    "line and 21 mW of coherent power, with the LIGA bending magnet's 20 W per mrad of white beam and 8 mW per mrad "
-                    "after the monochromator below it.",
-                    "<strong>A storage ring spends its watts across harmonics, angles and modes.</strong> The compact undulator preset "
-                    "radiates 21 W in all; 1.1 % sits in the natural line of the first harmonic and the matched-beta coherent fraction "
-                    "(an upper bound) keeps 21 mW; the diamond is PSI's XIL-II beamline, ≈ 11 mW delivered to a 5 × 5 mm² sample. "
-                    "The bending-magnet rows are per mrad of horizontal acceptance on a KARA-class ring. "
+                    "Two storage-ring sources on a log power axis: the compact EUV undulator from 21 W of total radiated power to 0.23 W "
+                    "in the central-cone line and 21 mW of coherent power, and the LIGA bending magnet's 20 W per mrad of white beam and "
+                    "8 mW per mrad after the monochromator.",
+                    "<strong>A storage ring spends its watts across harmonics, angles and modes.</strong> The undulator's first "
+                    "harmonic holds 0.23 W in its natural line for any number of periods, 1.1 % of the total with this preset's "
+                    "100. At most 9 % of the line is coherent: the bound assumes matched beta functions, which real lattices "
+                    "miss. The bending magnet is another machine, counted per horizontal mrad. "
                     "<em>Model: Synchrotron (bending magnet / undulator) ✅ (🔶 coherence bound).</em>"),
     "xfel": ("sources/xfel.md",
-             "Log-power waterfall for four FEL presets from average electron-beam power through FEL output to the wafer: FLASH-class "
-             "0.1 W and FERMI-class 1 mW are measured-class values, the CW-SC 135 W and ERL 10.5 kW are design projections.",
+             "Four FEL presets on a log power axis, from average electron-beam power through FEL output to the wafer, with a table of "
+             "every value: FLASH-class 0.1 W and FERMI-class 1 mW are reported-class values, the CW-SC 135 W and ERL 10.5 kW are design "
+             "projections.",
              "<strong>The beam power that a kilowatt FEL would need.</strong> FEL efficiency ≈ ρ at saturation turns 51 W of average "
              "beam power into FLASH's 0.1 W and would turn 7.8 MW into the ERL design's 10.5 kW; the CW-SC and ERL presets are "
-             "projections drawn hollow, their machine parameters illustrative of each class, not specifications. "
+             "projections, their machine parameters illustrative of each class, not specifications. The step to the wafer assumes the "
+             "ten-mirror Mo/Si train. "
              "<em>Model: XFEL (SASE / seeded) ✅ (🧪 CW-SC and ERL presets) · Dose-limited wafer throughput 🔶.</em>"),
     "lpa-fel": ("sources/lpa-fel.md",
-                "Log-power bars for the 25 nm projection and the 420 nm BELLA-class LPA-FEL: average electron-beam power, the "
+                "The 25 nm projection and the 420 nm BELLA-class LPA-FEL on a log power axis: average electron-beam power, the "
                 "Ming-Xie saturated FEL average power and the stored average power; the 25 nm beam's 1 % energy spread would "
                 "saturate at 17 µW average while the stored 5 mW is an assumption.",
-                "<strong>The gain physics and the stored number disagree at 25 nm.</strong> With σ_δ = 1.9 ρ the Ming-Xie fit gives "
-                "Λ = 49 (no practical gain): saturation would come at 1.7 MW, i.e. 17 µW average at 10 fs × 1 kHz, while the preset "
-                "stores 5 µJ × 1 kHz = 5 mW by assumption; the 420 nm beam (Λ = 6) is marginal but lasing-capable, consistent with "
-                "BELLA's demonstration. Both beams are illustrative LPA-class values, not BELLA's. "
+                "<strong>The gain physics and the stored number disagree at 25 nm.</strong> The energy spread is 1.9 times the "
+                "Pierce parameter, so the Ming-Xie fit leaves no practical gain: saturation would average 17 µW, while the "
+                "preset stores an assumed 5 mW. The 420 nm beam is marginal but can lase, consistent with BELLA's "
+                "demonstration; its 1 µJ is assumed. Both beams are illustrative, not BELLA's. "
                 "<em>Model: LPA-FEL 🔶.</em>"),
     "duv": ("sources/duv-heritage.md",
-            "Log-power bars for the ArF and KrF excimer presets: 90 W and 40 W of laser output become 24 W and 11 W on the wafer "
+            "The ArF and KrF excimer presets on a log power axis: 90 W and 40 W of laser output become 24 W and 11 W on the wafer "
             "through the refractive column's transmission.",
             "<strong>Representative excimer outputs, one transmission factor.</strong> Pulse energy × repetition rate gives the laser "
             "output; the refractive column (optics 0.3 × mask 0.9, an assumption) the power on the wafer. The Hg g/h/i lamps carry no "
             "power model and are not drawn. "
             "<em>Model: DUV/UV heritage ✅ (🔶 parameters) · Dose-limited wafer throughput 🔶.</em>"),
     "vuv": ("sources/vuv-excimer.md",
-            "Log-power bars for the F₂ preset and the hypothetical Ar₂ preset: 40 W and 5 W of laser output become 11 W and 1.4 W on "
+            "The F₂ preset and the hypothetical Ar₂ preset on a log power axis: 40 W and 5 W of laser output become 11 W and 1.4 W on "
             "the wafer through the refractive column's transmission.",
             "<strong>The F₂ chain, and a laser that does not exist.</strong> Pulse energy × repetition rate gives the output; the "
-            "refractive column (optics 0.3 × mask 0.9, an assumption) the power on the wafer. The Ar₂ preset is hollow: a "
+            "refractive column (optics 0.3 × mask 0.9, an assumption) the power on the wafer. The Ar₂ preset is a projection: a "
             "line-narrowed Ar₂ laser has never been built. "
             "<em>Model: VUV excimer ✅ (🧪 Ar₂) · Dose-limited wafer throughput 🔶.</em>"),
 }
@@ -802,7 +816,7 @@ for _key, (_page, _alt, _caption) in _PANEL_PAGES.items():
         name=f"sources-power-chain-{_key}",
         group="sources",
         compute=_panel_compute(_key),
-        draw=_panel_draw,
+        draw=chain_draw,
         alt=_alt,
         caption=_caption,
         pages=(_page,),
@@ -812,55 +826,91 @@ for _key, (_page, _alt, _caption) in _PANEL_PAGES.items():
 
 # ---- the composite (sources/index.md) -------------------------------------------------------------
 
-_COMPOSITE_ORDER = (
-    ("duv", "vuv", "lpp", "dpp", "synchrotron", "xfel", "lpa-fel"),
-    ("ssmb", "ics", "smith-purcell", "hhg", "sxrl", "xray-tube", "betatron", "noon"),
-)
+#: The page's order: lasers, plasmas, accelerators, then the design points and the table-top sources.
+_COMPOSITE_ORDER = ("duv", "vuv", "lpp", "dpp", "synchrotron", "xfel", "lpa-fel", "ssmb", "ics", "smith-purcell",
+                    "hhg", "sxrl", "xray-tube", "betatron", "noon")
+_COMPOSITE_ROW_H = 19
+_COMPOSITE_GAP = 9
 
 
 def composite_compute(fast: bool):  # noqa: ARG001
     panels = _all_chains()
-    assert set(panels) == {k for col in _COMPOSITE_ORDER for k in col}, "composite order ≠ panel set"
+    assert set(panels) == set(_COMPOSITE_ORDER), "composite order ≠ panel set"
     return panels
 
 
 def composite_draw(panels: dict, th: S.Theme):
-    """The sheet: two columns of family panels at one text column's width (``S.FULL_WIDTH``), the
-    page's six clusters top to bottom, every panel on one shared log-power axis. Type is the
-    family panels': the page shows the sheet at column width, and DESIGN §4.6 makes the lightbox
-    the phone strategy, not the only place the sheet is legible."""
-    title_in, gap_in = 0.40, 0.20
-    heights = {k: title_in + len(p["rows"]) * _row_pitch(len(p["chains"]), True) for k, p in panels.items()}
-    col_h = [sum(heights[k] + gap_in for k in col) for col in _COMPOSITE_ORDER]
-    top_in, bottom_in = 0.25, 1.25
-    fig_h = max(col_h) + top_in + bottom_in
-    fig_w = S.FULL_WIDTH
-    # per column: a wrapped-label zone, the axes, then a gutter that also takes the left column's end labels
-    label_in, axes_in, gutter_in = 1.45, 2.4, 0.3
-    assert abs(2 * (label_in + axes_in) + gutter_in - fig_w) < 1e-9, "the two columns must fill FULL_WIDTH exactly"
-    left = (label_in / fig_w, (label_in + axes_in + gutter_in + label_in) / fig_w)
-    width = axes_in / fig_w
-    fig = plt.figure(figsize=(fig_w, fig_h))
-    xlim = (1e-14, 1e8)
-    for c, col in enumerate(_COMPOSITE_ORDER):
-        y = fig_h - top_in
-        for k in col:
-            h = heights[k]
-            y -= h
-            ax = fig.add_axes([left[c], y / fig_h, width, (h - title_in) / fig_h])
-            draw_waterfall(ax, panels[k], th, compact=True, xlim=xlim)
-            ax.set_xticks([1e-12, 1e-9, 1e-6, 1e-3, 1, 1e3, 1e6])
-            ax.tick_params(axis="x", labelsize=S.SMALL_PT - 0.5)
-            if k == col[-1]:
-                ax.set_xlabel("power (W)", fontsize=S.SMALL_PT)
-            y -= gap_in
-    handles, labels = _prov_handles(th)
-    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=S.SMALL_PT - 0.5, bbox_to_anchor=(0.5, 0.004),
-               handlelength=1.4, columnspacing=1.2)
-    fig.text(0.5, (bottom_in - 0.60) / fig_h,
-             "shaded band: HVM need at intermediate focus, 250 W → 1 kW (13.5 nm families) · chips: the family's capability-matrix grade\n"
-             "each row's plane (laser output · into 2π sr · at intermediate focus · on the wafer) is named on the family page",
-             ha="center", va="center", fontsize=S.SMALL_PT - 0.5, color=th.ink2, linespacing=1.4)
+    """Every chain of every family on one power axis: a row per chain, a mark per plane, the power the code
+    reports emphasised and printed."""
+    names_x, plot_x, plot_w = 196, 306, 392
+    top = 26
+    nrows = {k: sum(1 for c in panels[k]["chains"] if c["values"][panels[k]["reported"][c["short"]]]) for k in _COMPOSITE_ORDER}
+    plot_h = sum(nrows.values()) * _COMPOSITE_ROW_H + (len(nrows) - 1) * _COMPOSITE_GAP + 6
+    fig, ground = S.canvas(top + plot_h + 98)
+    ax = S.place(fig, plot_x, top, plot_w, plot_h)
+    S.style_axes(ax, th, grid="x")
+    ax.spines["left"].set_visible(False)
+    ax.set_xscale("log")
+    ax.set_xlim(3e-14, 3e7)
+    ax.set_ylim(plot_h, 0)
+    ticks = [10.0 ** e for e in range(-12, 7, 3)]
+    ax.set_xticks(ticks, [""] * len(ticks))
+    ax.minorticks_off()
+    ax.set_yticks([])
+    fig.canvas.draw()
+    for y in (top - 11, top + plot_h + 17):
+        for t in ticks:
+            x = ax.transData.transform((t, 0))[0] * S.LOGICAL_DPI / fig.dpi
+            ground.text(x, y, _fmt_w(t), fontsize=S.SMALL_PT, color=th.ink2, ha="center")
+    ground.text(0, top - 11, "Source family", fontsize=S.SMALL_PT, color=th.ink2)
+    ground.text(names_x, top - 11, "Chain", fontsize=S.SMALL_PT, color=th.ink2)
+    ground.text(S.COLUMN_PX, top - 11, "In the code", fontsize=S.SMALL_PT, color=th.ink2, ha="right")
+    y = 3.0
+    colour, faint = th.s(1), S.mix(th.surface, th.s(1), 0.55)
+    for k in _COMPOSITE_ORDER:
+        panel = panels[k]
+        block = nrows[k] * _COMPOSITE_ROW_H
+        if panel["hvm"]:
+            ax.add_patch(Rectangle((HVM_BAND_W[0], y - _COMPOSITE_GAP / 2), HVM_BAND_W[1] - HVM_BAND_W[0],
+                                   block + _COMPOSITE_GAP, facecolor=_band(th), edgecolor="none", zorder=0.5))
+        ground.plot([0, S.COLUMN_PX], [top + y - _COMPOSITE_GAP / 2] * 2, color=th.grid, lw=S.HAIR_PT)
+        S.chip(ground, _grade(panel["row"]), (4, top + y + _COMPOSITE_ROW_H / 2), th, word=False)
+        ground.text(25, top + y + _COMPOSITE_ROW_H / 2 + 4.5, panel["sheet_title"], fontsize=S.SMALL_PT,
+                    fontweight="semibold", color=th.ink)
+        for ch in panel["chains"]:
+            i_rep = panel["reported"][ch["short"]]
+            if not ch["values"][i_rep]:
+                continue
+            yc = y + _COMPOSITE_ROW_H / 2
+            pts = [(i, v, p) for i, (v, p) in enumerate(zip(ch["values"], ch["prov"])) if v and i in panel["sheet_planes"]]
+            ax.plot([min(v for _i, v, _p in pts), max(v for _i, v, _p in pts)], [yc, yc], color=faint, lw=S.LINE_PT * 0.75, zorder=2)
+            for i, v, p in pts:
+                if i == i_rep:
+                    S.dot(ax, [v], [yc], colour, th, filled=p in _FILLED, zorder=5, size_px=9.5)
+                else:
+                    S.dot(ax, [v], [yc], faint, th, filled=p in _FILLED, zorder=3, size_px=6.5, markeredgecolor=faint)
+            ground.text(names_x, top + yc + 4.5, ch["short"], fontsize=S.SMALL_PT, color=th.ink2)
+            ground.text(S.COLUMN_PX, top + yc + 4.5, _fmt_w(ch["values"][i_rep]) + ("/mrad" if ch["short"] == "bending magnet" else ""),
+                        fontsize=S.SMALL_PT, color=th.ink, ha="right")
+            y += _COMPOSITE_ROW_H
+        y += _COMPOSITE_GAP
+    # ---- the key under the axis: the planes, what a filled mark means, the grades
+    y1, y2, y3 = (top + plot_h + dy for dy in (38, 62, 86))
+    for y, marks in ((y1, ((9.5, colour, True, "power the code reports"), (6.0, faint, True, "the other planes of the chain"))),
+                     (y2, ((9.5, th.ink2, True, "measured, calibrated or of a reported order of magnitude"),
+                           (9.5, th.ink2, False, "assumed or projected")))):
+        x = 10.0  # under the grades of the first column
+        for size, c, filled, text in marks:
+            S.dot(ground, [x], [y - 4], c, th, filled=filled, size_px=size)
+            t = ground.text(x + 11, y, text, fontsize=S.SMALL_PT, color=th.ink2)
+            x += 11 + S.text_width(t) + 24
+        if y == y1:
+            ground.add_patch(Rectangle((x - 6, y - 9), 12, 10, facecolor=_band(th), edgecolor="none"))
+            ground.text(x + 11, y, "production need at intermediate focus, 250 W to 1 kW", fontsize=S.SMALL_PT, color=th.ink2)
+    x = 5.0
+    for slug in ("implemented", "simplified", "theoretical"):
+        chip = S.chip(ground, slug, (x, y3 - 4), th)
+        x += S.text_width(chip) + 8
     return fig
 
 
@@ -870,17 +920,15 @@ register(FigureSpec(
     kind="sheet",
     compute=composite_compute,
     draw=composite_draw,
-    alt="Fifteen small log-power waterfalls, one per source family, from machine input to the power the code reports, with "
-        "the 250 W to 1 kW band behind the 13.5 nm families: only tin LPP reaches it, accelerator design points are hollow "
-        "projections, and table-top sources sit at microwatts to picowatts.",
-    caption="<strong>Every source family's watts, from the machine to the plane the code reports.</strong> One waterfall per "
-            "family, one bar per multiplicative factor of its <code>derived_quantities()</code>, filled where a value is anchored "
-            "to a demonstrated machine, ringed where calibrated, hatched where assumed and hollow where projected; the family pages "
-            "carry the same chain with every factor and plane labelled. Powers are stated at different planes (laser output, "
-            "into 2π sr, at intermediate focus, on the wafer), so compare orders of magnitude, not percent. "
-            "<em>Chips copied from the matrix.</em>",
+    alt="Dot rows on one log power axis, 0.1 pW to 10 MW, for the power chains of the fifteen source pages, the power "
+        "the code reports at each row's end and the 250 W to 1 kW band behind the 13.5 nm families: only tin LPP reaches "
+        "it on demonstrated machines; table-top sources sit at microwatts to picowatts.",
+    caption="<strong>Every source family's watts, from the machine to the plane the code reports.</strong> Each row "
+            "is one chain, each mark one plane of it. The planes differ from family to family (laser output, into 2π "
+            "sr, intermediate focus, wafer), so compare orders of magnitude, not percent. The bending magnet's mark "
+            "is its white beam per mrad of horizontal angle. "
+            "<em>Grades copied from the matrix.</em>",
     pages=("sources/index.md",),
-    extra={"png_palette": 64},
 ))
 
 
@@ -914,6 +962,11 @@ def watts_compute(fast: bool):  # noqa: ARG001
     assert probe is not None and abs(probe["wafers_per_hour"] - chain1k["wph"]) < 1e-6 * chain1k["wph"], \
         "the 1 kW arithmetic differs from the engine's wafer_throughput at 1 kW"
     assert abs(probe["power_at_wafer_w"] - chain1k["p_w"]) < 1e-9 * chain1k["p_w"]
+    for value, text in ((t_exp, "5.0"), (chain1k["t_exp"], "1.25"), (wph, "154"), (chain1k["wph"], "183"),
+                        (3600.0 / overhead, "196")):  # the caption, the alt text and the playground's throughput page
+        stated(value, text)
+    for value, text in ((t_exp / t_tot, "0.2"), (chain1k["wph"] / wph, "1.2")):  # the caption's two fifths
+        stated(value, text)
     return {
         "p_if": p_if, "p_mirrors": p_if * t_opt, "p_w": p_w, "t_opt": t_opt, "t_mask": t_mask, "area": area,
         "energy_j": energy_j, "t_exp": t_exp, "t_field": 0.1 * fields, "t_wafer": overhead - 0.1 * fields, "t_tot": t_tot,
@@ -923,77 +976,45 @@ def watts_compute(fast: bool):  # noqa: ARG001
 
 
 def watts_draw(d, th: S.Theme):
-    """Two rows at the page column's width: the power waterfall on top, the time budget per wafer below.
-    The arithmetic the old in-image paragraph spelled out lives in the caption and the end labels."""
-    fig = plt.figure(figsize=(_PANEL_W_IN, 5.0))
-    ax = fig.add_axes([0.25, 0.46, 0.71, 0.46])
-    bx = fig.add_axes([0.25, 0.10, 0.71, 0.18])
-    # ---- top: the power waterfall, 250 W filled (then hatched: the model's assumed factors), 1 kW hollow
+    """(a) the chain from intermediate focus to the wafer, (b) the time budget per wafer it leaves."""
+    k = d["k"]
+    panel = _panel(
+        "watts", "", ROW_TP,
+        [("in-band power at IF", "what every datasheet quotes"), ("after ten mirrors", "0.70 each"), ("on the wafer", "0.65 reflective mask")],
+        [_chain("Sn LPP (NXE:3400B)", 1, [d["p_if"], d["p_mirrors"], d["p_w"]], ["measured", "assumed", "assumed"], "250 W"),
+         _chain("stated target (1 kW)", 2, [k["p_if"], k["p_if"] * d["t_opt"], k["p_w"]], ["projection"] * 3, "1 kW")],
+        hvm=False, reported=0)
+    top_b = 40 + sum(_chain_heights(panel, th)) + 28 + 26
+    fig, ground = S.canvas(top_b + 154)
+    S.heading(ground, 0, 14, "(a) From intermediate focus to the wafer", th)
+    S.heading(ground, 0, top_b + 14, f"(b) Time per wafer at {d['dose']:.0f} mJ/cm²", th)
+    _put_chain(fig, ground, panel, 40, th)
+
+    x0, y0, w, h = _NAMES_W, top_b + 54, S.COLUMN_PX - _NAMES_W - 170, 72
+    ax = S.place(fig, x0, y0, w, h)
     S.style_axes(ax, th, grid="x")
-    ax.set_xscale("log")
-    rows = [("in-band power at IF", "what every datasheet quotes"), ("after ten mirrors", "× 0.70¹⁰ (assumed)"),
-            ("on the wafer", "× 0.65 reflective mask (assumed)")]
-    base, hi = 0.3, 1e5
-    ax.set_xlim(base, hi)
-    ax.set_ylim(-2.55, 0.55)
-    chains = [("NXE:3400B Sn LPP", 1, "measured", [d["p_if"], d["p_mirrors"], d["p_w"]]),
-              ("1 kW target", 2, "projection", [d["k"]["p_if"], d["k"]["p_if"] * d["t_opt"], d["k"]["p_w"]])]
-    pitch, hbar = 0.34, 0.26
-    for i, (label, plane) in enumerate(rows):
-        items = []
-        for j, (_name, slot, prov, vals) in enumerate(chains):
-            yc = -i - (j - 0.5) * pitch
-            st = _bar_style(prov if i == 0 else ("assumed" if j == 0 else "projection"), th.s(slot), th)
-            ax.add_patch(Rectangle((base, yc - hbar / 2), vals[i] - base, hbar, zorder=3, **st))
-            items.append((vals[i], yc, _fmt_w(vals[i])))
-        S.end_labels(ax, items, th, min_gap_px=10, dx_px=4, fontsize=S.SMALL_PT - 0.5, path_effects=_halo(th))
-        ax.text(0.0, -i, plane, transform=S._offset(ax, -3.5, -1.5, ax.get_yaxis_transform()), ha="right", va="top",
-                fontsize=S.SMALL_PT - 1, color=th.muted, clip_on=False)
-    ax.set_yticks([0, -1, -2])
-    ax.set_yticklabels([r[0] for r in rows], fontsize=S.SMALL_PT)
-    for lab in ax.get_yticklabels():
-        lab.set_va("bottom")
-        lab.set_transform(S._offset(ax, 0, 3.5, lab.get_transform()))
-    ax.tick_params(axis="y", length=0)
-    ax.set_xlabel("in-band power (W)", fontsize=S.SMALL_PT)
-    ax.set_title("From intermediate focus to the wafer", fontsize=S.TITLE_PT, loc="left")
-    ax.legend([Patch(**_bar_style("measured", th.s(1), th)), Patch(**_bar_style("assumed", th.s(1), th)),
-               Patch(**_bar_style("projection", th.s(2), th))],
-              ["NXE:3400B Sn LPP, 250 W at IF (measured)", "× the model's factors (assumed)",
-               "1 kW stated target (projection)"],
-              loc="lower right", fontsize=S.SMALL_PT - 1, handlelength=1.6, borderaxespad=0.6)
-    # ---- bottom: the time budget per wafer → wafers per hour
-    S.style_axes(bx, th, grid="x")
-    parts = [("exposure", th.s(1)), ("field overheads", S.mix(th.ink2, th.surface, 0.45)),
-             ("wafer overhead", S.mix(th.ink2, th.surface, 0.72))]
-    for j, (name, vals, hollow) in enumerate((("250 W", (d["t_exp"], d["t_field"], d["t_wafer"]), False),
-                                               ("1 kW", (d["k"]["t_exp"], d["t_field"], d["t_wafer"]), True))):
-        y = -j
-        x0 = 0.0
-        for (pname, colour), v in zip(parts, vals):
-            if hollow and pname == "exposure":
-                st = dict(facecolor="none", edgecolor=th.s(2), linewidth=1.6 * 72 / S.LOGICAL_DPI, linestyle=(0, (4, 3)))
-            else:
-                st = dict(facecolor=colour, edgecolor=th.surface, linewidth=S.RING_PT)
-            bx.add_patch(Rectangle((x0, y - 0.3), v, 0.6, zorder=3, **st))
-            x0 += v
-        total = sum(vals)
-        wph = 3600.0 / total
-        t_exp = f"{vals[0]:.1f}" if j == 0 else f"{vals[0]:.2f}"
-        bx.annotate(f"{total:.1f} s → {wph:.0f} wph  (exposure {t_exp} s)", (total, y), xytext=(4, 0),
-                    textcoords="offset points", va="center", fontsize=S.SMALL_PT - 0.5, color=th.ink2,
-                    annotation_clip=False)
-    bx.set_xlim(0, 40)
-    bx.set_ylim(-1.5, 0.5)
-    bx.set_yticks([0, -1])
-    bx.set_yticklabels(["250 W", "1 kW"], fontsize=S.SMALL_PT)
-    bx.tick_params(axis="y", length=0)
-    bx.spines["left"].set_visible(False)
-    bx.set_xlabel("seconds per wafer", fontsize=S.SMALL_PT)
-    bx.set_title(f"Time per wafer at {d['dose']:.0f} mJ/cm²", fontsize=S.TITLE_PT, loc="left", pad=20)
-    bx.legend([Patch(facecolor=c, edgecolor="none") for _n, c in parts], [p[0] for p in parts], loc="lower left",
-              bbox_to_anchor=(0.0, 1.0), ncol=3, fontsize=S.SMALL_PT - 1, frameon=False, handlelength=1.2,
-              columnspacing=1.0, borderaxespad=0.1, borderpad=0.1)
+    t_max = math.ceil(d["t_tot"] / 5) * 5
+    ax.set_xlim(0, t_max)
+    ax.set_ylim(h, 0)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xticks(range(0, t_max + 1, 5), [f"{t} s" if t else "0" for t in range(0, t_max + 1, 5)])
+    greys = (S.mix(th.surface, th.ink2, 0.5), S.mix(th.surface, th.ink2, 0.28))
+    for j, (watts, slot_no, t_exp, t_tot, wph) in enumerate((("250 W", 1, d["t_exp"], d["t_tot"], d["wph"]),
+                                                            ("1 kW", 2, k["t_exp"], k["t_tot"], k["wph"]))):
+        y = 18 + 36 * j
+        at = 0.0
+        for v, colour in ((t_exp, th.s(slot_no)), (d["t_field"], greys[0]), (d["t_wafer"], greys[1])):
+            ax.add_patch(Rectangle((at, y - 10), v, 20, facecolor=colour, edgecolor=th.surface, linewidth=S.RING_PT, zorder=3))
+            at += v
+        ground.text(0, y0 + y + 4.5, f"{watts} at intermediate focus", fontsize=S.SMALL_PT, color=th.ink)
+        ground.text(S.COLUMN_PX, y0 + y + 4.5, f"{t_tot:.1f} s, {wph:.0f} wafers per hour", fontsize=S.SMALL_PT, color=th.ink, ha="right")
+    # the parts are named once, over the first bar
+    px = w / t_max
+    for at, ha, text in ((0.0, "left", f"exposure {d['t_exp']:.1f} s"),
+                         (d["t_exp"] + d["t_field"] / 2, "center", f"{d['fields']} fields × 0.1 s"),
+                         (d["t_exp"] + d["t_field"] + d["t_wafer"] / 2, "center", f"wafer overhead {d['t_wafer']:.0f} s")):
+        ground.text(x0 + at * px, y0 - 2, text, fontsize=S.SMALL_PT, color=th.ink2, ha=ha)
     return fig
 
 
@@ -1002,20 +1023,20 @@ register(FigureSpec(
     group="sources",
     compute=watts_compute,
     draw=watts_draw,
-    alt="Log-power waterfall from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the "
-        "wafer, the 1 kW target drawn hollow beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus "
+    alt="Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the "
+        "wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus "
         "18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.",
-    caption="<strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> 250 W at intermediate focus "
-            "× 0.70¹⁰ × 0.65 leaves 4.6 W on the wafer, so a 300 mm wafer at 30 mJ/cm² (21.6 J, 84 fields) scans in "
-            "5.0 s, and 0.1 s per field plus 10 s per wafer of overheads make it 154 wafers per hour. The stated 1 kW "
-            "target, drawn hollow, scans in 1.25 s yet buys only 183; every factor is a model assumption. "
+    caption="<strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> With 250 W at "
+            "intermediate focus, exposure takes about a fifth of the time per wafer; stepping between fields and "
+            "changing wafers take the rest. The stated 1 kW target, four times the light, therefore gives only a "
+            "fifth more wafers. The mirror, mask and overhead values are model assumptions, not a vendor's. "
             "<em>Model: Dose-limited wafer throughput 🔶.</em>",
     pages=("future/accelerator-light-sources.md", "future/stochastic-frontier.md"),
 ))
 
 
 # ===========================================================================
-# S2. Coherence → pupil fill
+# Coherence → pupil fill
 # ===========================================================================
 
 SIGMA_CORE = 0.05
@@ -1034,7 +1055,7 @@ def coherence_compute(fast: bool):
     huv = native()
     S_ = huv.SourceConfig
     # (a) the bridge and the presets that use it
-    coherent = (("undulator", S_.synchrotron_compact_euv()), ("HHG Ne", S_.hhg_ne_13nm5()), ("XFEL FLASH", S_.xfel_flash_13nm5()),
+    coherent = (("Undulator", S_.synchrotron_compact_euv()), ("HHG Ne", S_.hhg_ne_13nm5()), ("XFEL FLASH", S_.xfel_flash_13nm5()),
                 ("ICS", S_.ics_compact_euv_13nm5()), ("SSMB", S_.ssmb_euv_13nm5()), ("SXRL Ag", S_.sxrl_ag_13nm9()))
     points = []
     for label, src in coherent:
@@ -1044,7 +1065,7 @@ def coherence_compute(fast: bool):
         assert abs(float(_bridge(np.array([zeta]))[0]) - sigma) < 1e-9, f"{label}: bridge σ ≠ the preset's pupil σ"
         points.append({"label": label, "zeta": float(zeta), "sigma": sigma})
     tophat = []
-    for label, src in (("F$_2$ excimer", S_.f2_laser()), ("Sn LPP", S_.lpp_sn_13nm5())):
+    for label, src in (("F₂ excimer", S_.f2_laser()), ("Sn LPP", S_.lpp_sn_13nm5())):
         shape, sigma = src.illumination[0], float(src.illumination[1])
         assert shape == "conventional", f"{label}: expected a conventional pupil"
         tophat.append({"label": label, "sigma": sigma})
@@ -1052,7 +1073,7 @@ def coherence_compute(fast: bool):
     n = 61 if fast else 101
     ext = 1.0
     fills = []
-    for label, src in (("F$_2$ excimer", S_.f2_laser()), ("Sn LPP", S_.lpp_sn_13nm5()), ("undulator", S_.synchrotron_compact_euv()),
+    for label, src in (("F₂ excimer", S_.f2_laser()), ("Sn LPP", S_.lpp_sn_13nm5()), ("Undulator", S_.synchrotron_compact_euv()),
                        ("HHG Ne", S_.hhg_ne_13nm5()), ("XFEL FLASH", S_.xfel_flash_13nm5())):
         fills.append({"label": label, "fill": np.asarray(src.pupil_fill(n, ext)), "sigma": float(src.illumination[1])})
     # (c) contrast vs pitch at 13.5 nm, NA 0.33, for a σ 0.05 Gaussian fill and conventional σ 0.7 / 0.9
@@ -1069,7 +1090,7 @@ def coherence_compute(fast: bool):
         for p in pitches:
             mask = huv.MaskConfig.line_space(p / 2, p)
             grid = mask.commensurate_grid(128, 0.5)
-            eng = huv.SimulationEngine(src, optics, mask, grid=grid, max_kernels=64)
+            eng = huv.SimulationEngine(src, optics, mask, grid=grid, **FINE)
             vals.append(eng.compute_aerial_image(0.0).image_contrast())
         curves[label] = np.array(vals)
     coh_cut = COH_LAM / COH_NA
@@ -1083,71 +1104,67 @@ def coherence_compute(fast: bool):
 
 
 def coherence_draw(d, th: S.Theme):
-    # three rows at the page column's width: (a) the bridge, (c) what it does to contrast, (b) the five fills
-    H = 7.8
-    fig = plt.figure(figsize=(PAGE_W, H))
-    ax = fig.add_axes([0.1, 0.69, 0.86, 0.27])
-    cx = fig.add_axes([0.1, 0.33, 0.86, 0.27])
-    # (a) the bridge
-    S.style_axes(ax, th, grid="both")
+    """(a) the bridge with every coherent preset on it, (b) the fills it leads to, (c) what they image."""
+    fig, ground = S.canvas(760)
+    left, right = 40, 10
+    # (a) the bridge: straight on two log axes, flat where it is clamped
+    ax = S.place(fig, left, 46, S.COLUMN_PX - left - 212, 190)
+    S.style_axes(ax, th)
     ax.set_xscale("log")
+    ax.set_yscale("log")
     z = np.logspace(-3, 0, 300)
     ax.plot(z, _bridge(z), color=th.s(1), zorder=3)
-    S.limit_line(ax, SIGMA_CORE, th, f"σ$_{{core}}$ = {SIGMA_CORE}", axis="y", where=0.02, side="right", va="bottom")
-    lines, groups = [], []
-    for k, p in enumerate(sorted(d["points"], key=lambda q: q["zeta"]), start=1):
-        S.dot(ax, [p["zeta"]], [p["sigma"]], th.s(2), th, size_px=7.5, zorder=4)
-        lines.append(f"{k}  {p['label']}: ζ {p['zeta']:.2g} → σ {p['sigma']:.3f}")
-        if groups and math.log10(p["zeta"] / groups[-1][-1][1]) < 0.09:  # crowded points share one number label
-            groups[-1].append((k, p["zeta"], p["sigma"]))
-        else:
-            groups.append([(k, p["zeta"], p["sigma"])])
-    for g in groups:
-        text = str(g[0][0]) if len(g) == 1 else f"{g[0][0]}–{g[-1][0]}"
-        zx = math.sqrt(g[0][1] * g[-1][1])
-        ax.annotate(text, (zx, max(q[2] for q in g)), xytext=(0, 8), textcoords="offset points", ha="center", va="bottom",
-                    fontsize=S.SMALL_PT - 1, color=th.ink2)
-    ax.text(0.6, 0.62, "\n".join(lines), transform=ax.transAxes, fontsize=S.SMALL_PT - 1, color=th.ink2, va="top",
-            ha="left", linespacing=1.35)
-    for k, t in enumerate(d["tophat"]):
-        ax.axhline(t["sigma"], color=th.s(3), linewidth=S.LINE_PT * 0.8, zorder=2)
-        ax.text(1.1e-3, t["sigma"] + 0.02, f"{t['label']}: top-hat σ {t['sigma']:.1f} (incoherent plasma or laser; no ζ)", fontsize=S.SMALL_PT - 1,
-                color=th.ink2, va="bottom")
+    for p in d["points"]:
+        S.dot(ax, [p["zeta"]], [p["sigma"]], th.s(2), th, zorder=4)
+    S.end_labels(ax, [(p["zeta"], p["sigma"], f"{p['label']}: ζ {p['zeta']:.2g}, σ {p['sigma']:.3f}") for p in d["points"]], th,
+                 column=1.0, dx_px=22)
+    for t in d["tophat"]:
+        ax.axhline(t["sigma"], color=th.s(3), linewidth=S.LINE_PT, zorder=2)
+        ax.annotate(f"{t['label']}, σ {t['sigma']:.1f}", (1.0, t["sigma"]), xycoords=ax.get_yaxis_transform(), xytext=(22 * S.PX, 0),
+                    textcoords="offset points", va="center", fontsize=S.SMALL_PT, color=th.ink2)
+    S.limit_line(ax, SIGMA_CORE, th, f"σ$_{{core}}$ = {SIGMA_CORE}", axis="y", where=0.01, side="right", va="bottom")
     ax.set_xlim(1e-3, 1.0)
-    ax.set_ylim(0, 1.0)
-    ax.set_xlabel("transverse coherence fraction ζ")
-    ax.set_ylabel("pupil σ handed to the engine")
-    ax.set_title("(a) σ = clamp(σ$_{core}$/√ζ, σ$_{core}$, 1), a bookkeeping bridge")
-    # (c) contrast vs pitch
+    ax.set_ylim(0.042, 1.15)
+    ax.set_xticks([1e-3, 1e-2, 0.1, 1.0], ["0.001", "0.01", "0.1", "1"])
+    ax.set_yticks([0.05, 0.1, 0.2, 0.5, 1.0], ["0.05", "0.1", "0.2", "0.5", "1"])
+    ax.minorticks_off()
+    ax.set_xlabel("Transverse coherence fraction ζ")
+    ax.set_ylabel("Pupil σ handed to the engine")
+    ax.set_title("(a) From coherence to pupil: σ = σ$_{core}$/√ζ, clamped to σ$_{core}$ … 1")
+    # (b) the fills, cut at the pupil rim
+    top_b, size = 316, 118
+    S.heading(ground, left, top_b, "(b) The fills the engine receives; the rim is NA", th)
+    cmap = S.field_cmap()
+    x = left
+    for f in d["fills"]:
+        bx = S.place(fig, x, top_b + 14, size, size)
+        S.bare(bx)
+        e = d["ext"]
+        im = bx.imshow(f["fill"], origin="lower", extent=[-e, e, -e, e], cmap=cmap, vmin=0,
+                       vmax=max(float(np.max(f["fill"])), 1e-12), interpolation="bilinear")
+        rim = plt.Circle((0, 0), 1.0, facecolor="none", edgecolor=th.axis, linewidth=S.HAIR_PT * 1.3)
+        bx.add_patch(rim)
+        im.set_clip_path(rim)
+        bx.set_xlim(-1.03, 1.03)
+        bx.set_ylim(-1.03, 1.03)
+        ground.text(x + size / 2, top_b + size + 30, f["label"], fontsize=S.SMALL_PT, color=th.ink, ha="center")
+        ground.text(x + size / 2, top_b + size + 46, f"σ = {f['sigma']:.3f}", fontsize=S.SMALL_PT, color=th.ink2, ha="center")
+        x += size + (S.COLUMN_PX - left - right - 5 * size) / 4
+    # (c) contrast against pitch
+    cx = S.place(fig, left, 570, S.COLUMN_PX - left - right, 146)
     S.style_axes(cx, th)
     for slot, (label, curve) in enumerate(d["curves"].items(), start=1):
         cx.plot(d["pitches"], curve, color=th.s(slot), zorder=3, label=label)
-    S.limit_line(cx, d["coh_cut"], th, "λ/NA", where=0.45, side="right", va="top")
-    S.limit_line(cx, d["cut07"], th, "λ/(NA·1.7)", where=0.97, side="left", va="top")
-    S.limit_line(cx, d["cut09"], th, "λ/(NA·1.9)", where=0.60, side="left", va="top")
-    cx.set_xlim(d["pitches"][0], d["pitches"][-1])
+    S.limit_line(cx, d["coh_cut"], th, f"λ/NA = {d['coh_cut']:.1f} nm", where=0.45, side="right")
+    S.limit_line(cx, d["cut07"], th, f"λ/(NA·1.7) = {d['cut07']:.1f} nm", side="right")
+    S.limit_line(cx, d["cut09"], th, f"λ/(NA·1.9) = {d['cut09']:.1f} nm")
+    cx.set_xlim(d["pitches"][0] - 9, d["pitches"][-1])
     cx.set_ylim(0, 1.0)
-    cx.set_xlabel("pitch of 1:1 lines (nm)")
-    cx.set_ylabel("aerial-image contrast")
-    cx.set_title("(c) Contrast against pitch at 13.5 nm, NA 0.33")
-    cx.legend(loc="lower right", fontsize=S.SMALL_PT - 0.5)
-    # (b) the fills
-    cmap = S.field_cmap()
-    n = len(d["fills"])
-    w = (0.86 - 0.01 * (n - 1)) / n
-    for k, f in enumerate(d["fills"]):
-        bx = fig.add_axes([0.1 + k * (w + 0.01), 0.04, w, w * PAGE_W / H])
-        e = d["ext"]
-        bx.imshow(f["fill"], origin="lower", extent=[-e, e, -e, e], cmap=cmap, vmin=0, vmax=max(float(np.max(f["fill"])), 1e-12),
-                  interpolation="bilinear")
-        bx.add_patch(plt.Circle((0, 0), 1.0, fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT * 1.3))
-        bx.set_xticks([])
-        bx.set_yticks([])
-        for side in ("top", "right", "left", "bottom"):
-            bx.spines[side].set_visible(False)
-        bx.set_title(f"{f['label']}\nσ = {f['sigma']:.3f}", fontsize=S.SMALL_PT, pad=4)
-        if k == 0:
-            bx.set_ylabel("(b) pupil_fill(): circle = NA", fontsize=S.SMALL_PT)
+    cx.set_yticks([0, 0.5, 1.0])
+    cx.set_xlabel("Pitch of 1:1 lines (nm)")
+    cx.set_ylabel("Aerial-image contrast")
+    cx.set_title("(c) What they image at 13.5 nm, NA 0.33")
+    S.key(cx)
     return fig
 
 
@@ -1156,12 +1173,12 @@ register(FigureSpec(
     group="sources",
     compute=coherence_compute,
     draw=coherence_draw,
-    alt="The coherence-to-sigma bridge curve with six coherent presets on it, five pupil-fill maps from a wide excimer disk to "
+    alt="The coherence-to-sigma bridge curve with six coherent presets on it, five pupil-fill maps from a wide excimer disc to "
         "the near-coherent FEL core, and contrast versus pitch at 13.5 nm and NA 0.33, where the sigma 0.05 core stops at "
-        "lambda over NA and the sigma 0.9 disk images down to 21.5 nm.",
+        "lambda over NA and the sigma 0.9 disc images down to 21.5 nm.",
     caption="<strong>Coherent sources get small pupil fills, and their contrast cuts off at λ/NA.</strong> (a) The "
             "Gaussian–Schell heuristic σ = σ_core/√ζ, a bookkeeping bridge rather than a mode decomposition, at every "
-            "preset's ζ; (b) the fills the engine receives; (c) their imaging at 13.5 nm, NA 0.33, where the disks "
+            "preset's ζ; (b) the fills the engine receives; (c) their imaging at 13.5 nm, NA 0.33, where the discs "
             "cut off at λ/(NA(1+σ)). <em>Model: Illumination pupil fills ✅ · Synchrotron (bending magnet / undulator) "
             "✅ (🔶 coherence bound) · High-harmonic generation ✅ (🔶 harmonic intensities) · XFEL (SASE / seeded) ✅ (🧪 CW-SC and "
             "ERL presets) · Inverse Compton scattering 🧪 · SSMB storage ring 🧪 · Hopkins imaging (factorized "
@@ -1172,7 +1189,7 @@ register(FigureSpec(
 
 
 # ===========================================================================
-# S3a. Synchrotron physics
+# Synchrotron physics
 # ===========================================================================
 
 
@@ -1225,6 +1242,10 @@ def synchrotron_compute(fast: bool):
     p_int = 1000.0 * f_sel / s_sel * ec * np.trapezoid(s_y, y) * kev_j
     assert abs(p_int / p_mrad - 1) < 5e-3, (p_int, p_mrad, "the scaled S(E/E_c) does not integrate to the engine's power per mrad")
     assert abs(f_sel * e_sel * kev_j / p_mono - 1) < 1e-6, "mono power ≠ selection flux × photon energy (0.1 % band)"
+    outer = np.sort(100 * samples[:, 1] / samples[:, 1].sum())[:-1]
+    for value, text in ((outer.min(), "0.8"), (outer.max(), "0.9"), (ring["z"], "0.089"), (f_sel, "8.0e12"),
+                        (f_sel * e_sel * kev_j * 1e3, "7.98"), (p_int, "19.8")):  # the page's numbers; "less than 1 %" in the caption
+        stated(value, text)
     return {"lam0": lam0, "fwhm_pm": fwhm_pm, "samples": samples, "ks": ks, "harmonics": harmonics, "eps": eps, "zeta": zeta_plane,
             "ring": ring, "photon_emit": photon_emit, "n_periods": n_periods,
             "line_power": dq["central_cone_power"], "total_power": dq["total_undulator_power"],
@@ -1233,93 +1254,84 @@ def synchrotron_compute(fast: bool):
 
 
 def synchrotron_draw(d, th: S.Theme):
-    # four rows at the page column's width (a 2 × 2 grid put its notes at 7 px on the page)
-    fig, axes = plt.subplots(4, 1, figsize=(PAGE_W, 10.6), gridspec_kw={"hspace": 0.52})
-    ax, bx, cx, dx = axes
-    fig.subplots_adjust(left=0.11, right=0.97, top=0.97, bottom=0.05)
+    """(a) the sampled line, (b) the harmonic factors, (c) the coherence bound, (d) the bending-magnet spectrum."""
+    fig, _ground = S.canvas(590)
+    w, h = 336, 190
+    ax, bx = S.place(fig, 34, 48, w, h), S.place(fig, 436, 48, w - 22, h)
+    cx, dx = S.place(fig, 34, 352, w, h), S.place(fig, 436, 352, w, h)
     # (a) the sampled line over the analytic sinc²
     S.style_axes(ax, th)
     dl = np.linspace(-300, 300, 1201)  # pm
     x = d["n_periods"] * dl * 1e-3 / d["lam0"]
-    sinc2 = np.sinc(x) ** 2
-    ax.plot(dl, sinc2, color=th.s(1), zorder=3, label=f"sinc²: FWHM {d['fwhm_pm']:.2f} pm")
-    w = d["samples"]
-    ax.vlines((w[:, 0] - d["lam0"]) * 1e3, 0, w[:, 1] / w[:, 1].max(), color=th.s(2), linewidth=S.LINE_PT * 1.2, zorder=4,
-              label="the five samples spectrum() hands the engine")
-    outer = sorted(w[:, 1] / w[:, 1].sum())[:-1]
-    ax.text(0.02, 0.34, f"the four outer samples sit at ±1.25 and\n±2.5 FWHM and carry {100 * min(outer):.1f}–{100 * max(outer):.1f} % each",
-            transform=ax.transAxes, fontsize=S.SMALL_PT - 1.5, color=th.muted, va="top")
-    ax.set_xlim(-300, 300)
+    ax.plot(dl, np.sinc(x) ** 2, color=th.s(1), zorder=3)
+    at = (d["samples"][:, 0] - d["lam0"]) * 1e3
+    rel = d["samples"][:, 1] / d["samples"][:, 1].max()
+    ax.vlines(at, 0, rel, color=th.s(2), linewidth=S.LINE_PT, zorder=4)
+    S.dot(ax, at, rel, th.s(2), th, zorder=5)
+    S.note(ax, (at.max() / 2, 0.02), "the five samples\nthe engine\nimages with", th, dx_px=0, dy_px=70, ha="left", leader=True)
+    half = d["fwhm_pm"] / 2
+    ax.annotate("", (-half, 0.5), (half, 0.5), arrowprops=dict(arrowstyle="<->", color=th.ink2, lw=S.HAIR_PT, shrinkA=0, shrinkB=0,
+                                                              mutation_scale=7))
+    S.note(ax, (-half, 0.5), f"FWHM\n{d['fwhm_pm']:.2f} pm", th, dx_px=-8)
+    ax.set_xlim(-310, 310)
     ax.set_ylim(0, 1.08)
-    ax.set_xlabel("λ − λ$_1$ (pm)")
-    ax.set_ylabel("relative intensity")
-    ax.set_title(f"(a) The natural line at λ$_1$ = {d['lam0']:.3f} nm, N = {d['n_periods']}")
-    ax.legend(loc="upper right", fontsize=S.SMALL_PT - 1)
-    # (b) F_n, Q_n
+    ax.set_yticks([0, 0.5, 1.0])
+    ax.set_xlabel("λ − λ₁ (pm)")
+    ax.set_ylabel("Relative intensity")
+    ax.set_title(f"(a) The natural line at {d['lam0']:.3f} nm, N = {d['n_periods']}")
+    # (b) F_n and Q_n: colour is the harmonic, the dash is the flux factor
     S.style_axes(bx, th)
+    ends = []
     for slot, n in enumerate((1, 3, 5), start=1):
         fn, qn = d["harmonics"][n]
-        bx.plot(d["ks"], fn, color=th.s(slot), zorder=3, label=f"$F_{n}(K)$")
-        bx.plot(d["ks"], qn, color=th.s(slot), linewidth=S.LINE_PT * 0.7, linestyle=(0, (2, 2)), zorder=3, label=f"$Q_{n}(K)$")
-    S.limit_line(bx, 1.0, th)
-    bx.text(1.03, 0.97, "K = 1 (preset)", transform=bx.get_xaxis_transform(), ha="left", va="top", fontsize=S.SMALL_PT,
-            color=th.ink2)
+        bx.plot(d["ks"], fn, color=th.s(slot), zorder=3)
+        bx.plot(d["ks"], qn, color=th.s(slot), linewidth=S.LINE_PT, linestyle=(0, (1.6, 1.6)), dash_capstyle="butt", zorder=3)
+        ends += [(d["ks"][-1], fn[-1], f"$F_{n}$"), (d["ks"][-1], qn[-1], f"$Q_{n}$")]
+    S.end_labels(bx, ends, th, dx_px=6)
+    S.limit_line(bx, 1.0, th, "the preset,\nK = 1")
     bx.set_xlim(0, 3)
     bx.set_ylim(0, 1.0)
-    bx.set_xlabel("undulator strength K")
-    bx.set_ylabel("harmonic factor")
-    bx.set_title("(b) $F_n(K)$ brightness and $Q_n(K)$ flux factors, from the engine")
-    bx.legend(loc="upper left", ncol=2, fontsize=S.SMALL_PT - 1)
-    # (c) ζ vs emittance
-    S.style_axes(cx, th, grid="both")
+    bx.set_yticks([0, 0.5, 1.0])
+    bx.set_xlabel("Undulator strength K")
+    bx.set_ylabel("Harmonic factor")
+    bx.set_title("(b) $F_n$ brightness, $Q_n$ flux (dashed)")
+    # (c) ζ against emittance
+    S.style_axes(cx, th)
     cx.set_xscale("log")
-    cx.plot(d["eps"], d["zeta"], color=th.s(1), zorder=3, label="ζ per plane = (λ/4π)/(ε + λ/4π)")
+    cx.plot(d["eps"], d["zeta"], color=th.s(1), zorder=3)
     r = d["ring"]
-    S.dot(cx, [r["ex"]], [r["zx"]], th.s(2), th, zorder=4)
-    S.dot(cx, [r["ey"]], [r["zy"]], th.s(2), th, zorder=4)
-    leader = dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=2, shrinkB=4)
-    cx.annotate(f"$ζ_x$ = {r['zx']:.3f} at $ε_x$ = {r['ex']:g} nm·rad", (r["ex"], r["zx"]), xytext=(0.013, 0.30), textcoords="data",
-                fontsize=S.SMALL_PT, color=th.ink2, ha="left", va="center", arrowprops=leader)
-    cx.annotate(f"$ζ_y$ = {r['zy']:.3f} at $ε_y$ = {r['ey']:g} nm·rad", (r["ey"], r["zy"]), xytext=(1.45, 0.955), textcoords="data",
-                fontsize=S.SMALL_PT, color=th.ink2, ha="left", va="center", arrowprops=leader)
-    cx.axhline(r["z"], color=th.s(2), linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
-    cx.text(0.012, r["z"] - 0.025, f"ζ = $ζ_x ζ_y$ = {r['z']:.4f} (compact ring, upper bound)", fontsize=S.SMALL_PT - 1, color=th.ink2, va="top")
-    S.limit_line(cx, d["photon_emit"], th)  # labelled level, right of the line and above the curve
-    cx.text(d["photon_emit"] * 1.12, 0.62, f"λ/4π = {d['photon_emit']:.2f} nm·rad", ha="left", va="center",
-            fontsize=S.SMALL_PT, color=th.ink2)
+    S.limit_line(cx, d["photon_emit"], th, f"λ/4π = {d['photon_emit']:.2f} nm·rad", side="right")
+    S.limit_line(cx, r["z"], th, f"both planes: {r['z']:.4f}", axis="y", where=0.01, side="right", va="bottom")
+    for eps, zeta, plane, off in ((r["ey"], r["zy"], "vertical", (-8, -14)), (r["ex"], r["zx"], "horizontal", (6, 15))):
+        S.dot(cx, [eps], [zeta], th.s(2), th, zorder=4)
+        S.note(cx, (eps, zeta), f"{plane},\nζ = {zeta:.3f}", th, *off)
     cx.set_xlim(1e-2, 1e2)
     cx.set_ylim(0, 1.0)
-    cx.set_xlabel("geometric emittance ε (nm·rad)")
-    cx.set_ylabel("coherent fraction")
-    cx.set_title(f"(c) Coherent fraction at {d['lam0']:.1f} nm, matched beta")
+    cx.set_yticks([0, 0.5, 1.0])
+    cx.set_xticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
+    cx.minorticks_off()
+    cx.set_xlabel("Geometric emittance ε (nm·rad)")
+    cx.set_ylabel("Coherent fraction ζ")
+    cx.set_title(f"(c) Coherent fraction at {d['lam0']:.1f} nm")
     # (d) the bending-magnet spectrum of the LIGA preset
     b = d["bm"]
-    ec = b["ec"]
-    S.style_axes(dx, th, grid="both")
+    ec, peak = b["ec"], b["flux"].max()
+    S.style_axes(dx, th)
     dx.set_xscale("log")
     dx.set_yscale("log")
     dx.axvspan(0.1 * ec, 8.0 * ec, color=th.band, zorder=0, lw=0)
+    S.note(dx, (0.1 * ec, peak * 2.4e-4), "0.1 to 8 $E_c$:\nwindow of the\nLIGA model", th, dx_px=-8, va="bottom")
     dx.plot(b["e"], b["flux"], color=th.s(1), zorder=3)
+    S.limit_line(dx, ec, th, f"$E_c$ = {ec:.2f} keV", side="right", where=0.99)
     S.dot(dx, [b["e_sel"]], [b["f_sel"]], th.s(2), th, zorder=4)
-    S.limit_line(dx, ec, th, f"$E_c$ = {ec:.2f} keV", where=0.03, side="right", va="bottom")
-    dx.annotate(f"{b['lam_sel_nm']:g} nm selection (engine, 200 mA):\n{b['f_sel'] / 1e12:.2f} × 10¹² photons/s/mrad/0.1 % BW",
-                (b["e_sel"], b["f_sel"]), xytext=(-9, 9), textcoords="offset points", ha="right", va="bottom",
-                fontsize=S.SMALL_PT - 1, color=th.ink2)
-    p_mono_mw = b["f_sel"] * b["e_sel"] * 1.602176634e-16 * 1e3
-    # the note stays left of the E_c line (axes fraction 0.63): short lines, nothing drawn through the dashes
-    dx.text(0.03, 0.05, f"shaded: the [0.1, 8] $E_c$ window the LIGA\nmodule samples\n"
-            f"curve: S(E/E$_c$), the K$_{{5/3}}$ integral\n"
-            f"evaluated here, scaled to the engine's\n"
-            f"selection flux ({p_mono_mw:.2f} mW/mrad in its\n"
-            f"0.1 % band); ∫ over all E = {b['p_int']:.1f} W/mrad,\n"
-            f"the engine's power_per_mrad\n"
-            f"(e γ⁴ I / 6π $ε_0$ ρ) = {b['p_mrad']:.1f} W/mrad",
-            transform=dx.transAxes, ha="left", va="bottom", fontsize=S.SMALL_PT - 1.5, color=th.muted, linespacing=1.25)
+    S.note(dx, (b["e_sel"], b["f_sel"]), f"{b['lam_sel_nm']:g} nm\nselection", th, dx_px=-9, dy_px=-9)
     dx.set_xlim(0.03, 150)
-    dx.set_ylim(b["flux"].max() * 1e-4, b["flux"].max() * 12)
-    dx.set_xlabel("photon energy (keV)")
-    dx.set_ylabel("flux (photons/s/mrad/0.1 % BW)")
-    dx.set_title(f"(d) The LIGA white beam: bending magnet, $E_c$ = {ec:.2f} keV")
+    dx.set_ylim(peak * 1e-4, peak * 12)
+    dx.set_xticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    dx.minorticks_off()
+    dx.set_xlabel("Photon energy (keV)")
+    dx.set_ylabel("Flux (photons/s/mrad/0.1 % BW)")
+    dx.set_title("(d) The bending magnet behind LIGA")
     return fig
 
 
@@ -1331,11 +1343,10 @@ register(FigureSpec(
     alt="Four synchrotron panels: sample weights on the sinc-squared undulator line, harmonic factors F and Q against K "
         "for n = 1, 3, 5, the matched-beta coherent fraction against emittance (compact ring at 0.089), and the LIGA "
         "bending-magnet flux spectrum falling away above its 6.23 keV critical energy.",
-    caption="<strong>What the synchrotron model derives from the machine.</strong> (a) The compact preset's sinc² "
-            "line (FWHM 119.65 pm) and the five samples the engine images with; (b) F_n(K) and Q_n(K) at the preset's "
-            "K = 1; (c) the matched-beta coherent fraction, an upper bound: ζ = 0.089 for the illustrative ring; (d) "
-            "the LIGA bending magnet (E<sub>c</sub> = 6.23 keV) scaled to the engine's 8.0 × 10¹² photons/s/mrad/0.1 "
-            "% BW at 0.2 nm, which integrates back to 19.8 W/mrad. Undulator fluxes are filament-beam figures. "
+    caption="<strong>What the synchrotron model derives from the machine.</strong> The line in (a) is that of a beam "
+            "without emittance or energy spread; its outer four samples weigh less than 1 % each. (c) is an upper "
+            "bound on the coherent fraction, for matched beta functions and an illustrative ring. (d) is the "
+            "universal bending-magnet spectrum, scaled to the engine's flux at 0.2 nm. "
             "<em>Model: Synchrotron (bending magnet / undulator) ✅ (🔶 coherence bound) · Machine-parameter physics "
             "layer ✅.</em>",
     pages=("sources/synchrotron.md",),
@@ -1343,7 +1354,7 @@ register(FigureSpec(
 
 
 # ===========================================================================
-# S3b. XFEL SASE statistics
+# XFEL SASE statistics
 # ===========================================================================
 
 
@@ -1379,45 +1390,48 @@ def xfel_compute(fast: bool):
 
 
 def xfel_draw(d, th: S.Theme):
-    fig, (ax, bx) = plt.subplots(2, 1, figsize=(PAGE_W, 7.6), gridspec_kw={"hspace": 0.42})
+    """(a) pulse-energy statistics, (b) how they average out, and the four presets' numbers in a table."""
+    fig, ground = S.canvas(436)
+    ax, bx = S.place(fig, 34, 46, 336, 210), S.place(fig, 436, 46, 336, 210)
     S.style_axes(ax, th)
     x = d["x"]
+    rows = []
     for slot, r in enumerate(d["rows"], start=1):
+        colour = th.s(slot)
         if r["mode"] == "sase":
-            ax.plot(x, _gamma_pdf(x, r["m"]), color=th.s(slot), zorder=3,
-                    label=f"{r['label']}: M = {r['m']:.2g}, rms = 1/√M = {r['rms'] * 100:.0f} %")
+            ax.plot(x, _gamma_pdf(x, r["m"]), color=colour, zorder=3)
         else:
-            ax.axvline(1.0, color=th.s(slot), linewidth=S.LINE_PT * 0.9, zorder=3,
-                       label=f"{r['label']}: residual {r['rms'] * 100:.0f} % (a line at ⟨E⟩)")
-    ax.set_xlim(0, 3)
-    ax.set_ylim(0, 1.8)
-    ax.set_xlabel("pulse energy E / ⟨E⟩")
-    ax.set_ylabel("probability density")
-    ax.set_title("(a) Gamma(M) pulse-energy statistics of the presets")
-    ax.legend(loc="upper right", fontsize=S.SMALL_PT - 1)
-    S.style_axes(bx, th, grid="both")
-    bx.set_xscale("log")
-    bx.set_yscale("log")
-    n = d["n"]
-    # the four operating points sit within a decade of each other on near-parallel lines: a keyed list in the empty
-    # lower left reads better than four direct labels squeezed between the lines
-    keys, texts = [], []
-    for slot, r in enumerate(d["rows"], start=1):
-        bx.plot(n, r["rms"] / np.sqrt(n), color=th.s(slot), zorder=3)
+            ax.axvline(1.0, color=colour, linewidth=S.LINE_PT, zorder=3)
         eff = r["rms"] / math.sqrt(r["ppp"])
         filled = "projection" not in r["label"]
-        S.dot(bx, [r["ppp"]], [eff], th.s(slot), th, zorder=4, filled=filled)
-        keys.append(Line2D([], [], linestyle="none", marker="o", markersize=8.4 * 72 / S.LOGICAL_DPI,
-                           markerfacecolor=th.s(slot) if filled else th.surface, markeredgecolor=th.surface if filled
-                           else th.s(slot), markeredgewidth=S.RING_PT if filled else 1.6 * 72 / S.LOGICAL_DPI))
-        texts.append(f"{r['label']}: {r['ppp']:.0f} pulses → {eff * 100:.2g} %")
-    bx.legend(keys, texts, loc="lower left", fontsize=S.SMALL_PT - 0.5, title="operating point (dot)",
-              title_fontsize=S.SMALL_PT - 0.5, handletextpad=0.3)
+        bx.plot(d["n"], r["rms"] / np.sqrt(d["n"]), color=colour, zorder=3)
+        S.dot(bx, [r["ppp"]], [eff], colour, th, zorder=4, filled=filled)
+        mark = {"color": colour} if filled else {"markerfacecolor": th.surface, "markeredgecolor": colour, "markeredgewidth": 1.6 * S.PX}
+        rows.append((mark, [r["label"], f"{r['m']:.2g}", f"{r['rms'] * 100:.0f} %", f"{r['ppp']:,.0f}", f"{eff * 100:.2g} %"]))
+    S.note(ax, (1.0, 1.62), "FERMI, seeded:\na line at ⟨E⟩", th, dx_px=8)
+    for at, name in (((0.22, 0.75), "FLASH"), ((0.38, 1.02), "CW-SC"), ((0.64, 1.45), "ERL")):
+        S.note(ax, at, name, th)
+    ax.set_xlim(0, 3)
+    ax.set_ylim(0, 1.8)
+    ax.set_yticks([0, 0.5, 1.0, 1.5])
+    ax.set_xlabel("Pulse energy E / ⟨E⟩")
+    ax.set_ylabel("Probability density")
+    ax.set_title("(a) Energy of one pulse")
+    S.style_axes(bx, th)
+    bx.set_xscale("log")
+    bx.set_yscale("log")
     bx.set_xlim(1, 1e5)
     bx.set_ylim(1e-5, 1.0)
-    bx.set_xlabel("pulses integrated per exposure point N")
-    bx.set_ylabel("effective dose jitter σ/√N")
-    bx.set_title("(b) Jitter averages down with the throughput model's pulses per point")
+    bx.set_yticks([1e-4, 1e-2, 1], ["0.01 %", "1 %", "100 %"])
+    bx.set_xticks([1, 100, 1e4], ["1", "100", "10,000"])
+    bx.minorticks_off()
+    S.note(bx, (d["rows"][0]["ppp"], d["rows"][0]["rms"] / math.sqrt(d["rows"][0]["ppp"])), "each preset's pulses\nper point", th,
+           dx_px=8, dy_px=24, ha="center")
+    bx.set_xlabel("Pulses integrated per exposure point N")
+    bx.set_ylabel("Rms dose jitter σ/√N")
+    bx.set_title("(b) Dose jitter after N pulses")
+    S.table(ground, 312, [(0, "left", "Preset"), (400, "right", "Modes M"), (520, "right", "Rms per pulse"),
+                          (648, "right", "Pulses per point"), (S.COLUMN_PX, "right", "Rms at the wafer")], rows, th)
     return fig
 
 
@@ -1429,17 +1443,17 @@ register(FigureSpec(
     alt="Gamma-distribution pulse-energy densities for the FLASH-class, CW-SC and ERL SASE presets with 3, 6 and 16 "
         "longitudinal modes and the seeded FERMI preset as a line, then the effective dose jitter falling as one over root N "
         "with each preset's pulses per exposure point marked between 6,000 and 42,000.",
-    caption="<strong>SASE jitter, and how the scanner averages it away.</strong> (a) M longitudinal modes give a "
-            "Gamma(M) pulse energy with σ_E/⟨E⟩ = 1/√M: 57 % for the FLASH-class preset, 42 % and 25 % for the CW-SC "
-            "and ERL projections, a residual 2 % for seeded FERMI-class; (b) the throughput model's pulses per point "
-            "divide it by √N, to 0.01–0.6 %. Model statistics, not measured FLASH shots. <em>Model: XFEL (SASE / "
-            "seeded) ✅ (🧪 CW-SC and ERL presets) · Dose-limited wafer throughput 🔶.</em>",
+    caption="<strong>SASE jitter, and how the scanner averages it away.</strong> (a) A pulse holds M independent "
+            "longitudinal modes, so its energy follows a Gamma distribution of relative width 1/√M; a seeded FEL "
+            "keeps a residual 2 %. (b) The N pulses that expose one point of the wafer, 6,000 to 42,000 in the "
+            "throughput model, divide that jitter by √N. These are model statistics, not measured FLASH shots. "
+            "<em>Model: XFEL (SASE / seeded) ✅ (🧪 CW-SC and ERL presets) · Dose-limited wafer throughput 🔶.</em>",
     pages=("sources/xfel.md",),
 ))
 
 
 # ===========================================================================
-# S3c. LPA-FEL: can it lase?
+# LPA-FEL: can it lase?
 # ===========================================================================
 
 LPA_UNDULATOR = dict(undulator_period_mm=20.0, num_periods=200, peak_current_a=1000.0, norm_emittance_um=0.5, beta_m=1.0)
@@ -1480,40 +1494,44 @@ def lpa_compute(fast: bool):
 
 
 def lpa_draw(d, th: S.Theme):
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(STRIP_W, 4.7), gridspec_kw={"wspace": 0.32})
+    """(a) the undulator the beam would need, (b) the Ming-Xie degradation, both against the energy spread."""
+    fig, ground = S.canvas(384)
+    ax, bx = S.place(fig, 46, 86, 324, 250), S.place(fig, 448, 86, 324, 250)
     for axis in (ax, bx):
-        S.style_axes(axis, th, grid="both")
+        S.style_axes(axis, th)
         axis.set_xscale("log")
         axis.set_yscale("log")
         axis.set_xlim(1e-4, 3e-2)
-        axis.set_xlabel("relative energy spread $σ_δ$")
+        axis.set_xticks([1e-4, 1e-3, 1e-2], ["0.01 %", "0.1 %", "1 %"])
+        axis.set_xlabel("Relative energy spread $σ_δ$")
     for slot, m in enumerate(d["machines"], start=1):
-        tag = f"{m['label']}, ρ = {_sci(m['rho'])}"
-        ax.plot(d["spreads"], m["lsat"], color=th.s(slot), zorder=3, label=tag)
-        bx.plot(d["spreads"], m["lambda"], color=th.s(slot), zorder=3, label=tag)
-        for axis in (ax, bx):
-            S.limit_line(axis, m["rho"], th, f"$σ_δ$ = ρ ({m['lam']:g} nm)", where=0.97, side=("left" if slot == 1 else "right"),
-                         va="top", color=th.s(slot))
-    lu = d["machines"][0]["lu"]
-    S.limit_line(ax, lu, th, f"{lu:g} m undulator", axis="y", where=0.02, side="right", va="top")
-    S.limit_line(bx, 5.0, th, "Λ ≈ 5: no practical gain", axis="y", where=0.02, side="right", va="bottom")
+        ax.plot(d["spreads"], m["lsat"], color=th.s(slot), zorder=3)
+        bx.plot(d["spreads"], m["lambda"], color=th.s(slot), zorder=3)
+        for axis in (ax, bx):  # the spread that equals ρ: a short mark on the axis, in the beam's colour
+            axis.plot([m["rho"]], [0.0], transform=axis.get_xaxis_transform(), linestyle="none", marker="^", markersize=9 * S.PX,
+                      markerfacecolor=th.s(slot), markeredgecolor=th.surface, markeredgewidth=S.HAIR_PT, clip_on=False, zorder=7)
+    S.limit_line(ax, d["machines"][0]["lu"], th, f"the {d['machines'][0]['lu']:g} m undulator", axis="y", where=1.0, va="top")
+    S.limit_line(bx, 5.0, th, "Λ ≈ 5: no practical gain above", axis="y", where=0.01, side="right", va="bottom")
     for p in d["points"]:
-        colour = th.s(p["machine"] + 1)
-        S.dot(ax, [p["sd"]], [p["lsat"]], colour, th, zorder=4, filled=(p["machine"] == 1))
-        S.dot(bx, [p["sd"]], [p["lambda"]], colour, th, zorder=4, filled=(p["machine"] == 1))
-        if p["machine"] == 1:  # the 420 nm point: label to the left, under the orange guide line
-            S.end_label(ax, p["sd"], p["lsat"], "420 nm, 1 %: 11.3 m", th, dx_px=-9, dy_px=-11, ha="right", fontsize=S.SMALL_PT - 1, path_effects=_halo(th))
-            S.end_label(bx, p["sd"], p["lambda"], f"Λ = {p['lambda']:.2g}", th, dx_px=-9, dy_px=-13, ha="right", fontsize=S.SMALL_PT - 1, path_effects=_halo(th))
-        else:
-            S.end_label(ax, p["sd"], p["lsat"], p["label"], th, dx_px=8, dy_px=0, fontsize=S.SMALL_PT - 1, path_effects=_halo(th))
-            S.end_label(bx, p["sd"], p["lambda"], f"Λ = {p['lambda']:.2g}", th, dx_px=8, dy_px=0, fontsize=S.SMALL_PT - 1, path_effects=_halo(th))
+        first = p["machine"] == 0
+        beside = dict(dx_px=-9) if first and p["sd"] > 5e-3 else dict(dy_px=8) if first else dict(dx_px=9, dy_px=-4)
+        above = beside if first else dict(dx_px=-9, dy_px=2)  # clear of the limit just below the point
+        for axis, value, text, off in ((ax, p["lsat"], f"{p['lsat']:.0f} m" if p["lsat"] > 100 else f"{p['lsat']:.1f} m", beside),
+                                       (bx, p["lambda"], f"{p['lambda']:.2g}", above)):
+            S.dot(axis, [p["sd"]], [value], th.s(p["machine"] + 1), th, zorder=4, filled=not first)
+            S.note(axis, (p["sd"], value), text, th, color=th.ink, **off)
     ax.set_ylim(1, 1e4)
-    ax.set_ylabel("saturation length $L_{sat,3D}$ (m)")
-    ax.set_title("(a) Undulator length needed to saturate")
-    ax.legend(loc="lower right", fontsize=S.SMALL_PT - 1)
+    ax.set_yticks([1, 10, 100, 1e3, 1e4], ["1", "10", "100", "1,000", "10,000"])
+    ax.set_ylabel("Saturation length $L_{sat,3D}$ (m)")
+    ax.set_title("(a) Undulator needed to saturate")
     bx.set_ylim(0.1, 2e3)
-    bx.set_ylabel("Ming-Xie Λ (3-D gain-length degradation)")
-    bx.set_title("(b) Can it lase? Λ against the energy spread")
+    bx.set_yticks([0.1, 1, 10, 100, 1e3], ["0.1", "1", "10", "100", "1,000"])
+    bx.set_ylabel("Ming-Xie Λ (3D gain-length degradation)")
+    bx.set_title("(b) Can it lase?")
+    for axis in (ax, bx):
+        axis.minorticks_off()
+    S.key_row(ground, 46, 12, [*(S.swatch(th.s(k), th) for k in (1, 2)), S.swatch(th.ink2, th, "^")],
+              [*(f"{m['label']}" for m in d["machines"]), "where the spread equals the Pierce parameter ρ"])
     return fig
 
 
@@ -1525,10 +1543,10 @@ register(FigureSpec(
     alt="Two log-log panels against relative energy spread for the 25 nm and 420 nm LPA-FEL beams: the Ming-Xie saturation "
         "length rising past the 4 m undulator to 186 m at 1 percent for 25 nm, and the degradation parameter crossing the "
         "no-gain line near 5, with the preset points marked.",
-    caption="<strong>Can it lase?</strong> 1-D theory plus the Ming-Xie fit for the two illustrative beams: at 25 nm the preset's "
-            "1 % energy spread is 1.9 ρ, Λ = 49 and saturation would need 186 m of undulator instead of 4 m — no practical gain — "
-            "while 0.1 % restores 5.5 m; the 100 MeV / 420 nm beam at 1 % (Λ = 6, 11 m) is marginal but lasing-capable. "
-            "Λ ≳ 5 only means no practical gain; the beams are illustrative LPA-class values, not BELLA's. "
+    caption="<strong>At 25 nm a 1 % energy spread leaves no practical gain; 0.1 % would restore it.</strong> The 420 "
+            "nm beam is marginal at 1 % but can lase, as LPA-FELs have done at that wavelength. The curves are 1D "
+            "theory with the Ming-Xie fit; well above Λ ≈ 5 they say only that there is no practical gain. Both beams "
+            "are illustrative, not BELLA's. "
             "<em>Model: LPA-FEL 🔶.</em>",
     pages=("sources/lpa-fel.md",),
 ))
@@ -1598,118 +1616,89 @@ def landscape_compute(fast: bool):
     return {"rows": rows, "presets": presets}
 
 
-def _legend_handles(th):
-    blue, orange = th.s(1), th.s(2)
-    ms = S.MARKER_PT
-    return [
-        Line2D([], [], linestyle="none", marker="o", markersize=ms, markerfacecolor=blue, markeredgecolor=th.surface,
-               markeredgewidth=S.RING_PT),
-        Line2D([], [], linestyle="none", marker="o", markersize=ms * 0.85, markerfacecolor=th.surface,
-               markeredgecolor=blue, markeredgewidth=1.4),
-        Line2D([], [], linestyle="none", marker="s", markersize=ms * 0.9, markerfacecolor=blue,
-               markeredgecolor=th.surface, markeredgewidth=S.RING_PT),
-        Line2D([], [], linestyle="none", marker="D", markersize=ms * 0.8, markerfacecolor=orange,
-               markeredgecolor=th.surface, markeredgewidth=S.RING_PT),
-        Line2D([], [], linestyle="none", marker="D", markersize=ms * 0.7, markerfacecolor=th.surface,
-               markeredgecolor=orange, markeredgewidth=1.4),
-    ], [
-        "published: measured / shipping",
-        "published: projection or design",
-        "published: discharge plasma, into 2π at the source",
-        "simulator preset (average_power_w)",
-        "simulator preset: projection / what-if",
-    ]
-
-
-def _draw_csv_point(ax, x, r, th):
+def _draw_csv_point(ax, x, r, th, y=None):
+    """One published value (a circle, a square for a discharge plasma) with its range; ``y`` puts it on a row."""
     blue = th.s(1)
     marker = "s" if r["at_source"] else "o"
+    value = math.sqrt(r["lo"] * r["hi"])
     if r["hi"] > r["lo"]:
-        ax.plot([x, x], [r["lo"], r["hi"]], color=blue, linewidth=S.LINE_PT * 0.8, zorder=2, clip_on=False)
-    y = math.sqrt(r["lo"] * r["hi"])
-    S.dot(ax, [x], [y], blue, th, marker=marker, filled=not r["projected"], size_px=8.4 if marker == "o" else 8.0)
+        xs, ys = ([r["lo"], r["hi"]], [y, y]) if y is not None else ([x, x], [r["lo"], r["hi"]])
+        ax.plot(xs, ys, color=blue, linewidth=S.LINE_PT, zorder=2, clip_on=False)
+    S.dot(ax, [value if y is not None else x], [y if y is not None else value], blue, th, marker=marker, filled=not r["projected"],
+          size_px=8.4 if marker == "o" else 7.6)
 
 
-def _draw_preset(ax, x, p, th, size_px=8.0):
-    S.dot(ax, [x], [p["power"]], th.s(2), th, marker="D", filled=p["status"] == "measured", size_px=size_px, zorder=4)
+def _draw_preset(ax, x, y, p, th):
+    S.dot(ax, [x], [y], th.s(2), th, marker="D", filled=p["status"] == "measured", size_px=7.4, zorder=4)
 
 
 def landscape_draw(d, th: S.Theme):
-    fig, (ax, bx) = plt.subplots(2, 1, figsize=(S.FULL_WIDTH + 0.6, 9.4), gridspec_kw={"hspace": 0.42,
-                                                                                     "height_ratios": [1.0, 1.0]})
-    # ---- (a) the 13.5 nm column, by family (first: the question every reader brings)
-    S.style_axes(ax, th, grid="y")
-    ax.set_yscale("log")
-    ax.set_ylim(1e-10, 1e5)
-    ax.set_xlim(-0.6, len(FAMILIES_13) - 0.4)
-    ax.axhspan(*HVM_BAND_W, color=th.band, zorder=0, lw=0)
-    ax.text(len(FAMILIES_13) - 0.45, 230.0, "HVM need at IF: 250 W (NXE:3400B) → 1 kW (stated target)",
-            color=th.ink2, fontsize=S.SMALL_PT, ha="right", va="top")
-    pos = {f: i for i, f in enumerate(FAMILIES_13)}
-    for r in d["rows"]:
-        if r["family13"] in pos:
-            _draw_csv_point(ax, pos[r["family13"]] - 0.2, r, th)
-    for fam, i in pos.items():
-        members = [p for p in d["presets"] if p["family13"] == fam and p["power"] is not None]
-        members.sort(key=lambda p: -p["power"])
-        items = []
-        for k, p in enumerate(members):
-            x = i + 0.12 + 0.1 * k
-            _draw_preset(ax, x, p, th)
-            items.append((x, p["power"], fmt_si(p["power"], "W")))
-        if len(items) >= 3 and items[0][1] / items[-1][1] < 10:
-            # a tight cluster (the four Sn LPP presets span 0.75 decade, ~20 px): one range label
-            # below it, instead of four stacked labels that collide with each other and the next column
-            xc = i + 0.04  # left of the cluster centre: clear of the next column's range bars
-            ax.annotate(f"{len(items)} presets:\n{fmt_si(items[-1][1], 'W')} – {fmt_si(items[0][1], 'W')}",
-                        (xc, items[-1][1]), xytext=(0, -7), textcoords="offset points", ha="center", va="top",
-                        linespacing=1.15,
-                        color=th.ink2, fontsize=S.SMALL_PT - 1, path_effects=_halo(th), zorder=6)
-        elif items:
-            S.end_labels(ax, items, th, min_gap_px=11, dx_px=6, fontsize=S.SMALL_PT - 1)
-    ax.set_xticks(range(len(FAMILIES_13)))
-    ax.set_xticklabels([f.replace(" ", "\n", 1) if len(f) > 12 else f for f in FAMILIES_13], fontsize=S.SMALL_PT)
-    ax.tick_params(axis="x", length=0)
-    ax.set_ylabel("Average power (W)")
-    ax.set_title("(a) At 13.5 ± 0.5 nm: published values (left) and simulator presets (right) per family")
+    """(a) the 13.5 nm families on one power axis, published values over presets, (b) power against wavelength."""
+    row, names_w, values_w = 32, 178, 168
+    top_a = 84
+    h_a = row * len(FAMILIES_13)
+    top_b = top_a + h_a + 88
+    h_b = 330
+    fig, ground = S.canvas(top_b + h_b + 38)
+    blue, orange = th.s(1), th.s(2)
+    S.key_row(ground, 0, 12, [S.swatch(blue, th, "o"), S.swatch(blue, th, "s", size_px=7.6), S.swatch(orange, th, "D", size_px=7.4),
+                              S.swatch(th.ink2, th, "o", filled=False), S.swatch(_band(th), th, "box")],
+              ["published", "discharge plasma, into 2π", "simulator preset", "open: a projection", "production need, 250 W to 1 kW"],
+              columnspacing=1.2)
+    # ---- (a) the 13.5 nm column by family: the question every reader brings
+    S.heading(ground, 0, 52, "(a) At 13.5 ± 0.5 nm, by source family", th)
+    ax = S.place(fig, names_w, top_a, S.COLUMN_PX - names_w - values_w, h_a)
+    S.style_axes(ax, th, grid="x")
+    ax.spines["left"].set_visible(False)
+    ax.set_xscale("log")
+    ax.set_xlim(1e-10, 1e5)
+    ax.set_ylim(h_a, 0)
+    ax.set_yticks([])
+    ax.set_xticks([1e-9, 1e-6, 1e-3, 1, 1e3], ["1 nW", "1 µW", "1 mW", "1 W", "1 kW"])
+    ax.minorticks_off()
+    ax.axvspan(*HVM_BAND_W, color=_band(th), zorder=0, lw=0)
+    ground.text(S.COLUMN_PX, top_a - 9, "Presets", fontsize=S.SMALL_PT, color=th.ink2, ha="right")
+    for i, fam in enumerate(FAMILIES_13):
+        y = i * row
+        ground.plot([0, S.COLUMN_PX], [top_a + y] * 2, color=th.grid, linewidth=S.HAIR_PT, solid_capstyle="butt")
+        ground.text(0, top_a + y + row / 2 + 4.5, fam, fontsize=S.SMALL_PT, color=th.ink)
+        for r in d["rows"]:
+            if r["family13"] == fam:
+                _draw_csv_point(ax, None, r, th, y=y + 10)
+        members = sorted((p for p in d["presets"] if p["family13"] == fam and p["power"] is not None), key=lambda p: -p["power"])
+        for p in members:
+            _draw_preset(ax, p["power"], y + 22, p, th)
+        values = [fmt_si(p["power"], "W") for p in members]
+        text = f"{values[-1]} to {values[0]}" if len(values) > 3 else ", ".join(values)
+        ground.text(S.COLUMN_PX, top_a + y + row / 2 + 4.5, text, fontsize=S.SMALL_PT, color=th.ink, ha="right")
     # ---- (b) everything on log-log axes
+    bx = S.place(fig, 46, top_b, S.COLUMN_PX - 56, h_b)
     S.style_axes(bx, th, grid="both")
     bx.set_xscale("log")
     bx.set_yscale("log")
     bx.set_xlim(0.012, 700)
     bx.set_ylim(1e-12, 1e5)
-    bx.add_patch(plt.Rectangle((6.0, HVM_BAND_W[0]), 20.0 - 6.0, HVM_BAND_W[1] - HVM_BAND_W[0], facecolor=th.band,
-                               edgecolor=th.axis, linewidth=S.HAIR_PT, zorder=1))
-    bx.text(22.0, 500, "EUV/BEUV need at IF:\n250 W → 1 kW", color=th.ink2, fontsize=S.SMALL_PT, ha="left", va="center")
+    bx.add_patch(Rectangle((6.0, HVM_BAND_W[0]), 20.0 - 6.0, HVM_BAND_W[1] - HVM_BAND_W[0], facecolor=_band(th), edgecolor="none", zorder=1))
     for r in d["rows"]:  # published values drawn 4 % left of their wavelength, presets 4 % right
         _draw_csv_point(bx, r["lam"] / DODGE, r, th)
     for p in d["presets"]:
         if p["power"] is None:
             continue
         if p["span"]:
-            bx.plot(p["span"], [p["power"]] * 2, color=th.s(2), linewidth=S.HAIR_PT * 1.3, zorder=3)
-        _draw_preset(bx, p["lam"] * DODGE, p, th)
-    notes = [
-        (400, 2.5e4, "DUV/VUV excimer lasers", "right"),
-        (126, 1.0, "Ar$_2$ 126 nm\n(hypothetical)", "center"),
-        (0.13, 40, "X-ray tubes (4π emission, LIGA)", "center"),
-        (0.45, 3e-7, "betatron", "center"),
-        (80, 1e-3, "HHG, SXRL\n(26–57 nm)", "left"),
-        (157.6, 3e-11, "entangled NOON\n(photon power)", "center"),
-        (32, 1.5e-7, "LPA-FEL", "left"),
-        (5.6, 12, "Gd / Tb 6.x nm\n(projections)", "right"),
-    ]
-    for x, y, txt, ha in notes:
-        bx.text(x, y, txt, color=th.ink2, fontsize=S.SMALL_PT, ha=ha, va="center")
-    bx.annotate("the 13.5 nm column: panel (a)", xy=(13.5, 2e-10), xytext=(1.6, 2e-10), color=th.ink2,
-                fontsize=S.SMALL_PT, ha="center", va="center",
-                arrowprops=dict(arrowstyle="->", color=th.axis, lw=S.HAIR_PT, shrinkA=2, shrinkB=2))
+            bx.plot(p["span"], [p["power"]] * 2, color=orange, linewidth=S.LINE_PT * 0.75, zorder=3)
+        _draw_preset(bx, p["lam"] * DODGE, p["power"], p, th)
+    for x, y, text, ha in (
+            (330, 90, "excimer\nlasers", "left"), (126, 0.9, "Ar₂, hypothetical", "center"), (0.13, 60, "X-ray tubes, into 4π", "center"),
+            (0.3, 4e-7, "betatron", "center"), (62, 1e-3, "high harmonics and soft-X-ray\nlasers, 26 to 57 nm", "left"),
+            (140, 2.6e-12, "NOON photons", "right"), (30, 1.4e-7, "laser-plasma FEL", "left"), (5.2, 13, "Gd and Tb,\nprojections", "right"),
+            (11.5, 2e-10, "Smith–Purcell", "right")):
+        bx.text(x, y, text, color=th.ink2, fontsize=S.SMALL_PT, ha=ha, va="center", linespacing=1.25, path_effects=S.halo(th), zorder=6)
+    bx.set_xticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    bx.set_yticks([1e-12, 1e-9, 1e-6, 1e-3, 1, 1e3], ["1 pW", "1 nW", "1 µW", "1 mW", "1 W", "1 kW"])
+    bx.minorticks_off()
     bx.set_xlabel("Wavelength (nm)")
-    bx.set_ylabel("Average power (W)")
-    bx.set_title("(b) Average power versus wavelength")
-    handles, labels = _legend_handles(th)
-    fig.legend(handles, labels, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.0), handletextpad=0.4)
-    fig.subplots_adjust(bottom=0.12, top=0.96)
+    bx.set_ylabel("Average power")
+    S.heading(ground, 0, top_b - 32, "(b) Against wavelength", th)
     return fig
 
 
@@ -1721,13 +1710,12 @@ register(FigureSpec(
     alt="Average source power at 13.5 nm per family, where only tin LPP reaches the 250 W to 1 kW band and accelerator "
         "sources are hollow projections, then on log-log axes against wavelength from X-ray tubes to excimer lasers with 51 "
         "published values beside the simulator's presets.",
-    caption="<strong>Only tin LPP reaches the production band: 51 published values beside every preset.</strong> "
-            "Blue, cited in <code>docs/figures/sim/data/source_power_vs_wavelength.csv</code>: filled measured or "
-            "shipping, open projection or design, squares discharge plasmas into 2π, bars ranges; orange diamonds: "
-            "each preset's <code>average_power_w</code> (open = projection; X-ray tubes 4π with their spectral span), "
-            "4 % right of published points in (b). Powers sit at different planes, so compare orders of magnitude. "
-            "<em>Data chart from source_power_vs_wavelength.csv and the presets; grades per family on each family "
-            "page; no model badge.</em>",
+    caption="<strong>Only tin LPP reaches the production band: 51 published values beside every preset.</strong> Open "
+            "marks are projections or designs and discharge plasmas are quoted at the source, so neither counts. The "
+            "other powers sit at different planes too: compare orders of magnitude. Blue bars are published ranges, "
+            "orange bars spectral spans. (b) shifts published values 4 % left, presets 4 % right. "
+            "<em>Reported values from source_power_vs_wavelength.csv beside the presets; each family page grades its "
+            "model.</em>",
     pages=("sources/index.md", "python-api-modules.md"),
 ))
 
@@ -1736,8 +1724,8 @@ register(FigureSpec(
 # Dose-limited wafer throughput per preset
 # ---------------------------------------------------------------------------
 
-TP_REFRACTIVE = dict(optics_transmission=0.3, mask_efficiency=0.9, slit_height_mm=8.0)
-TP_BEUV = dict(n_mirrors=11, mirror_reflectivity=0.641)
+#: The engine's optics presets and what each lets through, mask included, as the chart's key spells it out.
+TP_COLUMNS = {"refractive": 0.3 * 0.9, "euv": 0.70 ** 10 * 0.65, "beuv": 0.641 ** 11}
 
 
 def throughput_compute(fast: bool):
@@ -1748,55 +1736,53 @@ def throughput_compute(fast: bool):
             continue  # proximity/LIGA sources and the photon-power-only NOON source: no scanner throughput
         src = factory(huv.SourceConfig)
         lam = src.wavelength_nm
-        if lam > 100:
-            kw, column = TP_REFRACTIVE, "refractive"
-        elif key in ("lpp_gd", "lpp_tb"):
-            kw, column = TP_BEUV, "beuv"
-        else:
-            kw, column = {}, "euv"
-        res = src.wafer_throughput(TP_DOSE, **kw)
+        column = "refractive" if lam > 100 else "beuv" if key in ("lpp_gd", "lpp_tb") else "euv"
+        res = src.wafer_throughput(TP_DOSE, preset=column)
         if res is None:
             continue
+        assert math.isclose(res["optics_transmission"] * res["mask_efficiency"], TP_COLUMNS[column], rel_tol=1e-6), key
         out.append({"label": label, "key": key, "status": status, "column": column, "lam": lam,
                     "wph": res["wafers_per_hour"], "power": res["source_power_w"],
                     "at_wafer": res["power_at_wafer_w"], "pulses": res["pulses_per_point"]})
     out.sort(key=lambda r: r["wph"])
+    wph = {r["key"]: r["wph"] for r in out}
+    stated(wph["lpp_gd"], "14.8")  # as on the LPP and playground pages
+    # the alt text: "about 150 to 185", and "hundreds of thousands to tens of billions of times short"
+    assert all(150 < wph[k] < 185 for k in ("lpp_sn", "lpp_sn_500", "krf", "f2", "arf"))
+    short = [wph["lpp_sn"] / wph[r["key"]] for r in out if r["key"].startswith(("hhg", "sxrl", "ics", "smith"))]
+    assert 1e5 < min(short) < 1e6 and 1e10 < max(short) < 1e11, short
     return out
 
 
 def throughput_draw(rows, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 0.27 * len(rows) + 1.4))
-    S.style_axes(ax, th, grid="x")
-    ax.set_xscale("log")
-    ys = np.arange(len(rows))
-    lo = 1e-11
+    row, top, names_w = 21, 62, 178
+    h = row * len(rows)
+    fig, ground = S.canvas(top + h + 26)
+    S.heading(ground, 0, 14, f"Wafers per hour at {TP_DOSE:.0f} mJ/cm²", th)
     markers = {"refractive": "o", "euv": "D", "beuv": "s"}
-    for y, r in zip(ys, rows):
-        ax.plot([lo, r["wph"]], [y, y], color=th.grid, linewidth=S.HAIR_PT * 1.5, zorder=1)
-        S.dot(ax, [r["wph"]], [y], th.s(1), th, marker=markers[r["column"]], filled=r["status"] == "measured",
-              size_px=8.0)
-        ax.annotate(S.sci(r["wph"]), (r["wph"], y), xytext=(7 * 72 / S.LOGICAL_DPI, 0), textcoords="offset points",
-                    color=th.ink2, fontsize=S.SMALL_PT - 1, va="center")
-    ax.set_yticks(ys)
-    ax.set_yticklabels([r["label"] for r in rows], fontsize=S.SMALL_PT)
-    ax.tick_params(axis="y", length=0)
-    ax.set_xlim(lo, 3e3)
-    ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.set_xlabel(f"Wafers per hour at {TP_DOSE:.0f} mJ/cm² (300 mm, dose-limited model)")
-    ax.set_title("Dose-limited throughput of every source preset")
-    handles = [
-        Line2D([], [], linestyle="none", marker="o", markerfacecolor=th.s(1), markeredgecolor=th.surface,
-               markersize=S.MARKER_PT),
-        Line2D([], [], linestyle="none", marker="D", markerfacecolor=th.s(1), markeredgecolor=th.surface,
-               markersize=S.MARKER_PT * 0.8),
-        Line2D([], [], linestyle="none", marker="s", markerfacecolor=th.s(1), markeredgecolor=th.surface,
-               markersize=S.MARKER_PT * 0.8),
-        Line2D([], [], linestyle="none", marker="o", markerfacecolor=th.surface, markeredgecolor=th.s(1),
-               markersize=S.MARKER_PT * 0.85, markeredgewidth=1.4),
-    ]
-    ax.legend(handles, ["refractive column (T 0.3, mask 0.9)", "EUV column (10 mirrors × 0.70)",
-                        "BEUV column (11 × 0.641 La/B)", "open: projection / what-if preset"],
-              loc="lower right", fontsize=S.SMALL_PT)
+    blue = th.s(1)
+    S.key_row(ground, 0, 36, [S.swatch(blue, th, "o"), S.swatch(blue, th, "D", size_px=7.4), S.swatch(blue, th, "s", size_px=7.6),
+                              S.swatch(th.ink2, th, "o", filled=False)],
+              ["refractive column (T 0.3, mask 0.9)", "EUV column (10 mirrors × 0.70)", "BEUV column (11 × 0.641)", "open: a projection"],
+              columnspacing=1.3)
+    lo, hi = 1e-9, 1e3
+    ax = S.place(fig, names_w, top, S.COLUMN_PX - names_w - 84, h)
+    S.style_axes(ax, th, grid="x")
+    ax.spines["left"].set_visible(False)
+    ax.set_xscale("log")
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(h, 0)
+    ax.set_yticks([])
+    ticks = [1e-9, 1e-6, 1e-3, 1, 1e3]
+    ax.set_xticks(ticks, ["10⁻⁹", "10⁻⁶", "10⁻³", "1", "1,000"])
+    ax.minorticks_off()
+    for i, r in enumerate(reversed(rows)):
+        y = (i + 0.5) * row
+        ax.plot([lo, r["wph"]], [y, y], color=th.grid, linewidth=S.HAIR_PT, zorder=1)
+        S.dot(ax, [r["wph"]], [y], blue, th, marker=markers[r["column"]], filled=r["status"] == "measured",
+              size_px=8.4 if r["column"] == "refractive" else 7.4)
+        ground.text(0, top + y + 4.5, r["label"], fontsize=S.SMALL_PT, color=th.ink)
+        ground.text(S.COLUMN_PX, top + y + 4.5, S.sci(r["wph"]), fontsize=S.SMALL_PT, color=th.ink, ha="right")
     return fig
 
 
@@ -1805,17 +1791,17 @@ register(FigureSpec(
     group="sources",
     compute=throughput_compute,
     draw=throughput_draw,
-    alt="Dot plot on a logarithmic axis of wafers per hour for every source preset at 30 mJ/cm2: excimer lasers "
-        "and tin LPP reach about 150 to 185 wafers per hour, accelerator design points are similar, and "
-        "laboratory sources fall between millions and trillions of times short.",
-    caption="<strong>Dose-limited throughput of every preset.</strong> Each preset's <code>average_power_w</code> through "
-            "<code>SourceConfig.wafer_throughput</code> at 30 mJ/cm² on 300 mm wafers (84 fields of 26 × 33 mm, 0.1 s per field and "
-            "10 s per wafer overhead, which caps the model near 196 wph). Columns: EUV 10 mirrors × 0.70 and mask 0.65 (1.8 % "
-            "IF→wafer); BEUV 11 × 0.641 (record La/B); refractive transmission 0.3, mask 0.9. X-ray tubes, betatron and the NOON "
-            "source are not projection-scanner sources and are omitted. <em>Model: Dose-limited wafer throughput 🔶 (illustrative "
-            "overheads; no stage-acceleration or vendor calibration).</em>",
+    alt="Dot plot on a log axis of wafers per hour for every source preset at 30 mJ/cm2: excimer lasers and CO₂-driven "
+        "tin LPP reach about 150 to 185, accelerator designs are similar; harmonics, X-ray lasers, inverse Compton and "
+        "Smith–Purcell fall hundreds of thousands to tens of billions of times short.",
+    caption="<strong>Dose-limited throughput of every preset.</strong> The strongest sources bunch up below 196 "
+            "wafers per hour, the ceiling that the model's overheads set; far below it, throughput follows the power "
+            "on the wafer. Each preset runs through the optics train assumed for its wavelength, onto 300 mm wafers. "
+            "X-ray tubes, the betatron and the NOON source are left out: they do not feed a projection scanner. "
+            "<em>Model: Dose-limited wafer throughput 🔶 (illustrative overheads; no stage-acceleration or vendor "
+            "calibration).</em>",
     pages=("sources/index.md", "README.md"),
-    extra={"width": {"README.md": 560}},
+    extra={"width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -1826,7 +1812,7 @@ register(FigureSpec(
 GALLERY = (
     ("ArF laser", lambda S_: S_.arf_laser(0.7)),
     ("Sn LPP 13.5 nm", lambda S_: S_.lpp_sn_13nm5()),
-    ("compact undulator", lambda S_: S_.synchrotron_compact_euv()),
+    ("Compact undulator", lambda S_: S_.synchrotron_compact_euv()),
     ("FLASH-class SASE FEL", lambda S_: S_.xfel_flash_13nm5()),
     ("HHG Ne comb", lambda S_: S_.hhg(full_comb=True, comb_passband_nm=(12.8, 14.4))),
     ("ICS design", lambda S_: S_.ics_compact_euv_13nm5()),
@@ -1847,39 +1833,39 @@ def gallery_compute(fast: bool):
 
 
 def gallery_draw(d, th: S.Theme):
+    """Three sources to a row: the pupil fill, and beside it the sampled spectrum."""
+    disk, cell, row = 96, 272, 186
     rows = d["rows"]
-    # three sources per row pair (spectrum over pupil) at the page column's width; six across put the ticks at 6 px
-    ncol = 3
-    npair = (len(rows) + ncol - 1) // ncol
-    fig, grid = plt.subplots(2 * npair, ncol, figsize=(PAGE_W, 3.3 * npair),
-                             gridspec_kw={"hspace": 0.55, "wspace": 0.3, "height_ratios": [1, 1.1] * npair})
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.03)
+    fig, ground = S.canvas(row * math.ceil(len(rows) / 3) - 12)
     cmap = S.field_cmap()
     for k, r in enumerate(rows):
-        axes = grid[2 * (k // ncol): 2 * (k // ncol) + 2, :]
-        k = k % ncol
-        ax = axes[0, k]
-        S.style_axes(ax, th, grid=None)
+        x, y = cell * (k % 3), row * (k // 3)
         w = r["weights"]
         lam0 = float(np.sum(w[:, 0] * w[:, 1]) / np.sum(w[:, 1]))
-        ax.vlines((w[:, 0] - lam0) * 1e3, 0, w[:, 1] / w[:, 1].max(), color=th.s(1), linewidth=S.LINE_PT)
-        ax.set_title(f"{r['label']}\n{lam0:.2f} nm", fontsize=S.SMALL_PT)
+        ground.text(x, y + 14, r["label"], fontsize=S.TITLE_PT, fontweight="semibold", color=th.ink)
+        ground.text(x, y + 31, f"{lam0:.2f} nm", fontsize=S.SMALL_PT, color=th.ink2)
+        px = S.place(fig, x, y + 44, disk, disk)
+        S.bare(px)
+        im = px.imshow(r["fill"], origin="lower", extent=[d["p"][0], d["p"][-1]] * 2, cmap=cmap, vmin=0,
+                       vmax=max(float(np.max(r["fill"])), 1e-12), interpolation="bilinear")
+        rim = plt.Circle((0, 0), 1.0, facecolor="none", edgecolor=th.axis, linewidth=S.HAIR_PT * 1.3)
+        px.add_patch(rim)
+        im.set_clip_path(rim)
+        px.set_xlim(-1.03, 1.03)
+        px.set_ylim(-1.03, 1.03)
+        ax = S.place(fig, x + disk + 20, y + 50, cell - disk - 20 - 34, 84)
+        S.style_axes(ax, th, grid=None)
+        ax.spines["left"].set_visible(False)
         ax.set_yticks([])
-        ax.tick_params(axis="x", labelsize=S.SMALL_PT - 1)
-        ax.set_xlabel("λ − λ̄ (pm)".replace("λ̄", r"$\bar\lambda$"), fontsize=S.SMALL_PT)
-        ax2 = axes[1, k]
-        ax2.imshow(r["fill"], origin="lower", extent=[d["p"][0], d["p"][-1]] * 2, cmap=cmap, vmin=0,
-                   vmax=max(float(np.max(r["fill"])), 1e-12), interpolation="bilinear")
-        ax2.add_patch(plt.Circle((0, 0), 1.0, fill=False, edgecolor=th.axis, linewidth=S.HAIR_PT))
-        ax2.set_xticks([])
-        ax2.set_yticks([])
-        for side in ("top", "right", "left", "bottom"):
-            ax2.spines[side].set_visible(False)
-    for j in range(npair):
-        grid[2 * j + 1, 0].set_ylabel("pupil fill (σ)", fontsize=S.SMALL_PT)
-    for j in range(len(rows), ncol * npair):  # empty slots of a last, partial row pair
-        grid[2 * (j // ncol), j % ncol].set_visible(False)
-        grid[2 * (j // ncol) + 1, j % ncol].set_visible(False)
+        dl, rel = (w[:, 0] - lam0) * 1e3, w[:, 1] / w[:, 1].max()
+        ax.vlines(dl, 0, rel, color=th.s(1), linewidth=S.LINE_PT)
+        S.dot(ax, dl, rel, th.s(1), th, size_px=6.5)
+        span = max(abs(dl.min()), abs(dl.max())) * 1.12
+        ax.set_xlim(-span, span)
+        ax.set_ylim(0, 1.08)
+        step = 10 ** math.floor(math.log10(span))
+        step *= next(m for m in (5, 2, 1, 0.5) if m * step <= span * 0.9)
+        ax.set_xticks([-step, 0, step], [f"−{step:g}", "0", f"{step:g} pm"])
     return fig
 
 
@@ -1888,14 +1874,14 @@ register(FigureSpec(
     group="sources",
     compute=gallery_compute,
     draw=gallery_draw,
-    alt="Six source presets, each with its sampled spectrum (spectral weights used by the imaging engine) above "
-        "its pupil fill (illumination intensity over the pupil, unit circle = NA).",
-    caption="<strong>What each preset hands the imaging engine: spectral samples (top) and pupil fill (bottom, circle "
-            "= NA).</strong> The excimer laser and the plasma source fill a disk; the undulator, FEL, HHG and ICS "
-            "presets get a near-coherent Gaussian with σ from their transverse coherence. The HHG comb is three "
-            "harmonics (q 57, 59, 61), each sampled across its own linewidth. <em>From each preset's "
-            "<code>spectrum()</code> and <code>pupil_fill()</code>; grades per family on each family page; no model "
-            "badge.</em>",
+    alt="Six source presets, each with its pupil fill (illumination intensity over the pupil, unit circle = NA) beside "
+        "its sampled spectrum (spectral weights used by the imaging engine).",
+    caption="<strong>What each preset hands the imaging engine: a pupil fill and spectral samples.</strong> Each "
+            "pupil's rim is the NA; wavelengths are in pm from the samples' mean. The excimer laser and the plasma "
+            "fill a disc, the others a near-coherent Gaussian whose σ follows from their transverse coherence. The "
+            "HHG comb is three harmonics (q 57, 59, 61), each sampled across its own linewidth. "
+            "<em>From each preset's <code>spectrum()</code> and <code>pupil_fill()</code>; each family page grades its "
+            "model.</em>",
     pages=("sources/index.md",),
     requires=("spectrum", "pupil_fill"),
 ))

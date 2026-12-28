@@ -41,7 +41,8 @@ def plot_polarization_contrast(
     cos²θ — the closed forms ``api.vector_two_beam_contrast`` evaluates
     (ideal TE/TM, thin mask, no aberrations). ``film_n`` evaluates the
     contrast just inside a film of that index (refracted angle). ``na``
-    defaults to 40 values over 0.2–0.95. Returns the Axes.
+    defaults to 40 values over 0.2–0.95. Each curve is named at its end
+    where the ends lie apart, in a legend otherwise. Returns the Axes.
     """
     from highuvlith import api
 
@@ -49,22 +50,27 @@ def plot_polarization_contrast(
     th = resolve_theme(theme)
     with use_theme(th):
         ax = axes_or_new(ax, (6.4, 4.2))
+        ends = {}
         for i, pol in enumerate(polarizations):
             contrast = [
                 api.vector_two_beam_contrast(float(a), pol, film_n=film_n) for a in values
             ]
             label = _POLARIZATION_LABELS.get(pol, pol)
             ax.plot(values, contrast, color=categorical(i, th), linewidth=1.5, label=label)
-            if len(polarizations) <= 4:
+            ends[label] = contrast[-1]
+        if np.all(np.diff(sorted(ends.values())) > 0.06):
+            for label, end in ends.items():
                 ax.annotate(
                     label,
-                    xy=(values[-1], contrast[-1]),
+                    xy=(values[-1], end),
                     xytext=(4, 0),
                     textcoords="offset points",
                     va="center",
                     fontsize=8,
                     color=ink("secondary", th),
                 )
+        else:
+            ax.legend(loc="lower left")
         null_na = 1.0 / np.sqrt(2.0)
         if film_n is None and values.min() < null_na < values.max():
             ax.axvline(null_na, color=ink("muted", th), linestyle=":", linewidth=1.0)
@@ -82,7 +88,5 @@ def plot_polarization_contrast(
         ax.set_title(f"Two-beam contrast vs NA (vector model{where})")
         ax.set_ylim(0.0, 1.05)
         ax.set_xlim(float(values.min()), float(values.max()) + 0.12 * float(np.ptp(values)))
-        if len(polarizations) >= 2:
-            ax.legend(loc="lower left")
         style_axes(ax, th)
     return ax

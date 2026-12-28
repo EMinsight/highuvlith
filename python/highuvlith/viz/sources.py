@@ -106,6 +106,29 @@ def plot_source(
     return fig
 
 
+def _label_presets(ax: Any, presets: Sequence[Any], color: str) -> None:
+    """Name each point on its right. Sources of one wavelength stand in a column, so a
+    label moves down until it clears the ones above it, and a hairline leads it back."""
+    points_per_px = 72.0 / ax.figure.dpi
+    placed: list[tuple[float, float]] = []
+    for p in sorted(presets, key=lambda p: -p.average_power_w):
+        x, y = ax.transData.transform((p.wavelength_nm, p.average_power_w)) * points_per_px
+        dy = 0.0
+        while any(abs(x - u) < 70.0 and abs(y + dy - v) < 8.0 for u, v in placed):
+            dy -= 1.0
+        placed.append((x, y + dy))
+        ax.annotate(
+            p.label,
+            xy=(p.wavelength_nm, p.average_power_w),
+            xytext=(12 if dy else 6, dy),
+            textcoords="offset points",
+            va="center",
+            fontsize=7,
+            color=color,
+            arrowprops={"arrowstyle": "-", "color": color, "linewidth": 0.5, "shrinkA": 1, "shrinkB": 4} if dy else None,
+        )
+
+
 def plot_source_landscape(
     presets: Sequence[Any] | None = None,
     *,
@@ -142,21 +165,19 @@ def plot_source_landscape(
         lo, hi = hvm_band_w
         ax.fill_between([5.0, 20.0], [lo, lo], [hi, hi], color=ink("muted", th), alpha=0.18, linewidth=0)
         ax.annotate(
-            f"EUV HVM at IF ({lo:.0f} W – {hi / 1000:.0f} kW)" if hi >= 1000 else f"EUV HVM at IF ({lo:.0f} W – {hi:.0f} W)",
-            xy=(5.0, hi),
-            xytext=(0, 3),
+            f"EUV HVM at IF\n{lo:.0f} W – " + (f"{hi / 1000:g} kW" if hi >= 1000 else f"{hi:.0f} W"),
+            xy=(5.0, float(np.sqrt(lo * hi))),
+            xytext=(-5, 0),
             textcoords="offset points",
+            ha="right",
+            va="center",
             fontsize=8,
             color=ink("secondary", th),
         )
-        skipped = []
+        shown = [p for p in presets if p.average_power_w is not None and p.average_power_w > 0]
         for slot, (maturity, marker) in enumerate(MATURITY_CLASSES):
             color = categorical(slot, th)
-            group = [
-                p
-                for p in presets
-                if p.maturity == maturity and p.average_power_w is not None and p.average_power_w > 0
-            ]
+            group = [p for p in shown if p.maturity == maturity]
             if not group:
                 continue
             for broadband in (False, True):
@@ -174,24 +195,15 @@ def plot_source_landscape(
                     label=maturity if not broadband else f"{maturity} (broadband, mean λ)",
                     zorder=3,
                 )
-        for p in presets:
-            if p.average_power_w is None or p.average_power_w <= 0:
-                skipped.append(p.label)
-            elif annotate:
-                ax.annotate(
-                    p.label,
-                    xy=(p.wavelength_nm, p.average_power_w),
-                    xytext=(4, 3),
-                    textcoords="offset points",
-                    fontsize=6.5,
-                    color=ink("secondary", th),
-                )
         ax.set_xscale("log")
         ax.set_yscale("log")
+        if annotate:
+            _label_presets(ax, shown, ink("secondary", th))
         ax.set_xlabel("Wavelength (nm)")
         ax.set_ylabel("Average power (W)")
         ax.set_title("Light-source landscape: simulator presets")
-        ax.legend(loc="lower right", title="Maturity")
+        ax.legend(loc="upper left", title="Maturity")
+        skipped = [p.label for p in presets if p.average_power_w is None or p.average_power_w <= 0]
         if skipped:
             ax.text(
                 0.0,

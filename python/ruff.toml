@@ -1,0 +1,6 @@
+# The rule set is written out because CI installs the newest ruff, and ruff's default set grows: 0.16 made it
+# several times larger. These are the rules that were the default before that.
+target-version = "py310"  # requires-python in ../pyproject.toml
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

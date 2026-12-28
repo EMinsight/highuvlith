@@ -182,7 +182,7 @@ test("presets are well formed", () => {
   }
 });
 
-/* ---------------------------------------------------------------- pupilOrders (DESIGN §5.6 R4, §5.2 I2) */
+/* ---------------------------------------------------------------- pupilOrders */
 
 test("pupilOrders: the partially coherent cutoff k₁ = 1/(2(1+σ)) and the coherent cutoff 0.5", () => {
   const conv = P.pupilOrders({ k1: 0.3, sigma: 0.7 });
@@ -223,7 +223,7 @@ test("pupilOrders: a dipole at σc = 1/(4k₁) keeps two-beam imaging down to k�
 
 /* ---------------------------------------------------------------- pinned sample points (header of huv-physics.js) */
 
-test("I2 pins: the toy's contrast for the 1:1 grating at the three k₁ values of pupil-orders-anim (V1c)", () => {
+test("pinned points: the toy's contrast for the 1:1 grating at the three k₁ values of pupil-orders-anim", () => {
   // Independent closed forms: for |s| ≥ 0.25 the image is two-beam, I = c0² + c1² + 2 c0 c1 cos(2πx/p)
   // with c0 = 1/2 and c1 = −1/π; for the other samples it is flat at c0². Averaging over the 41 midpoint
   // samples in [−0.7, 0.7], 26 of which satisfy |s| ≥ 0.25 (computed here), gives
@@ -245,7 +245,7 @@ test("I2 pins: the toy's contrast for the 1:1 grating at the three k₁ values o
   close(grating(0.25, 0, 0.7), 0, 1e-12, "k₁ 0.25 < 0.294: flat image");
 });
 
-test("R3 pins: three sample points per calculator for make_playground_figures.py (V5)", () => {
+test("pinned points: three samples per calculator for make_playground_figures.py", () => {
   const r1 = P.rayleigh({ wavelength: 13.5, na: 0.33, k1: 0.3, k2: 1 });
   close(r1.halfPitch, 12.272727272727272, 1e-12);
   close(r1.dofExact, 120.49468586843871, 1e-12);

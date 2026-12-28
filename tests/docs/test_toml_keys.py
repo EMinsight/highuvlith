@@ -1,14 +1,13 @@
-"""TOML key drift: the keys the CLI reads per source family equal the keys the docs list (DESIGN §7.9).
+"""TOML key drift: the keys the CLI reads per source family equal the keys the docs list.
 
 The source of truth is the ``*_KEYS`` arrays in ``crates/highuvlith-cli/src/config.rs``
 (one per family; the synchrotron has two, one per ``beamline``). The documented keys of a
 family are the union of the backtick-quoted keys in ``docs/configuration.md``'s
 ``## [source]`` section (the shared-keys table, the family's row of the per-family table
-and its ``#### \\`<type>\\`` details) and the family page's ``## TOML keys`` section (which
-P6a/P6b add while the configuration tables stay until INT).
+and its ``#### \\`<type>\\`` details) and the family page's ``## TOML keys`` section.
 
-Union mode (the default): a family whose keys appear nowhere is skipped with a reason;
-``HUV_DOCS_STRICT_TOML=1`` (exported by INT in CI) turns that skip into a failure.
+A family whose keys appear nowhere is skipped with a reason; ``HUV_DOCS_STRICT_TOML=1``,
+which CI sets, turns that skip into a failure.
 """
 
 from __future__ import annotations
@@ -112,7 +111,7 @@ def test_family_keys_are_documented(family):
         expected |= arrays[name]
     docs, where = documented_keys(family)
     if not where:
-        msg = f"{family}: keys documented nowhere yet (configuration.md row / family page ## TOML keys)"
+        msg = f"{family}: keys documented nowhere (expected in docs/configuration.md under [source] or on the family page under ## TOML keys)"
         if STRICT:
             pytest.fail(msg)
         pytest.skip(msg)

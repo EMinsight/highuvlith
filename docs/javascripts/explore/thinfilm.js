@@ -1,4 +1,4 @@
-/* explore/thinfilm.js — Standing waves and swing curves (owner: e3). Teaching toy, not the Rust engine.
+/* explore/thinfilm.js — Standing waves and swing curves. Teaching toy, not the Rust engine.
  * Normal-incidence characteristic-matrix optics of air / resist / optional BARC / substrate, in the convention of
  * docs/processes/thin-film.md: N = n + ik with k >= 0, fields e^{i(kz - wt)}, |E(z)|^2 for a unit incident field.
  * Exports: name, physics { solve(stack), field(stack, z), stackOf(p), reflectance(p), period(p), profile(p, count),
@@ -212,16 +212,17 @@
     ]
   };
 
-  function pct(v) {
-    if (!isFinite(v)) return "—";
-    var x = v * 100;
-    if (Math.abs(x) < 5e-6) return "0 %"; // rounding noise of an exact zero (e.g. an index-matched substrate)
-    return (Math.abs(x) >= 10 ? x.toFixed(1) : x.toPrecision(3)) + " %";
-  }
-
   var D_MIN = 20, D_MAX = 500, B_MAX = 200;
 
   function init(root, link, kit) {
+    /* A percentage to three figures. */
+    function pct(v) {
+      if (!isFinite(v)) return "—";
+      var x = v * 100;
+      if (Math.abs(x) < 5e-6) return "0 %"; // rounding noise of an exact zero (e.g. an index-matched substrate)
+      return (x >= 10 ? kit.fixed(x, 1) : x < 1e-4 ? kit.sci(x, 3) : x.toPrecision(3)) + " %";
+    }
+
     var box = kit.card(root, "Standing waves and swing curves (toy)");
     var update;
     var run = kit.updater(function () { update(); });
@@ -254,8 +255,8 @@
     var sn = idx("Substrate n", 0.1, 5, 0.0001, start.sn), sk = idx("Substrate k", 0, 5, 0.0001, start.sk);
     var fields = [lambda, rn, rk, bn, bk, sn, sk];
 
-    var out = kit.tiles([["R", "Reflectance R"], ["A", "Absorbed in the resist"], ["L", "Swing period λ/2n"],
-      ["S", "Dose swing"], ["Rb", "Reflectance at the resist bottom"], ["min", "First BARC minimum"]]);
+    var out = kit.tiles([["R", "Reflectance R", "reflectance"], ["A", "Absorbed in the resist", "absorbed"], ["L", "Swing period λ/2n"],
+      ["S", "Dose swing", "dose swing"], ["Rb", "Reflectance at the resist bottom"], ["min", "First BARC minimum"]]);
     var note = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -288,8 +289,13 @@
     var barcTable = kit.dataTable("Reflectance into the resist against BARC thickness", ["BARC thickness (nm)", "Reflectance into the resist"], "Show the BARC curve as a table");
 
     kit.layout(box, {
-      readouts: [out, note, speak],
-      main: [wave, curve, barcPlot, kit.hint("H" + kit.HINT.slice(1))],
+      readouts: [out, speak],
+      main: [
+        note,
+        kit.legend([[1, "|E|²"], [2, "no reflection from below", "dashed"]]), wave,
+        kit.legend([[1, "reflectance R"], [3, "absorbed"], [2, "absorbed, no reflection from below", "dashed"]]), curve,
+        barcPlot, kit.hint(kit.HINT)
+      ],
       side: [kit.controls("Thin-film inputs", [
         kit.group("Light and stack", [preset, lambda, thick, barc]),
         kit.group("Resist index", [rn, rk]),

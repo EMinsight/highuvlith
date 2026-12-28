@@ -570,7 +570,7 @@ mod tests {
         assert!(period > 0.0, "Moiré period should be positive");
     }
 
-    /// Regression (2026-09-30): the period used `p / (2 sin θ)`. Fixtures
+    /// The period is not `p / (2 sin θ)`. Fixtures
     /// computed independently with Python `math` from `p₁p₂/√(p₁²+p₂²−2p₁p₂cosθ)`
     /// and confirmed by the FFT beat of two rotated cosine gratings.
     #[test]

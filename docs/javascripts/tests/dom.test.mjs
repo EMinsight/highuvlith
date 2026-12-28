@@ -68,7 +68,7 @@ class TextNode extends Node {
     super(doc, 3);
     this.data = String(text);
   }
-  get textContent() { return this.data; }
+  get textContent() { return this.data.replace(/\u00a0/g, " ").replace(/\u2060/g, ""); } // what a reader reads; .data keeps what holds a line together
   set textContent(v) { this.data = String(v); }
 }
 

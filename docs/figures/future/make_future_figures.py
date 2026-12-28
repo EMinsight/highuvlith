@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Data charts for "The Future" section (docs/future/), drawn through the site's tokens.
+"""Data charts for "The Future" section (docs/future/), standard library only.
 
-Every chart is an :class:`registry.AssetSpec` written as a light/dark pair into
-``docs/assets/images/future/``. The matplotlib charts render through
-``docs/figures/sim/style.py`` (``style.use(theme)`` rcParams: ``tokens`` chrome and series,
-outlined text, ``svg.hashsalt``) and get ``<title>``/``<desc>`` = the alt injected; the
-readiness matrix is scripted SVG (svgkit, standard library, platform independent).
+Every chart is an :class:`registry.AssetSpec` written as a light/dark pair into ``docs/assets/images/future/`` with
+``<title>``/``<desc>`` = the alt, drawn with :mod:`plate` and :mod:`svgkit`, so the files are the same bytes on every
+platform. Light has the colour of its wavelength; amber marks the one thing a chart is about; hollow marks are systems
+nobody has built.
 
-* ``readiness-matrix`` (N4) — seven rung columns × six family rows from ``readiness.csv``;
-  each technology a chip (2–4 words + its model glyph(s), grey ∅ = not modelled), drawn with
-  ``svgkit.chip`` geometry; rung headers are outlined slate chips; no links (the collapsed
-  ladder table under it carries them). A narrow twin lists the rungs as rows.
+* ``readiness-matrix`` — every technology of ``readiness.csv`` on a line of its own, grouped by family: the column is its
+  readiness rung, the mark the grade of the simulator's model (a struck-out circle = not modelled). No links (the collapsed
+  ladder table under it carries them). The narrow twin lists the technologies rung by rung.
 * ``photons-per-feature`` — photons on a (half-pitch)² square at 30 mJ/cm² vs half-pitch
   at 193 / 13.5 / 6.7 nm (CODATA constants, ASML resolution specs, hypothetical hollow points).
 * ``noon-fringes``         — one-photon, classical two-photon (I²) and ideal N = 2 NOON fringes.
@@ -19,38 +17,31 @@ readiness matrix is scripted SVG (svgkit, standard library, platform independent
 * ``source-landscape-euv`` — the 13.5 nm rows as a dot plot by source class.
 * ``multilayer-reflectance`` — best measured normal-incidence peak reflectance per class and
   what ``N_REFLECTIONS`` reflections leave.
-* ``poisson-floor`` (N16)  — exact Poisson P(X ≤ μ/2) vs μ with the page's example counts.
-* ``two-routes`` (N17)     — Hyper-NA at 13.5 nm vs BEUV at 6.7 nm at k₁ = 0.30, three dumbbells.
-* ``ebeam-write-time`` (N18) — t = D·A/I for a 300 mm wafer vs delivered current.
+* ``poisson-floor``    — exact Poisson P(X ≤ μ/2) vs μ with the page's example counts.
+* ``two-routes``       — Hyper-NA at 13.5 nm vs BEUV at 6.7 nm at k₁ = 0.30, three quantities.
+* ``ebeam-write-time`` — t = D·A/I for a 300 mm wafer vs delivered current.
 
-Two earlier pairs (the polarization-contrast panel and the base64 Talbot carpet) are no
-longer generated or registered (DESIGN §5.7: the first duplicated panel (a) of
-``imaging-vector-te-tm``, the second was replaced by the sim ``talbot-carpet``); INT
-deleted their files (§9.0 rule 7).
-
-    PYTHONPATH=python <project python> docs/figures/future/make_future_figures.py            # all
-    PYTHONPATH=python <project python> docs/figures/future/make_future_figures.py --check    # the asserts
-    python3 docs/figures/future/make_future_figures.py readiness-matrix      # the svgkit one needs no matplotlib
+    python docs/figures/future/make_future_figures.py                    # all
+    python docs/figures/future/make_future_figures.py readiness-matrix   # a subset
+    python docs/figures/future/make_future_figures.py --check            # the asserts
 """
 
 from __future__ import annotations
 
 import csv
-import io
 import math
-import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "reference"))
-sys.path.insert(0, str(HERE.parent / "sim"))
 sys.path.insert(0, str(HERE))
 
+import check_readiness as CR  # noqa: E402
+import plate as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
-import tokens  # noqa: E402
 
 OUT = registry.IMAGES / "future"
 GENERATOR = "docs/figures/future/make_future_figures.py"
@@ -70,104 +61,34 @@ def photons_per_nm2_per_mj_cm2(wavelength_nm: float) -> float:
     return 1e-17 / (photon_energy_ev(wavelength_nm) * E_CHARGE)
 
 
-# ---------------------------------------------------------------------------
-# matplotlib plumbing (imported lazily: --check and the readiness matrix need none of it)
-# ---------------------------------------------------------------------------
-
-
-def _style():
-    import style  # noqa: PLC0415
-
-    return style
-
-
-def _write_mpl_svg(fig, path: Path, title: str, alt: str) -> Path:
-    """Save a matplotlib figure as SVG with ``<title>``/``<desc>`` = the alt (the registry's SVG rule)."""
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    buf = io.StringIO()
-    fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.08, metadata={"Title": title, "Date": None})
-    plt.close(fig)
-    text = buf.getvalue()
-    i = text.index("<svg")
-    j = text.index(">", i) + 1
-    head = text[i:j]
-    if "role=" not in head:
-        head = head[:-1] + ' role="img" aria-labelledby="t d">'
-    inject = f"\n<title id=\"t\">{K.esc(title)}</title>\n<desc id=\"d\">{K.esc(alt)}</desc>\n<!-- generated by {GENERATOR}; edit the script, not this file -->"
-    out = text[:i] + head + inject + text[j:]
-    out = _compact_svg(_round_paths(out))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(out, encoding="utf-8")
-    return path
-
-
-_NUM = re.compile(r"-?\d+\.\d{3,}")
-
-
-def _round_paths(svg: str) -> str:
-    """Shrink a matplotlib SVG without changing what it draws: coordinates written with six decimals are
-    rounded to two (0.01 px at 100 dpi) and the outlined-glyph ids (``HelveticaNeue-31`` …) are shortened to
-    ``g<n>`` — together about a third of the file, most of it the ``<use>`` per glyph."""
-    def fix(m: re.Match) -> str:
-        v = round(float(m.group(0)), 2)
-        s = f"{v:.2f}".rstrip("0").rstrip(".")
-        return s if s not in ("", "-0") else "0"
-    svg = re.sub(r'(?<=\bd=")[^"]*', lambda m: _NUM.sub(fix, m.group(0)), svg)
-    svg = re.sub(r'(?<=\b[xy]=")-?\d+\.\d{3,}(?=")', fix, svg)
-    svg = re.sub(r'translate\([^)]*\)', lambda m: _NUM.sub(fix, m.group(0)), svg)
-    glyph_ids = sorted(set(re.findall(r'<path id="([A-Za-z]+-[0-9A-Fa-f]+)"', svg)))
-    mapping = {gid: f"g{i}" for i, gid in enumerate(glyph_ids)}
-    if mapping:
-        pat = re.compile(r"(?<=[#\"])(" + "|".join(re.escape(g) for g in glyph_ids) + r')(?=")')
-        svg = pat.sub(lambda m: mapping[m.group(1)], svg)
-    return svg
-
-
-_USE_T = re.compile(r'(<use xlink:href="#[^"]+") transform="translate\((-?[\d.]+)(?:[ ,]+(-?[\d.]+))?\)"')
-
-
-def _compact_svg(svg: str) -> str:
-    """Drop bytes a matplotlib SVG does not need, drawing nothing differently: the RDF metadata block, the
-    indentation, the ids nothing references, and each outlined glyph's ``transform="translate(x y)"`` written as
-    the equivalent ``x``/``y`` of its ``<use>`` (a use's x/y is a translation in the same user space)."""
-    svg = re.sub(r"\s*<metadata>.*?</metadata>", "", svg, flags=re.S)
-    svg = _USE_T.sub(lambda m: m.group(1) + f' x="{m.group(2)}"' + (f' y="{m.group(3)}"' if m.group(3) not in (None, "0") else ""), svg)
-    refs = set(re.findall(r'(?:href="#|url\(#)([^")]+)', svg)) | {"t", "d"}
-    svg = re.sub(r'<g id="([^"]+)"', lambda m: m.group(0) if m.group(1) in refs else "<g", svg)
-    svg = re.sub(r"\n[ \t]+<", "\n<", svg)
-    return svg
-
-
-def _render(name: str, draw, title: str, alt: str) -> list[Path]:
-    style = _style()
-    paths = []
-    for th in style.THEMES:
-        with style.use(th):
-            fig = draw(th)
-            paths.append(_write_mpl_svg(fig, OUT / f"{name}-{th.name}.svg", title, alt))
-    return paths
+def light(s: K.Svg, nm: float) -> str:
+    """The colour of light on these charts: violet at 193 nm, cyan at 13.5 nm, and a greyer cyan at 6.7 nm, which has to
+    stand apart from 13.5 nm where the two are compared."""
+    if nm > 100:
+        return s.c("brand:violet600")
+    euv = s.c("brand:cyan700")
+    return euv if nm > 10 else K.tokens.mix(euv, s.c("muted"), 0.35)
 
 
 def _spec(name, kind, alt, caption, pages, gen, **kw) -> registry.AssetSpec:
     return registry.AssetSpec(name=name, kind=kind, group="future", subdir="future", fmt="svg", alt=alt, caption=caption,
-                              pages=pages, generator=gen, **kw)
+                              pages=pages, generator=gen, platform_independent=True, **kw)
 
 
 # ============================================================================
 # 1. Photons per feature: the λ³ squeeze
 # ============================================================================
 DOSE_MJ_CM2 = 30.0
-#: (label, wavelength nm, half-pitch nm, kind). "spec": vendor resolution spec (ASML product
+#: (label, NA, wavelength nm, half-pitch nm, kind). "spec": vendor resolution spec (ASML product
 #: pages, retrieved 2026-09-30): NXT:2000i 38 nm dipole, NXE:3400C 13 nm, EXE:5000 8 nm.
 #: "extrap": NOT a product — k₁ = 0.32 (implied by the two EUV specs) at a hypothetical NA.
 K1_EXTRAP = 0.32
 TOOLS = [
-    ("ArF immersion\nNA 1.35 (38 nm)", 193.0, 38.0, "spec"),
-    ("EUV NA 0.33\n(13 nm)", 13.5, 13.0, "spec"),
-    ("High-NA 0.55\n(8 nm)", 13.5, 8.0, "spec"),
-    ("Hyper-NA 0.75?\n(k₁ 0.32: 5.8 nm)", 13.5, K1_EXTRAP * 13.5 / 0.75, "extrap"),
-    ("BEUV 6.7 nm, NA 0.55?\n(k₁ 0.32: 3.9 nm)", 6.7, K1_EXTRAP * 6.7 / 0.55, "extrap"),
+    ("ArF immersion", 1.35, 193.0, 38.0, "spec"),
+    ("EUV", 0.33, 13.5, 13.0, "spec"),
+    ("High-NA", 0.55, 13.5, 8.0, "spec"),
+    ("Hyper-NA", 0.75, 13.5, K1_EXTRAP * 13.5 / 0.75, "extrap"),
+    ("BEUV", 0.55, 6.7, K1_EXTRAP * 6.7 / 0.55, "extrap"),
 ]
 NOISE_LINE = 900  # 3σ/mean = 10 % ⇔ N = 900
 
@@ -176,7 +97,7 @@ def photons_per_feature(lam_nm: float, hp_nm: float, dose: float = DOSE_MJ_CM2) 
     return photons_per_nm2_per_mj_cm2(lam_nm) * dose * hp_nm**2
 
 
-PHOTON_COUNTS = [photons_per_feature(lam, hp) for _l, lam, hp, _k in TOOLS]
+PHOTON_COUNTS = [photons_per_feature(lam, hp) for _l, _na, lam, hp, _k in TOOLS]
 PHOTONS_ALT = ("Photons incident on a (half-pitch)² square at 30 mJ/cm² versus half-pitch for 193, 13.5 and 6.7 nm light: "
                f"about {PHOTON_COUNTS[0]:,.0f} at ArF immersion 38 nm, {PHOTON_COUNTS[1]:,.0f} at EUV 13 nm, "
                f"{PHOTON_COUNTS[2]:,.0f} at High-NA 8 nm, and hypothetical {PHOTON_COUNTS[3]:,.0f} at 5.8 nm and "
@@ -188,96 +109,89 @@ PHOTONS_CAPTION = ("<strong>At fixed dose and k₁, photons per feature fall as 
                    "and the absorbed fraction depends on the resist. <em>Closed form; not the engine.</em>")
 
 
-def draw_photons(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    style = _style()
-    fig, ax = plt.subplots(figsize=(7.28, 5.0))
-    style.style_axes(ax, th, grid="both")
-    hp = np.logspace(np.log10(2.0), np.log10(100.0), 200)
-    series = [(193.0, "193 nm (ArF)", th.s(1)), (13.5, "13.5 nm (EUV)", th.s(2)), (6.7, "6.7 nm (BEUV)", th.s(3))]
-    for lam, label, color in series:
-        n = photons_per_feature(lam, hp)
-        ax.plot(hp, n, color=color, lw=2, zorder=3)
-        ax.annotate(label, xy=(hp[-1], n[-1]), xytext=(6, 0), textcoords="offset points", va="center",
-                    fontsize=style.BASE_PT, color=th.ink)
-    ax.axhline(NOISE_LINE, color=th.muted, lw=1, zorder=2)
-    ax.text(98, NOISE_LINE / 1.3, f"N = {NOISE_LINE}: 3σ photon noise = 10 %", fontsize=style.SMALL_PT, color=th.ink2,
-            ha="right", va="top")
-    colors = {193.0: th.s(1), 13.5: th.s(2), 6.7: th.s(3)}
-    offsets = {"ArF": (-10, 12, "right"), "EUV NA": (-12, 30, "right"), "High": (10, -30, "left"),
-               "Hyper": (-12, 34, "right"), "BEUV": (10, -32, "left")}
-    for (label, lam, h, kind), n in zip(TOOLS, PHOTON_COUNTS):
-        c = colors[lam]
-        if kind == "spec":
-            ax.plot(h, n, "o", ms=9, color=c, mec=th.surface, mew=2, zorder=4)
-        else:
-            ax.plot(h, n, "o", ms=9, mfc="none", mec=c, mew=2, zorder=4)
-        key = next(k for k in offsets if label.startswith(k))
-        dx, dy, ha = offsets[key]
-        ax.annotate(f"{label}\n≈ {n:,.0f} photons", xy=(h, n), xytext=(dx, dy), textcoords="offset points", ha=ha,
-                    va="center", fontsize=style.SMALL_PT, color=th.ink2, linespacing=1.15, zorder=5,
-                    bbox=dict(boxstyle="round,pad=0.12", fc=th.surface, ec="none", alpha=0.85))  # lines pass behind
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlim(2, 100)
-    ax.set_ylim(10, 5e6)
-    ax.set_xticks([2, 3, 5, 10, 20, 30, 50, 100])
-    ax.set_xticklabels(["2", "3", "5", "10", "20", "30", "50", "100"])
-    ax.minorticks_off()
-    ax.set_xlabel("half-pitch (nm)")
-    ax.set_ylabel(f"photons incident on a (half-pitch)² square\nat {DOSE_MJ_CM2:.0f} mJ/cm²")
-    ax.set_title("At fixed dose and k₁, photons per feature fall as λ³")
-    ax.text(0.0, -0.17, "Filled: vendor resolution specs (ASML product pages). Hollow: hypothetical, k₁ = 0.32 extrapolation.\n"
-            "Incident photons only; the absorbed fraction depends on the resist.", transform=ax.transAxes,
-            fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
-
-
-def gen_photons() -> list[Path]:
-    return _render("photons-per-feature", draw_photons, "Photons per feature fall as λ³", PHOTONS_ALT)
+def draw_photons(theme: str) -> str:
+    """Every system is named in a row above the plot, over its own point: beside the points the lines leave no room."""
+    s = K.Svg(P.W, 570, theme, "Photons per feature fall as λ³", PHOTONS_ALT, generator=GENERATOR)
+    lo, hi = 3.0, 50.0
+    ax = P.Axes(s, 92, 140, 748, 350, (lo, hi), (50, 1.2e6), log="xy")
+    P.opening(s, f"Photons on a (half-pitch)² square at {DOSE_MJ_CM2:.0f} mJ/cm²")
+    decades = [100, 1000, 10_000, 100_000, 1_000_000]
+    ax.ygrid(decades, [f"{d:,}" for d in decades])
+    ax.xaxis([3, 5, 10, 20, 30, 50])
+    ax.xtitle("Half-pitch, nm")
+    ax.refline(NOISE_LINE, f"{NOISE_LINE} photons: 3σ noise of 10 %", side="end", above=False)
+    for (name, na, lam, hp, kind), n in zip(TOOLS, PHOTON_COUNTS):
+        x = ax.px(hp)
+        s.line(x, 126, x, ax.py(n) - 8, "muted", 0.9)
+        P.block(s, x, 74, name, size=P.BODY, color="ink", anchor="middle", weight=600)
+        P.block(s, x, 95, f"NA {na:g}\n{hp:.2g} nm", anchor="middle")
+    for lam, name in ((193.0, "193 nm, ArF"), (13.5, "13.5 nm, EUV"), (6.7, "6.7 nm, BEUV")):
+        ax.curve([(hp, photons_per_feature(lam, hp)) for hp in (lo, hi)], light(s, lam), 2.4)
+        s.text(ax.x + ax.w + 10, ax.py(photons_per_feature(lam, hi)) + 5.5, name, size=P.NOTE, anchor="start")
+    for (name, na, lam, hp, kind), n in zip(TOOLS, PHOTON_COUNTS):
+        ax.mark(hp, n, light(s, lam), hollow=kind == "extrap", r=5.5)
+        # left above its point, unless a line runs there
+        dx, dy, anchor = {"BEUV": (11, 14, "start"), "Hyper-NA": (-9, -26, "end")}.get(name, (-11, -13, "end"))
+        ax.note(hp, n, f"{n:,.0f}", dx, dy, anchor=anchor, size=P.BODY, color="ink", line=False)
+    y = ax.y + ax.h + 86
+    P.key(s, P.X0, y, [("dot", "ink2", "ASML resolution spec"), ("dot-open", "ink2", f"hypothetical system at k₁ = {K1_EXTRAP}")])
+    s.h = y + 12
+    return s.render()
 
 
 # ============================================================================
 # 2. NOON fringes vs classical two-photon exposure
 # ============================================================================
-NOON_ALT = ("Three curves over two classical fringe periods: the one-photon classical fringe (raised cosine, period one), "
-            "the classical two-photon exposure I squared with the same period but narrower peaks, and the ideal N = 2 NOON "
-            "pattern whose period is halved.")
+NOON_ALT = ("Three curves over two classical fringe periods, filled strongly above half their peak: the one-photon classical fringe "
+            "(raised cosine, period one), the classical two-photon exposure I squared with the same period but narrower peaks, and "
+            "the ideal N = 2 NOON pattern whose period is halved.")
 NOON_CAPTION = ("<strong>Sharper is not finer.</strong> Classical one-photon exposure I = (1 + cos φ)/2, classical two-photon "
                 "exposure I² (exactly what quantum_aerial_image returns for N = 2 and fidelity 1: narrower lines at the "
                 "classical period) and the ideal N = 2 NOON pattern (1 + cos 2φ)/2, which alone halves the period; all three "
                 "are closed forms. <em>Model: Quantum lithography (N-photon / N00N) 🧪 (closed forms drawn here, not the engine).</em>")
 
 
-def draw_noon(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
+def draw_noon(theme: str) -> str:
+    s = K.Svg(P.W, 470, theme, "NOON fringes versus classical two-photon exposure", NOON_ALT, generator=GENERATOR)
+    x0, x1, h, step = 288.0, 924.0, 74, 132
+    rows = [  # name, note, exposure(position in classical periods), period, colour
+        ("One photon", "classical light: I", lambda u: 0.5 * (1 + math.cos(2 * math.pi * u)), 1.0, "ink2"),
+        ("Two photons", "classical light: I²\nnarrower lines, same period", lambda u: (0.5 * (1 + math.cos(2 * math.pi * u))) ** 2, 1.0, "ink2"),
+        ("NOON state, N = 2", "ideal: ½(1 + cos 2φ)\nhalf the period", lambda u: 0.5 * (1 + math.cos(4 * math.pi * u)), 0.5, "accent"),
+    ]
 
-    style = _style()
-    fig, ax = plt.subplots(figsize=(style.FULL_WIDTH, 4.2))
-    style.style_axes(ax, th, grid="y")
-    x = np.linspace(0, 2, 800)
-    one = 0.5 * (1 + np.cos(2 * np.pi * x))
-    ax.plot(x, one, color=th.s(1), lw=2, zorder=3, label="classical light, one-photon resist: I")
-    ax.plot(x, one**2, color=th.s(2), lw=2, zorder=3,
-            label="classical light, two-photon resist: I²  (= highuvlith quantum_aerial_image, N = 2, F = 1)")
-    ax.plot(x, 0.5 * (1 + np.cos(4 * np.pi * x)), color=th.s(3), lw=2, zorder=4,
-            label="ideal N = 2 NOON state: 1 + cos 2φ  (period halved)")
-    ax.legend(loc="upper left", fontsize=style.SMALL_PT, handlelength=1.6, borderaxespad=0.2)
-    ax.set_xlim(0, 2)
-    ax.set_ylim(0, 1.55)
-    ax.set_yticks([0, 0.5, 1.0])
-    ax.set_xticks([0, 0.5, 1, 1.5, 2])
-    ax.set_xlabel("position (units of the classical fringe period Λ = λ / 2 sin θ)")
-    ax.set_ylabel("normalized exposure")
-    ax.set_title("Sharper is not finer: I² narrows lines, only NOON halves the period")
-    return fig
+    def px(u: float) -> float:
+        return x0 + (x1 - x0) * u / 2
 
-
-def gen_noon() -> list[Path]:
-    return _render("noon-fringes", draw_noon, "NOON fringes versus classical two-photon exposure", NOON_ALT)
+    n = 240
+    for i, (name, note, f, period, color) in enumerate(rows):
+        base = 122 + i * step
+        P.rule(s, base - h - 47, color="axis")
+        pts = [(2 * k / n, f(2 * k / n)) for k in range(n + 1)]
+        s.polyline([(px(0), base)] + [(px(u), base - h * v) for u, v in pts] + [(px(2), base)], "none", 0,
+                   fill=s.tint(color, 0.14), close=True)
+        # the part of each line above half its peak, which is where "narrower" can be read off
+        run: list[tuple[float, float]] = []
+        for u, v in pts + [(2.0, -1.0)]:
+            if v >= 0.5:
+                run.append((px(u), base - h * v))
+            elif run:
+                s.polyline([(run[0][0], base)] + run + [(run[-1][0], base)], "none", 0, fill=s.tint(color, 0.42), close=True)
+                run = []
+        s.polyline([(px(u), base - h * v) for u, v in pts], color, 2.2)
+        s.line(x0, base, x1, base, "axis", 1.0)
+        P.span(s, px(0), base - h - 16, px(period), base - h - 16)
+        s.text(px(period) + 14, base - h - 10.5, "one period", size=P.NOTE, anchor="start", color="ink2")
+        s.text(P.X0, base - h + 8, name, size=P.BODY, anchor="start", weight=600)
+        P.block(s, P.X0, base - h + 30, note)
+    base = 122 + 2 * step
+    for u in (0, 0.5, 1, 1.5, 2):
+        s.line(px(u), base, px(u), base + 5, "axis", 1.0)
+        s.text(px(u), base + 23, f"{u:g}", size=P.NOTE, color="muted")
+    s.text(x0, base + 50, "Position in classical fringe periods Λ = λ / (2 sin θ)", size=P.NOTE, anchor="start", color="ink2")
+    s.text(P.X0, base + 50, "Strong fill: above half the peak", size=P.NOTE, anchor="start", color="muted")
+    s.h = base + 60
+    return s.render()
 
 
 # ============================================================================
@@ -306,63 +220,32 @@ def load_sources() -> list[dict]:
     return rows
 
 
-GROUPS_135 = ["tin laser-produced\nplasma", "discharge plasma", "linac / ERL\nfree-electron laser",
-              "steady-state\nmicrobunching ring", "synchrotron\nundulator beamline", "high-harmonic\ngeneration"]
-SUBROW = {"production": 0.28, "demonstrated": 0.0, "projected": -0.28}
+#: The rows of the 13.5 nm chart: source class, a word on it, and for each status it has the numbers in words.
+CLASSES_135 = [
+    ("Tin plasma", "laser-produced", {
+        "production": "250 W (2017) to 600 W (2026)", "demonstrated": "125 W to 1 kW (2025)", "projected": "roadmap, 1.5 to 2 kW"}),
+    ("Discharge plasma", "xenon or tin", {
+        "production": "xenon metrology lamps, 10 to 40 W into 2π;\n~20 W at IF on the NXE:3100 (2011)",
+        "demonstrated": "200 W to 1 kW into 2π at the source"}),
+    ("Free-electron laser", "linac or energy recovery", {
+        "demonstrated": "FLASH, 20 mW at 13.7 nm (2007)",
+        "projected": "1.7 kW (DESY), ~5 kW (Socol), 9 to 22 kW (KEK),\n38 kW for 16 scanners (xLight)"}),
+    ("Microbunching ring", "steady-state, SSMB", {
+        "demonstrated": "no EUV power yet: mechanism tests at 1064 nm (2021, 2024)",
+        "projected": "1 kW (Tsinghua target), 1.1 kW (SLAC, 2016),\n4 kW (2015 example)"}),
+    ("Synchrotron", "undulator beamline", {"production": "PSI XIL-II, 11 mW"}),
+    ("High harmonics", "of a femtosecond laser", {"demonstrated": "0.4 to 1 µW (2017, 2012)"}),
+]
 
 
-def _group_135(r: dict) -> str | None:
+def _class_135(r: dict) -> str | None:
     if not 13.2 <= r["lam"] <= 13.8:
         return None
     c = r["cls"]
     for key, g in (("LPP", 0), ("DPP", 1), ("LDP", 1), ("FEL", 2), ("SSMB", 3), ("Synchrotron", 4), ("HHG", 5)):
         if key in c:
-            return GROUPS_135[g]
+            return CLASSES_135[g][0]
     return None
-
-
-LABELS_135 = {
-    8: ("production: 250 W (2017) … 600 W (2026)", -12, 0, "right"),
-    17: ("demonstrated: 125 W … 1 kW (2025)", -12, 0, "right"),
-    15: ("roadmap\n1.5–2 kW", 10, 0, "left"),
-    24: ("production: Xe metrology lamps 10–40 W\ninto 2π; ~20 W at IF on NXE:3100 (2011)", -14, 0, "right"),
-    21: ("demonstrated into 2π\nat the source:\n200 W … 1 kW", 12, 0, "left"),
-    32: ("FLASH: 20 mW at 13.7 nm (2007)", 10, 0, "left"),
-    37: ("designs: 1.7 kW (DESY), ~5 kW (Socol), 9–22 kW\n(KEK), 38 kW for 16 scanners (xLight)", -12, 0, "right"),
-    40: ("designs: 1 kW (Tsinghua target),\n1.1 kW (SLAC 2016), 4 kW (2015 example)", -12, 0, "right"),
-    31: ("PSI XIL-II beamline: 11 mW", 10, 0, "left"),
-    46: ("0.4–1 µW (2017, 2012)", 10, 0, "left"),
-}
-LABELS_WIDE = [
-    ("ArF lasers\n60–120 W", 193.0, 900.0, "center"), ("KrF lasers\n30–60 W", 248.0, 6.0, "center"),
-    ("Gd LPP concept, 1 kW", 6.35, 1000.0, "right"), ("KEK FEL design", 6.35, 1.8e4, "right"),
-    ("ICS designs", 6.35, 1.2e-4, "right"),
-    ("13.5 nm: tin plasma, discharge\nplasma and accelerator designs\n(the 13.5 nm chart)", 15.0, 6e4, "left"),
-    ("EUV HVM need at IF:\n250 W → ~1 kW", 17.5, 500.0, "left"), ("synchrotron beamline", 12.8, 1.1e-2, "right"),
-    ("FLASH (13.7 nm)", 14.4, 2.8e-2, "left"), ("FERMI (15 nm)", 16.0, 3.9e-4, "left"),
-    ("Ni-like Mo laser\n(18.9 nm)", 20.0, 5.0e-5, "left"), ("HHG at 13.5 nm", 12.8, 7.0e-7, "right"),
-    ("FLASH (18.2 nm)", 19.5, 0.35, "left"), ("LPA-FEL\n(SIOM, 27 nm)", 29.0, 1.5e-7, "left"),
-    ("HHG, mW class\nat 21–30 eV", 60.0, 3.0e-3, "left"), ("soft-X-ray lasers\n(46.9 nm)", 52.0, 3.0e-5, "left"),
-]
-
-
-def _marker(ax, x, y, r, th, color):
-    marker = "^" if r["at_source"] else {"production": "o", "demonstrated": "D", "projected": "s"}[r["status"]]
-    ms = 7 if marker == "D" else 8
-    if r["status"] == "projected":
-        ax.plot(x, y, marker, ms=ms, mfc="none", mec=color, mew=2, zorder=4)
-    else:
-        ax.plot(x, y, marker, ms=ms, color=color, mec=th.surface, mew=1.5, zorder=4)
-
-
-def _legend_handles(th):
-    from matplotlib.lines import Line2D  # noqa: PLC0415
-
-    return [Line2D([], [], ls="none", marker="o", ms=8, color=th.s(1), label="in production"),
-            Line2D([], [], ls="none", marker="D", ms=7, color=th.s(2), label="demonstrated"),
-            Line2D([], [], ls="none", marker="s", ms=8, mfc="none", mec=th.s(3), mew=2, label="projected / design study"),
-            Line2D([], [], ls="none", marker="^", ms=8, color=th.ink2, label="into 2π at the source (not at IF)"),
-            Line2D([], [], color=th.ink2, lw=1.6, label="reported range")]
 
 
 N_SOURCE_ROWS = len(load_sources())
@@ -372,116 +255,145 @@ LANDSCAPE_ALT = (f"Average power versus wavelength for {N_SOURCE_ROWS} sourced l
 LANDSCAPE_CAPTION = ("<strong>Reported and projected average power of lithography-relevant light sources.</strong> Every point "
                      f"is a sourced row of source_power_vs_wavelength.csv ({N_SOURCE_ROWS} rows); EUV values are in-band power at "
                      "intermediate focus unless marked into 2π at the source, DUV values are laser output; the band is the "
-                     "250 W → 1 kW need at 13.5 nm. <em>Data chart from source_power_vs_wavelength.csv; no model badge.</em>")
+                     "250 W → 1 kW need at 13.5 nm. <em>Reported values from source_power_vs_wavelength.csv, not simulated.</em>")
 LANDSCAPE_EUV_ALT = ("Average power at 13.5 nm by source class from 1 µW to 10 kW: tin laser-produced plasma in production at "
                      "250–600 W and demonstrated to 1 kW inside the shaded HVM band, discharge plasma at tens of watts, FEL and "
                      "SSMB designs of 1 to 38 kW as hollow projections, FLASH at 20 mW and HHG at a microwatt.")
 LANDSCAPE_EUV_CAPTION = ("<strong>At 13.5 nm only tin plasma delivers HVM power; accelerator kilowatts are still designs.</strong> "
                          "The 13.2–13.8 nm rows of the same dataset by source class, with in production, demonstrated and "
                          "projected on separate lines; the xLight point is a company design shared by 16 scanners. "
-                         "<em>Data chart from source_power_vs_wavelength.csv; no model badge.</em>")
+                         "<em>Reported values from source_power_vs_wavelength.csv, not simulated.</em>")
 
 
-def draw_landscape(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
+def _source_mark(s: K.Svg, x: float, y: float, status: str, color: str, at_source: bool = False, r: float = 5.2) -> None:
+    """One source, the more solid the more real: a filled disc in production, a tinted diamond once demonstrated, an open
+    square while it is a design. A triangle is power into 2π at the source, which says little about the power at IF."""
+    fill = {"production": color, "demonstrated": K.tokens.mix(color, s.t["surface"], 0.40), "projected": s.c("surface")}[status]
+    if at_source:
+        shape = [(x, y - 1.25 * r), (x + 1.15 * r, y + 0.8 * r), (x - 1.15 * r, y + 0.8 * r)]
+    elif status == "demonstrated":
+        shape = [(x, y - 1.3 * r), (x + 1.3 * r, y), (x, y + 1.3 * r), (x - 1.3 * r, y)]
+    elif status == "projected":
+        a = 0.95 * r
+        shape = [(x - a, y - a), (x + a, y - a), (x + a, y + a), (x - a, y + a)]
+    else:
+        s.circle(x, y, r + 1.6, fill="surface", stroke="none")
+        s.circle(x, y, r, fill=fill, stroke="none")
+        return
+    s.polyline(shape, "surface", 4.2, close=True)  # a ring in the card colour keeps overlapping marks apart
+    s.polyline(shape, color, 1.5, fill=fill, close=True)
 
-    style = _style()
-    rows = load_sources()
-    color = {"production": th.s(1), "demonstrated": th.s(2), "projected": th.s(3)}
-    fig, ax = plt.subplots(figsize=(style.FULL_WIDTH, 6.4))
-    style.style_axes(ax, th, grid="both")
-    ax.set_yscale("log")
-    ax.set_xscale("log")
-    ax.fill_between([11.0, 16.5], *HVM_BAND_W, color=th.band, zorder=1, lw=0)
-    for r in rows:
-        c = color[r["status"]]
+
+def _source_key(s: K.Svg, x: float, y: float, color: str) -> None:
+    for status, at_source, label in (("production", False, "in production"), ("demonstrated", False, "demonstrated"),
+                                     ("projected", False, "projected or design study"),
+                                     ("production", True, "into 2π at the source, not at IF")):
+        _source_mark(s, x + 6, y - 5, status, color, at_source)
+        s.text(x + 19, y, label, size=P.NOTE, anchor="start", color="ink2")
+        x += 19 + K.text_width(label, P.NOTE) * 0.94 + 26
+
+
+#: Labels of the all-wavelength chart: text, the point it stands beside, offset, anchor.
+LABELS_WIDE = [
+    ("KEK FEL", 6.7, 1.8e4, 14, 0, "start"), ("Gd plasma", 6.7, 1e3, 14, 0, "start"),
+    ("inverse Compton,\ntwo designs", 6.7, 1.13e-4, 14, -10, "start"),
+    ("tin and discharge plasma,\naccelerator designs", 13.5, 1.2e4, 16, -8, "start"),
+    ("FLASH, 18.2 nm", 18.2, 0.35, 14, 0, "start"), ("FLASH, 13.7 nm", 13.7, 0.02, 14, -4, "start"),
+    ("synchrotron beamline", 13.48, 1.1e-2, -14, 4, "end"), ("FERMI, 15 nm", 15.0, 3.9e-4, 14, 0, "start"),
+    ("Ni-like Mo laser,\n18.9 nm", 18.9, 1e-4, 14, 4, "start"), ("high harmonics, 13.5 nm", 13.5, 6.6e-7, -16, 0, "end"),
+    ("plasma-accelerator FEL, 27 nm", 27.0, 1.5e-7, 14, 0, "start"),
+    ("high harmonics and\nsoft X-ray lasers,\n41 to 57 nm", 57.1, 8.3e-4, 16, -18, "start"),
+    ("ArF lasers,\n60 to 120 W", 193.0, 120.0, 0, -44, "middle"), ("KrF lasers,\n30 to 60 W", 248.0, 30.0, 0, 26, "middle"),
+]
+
+
+def draw_landscape(theme: str) -> str:
+    s = K.Svg(P.W, 640, theme, "Reported and projected average source power vs wavelength", LANDSCAPE_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 82, 90, 850, 460, (4, 320), (5e-8, 1.2e5), log="xy")
+    P.opening(s, "Average power", "EUV in band at intermediate focus (IF), DUV at the laser")
+    ax.ygrid([1e-6, 1e-4, 1e-2, 1, 1e2, 1e4], ["1 µW", "100 µW", "10 mW", "1 W", "100 W", "10 kW"])
+    ax.xaxis([5, 6.7, 10, 13.5, 20, 30, 50, 100, 193, 248])
+    ax.xtitle("Wavelength, nm")
+    _source_key(s, P.X0, 58, s.c("ink2"))
+    x0, x1, y0, y1 = ax.px(11.0), ax.px(16.6), ax.py(HVM_BAND_W[1]), ax.py(HVM_BAND_W[0])
+    s.rect(x0, y0, x1 - x0, y1 - y0, fill=s.tint("accent", 0.34))
+    s.text(x1 + 10, (y0 + y1) / 2 - 4, "needed for EUV at IF:", size=P.NOTE, anchor="start")
+    s.text(x1 + 10, (y0 + y1) / 2 + 16, "250 W to about 1 kW", size=P.NOTE, anchor="start")
+    for r in load_sources():
+        col = light(s, r["lam"]) if r["lam"] > 100 or r["lam"] < 20 else s.light(r["lam"])
         if r["hi"] > r["lo"] * 1.01:
-            ax.plot([r["lam"], r["lam"]], [r["lo"], r["hi"]], color=c, lw=1.6, zorder=3, solid_capstyle="butt")
-        _marker(ax, r["lam"], r["mid"], r, th, c)
-    for text, x, y, ha in LABELS_WIDE:
-        ax.text(x, y, text, ha=ha, va="center", fontsize=style.SMALL_PT, color=th.ink2, linespacing=1.1)
-    ax.set_xlim(3.2, 330)
-    ax.set_ylim(5e-8, 3e5)
-    ax.set_xticks([5, 6.7, 10, 13.5, 20, 30, 50, 100, 193, 248])
-    ax.set_xticklabels(["5", "6.7", "10", "13.5", "20", "30", "50", "100", "193", "248"])
-    ax.minorticks_off()
-    ax.set_xlabel("wavelength (nm)")
-    ax.set_ylabel("average power (W)")
-    ax.legend(handles=_legend_handles(th), loc="upper left", bbox_to_anchor=(0.0, 1.12), ncol=3, fontsize=style.SMALL_PT,
-              handletextpad=0.4, columnspacing=1.2, frameon=False)
-    ax.set_title("Reported and projected average power\nof lithography-relevant light sources", pad=46)
-    fig.text(0.125, 0.0, "EUV: in-band power at intermediate focus (IF) unless marked; DUV: laser output.\n"
-             "Every point is a sourced row of docs/figures/sim/data/source_power_vs_wavelength.csv.",
-             fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
+            ax.range(r["lam"], r["lo"], r["hi"], col, cap=0)
+    for r in sorted(load_sources(), key=lambda r: ("projected", "demonstrated", "production").index(r["status"])):
+        col = light(s, r["lam"]) if r["lam"] > 100 or r["lam"] < 20 else s.light(r["lam"])
+        _source_mark(s, ax.px(r["lam"]), ax.py(r["mid"]), r["status"], col, r["at_source"], r=4.6)
+    for text, lam, power, dx, dy, anchor in LABELS_WIDE:
+        ax.note(lam, power, text, dx, dy, anchor=anchor, line=False)
+    s.h = ax.y + ax.h + 60
+    return s.render()
 
 
-def draw_landscape_euv(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    style = _style()
+def draw_landscape_euv(theme: str) -> str:
+    s = K.Svg(P.W, 640, theme, "Average power at 13.5 nm by source class", LANDSCAPE_EUV_ALT, generator=GENERATOR)
     rows = load_sources()
-    color = {"production": th.s(1), "demonstrated": th.s(2), "projected": th.s(3)}
-    fig, ax = plt.subplots(figsize=(7.48, 7.0))
-    style.style_axes(ax, th, grid="x")
-    ax.set_xscale("log")
-    n = len(GROUPS_135)
-    ax.axvspan(*HVM_BAND_W, color=th.band, zorder=1, lw=0)
-    ax.text(math.sqrt(HVM_BAND_W[0] * HVM_BAND_W[1]), n - 0.35, "HVM need at IF\n250 W → ~1 kW", ha="center", va="bottom",
-            fontsize=style.SMALL_PT, color=th.ink, linespacing=1.1)
-    for r in rows:
-        g = _group_135(r)
-        if g is None:
-            continue
-        y = (n - 1 - GROUPS_135.index(g)) + SUBROW[r["status"]]
-        c = color[r["status"]]
-        if r["hi"] > r["lo"] * 1.01:
-            ax.plot([r["lo"], r["hi"]], [y, y], color=c, lw=1.6, zorder=3, solid_capstyle="butt")
-        _marker(ax, r["mid"], y, r, th, c)
-        if r["id"] in LABELS_135:
-            text, dx, dy, ha = LABELS_135[r["id"]]
-            ax.annotate(text, xy=(r["mid"], y), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
-                        fontsize=style.SMALL_PT, color=th.ink2, linespacing=1.1)
-    ax.text(2e-7, n - 1 - 3, "no EUV power demonstrated yet\n(2021, 2024 mechanism tests at 1064 nm)", ha="left", va="center",
-            fontsize=style.SMALL_PT, color=th.ink2, style="italic")
-    ax.set_yticks(range(n))
-    ax.set_yticklabels(list(reversed(GROUPS_135)), fontsize=style.BASE_PT, linespacing=1.1)
-    ax.tick_params(axis="y", length=0)
-    ax.set_ylim(-0.6, n - 0.1)
-    ax.set_xlim(1e-7, 2e5)
-    ax.set_xticks([1e-6, 1e-4, 1e-2, 1, 1e2, 1e4])
-    ax.set_xticklabels(["1 µW", "100 µW", "10 mW", "1 W", "100 W", "10 kW"])
-    ax.minorticks_off()
-    ax.set_xlabel("average power at 13.5 nm (13.2–13.8 nm)")
-    ax.legend(handles=_legend_handles(th), loc="upper left", bbox_to_anchor=(0.0, 1.115), ncol=3, fontsize=style.SMALL_PT,
-              handletextpad=0.4, columnspacing=1.2, frameon=False)
-    ax.set_title("At 13.5 nm only tin plasma delivers HVM power;\naccelerator kilowatts are still designs", pad=54)
-    fig.text(0.02, 0.0, "Within a class: upper row in production, middle demonstrated, lower projected.\n"
-             "EUV power at IF unless marked. Every point is a sourced row of\ndocs/figures/sim/data/source_power_vs_wavelength.csv.",
-             fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
-
-
-def gen_landscape() -> list[Path]:
-    return _render("source-landscape", draw_landscape, "Reported and projected average source power vs wavelength", LANDSCAPE_ALT)
-
-
-def gen_landscape_euv() -> list[Path]:
-    return _render("source-landscape-euv", draw_landscape_euv, "Average power at 13.5 nm by source class", LANDSCAPE_EUV_ALT)
+    words = {"production": "in production", "demonstrated": "demonstrated", "projected": "projected"}
+    top, single, double, gap = 92.0, 27.0, 49.0, 22.0
+    y, placed = top + 14, []  # (class index, status, first baseline of its row, height)
+    for i, (_name, _note, texts) in enumerate(CLASSES_135):
+        for status, text in texts.items():
+            h = double if "\n" in text else single
+            placed.append((i, status, y, h))
+            y += h
+        if len(texts) == 1 and "\n" not in next(iter(texts.values())):
+            y += single * 0.65  # room for the second line of the class's own name
+        y += gap
+    ax = P.Axes(s, 316, top, 616, y - gap - top, (1e-7, 1e5), (0, 1), log="x")
+    P.heading(s, P.X0, P.TOP, "Average power at 13.5 nm", "in band, at intermediate focus (IF) unless marked", w=P.X1 - P.X0)
+    color = light(s, 13.5)
+    x0, x1 = ax.px(HVM_BAND_W[0]), ax.px(HVM_BAND_W[1])
+    s.rect(x0, top - 10, x1 - x0, ax.h + 10, fill=s.tint("accent", 0.28))
+    P.block(s, (x0 + x1) / 2, top - 40, "needed at IF:\n250 W to ~1 kW", anchor="middle", color="ink")
+    ax.xaxis([1e-6, 1e-4, 1e-2, 1, 1e2, 1e4], ["1 µW", "100 µW", "10 mW", "1 W", "100 W", "10 kW"])
+    s.line(ax.x, ax.y + ax.h, ax.x + ax.w, ax.y + ax.h, "axis", 1.2)
+    for i, (name, note, texts) in enumerate(CLASSES_135):
+        mine = [p for p in placed if p[0] == i]
+        y0 = mine[0][2]
+        if i:
+            P.rule(s, y0 - gap / 2 - 9)
+        s.text(P.X0, y0 + 5, name, size=P.BODY, anchor="start", weight=600)
+        s.text(P.X0, y0 + 25, note, size=P.NOTE, anchor="start", color="muted")
+        for _i, status, yy, h in mine:
+            s.text(206, yy + 5, words[status], size=P.NOTE, anchor="start", color="ink2")
+            here = sorted((r for r in rows if _class_135(r) == name and r["status"] == status), key=lambda r: r["mid"])
+            if not here:
+                s.text(x0 - 12, yy + 5, texts[status], size=P.NOTE, anchor="end", color="muted")
+                continue
+            for r in here:
+                if r["hi"] > r["lo"] * 1.01:
+                    s.line(ax.px(r["lo"]), yy, ax.px(r["hi"]), yy, color, 1.8)
+            for r in here:
+                _source_mark(s, ax.px(r["mid"]), yy, status, color, r["at_source"])
+            if ax.px(here[0]["mid"]) < 420:
+                P.block(s, ax.px(here[-1]["hi"]) + 16, yy + 5, texts[status])
+            else:
+                P.block(s, min(ax.px(here[0]["lo"]) - 14, x0 - 12), yy + 5, texts[status], anchor="end")
+    s.h = ax.y + ax.h + 66
+    _source_mark(s, P.X0 + 6, s.h - 17, "production", s.c("ink2"), at_source=True)
+    s.text(P.X0 + 19, s.h - 12, "into 2π at the source, not at IF", size=P.NOTE, anchor="start", color="ink2")
+    return s.render()
 
 
 # ============================================================================
 # 4. Multilayer mirrors: best measured peak reflectance, and what ~11 reflections leave
 # ============================================================================
-#: (label, measured peak R %, BEUV?) — each value checked in the paper's abstract (2026-09-30):
+#: (coating, wavelength and year, measured peak R %, BEUV?) — each value checked in the paper's abstract (2026-09-30):
 #: Mo/Si Yakshin 2007 doi:10.1117/12.711796; Ru/Be Smertin 2022 doi:10.1364/OE.475079; Mo/Be Skulina 1995
 #: doi:10.1364/AO.34.003727; La/B Kuznetsov 2015 doi:10.1364/OL.40.003778; LaN/B Makhotkin 2013 doi:10.1364/OE.21.029894.
 MIRRORS = [
-    ("Mo/Si (B4C barriers)\n13.5 nm, 2007", 70.15, False),
-    ("Ru/Be + Mo interlayers\n11.4 nm, 2022", 72.2, False),
-    ("Mo/Be\n11.3 nm, 1995", 68.7, False),
-    ("La/B (nitridated)\n6.65 nm, 2015", 64.1, True),
-    ("LaN/B\n6.6 nm, 2013", 57.3, True),
+    ("Mo/Si, B₄C barriers", "13.5 nm, 2007", 70.15, False),
+    ("Ru/Be, Mo interlayers", "11.4 nm, 2022", 72.2, False),
+    ("Mo/Be", "11.3 nm, 1995", 68.7, False),
+    ("La/B, nitridated", "6.65 nm, 2015", 64.1, True),
+    ("LaN/B", "6.6 nm, 2013", 57.3, True),
 ]
 N_REFLECTIONS = 11
 
@@ -496,52 +408,32 @@ MIRROR_ALT = ("Two bar charts: best measured peak reflectance of one multilayer 
 MIRROR_CAPTION = ("<strong>A few points less per mirror becomes 3–9× less light at the wafer.</strong> Best measured "
                   "normal-incidence peak reflectance per paper abstract (Mo/Si 70.15 %, Ru/Be 72.2 %, Mo/Be 68.7 %, La/B 64.1 %, "
                   f"LaN/B 57.3 %) and the fraction left after {N_REFLECTIONS} reflections, a representative count rather than a "
-                  "specific scanner. <em>Data chart from the cited abstracts; no model badge.</em>")
+                  "specific scanner. <em>Reported values from the cited abstracts, not simulated.</em>")
 
 
-def draw_mirrors(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    style = _style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.28, 4.4), sharey=True,
-                                   gridspec_kw={"width_ratios": [1.25, 1.0], "wspace": 0.08})
-    labels = [m[0] for m in MIRRORS]
-    y = np.arange(len(MIRRORS))[::-1]
-    for ax in (ax1, ax2):
-        style.style_axes(ax, th, grid="x")
-        ax.tick_params(axis="y", length=0)
-    for yi, (label, r, beuv) in zip(y, MIRRORS):
-        c = th.s(1) if beuv else th.axis
-        ax1.barh(yi, r, height=0.5, color=c, zorder=3)
-        ax1.text(r + 1.2, yi, f"{r:g} %", va="center", fontsize=style.BASE_PT, color=th.ink)
-        t = left_after(r)
-        ax2.barh(yi, t, height=0.5, color=c, zorder=3)
-        ax2.text(t + 0.05, yi, f"{t:.2f} %", va="center", fontsize=style.BASE_PT, color=th.ink)
-    ax1.set_yticks(y)
-    ax1.set_yticklabels(labels, fontsize=style.BASE_PT, linespacing=1.1)
-    ax1.set_xlim(0, 100)
-    ax1.set_xticks([0, 25, 50, 75, 100])
-    ax1.set_xlabel("best measured peak reflectance, one mirror (%)")
-    ax1.set_title("One mirror", fontsize=style.BASE_PT)
-    ax2.set_xlim(0, 3.2)
-    ax2.set_xticks([0, 1, 2, 3])
-    ax2.set_xlabel(f"R¹¹: fraction left after {N_REFLECTIONS} reflections (%)")
-    ax2.set_title(f"After {N_REFLECTIONS} reflections", fontsize=style.BASE_PT)
-    fig.suptitle("Beyond-EUV mirrors: a few points less per mirror\nbecomes ~3–9× less light at the wafer", x=0.02, y=1.06,
-                 ha="left", fontsize=style.TITLE_PT, fontweight="semibold", color=th.ink)
-    fig.text(0.02, -0.05, "Blue: 6.x nm (La/B family); grey: 11–13.5 nm. Records as reported in each paper's abstract "
-             "(sources in the script and on the page).\nThe 11-reflection column is simple arithmetic with a representative "
-             "mirror count, not a model of a specific scanner.", fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
-
-
-def gen_mirrors() -> list[Path]:
-    return _render("multilayer-reflectance", draw_mirrors, "Multilayer mirror records and what eleven reflections leave", MIRROR_ALT)
+def draw_mirrors(theme: str) -> str:
+    s = K.Svg(P.W, 370, theme, "Multilayer mirror records and what eleven reflections leave", MIRROR_ALT, generator=GENERATOR)
+    xa, wa, xb, wb, y0, step, h = 206.0, 380.0, 630.0, 318.0, 88, 54, 24
+    P.heading(s, xa, P.TOP, "One mirror", "best measured peak reflectance", w=wa)
+    P.heading(s, xb, P.TOP, f"After {N_REFLECTIONS} reflections", "the light that is left, R¹¹", w=wb)
+    for i, (coating, detail, r, beuv) in enumerate(MIRRORS):
+        y = y0 + i * step
+        fill = s.tint("accent", 0.85) if beuv else s.tint("ink2", 0.38)
+        s.text(P.X0, y + 9, coating, size=P.BODY, anchor="start", weight=600)
+        s.text(P.X0, y + 28, detail, size=P.NOTE, anchor="start", color="ink2")
+        full = wa - 84  # 100 %
+        s.rect(xa, y, full, h, fill=s.tint("ink2", 0.10))
+        s.rect(xa, y, full * r / 100, h, fill=fill)
+        s.text(xa + full + 12, y + 17.5, f"{r:g} %", size=P.BODY, anchor="start")
+        left = left_after(r)
+        s.rect(xb, y, (wb - 70) * left / 2.8, h, fill=fill)
+        s.text(xb + (wb - 70) * left / 2.8 + 12, y + 17.5, f"{left:.2f} %", size=P.BODY, anchor="start")
+    s.h = y0 + len(MIRRORS) * step - step + h + 14
+    return s.render()
 
 
 # ============================================================================
-# 5. N16 — the Poisson failure floor
+# 5. The Poisson failure floor
 # ============================================================================
 #: Absorbed photons per (HP)² from the recorded output of stochastic-frontier.md's first example
 #: (``check()`` verifies the page still prints them).
@@ -570,54 +462,44 @@ def mu_for(target: float) -> int:
 MU_TARGETS = [mu_for(t) for t in TARGETS]
 POISSON_ALT = ("Exact Poisson probability that a feature collects at most half its mean count, on a log axis from 1 to 1e-15, "
                f"versus the mean from 10 to 1000: 1e-9 needs a mean of about {MU_TARGETS[0]}, 1e-12 about {MU_TARGETS[1]}; "
-               "vertical markers at 110, 209, 280 and 533 absorbed photons from the page's example.")
+               "markers above the plot at 110, 209, 280 and 533 absorbed photons from the page's example.")
 POISSON_CAPTION = ("<strong>A feature whose events fall to half their mean fails.</strong> Exact Poisson P(X ≤ μ/2) against the mean "
                    f"count μ: a failure rate below 10⁻⁹ needs μ ≳ {MU_TARGETS[0]}, below 10⁻¹² μ ≳ {MU_TARGETS[1]}; the markers are "
                    "the absorbed-photon counts of this page's first example (CAR 209 / MOR 533 at 8 nm, 110 / 280 at 5.8 nm). "
                    "A toy model: the critical volume at an edge is smaller than the feature. <em>Closed form; not the engine.</em>")
 
 
-def draw_poisson(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    style = _style()
-    fig, ax = plt.subplots(figsize=(style.FULL_WIDTH, 4.8))
-    style.style_axes(ax, th, grid="both")
-    mus = np.arange(10, 1001, 2)  # even μ: μ/2 is an integer (the page's convention)
-    p = np.array([poisson_cdf_half(m) for m in mus])
-    ax.plot(mus, p, color=th.s(1), lw=2, zorder=3)
-    for target, mu_t, label in zip(TARGETS, MU_TARGETS, ("10⁻⁹", "10⁻¹²")):
-        ax.axhline(target, color=th.muted, lw=1, ls=(0, (4, 3)), zorder=2)
-        ax.plot(mu_t, target, "o", ms=8, color=th.s(2), mec=th.surface, mew=1.5, zorder=4)
-        ax.annotate(f"{label}: μ ≳ {mu_t}", xy=(mu_t, target), xytext=(10, 8), textcoords="offset points",
-                    fontsize=style.SMALL_PT, color=th.ink2)
-    for i, (label, n) in enumerate(EXAMPLE_COUNTS):
-        ax.axvline(n, color=th.s(3), lw=1.2, zorder=2)
-        ax.text(n, 10 ** (-0.6 - 0.9 * (i % 2)), f" {label}: {n}", rotation=90, va="top", ha="right" if False else "left",
-                fontsize=style.SMALL_PT, color=th.ink2)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlim(10, 1000)
-    ax.set_ylim(1e-15, 1)
-    ax.set_xticks([10, 20, 50, 100, 200, 500, 1000])
-    ax.set_xticklabels(["10", "20", "50", "100", "200", "500", "1000"])
-    ax.minorticks_off()
-    ax.set_xlabel("mean number of events μ in the critical volume")
-    ax.set_ylabel("P(X ≤ μ/2): the feature fails")
-    ax.set_title("The Poisson floor: how many events a feature needs to almost never fail")
-    ax.text(0.0, -0.16, "Toy model: a feature fails when it collects at most half its mean count. The critical volume at an edge is "
-            "smaller than the feature,\nso the absorbed-photon markers (per (half-pitch)² from the example above) overstate the "
-            "count that matters.", transform=ax.transAxes, fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
-
-
-def gen_poisson() -> list[Path]:
-    return _render("poisson-floor", draw_poisson, "The Poisson failure floor", POISSON_ALT)
+def draw_poisson(theme: str) -> str:
+    s = K.Svg(P.W, 560, theme, "The Poisson failure floor", POISSON_ALT, generator=GENERATOR)
+    ax = P.Axes(s, 214, 178, 718, 330, (10, 1000), (1e-15, 1), log="xy")
+    # the example's counts on the same scale, one line per half-pitch
+    P.opening(s, "Photons this page’s example absorbs", "per (half-pitch)² square")
+    lanes = {"8 nm": 66.0, "5.8 nm": 96.0}
+    for hp, y in lanes.items():
+        s.text(P.X0, y + 5, f"{hp} half-pitch", size=P.NOTE, anchor="start", color="ink2")
+        s.line(ax.x, y, ax.x + ax.w, y, "grid", 1.0)
+    for target, mu in zip(TARGETS, MU_TARGETS):
+        s.line(ax.px(mu), lanes["8 nm"] - 12, ax.px(mu), ax.y + ax.h, "accent", 1.4, dash="5 4")
+    for label, n in EXAMPLE_COUNTS:
+        resist, hp = label.split(", ")
+        P.mark(s, ax.px(n), lanes[hp], s.c("ink2"), r=5.5)
+        side = -1 if n == 110 else 1
+        s.text(ax.px(n) + 12 * side, lanes[hp] + 5, f"{resist} {n}", size=P.NOTE, anchor="end" if side < 0 else "start", halo=6)
+    P.opening(s, "Probability that a feature fails", y=ax.y - 24)
+    ax.ygrid([1, 1e-3, 1e-6, 1e-9, 1e-12, 1e-15], ["1", "10⁻³", "10⁻⁶", "10⁻⁹", "10⁻¹²", "10⁻¹⁵"])
+    ax.xaxis([10, 20, 50, 100, 200, 500, 1000], ["10", "20", "50", "100", "200", "500", "1000"])
+    ax.xtitle("Mean number of events μ in the critical volume")
+    ax.curve([(m, poisson_cdf_half(m)) for m in range(10, 210, 2)], "ink", 2.4)
+    for target, mu, word, dx, dy, anchor in ((*z, *o) for z, o in zip(zip(TARGETS, MU_TARGETS, ("10⁻⁹", "10⁻¹²")),
+                                                                       ((-14, 16, "end"), (14, -14, "start")))):
+        ax.mark(mu, target, s.c("accent"), r=5.5)
+        ax.note(mu, target, f"below {word} from {mu} events", dx, dy, anchor=anchor, line=False)
+    s.h = ax.y + ax.h + 60
+    return s.render()
 
 
 # ============================================================================
-# 6. N17 — two routes to 5–6 nm half-pitch at k₁ = 0.30
+# 6. Two routes to 5–6 nm half-pitch at k₁ = 0.30
 # ============================================================================
 K1_ROUTES = 0.30
 #: (target half-pitch, route label, wavelength) — the beyond-euv.md table; everything is arithmetic.
@@ -637,62 +519,46 @@ def route_numbers(hp: float, lam: float, k1: float = K1_ROUTES) -> dict:
 ROUTE_ROWS = [(hp, label, lam, route_numbers(hp, lam)) for hp, label, lam in ROUTES]
 #: The page table's values (rounded as printed) — ``check()`` asserts the arithmetic reproduces them.
 ROUTE_TABLE = [(0.675, 29.6, 0.56, 0.37, 734), (0.335, 59.7, 0.28, 0.84, 364), (0.75, 24.0, 0.63, 0.22, 595), (0.37, 48.4, 0.31, 0.81, 295)]
-ROUTES_ALT = ("Three dumbbells: a 13.5 nm high-NA route against a 6.7 nm BEUV route to 6.0 and 5.4 nm half-pitch at k1 = 0.30 — "
-              "lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, 734 vs 364 and "
-              "595 vs 295 photons; every system hollow (hypothetical).")
+ROUTES_ALT = ("Paired marks in three columns set 13.5 nm high-NA routes against 6.7 nm BEUV at 6.0 and 5.4 nm half-pitch, k1 = 0.30: "
+              "lambda over NA squared 29.6 vs 59.7 and 24.0 vs 48.4 nm, TM contrast 0.37 vs 0.84 and 0.22 vs 0.81, photons 734 vs "
+              "364 and 595 vs 295; every mark hollow (hypothetical).")
 ROUTES_CAPTION = ("<strong>Two routes to 5–6 nm half-pitch at k₁ = 0.30.</strong> Hyper-NA at 13.5 nm against BEUV at 6.7 nm on "
-                  "three dumbbells — λ/NA² (depth of focus), TM two-beam contrast |cos 2θ| and incident photons per (half-pitch)² "
+                  "three quantities — λ/NA² (depth of focus), TM two-beam contrast |cos 2θ| and incident photons per (half-pitch)² "
                   "at 30 mJ/cm²; the shorter wavelength wins focus and polarization and loses photons. Hollow marks are "
                   "hypothetical systems. <em>Closed form; not the engine.</em>")
 
 
-def draw_routes(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    style = _style()
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 3.6), gridspec_kw={"wspace": 0.55})
-    panels = [("λ / NA²  (depth of focus ∝)", "lam_na2", "nm", "more is better"),
-              ("TM two-beam contrast |cos 2θ|", "tm", "", "more is better"),
-              ("photons per (HP)² at 30 mJ/cm²", "photons", "", "more is better")]
-    targets = [6.0, 5.4]
-    for ax, (title, key, unit, note) in zip(axes, panels):
-        style.style_axes(ax, th, grid="x")
-        ax.tick_params(axis="y", length=0)
-        for j, hp in enumerate(targets):
-            yv = len(targets) - 1 - j
-            pair = [row for row in ROUTE_ROWS if row[0] == hp]
-            vals = [row[3][key] for row in pair]
-            ax.plot(vals, [yv, yv], color=th.axis, lw=2, zorder=2)
-            for (hp_, label, lam, nums), v in zip(pair, vals):
-                c = th.s(2) if lam == 13.5 else th.s(1)
-                ax.plot(v, yv, "o", ms=9, mfc="none", mec=c, mew=2, zorder=4)
-                txt = f"{v:.0f}" if key == "photons" else (f"{v:.1f}" if key == "lam_na2" else f"{v:.2f}")
-                ax.annotate(txt, xy=(v, yv), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=style.SMALL_PT,
-                            color=c)
-        ax.set_yticks([1, 0])
-        ax.set_yticklabels([f"{targets[0]:g} nm HP", f"{targets[1]:g} nm HP"], fontsize=style.SMALL_PT)
-        ax.set_ylim(-0.6, 1.6)
-        ax.set_title(title, fontsize=style.BASE_PT)
-        lo = min(row[3][key] for row in ROUTE_ROWS)
-        hi = max(row[3][key] for row in ROUTE_ROWS)
-        ax.set_xlim(lo * 0.6 if key != "tm" else 0, hi * 1.15 if key != "tm" else 1.0)
-        ax.set_xlabel(unit or note, fontsize=style.SMALL_PT)
-    from matplotlib.lines import Line2D  # noqa: PLC0415
-
-    fig.legend(handles=[Line2D([], [], ls="none", marker="o", ms=8, mfc="none", mec=th.s(2), mew=2, label="13.5 nm, NA 0.675 / 0.75 (hypothetical)"),
-                        Line2D([], [], ls="none", marker="o", ms=8, mfc="none", mec=th.s(1), mew=2, label="6.7 nm BEUV, NA 0.335 / 0.37 (hypothetical)")],
-               loc="lower center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=style.SMALL_PT, frameon=False)
-    fig.suptitle(f"Two routes to the same half-pitch at k₁ = {K1_ROUTES}: the shorter wavelength wins focus and polarization, loses photons",
-                 x=0.02, y=1.04, ha="left", fontsize=style.TITLE_PT, fontweight="semibold", color=th.ink)
-    return fig
-
-
-def gen_routes() -> list[Path]:
-    return _render("two-routes", draw_routes, "Two routes to 5–6 nm half-pitch at k₁ = 0.30", ROUTES_ALT)
+def draw_routes(theme: str) -> str:
+    s = K.Svg(P.W, 330, theme, "Two routes to 5–6 nm half-pitch at k₁ = 0.30", ROUTES_ALT, generator=GENERATOR)
+    x_plots, w, gap = 262.0, 200.0, 43.0
+    panels = [("λ/NA², nm", "depth of focus", "lam_na2", 62.0, ".1f"),
+              ("TM contrast |cos 2θ|", "two beams", "tm", 1.0, ".2f"),
+              ("Photons", "per (half-pitch)², 30 mJ/cm²", "photons", 760.0, ".0f")]
+    ys = [104.0, 136.0, 200.0, 232.0]
+    for j, (title, note, _key, _full, _fmt) in enumerate(panels):
+        P.heading(s, x_plots + j * (w + gap), P.TOP, title, note, w=w)
+    for i, ((hp, _label, lam, nums), y) in enumerate(zip(ROUTE_ROWS, ys)):
+        if i % 2 == 0:
+            s.text(P.X0, y + 5, f"{hp:.1f} nm", size=P.BODY, anchor="start", weight=600)
+            if i:
+                P.rule(s, y - 32)
+        s.text(P.X0 + 78, y + 5, f"{lam:g} nm at NA {ROUTE_TABLE[i][0]:g}", size=P.NOTE, anchor="start", color="ink2")
+        for j, (_t, _n, key, full, fmt) in enumerate(panels):
+            x0 = x_plots + j * (w + gap)
+            x = x0 + (w - 44) * nums[key] / full
+            s.line(x0, y, x - 5, y, light(s, lam), 2.4)
+            P.mark(s, x, y, light(s, lam), hollow=True, r=5.5)
+            better = nums[key] == max(r[3][key] for r in ROUTE_ROWS if r[0] == hp)
+            s.text(x + 13, y + 5.5, format(nums[key], fmt), size=P.BODY, anchor="start", weight=600 if better else 400,
+                   color="ink" if better else "ink2")
+    y = ys[-1] + 46
+    P.block(s, P.X0, y, f"Half-pitch on the left, every system hypothetical, at k₁ = {K1_ROUTES:.2f}. More is better in all three columns.", color="muted")
+    s.h = y + 12
+    return s.render()
 
 
 # ============================================================================
-# 7. N18 — electron-beam write time
+# 7. Electron-beam write time
 # ============================================================================
 WAFER_AREA_CM2 = math.pi * 15.0**2  # 300 mm wafer ≈ 707 cm²
 DOSES_UC_CM2 = (10.0, 50.0, 200.0)  # assumed round numbers (the page's illustration uses 50)
@@ -713,69 +579,41 @@ EBEAM_CAPTION = ("<strong>Electron-beam write time is charge divided by current.
                  "assumed round numbers; the MAPPER current is not public. <em>Closed form; not the engine.</em>")
 
 
-def draw_ebeam(th):
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-
-    style = _style()
-    fig, ax = plt.subplots(figsize=(style.FULL_WIDTH, 4.8))
-    style.style_axes(ax, th, grid="both")
-    cur = np.logspace(-9, -2, 200)
-    for i, d in enumerate(DOSES_UC_CM2):
-        t = write_time_s(d, cur)
-        ax.plot(cur, t, color=th.s(i + 1), lw=2, zorder=3)
-        t_lab = (3e6, 2.5e5, 2e4)[i]  # staggered along each (parallel) line so the labels never touch
-        i_lab = d * 1e-6 * WAFER_AREA_CM2 / t_lab
-        ax.annotate(f"{d:g} µC/cm²", xy=(i_lab, t_lab), xytext=(7, 2), textcoords="offset points", va="center",
-                    fontsize=style.SMALL_PT, color=th.s(i + 1))
-    for wph in WPH_GUIDES:
-        ax.axhline(3600 / wph, color=th.muted, lw=1, ls=(0, (4, 3)), zorder=2)
-        ax.text(8e-3, 3600 / wph * 1.25, f"{wph:g} wafer{'s' if wph != 1 else ''} per hour", ha="right", fontsize=style.SMALL_PT,
-                color=th.ink2, va="bottom")
-    t50_1ua = write_time_s(50.0, 1e-6)
-    ax.plot(1e-6, t50_1ua, "o", ms=8, color=th.s(2), mec=th.surface, mew=1.5, zorder=4)
-    ax.annotate(f"50 µC/cm² at 1 µA:\n≈ {t50_1ua / 3600:.0f} h per wafer", xy=(1e-6, t50_1ua), xytext=(10, 10),
-                textcoords="offset points", fontsize=style.SMALL_PT, color=th.ink2)
-    i100 = 50e-6 * WAFER_AREA_CM2 / 36.0
-    ax.plot(i100, 36.0, "o", ms=8, color=th.s(2), mec=th.surface, mew=1.5, zorder=4)
-    ax.annotate(f"100 wph at 50 µC/cm²:\n≈ {i100 * 1e3:.0f} mA delivered", xy=(i100, 36.0), xytext=(-22, 34),
-                textcoords="offset points", ha="right", va="bottom", fontsize=style.SMALL_PT, color=th.ink2,
-                arrowprops=dict(arrowstyle="-", color=th.axis, lw=0.8))
-    ax.annotate("MAPPER (2018): ~1 wph reported;\ncurrent not public (marker on the guide only)", xy=(1.3e-9, 3600 / MAPPER_WPH),
-                xytext=(6, -12), textcoords="offset points", va="top", fontsize=style.SMALL_PT, color=th.muted)
-    ax.plot(1.3e-9, 3600 / MAPPER_WPH, "D", ms=7, mfc="none", mec=th.ink2, mew=1.5, zorder=4)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlim(1e-9, 1e-2)
-    ax.set_ylim(10, 1e7)
-    ax.set_xticks([1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2])
-    ax.set_xticklabels(["1 nA", "10 nA", "100 nA", "1 µA", "10 µA", "100 µA", "1 mA", "10 mA"])
-    ax.set_yticks([60, 600, 3600, 36000, 86400, 864000])
-    ax.set_yticklabels(["1 min", "10 min", "1 h", "10 h", "1 day", "10 days"])
-    ax.minorticks_off()
-    ax.set_xlabel("total delivered beam current")
-    ax.set_ylabel("write time per 300 mm wafer")
-    ax.set_title("t = D·A/I: a wafer an hour needs milliamps with nanometre placement")
-    ax.text(0.0, -0.15, "Doses are assumed round numbers; A = 707 cm². Masks are written once and printed thousands of times, "
-            "which is why e-beam\nspeed is affordable there and not for wafers.", transform=ax.transAxes,
-            fontsize=style.SMALL_PT, color=th.muted, va="top")
-    return fig
-
-
-def gen_ebeam() -> list[Path]:
-    return _render("ebeam-write-time", draw_ebeam, "Electron-beam write time versus delivered current", EBEAM_ALT)
+def draw_ebeam(theme: str) -> str:
+    s = K.Svg(P.W, 540, theme, "Electron-beam write time versus delivered current", EBEAM_ALT, generator=GENERATOR)
+    t_top, t_low = 1e7, 10.0
+    ax = P.Axes(s, 86, 96, 836, 380, (1e-9, 1e-2), (t_low, t_top), log="xy")
+    P.opening(s, "Write time per 300 mm wafer")
+    ax.ygrid([60, 600, 3600, 36000, 86400, 864000], ["1 min", "10 min", "1 h", "10 h", "1 day", "10 days"])
+    ax.xaxis([10.0**e for e in range(-9, -1)], ["1 nA", "10 nA", "100 nA", "1 µA", "10 µA", "100 µA", "1 mA", "10 mA"])
+    ax.xtitle("Beam current delivered to the wafer")
+    for wph, label in zip(WPH_GUIDES, ("1 wafer per hour", "100 wafers per hour")):
+        ax.refline(3600 / wph)
+        s.text(ax.x + 30, ax.py(3600 / wph) - 7, label, size=P.NOTE, anchor="start", color="ink2", halo=True)
+    for d in DOSES_UC_CM2:
+        charge = d * 1e-6 * WAFER_AREA_CM2
+        lo, hi = max(1e-9, charge / t_top), min(1e-2, charge / t_low)
+        ax.curve([(lo, charge / lo), (hi, charge / hi)], "accent" if d == 50 else "ink2", 2.4 if d == 50 else 1.8)
+        s.text(ax.px(lo) + (0 if d > 10 else 2), ax.y - 10, f"{d:g}", size=P.BODY, anchor="middle" if d > 10 else "start", weight=600)
+    s.text(ax.px(DOSES_UC_CM2[-1] * 1e-6 * WAFER_AREA_CM2 / t_top) + 22, ax.y - 10, "µC/cm²: the dose the resist needs", size=P.NOTE, anchor="start", color="ink2")
+    t50, i100 = write_time_s(50.0, 1e-6), 50e-6 * WAFER_AREA_CM2 / 36.0
+    ax.mark(1e-6, t50, s.c("accent"), r=5.5)
+    ax.note(1e-6, t50, f"1 µA: about {t50 / 3600:.0f} h per wafer", 74, -46)
+    ax.mark(i100, 36.0, s.c("accent"), r=5.5)
+    ax.note(i100, 36.0, f"100 wafers per hour:\nabout {i100 * 1e3:.0f} mA", -10, -110, anchor="middle")
+    ax.mark(1.35e-9, 3600 / MAPPER_WPH, s.c("ink2"), "D", hollow=True)
+    ax.note(1.35e-9, 3600 / MAPPER_WPH, "MAPPER, 2018: about 1 wafer per hour reported;\nits current is not public", 14, 17, line=False)
+    s.h = ax.y + ax.h + 60
+    return s.render()
 
 
 # ============================================================================
-# 8. N4 — the readiness × model matrix (svgkit, from readiness.csv)
+# 8. The readiness × model matrix, from readiness.csv
 # ============================================================================
-import check_readiness as CR  # noqa: E402
-
-RUNG_SHORT = {"In production": "In production", "Shipping": "Shipping", "Announced": "Announced", "Demonstrated": "Demonstrated",
-              "Roadmap": "Roadmap", "Proposed": "Proposed", "Speculative": "Speculative"}
-FAMILY_SHORT = {"More NA": "More NA", "Shorter wavelength": "Shorter λ", "Brighter sources": "Brighter sources",
-                "Resists and stochastics": "Resists, stochastics", "Alternatives to projection": "Alternatives to projection",
-                "Quantum and exotic": "Quantum and exotic"}
+FAMILY_LINES = {"More NA": "More NA", "Shorter wavelength": "Shorter\nwavelength", "Brighter sources": "Brighter\nsources",
+                "Resists and stochastics": "Resists and\nstochastics", "Alternatives to projection": "Alternatives\nto projection",
+                "Quantum and exotic": "Quantum\nand exotic"}
+FAMILY_SHORT = {"Resists and stochastics": "Resists", "Alternatives to projection": "Alternatives"}  #: on the phone twin
 GLYPH_SLUG = {"✅": "implemented", "🔶": "simplified", "🧪": "theoretical", "🗺": "planned"}
 
 
@@ -791,238 +629,147 @@ def _counts(rows) -> tuple[int, dict]:
     return len(rows), {g: sum(1 for r in rows for b in r["badges"] if b == g) for g in ("✅", "🔶", "🧪", "∅")}
 
 
-def _wrap(text: str, size: float, max_w: float, rest_w: float | None = None) -> list[str]:
-    """Greedy word wrap; the first line is ``max_w`` wide, later lines ``rest_w`` (a hanging chip label)."""
-    words = text.split()
-    lines, cur = [], ""
-    for w in words:
-        cand = (cur + " " + w).strip()
-        width = max_w if not lines else (rest_w if rest_w is not None else max_w)
-        if K.text_width(cand, size, 600) <= width or not cur:
-            cur = cand
-        else:
-            lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    return lines[:3] if len(lines) <= 3 else lines[:2] + [" ".join(lines[2:])]
-
-
-def _chip_geometry(r: dict, w: float, f: float) -> tuple[float, list[str]]:
-    """(height, lines) of a technology chip ``w`` wide at font ``f``: the glyph marks sit left of the first line
-    only, later lines hang back to the chip's left padding so long words such as "multipatterning" fit."""
-    em = f * 0.95
-    gw = 0.45 * f + len(r["badges"]) * (em * 0.95) + 0.25 * f
-    lines = _wrap(r["label"], f, w - gw - 0.6 * f, w - 1.05 * f)
-    return f * 1.25 * len(lines) + 2 * 0.32 * f, lines
-
-
-def _tech_chip(s: K.Svg, x: float, y: float, r: dict, w: float, size: float = K.SMALL) -> float:
-    """One technology chip: glyph mark(s) left of the first label line, up to three lines; returns its height."""
-    f = size
-    em = f * 0.95
-    gl = r["badges"]
-    gw = 0.45 * f + len(gl) * (em * 0.95) + 0.25 * f
-    h, lines = _chip_geometry(r, w, f)
-    not_mod = gl == ["∅"]
-    if not_mod:
-        fill, stroke, col = s.tint("muted", 0.08), s.tint("muted", 0.35), s.c("muted")
-    else:
-        colour = s.t["grades"][GLYPH_SLUG[gl[0]]]
-        fill, stroke, col = tokens.mix(colour, s.t["surface"], s.t["chip_tint"]), tokens.mix(colour, s.t["surface"], s.t["chip_border"]), colour
-    s.rect(x, y, w, h, fill=fill, stroke=stroke, sw=0.9, rx=min(h / 2, 9))
-    ty = y + 0.32 * f + f * 0.95
-    gy = ty - f * 0.36  # glyphs centred on the first line
-    gx = x + 0.45 * f
-    for g in gl:
-        if g == "∅":
-            s.circle(gx + em / 2, gy, em * 0.36, fill="none", stroke="muted", sw=1.2)
-            s.line(gx + em * 0.2, gy + em * 0.3, gx + em * 0.8, gy - em * 0.3, "muted", 1.2)
-        else:
-            K._glyph_mark(s, GLYPH_SLUG[g], gx, gy, em, s.t["grades"][GLYPH_SLUG[g]])
-        gx += em * 0.95
-    for i, line in enumerate(lines):
-        tx = x + gw if i == 0 else x + 0.5 * f
-        s.text(tx, ty + i * f * 1.25, line, size=f, anchor="start", color="ink2" if not_mod else col, weight=600)
-    return h
-
-
 def _matrix_alt(rows) -> str:
     n, c = _counts(rows)
-    return (f"{n} technology chips in seven readiness columns (In production to Speculative) by six family rows, each with "
-            f"the simulator's model glyph: {c['✅']} implemented, {c['🔶']} simplified, {c['🧪']} theoretical marks, {c['∅']} not "
+    return (f"{n} technologies, grouped by family, each marked at one of seven readiness rungs (In production to Speculative) with "
+            f"the grade of the simulator's model: {c['✅']} implemented, {c['🔶']} simplified, {c['🧪']} theoretical marks, {c['∅']} not "
             "modelled; Shipping and Roadmap hold no technology today.")
 
 
-MATRIX_CAPTION = ("<strong>Readiness of the technology (columns) against what the simulator models (chips).</strong> Rung words are "
-                  "defined on this page as of September 2026; chips are copied from the capability matrix, a second glyph is the "
-                  "grade of the part the technology uses, and ∅ means no code at all. A ✅ model of a source that does not exist "
-                  "is still a model of a source that does not exist. <em>Chips copied from the matrix.</em>")
+MATRIX_CAPTION = ("<strong>Readiness of the technology (rungs) against what the simulator models (marks).</strong> Rung words are "
+                  "defined on this page as of September 2026; marks are copied from the capability matrix, a second, smaller mark is "
+                  "the grade of the part the technology uses, and ∅ means no code at all. A ✅ model of a source that does not exist "
+                  "is still a model of a source that does not exist. <em>Marks copied from the matrix.</em>")
 
 
-def _legend_row(s: K.Svg, x: float, y: float, size: float) -> float:
-    """The grade-mark legend on one line from ``x``; returns its right end."""
-    for slug, word in (("implemented", "Implemented"), ("simplified", "Simplified"), ("theoretical", "Theoretical")):
-        K._glyph_mark(s, slug, x, y - size * 0.32, size * 0.9, s.t["grades"][slug])
-        s.text(x + size * 1.1, y, word, size=size, anchor="start", color="ink2")
-        x += size * 1.1 + K.text_width(word, size) + size
-    r = size * 0.32
-    s.circle(x + r + 1.5, y - size * 0.32, r, fill="none", stroke="muted", sw=1.2)
-    s.line(x + 1.5 + r * 0.35, y - size * 0.32 + r * 0.8, x + 1.5 + r * 1.65, y - size * 0.32 - r * 0.8, "muted", 1.2)
-    s.text(x + size * 1.1, y, "not modelled", size=size, anchor="start", color="ink2")
-    return x + size * 1.1 + K.text_width("not modelled", size)
+def _grade_mark(s: K.Svg, badge: str, cx: float, cy: float, em: float) -> None:
+    """The site's mark for one badge, centred; a struck-out circle where the simulator has no model."""
+    if badge == CR.NOT_MODELLED:
+        r = 0.40 * em
+        s.circle(cx, cy, r, stroke="muted", sw=1.4)
+        s.line(cx - 0.7 * r, cy + 0.7 * r, cx + 0.7 * r, cy - 0.7 * r, "muted", 1.4)
+        return
+    K._glyph_mark(s, GLYPH_SLUG[badge], cx - em / 2, cy, em, s.t["grades"][GLYPH_SLUG[badge]])
 
 
-def draw_matrix(theme: str, narrow: bool = False) -> str:
-    """Seven rung columns; each family is a band whose name heads it, so the chips get the full width.
+def _grade_key(s: K.Svg, x: float, y: float, size: float, per_line: int = 4, lead: float = 26) -> None:
+    items = [("✅", "Implemented"), ("🔶", "Simplified"), ("🧪", "Theoretical"), (CR.NOT_MODELLED, "not modelled")]
+    x0 = x
+    for i, (badge, word) in enumerate(items):
+        if i and i % per_line == 0:
+            x, y = x0, y + lead
+        _grade_mark(s, badge, x + size * 0.5, y - size * 0.34, size)
+        s.text(x + size * 1.3, y, word, size=size, anchor="start", color="ink2")
+        x += size * 1.3 + K.text_width(word, size) + size * 1.1
 
-    The rungs no technology occupies today (Shipping, Roadmap) keep their header but get a narrow column with a
-    rotated note, which leaves about 150 units per occupied column for 14-unit chip text (10 px at the 688 px page
-    column)."""
+
+def draw_matrix(theme: str) -> str:
+    """One line per technology, so a name is never broken; within a family the lines run from ready to speculative."""
     rows = _rows()
-    if narrow:
-        return _draw_matrix_narrow(theme, rows)
-    W = 960
-    m, gap = 8, 4
-    f = K.SMALL
-    cols = list(CR.RUNGS)
-    empty = [rung for rung in cols if not any(r["rung"] == rung for r in rows)]
-    empty_w = 88.0
-    full_w = (W - 2 * m - gap * (len(cols) - 1) - empty_w * len(empty)) / (len(cols) - len(empty))
-    col_w = {rung: (empty_w if rung in empty else full_w) for rung in cols}
-    x_cols, x = {}, float(m)
-    for rung in cols:
-        x_cols[rung] = x
-        x += col_w[rung] + gap
-    chip_w = full_w - 6
-    cells: dict[tuple[str, str], list[dict]] = {}
-    for r in rows:
-        cells.setdefault((r["family"], r["rung"]), []).append(r)
-    head_h = 26.0  # the family name above its band
-    row_h = {}
-    for fam in CR.FAMILIES:
-        h = 0.0
-        for rung in cols:
-            hs = [_chip_geometry(r, chip_w, f)[0] for r in cells.get((fam, rung), [])]
-            h = max(h, sum(hs) + 5 * max(0, len(hs) - 1))
-        row_h[fam] = head_h + max(h, 24) + 10
-    y_head = 64
-    y0 = y_head + 16
-    H = y0 + sum(row_h.values()) + 74
-    s = K.Svg(W, H, theme, "Readiness of the technology against what the simulator models", _matrix_alt(rows), generator=GENERATOR)
-    hue = s.c("hue:future")
-    # top arrow and column headers
-    s.line(W - m, 26, m + 4, 26, "muted", 1.0, arrow="end", opacity=0.7)
-    s.text(m + 10, 19, "closer to volume manufacturing", size=K.SMALL, anchor="start", color="muted", halo=True)
-    s.text(W - m - 6, 19, "readiness", size=K.SMALL, anchor="end", color="muted", halo=True)
-    for rung in cols:
-        K.chip(s, x_cols[rung] + col_w[rung] / 2, y_head - 14, rung, outlined=True, anchor="middle", size=15.6)  # 10 px
-    # empty-rung columns: a faint well with a rotated note
-    body_h = sum(row_h.values())
-    for rung in empty:
-        s.rect(x_cols[rung] + 2, y0, col_w[rung] - 4, body_h, fill=s.tint("muted", 0.05), stroke="none", rx=4)
-        s.text(x_cols[rung] + col_w[rung] / 2 + f * 0.36, y0 + body_h / 2, "no technology on this rung today",
-               size=K.SMALL, color="muted", rotate=-90)
-    y = y0
-    for fam in CR.FAMILIES:
-        rh = row_h[fam]
-        s.line(m, y, W - m, y, "grid", 1.0)
-        s.rect(m, y + 4, 3, rh - 8, fill=hue, opacity=0.7)
-        s.text(m + 10, y + 19, FAMILY_SHORT[fam], size=K.BASE, anchor="start", weight=600, color="ink")
-        for rung in cols:
-            cy = y + head_h
-            for r in cells.get((fam, rung), []):
-                cy += _tech_chip(s, x_cols[rung] + 3, cy, r, chip_w, f) + 5
-        y += rh
-    s.line(m, y, W - m, y, "grid", 1.0)
-    # legend
-    ly = y + 26
-    s.text(m, ly, "Chips grade the model, not the technology:", size=K.SMALL, anchor="start", color="ink2", weight=600)
-    _legend_row(s, m + K.text_width("Chips grade the model, not the technology:", K.SMALL, 600) + 12, ly, K.SMALL)
-    s.text(m, ly + 20, "Two glyphs: the headline grade, then the grade of the part the technology uses.", size=K.SMALL,
-           anchor="start", color="muted")
-    s.text(m, ly + 39, "Rung words: this page's readiness ladder (September 2026); grades copied from the capability matrix.",
-           size=K.SMALL, anchor="start", color="muted")
-    return s.render()
-
-
-def _draw_matrix_narrow(theme: str, rows) -> str:
-    """The phone twin: rungs as rows, two chips across, 15.5-unit text (9 px on a 360 px column)."""
-    W = 600
-    m, gap, f = 10, 8, K.BASE
-    per_row = 2
-    chip_w = (W - 2 * m - gap * (per_row - 1)) / per_row
-    head = 34.0
-
-    def layout(rung_rows):
-        out, cy, col, rowh = [], 0.0, 0, 0.0
-        for r in rung_rows:
-            h = _chip_geometry(r, chip_w, f)[0]
-            out.append((col, cy, r))
-            rowh = max(rowh, h)
-            col += 1
-            if col == per_row:
-                cy += rowh + 6
-                col, rowh = 0, 0.0
-        if col:
-            cy += rowh + 6
-        return out, cy
-
-    blocks, y = [], 10.0
+    name_x, marks_x, pitch, pad = 134.0, 350.0, 22.5, 11.0
+    y_head, y_top = 60.0, 74.0
+    size, step = 14.5, 5.0  # of the column heads; between two dots of a leader
+    widths = {rung: K.text_width(rung, size) * 0.94 for rung in CR.RUNGS}
+    gap = (P.X1 - marks_x - sum(widths.values())) / (len(CR.RUNGS) - 1)
+    centre, x = {}, marks_x
     for rung in CR.RUNGS:
-        lst = [r for r in rows if r["rung"] == rung]
-        items, hh = layout(lst)
-        blocks.append((rung, items, y))
-        y += head + (hh if lst else 0) + 8
-    H = y + 70
-    s = K.Svg(W, H, theme, "Readiness of the technology against what the simulator models", _matrix_alt(rows), generator=GENERATOR)
-    for rung, items, by in blocks:
-        cw = K.chip(s, m, by + 14, rung, outlined=True, anchor="start", size=17)
-        if not items:
-            s.text(m + cw + 12, by + 19, "none today", size=f, anchor="start", color="muted")
-            continue
-        top = by + head
-        for col, cy, r in items:
-            _tech_chip(s, m + col * (chip_w + gap), top + cy, r, chip_w, f)
-    _legend_row(s, m, H - 50, f)
-    s.text(m, H - 28, "Chips grade the model, not the technology.", size=f, anchor="start", color="muted")
-    s.text(m, H - 8, "Grades copied from the capability matrix.", size=f, anchor="start", color="muted")
+        centre[rung] = x + widths[rung] / 2
+        x += widths[rung] + gap
+    H = y_top + len(rows) * pitch + len(CR.FAMILIES) * 2 * pad + 70
+    s = K.Svg(P.W, H, theme, "Readiness of the technology against what the simulator models", _matrix_alt(rows), generator=GENERATOR)
+    bottom = y_top + len(rows) * pitch + len(CR.FAMILIES) * 2 * pad
+    used = {r["rung"] for r in rows}
+    s.line(marks_x + 34, 24, marks_x, 24, "muted", 1.2, arrow="end")
+    s.text(marks_x + 44, 29, "closer to volume manufacturing", size=P.NOTE, anchor="start", color="muted")
+    for rung in CR.RUNGS:
+        s.text(centre[rung], y_head, rung, size=size, color="ink" if rung in used else "muted")
+        s.line(centre[rung], y_top, centre[rung], bottom, "grid", 1.0)
+    y = y_top
+    for fam in CR.FAMILIES:
+        s.line(P.X0, y, P.X1, y, "axis", 1.0)
+        y += pad
+        P.block(s, P.X0, y + pitch / 2 + 5.5, FAMILY_LINES[fam], size=P.BODY, color="ink", weight=600)
+        for r in sorted((r for r in rows if r["family"] == fam), key=lambda r: CR.RUNGS.index(r["rung"])):
+            cy, cx = y + pitch / 2, centre[r["rung"]]
+            s.text(name_x, cy + 5.5, r["label"], size=P.NOTE, anchor="start")
+            x0 = step * math.ceil((name_x + K.text_width(r["label"], P.NOTE) + 8) / step)  # so that the dots of all rows align
+            if x0 < cx - 18:
+                s.line(x0, cy, cx - 15, cy, "axis", 1.2, dash=f"0.1 {step - 0.1:g}")
+            _grade_mark(s, r["badges"][0], cx, cy, 17)
+            for k, b in enumerate(r["badges"][1:], 1):
+                _grade_mark(s, b, cx + 1 + 15 * k, cy, 11.5)
+            y += pitch
+        y += pad
+    s.line(P.X0, bottom, P.X1, bottom, "axis", 1.0)
+    _grade_key(s, P.X0, bottom + 30, P.NOTE)
+    s.text(P.X0, bottom + 54, "The mark grades the simulator’s model, not the technology; a second, smaller one the part of the model the technology uses.",
+           size=P.NOTE, anchor="start", color="muted")
+    s.h = bottom + 64
     return s.render()
 
 
-def gen_matrix() -> list[Path]:
-    return K.write_pair("readiness-matrix", draw_matrix, OUT, narrow=lambda t: draw_matrix(t, narrow=True))
+def draw_matrix_narrow(theme: str) -> str:
+    """The phone twin: the technologies rung by rung, their family at the right edge."""
+    rows = _rows()
+    f, pitch = P.NNOTE, 29.0
+    s = K.Svg(P.NW, 100, theme, "Readiness of the technology against what the simulator models", _matrix_alt(rows), generator=GENERATOR)
+    y = float(P.TOP)
+    for rung in CR.RUNGS:
+        mine = [r for r in rows if r["rung"] == rung]
+        s.line(P.NX0, y - P.TOP + 1, P.NX1, y - P.TOP + 1, "axis", 1.0)
+        s.text(P.NX0, y, rung, size=P.NHEAD, anchor="start", weight=600, color="ink" if mine else "muted")
+        if not mine:
+            s.text(P.NX1, y, "none today", size=f, anchor="end", color="muted")
+        for r in sorted(mine, key=lambda r: CR.FAMILIES.index(r["family"])):
+            y += pitch
+            for k, b in enumerate(r["badges"]):
+                _grade_mark(s, b, P.NX0 + 11 + 20 * k, y - 6, 19 if k == 0 else 13.5)
+            s.text(P.NX0 + 46, y, r["label"], size=f, anchor="start")
+            s.text(P.NX1, y, FAMILY_SHORT.get(r["family"], r["family"]), size=f, anchor="end", color="muted")
+        y += P.TOP + 16
+    s.line(P.NX0, y - P.TOP + 1, P.NX1, y - P.TOP + 1, "axis", 1.0)
+    P.block(s, P.NX0, y, "The mark grades the simulator’s model, not the technology;\na second, smaller one the part the technology uses.", size=f)
+    _grade_key(s, P.NX0, y + 58, f, per_line=2, lead=30)
+    s.h = y + 100
+    return s.render()
 
 
 # ============================================================================
 # registry
 # ============================================================================
-registry.register(_spec("readiness-matrix", "schematic", _matrix_alt(CR.load()), MATRIX_CAPTION,
-                        ("future/index.md", "README.md"), gen_matrix, narrow=True, hero_on=("future/index.md",),
-                        platform_independent=True, extra={"width": {"README.md": 300}}), module="make_future_figures.py")
-registry.register(_spec("photons-per-feature", "figure", PHOTONS_ALT, PHOTONS_CAPTION, ("future/stochastic-frontier.md",), gen_photons),
-                  module="make_future_figures.py")
-registry.register(_spec("noon-fringes", "figure", NOON_ALT, NOON_CAPTION, ("future/quantum-and-exotic.md",), gen_noon),
-                  module="make_future_figures.py")
-registry.register(_spec("source-landscape", "figure", LANDSCAPE_ALT, LANDSCAPE_CAPTION, ("future/quantum-and-exotic.md",), gen_landscape),
-                  module="make_future_figures.py")
-registry.register(_spec("source-landscape-euv", "figure", LANDSCAPE_EUV_ALT, LANDSCAPE_EUV_CAPTION,
-                        ("future/accelerator-light-sources.md",), gen_landscape_euv, hero_on=("future/accelerator-light-sources.md",)),
-                  module="make_future_figures.py")
-registry.register(_spec("multilayer-reflectance", "figure", MIRROR_ALT, MIRROR_CAPTION, ("future/beyond-euv.md",), gen_mirrors),
-                  module="make_future_figures.py")
-registry.register(_spec("poisson-floor", "figure", POISSON_ALT, POISSON_CAPTION, ("future/stochastic-frontier.md",), gen_poisson),
-                  module="make_future_figures.py")
-registry.register(_spec("two-routes", "figure", ROUTES_ALT, ROUTES_CAPTION, ("future/beyond-euv.md",), gen_routes),
-                  module="make_future_figures.py")
-registry.register(_spec("ebeam-write-time", "figure", EBEAM_ALT, EBEAM_CAPTION, ("future/alternative-patterning.md",), gen_ebeam),
-                  module="make_future_figures.py")
-
-GENERATORS = {
-    "readiness-matrix": gen_matrix, "photons-per-feature": gen_photons, "noon-fringes": gen_noon,
-    "source-landscape": gen_landscape, "source-landscape-euv": gen_landscape_euv, "multilayer-reflectance": gen_mirrors,
-    "poisson-floor": gen_poisson, "two-routes": gen_routes, "ebeam-write-time": gen_ebeam,
+#: name -> (drawing, phone twin or None)
+CHARTS = {
+    "readiness-matrix": (draw_matrix, draw_matrix_narrow), "photons-per-feature": (draw_photons, None), "noon-fringes": (draw_noon, None),
+    "source-landscape": (draw_landscape, None), "source-landscape-euv": (draw_landscape_euv, None),
+    "multilayer-reflectance": (draw_mirrors, None), "poisson-floor": (draw_poisson, None), "two-routes": (draw_routes, None),
+    "ebeam-write-time": (draw_ebeam, None),
 }
+
+
+def _gen(name: str):
+    def gen() -> list[Path]:
+        draw, narrow = CHARTS[name]
+        return K.write_pair(name, draw, OUT, narrow=narrow)
+
+    gen.__name__ = f"gen_{name.replace('-', '_')}"
+    return gen
+
+
+registry.register(_spec("readiness-matrix", "schematic", _matrix_alt(CR.load()), MATRIX_CAPTION, ("future/index.md",),
+                        _gen("readiness-matrix"), narrow=True, hero_on=("future/index.md",)),
+                  module="make_future_figures.py")
+for _name, _alt, _caption, _page, _kw in (
+    ("photons-per-feature", PHOTONS_ALT, PHOTONS_CAPTION, "future/stochastic-frontier.md", {}),
+    ("noon-fringes", NOON_ALT, NOON_CAPTION, "future/quantum-and-exotic.md", {}),
+    ("source-landscape", LANDSCAPE_ALT, LANDSCAPE_CAPTION, "future/quantum-and-exotic.md", {}),
+    ("source-landscape-euv", LANDSCAPE_EUV_ALT, LANDSCAPE_EUV_CAPTION, "future/accelerator-light-sources.md",
+     {"hero_on": ("future/accelerator-light-sources.md",)}),
+    ("multilayer-reflectance", MIRROR_ALT, MIRROR_CAPTION, "future/beyond-euv.md", {}),
+    ("poisson-floor", POISSON_ALT, POISSON_CAPTION, "future/stochastic-frontier.md", {}),
+    ("two-routes", ROUTES_ALT, ROUTES_CAPTION, "future/beyond-euv.md", {}),
+    ("ebeam-write-time", EBEAM_ALT, EBEAM_CAPTION, "future/alternative-patterning.md", {}),
+):
+    registry.register(_spec(_name, "figure", _alt, _caption, (_page,), _gen(_name), **_kw), module="make_future_figures.py")
 
 
 def check() -> tuple[list[str], list[str]]:
@@ -1030,9 +777,9 @@ def check() -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     # photons: the page's own numbers (future/index.md § Photons)
-    for lam, want in ((193.0, 9.72), (13.5, 0.680), (6.7, 0.338)):
+    for lam, want in ((193.0, 9.72), (13.5, 0.680), (6.7, 0.337)):
         got = photons_per_nm2_per_mj_cm2(lam)
-        if abs(got - want) / want > 0.01:
+        if abs(got - want) / want > 0.001:
             errors.append(f"photons-per-feature: {lam} nm gives {got:.3f} photons/nm² per mJ/cm², page says {want}")
     if not (800 < NOISE_LINE < 1000):
         errors.append("photons-per-feature: the 10 % 3σ line must be N = 900")
@@ -1084,10 +831,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"future figures check: {len(e)} error(s), {len(w)} warning(s)")
         return 1 if e else 0
     only = [a for a in argv if not a.startswith("--")]
-    for name, fn in GENERATORS.items():
+    for name in CHARTS:
         if only and name not in only:
             continue
-        for p in fn():
+        for p in _gen(name)():
             print(f"wrote {registry.rel_to_repo(p)} ({p.stat().st_size / 1024:.1f} KB)")
     return 0
 

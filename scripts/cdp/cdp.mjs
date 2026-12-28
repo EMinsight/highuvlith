@@ -1,4 +1,4 @@
-// Script-driven headless Chrome session (the baseline QA driver, vendored).
+// Script-driven headless Chrome session.
 // Usage: node scripts/cdp/cdp.mjs <script.json>
 // script.json: { "width": 1280, "height": 900, "dark": false, "mobile": false, "print": false,
 //                "reduced": false, "steps": [

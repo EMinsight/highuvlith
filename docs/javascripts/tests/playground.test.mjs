@@ -1,13 +1,13 @@
 // Tests for docs/javascripts/playground.js: mounting in the DOM shim (every widget builds, the
 // fallback figure hides, data-huv-mounted matches data-huv-calc), the plots and live pupil
-// render, deep links round-trip, and the size budget of DESIGN §10.2.
+// render, deep links round-trip, and the size budget.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { createWindow, h } from "./dom.test.mjs";
 
 const require = createRequire(import.meta.url);
@@ -23,7 +23,7 @@ function load(opts) {
   return Object.assign(env, { PG });
 }
 
-/* The page as docs/playground/{resolution,shot-noise,aerial-image}.md write it: an R3 fallback figure, then the placeholder. */
+/* The page as docs/playground/{resolution,shot-noise,aerial-image}.md write it: a fallback figure, then the placeholder. */
 function page(doc, body, calcs) {
   const out = {};
   calcs.forEach((name) => {
@@ -121,7 +121,14 @@ test("wide preset tables carry the kit's phone stacking: .huv-stack and data-lab
   assert.equal(aerial.classList.contains("huv-stack"), false, "the three-column sample table stays a table");
 });
 
-test("the plots draw into the canvas and the pupil follows the sliders (D5: copies of the source at every order)", () => {
+test("many diffraction orders are given by the first and the last, in the tile and in the pupil's name", () => {
+  const f = mounted(load(), ["aerial"], "?calc=aerial&preset=custom&lambda=13.5&na=0.9&pitch=600");
+  const tile = f.aerial.root.querySelectorAll(".huv-tiles > li").find((li) => /Orders through the pupil/.test(li.textContent));
+  assert.match(tile.querySelector(".huv-tile__value").textContent, /^−\d+ to \+\d+$/);
+  assert.match(f.aerial.root.querySelector("svg.huv-pupil__svg").getAttribute("aria-label"), /for some source point: −\d+ to \+\d+;/);
+});
+
+test("the plots draw into the canvas and the pupil follows the sliders (copies of the source at every order)", () => {
   const env = load();
   const f = mounted(env, ["aerial"]);
   const root = f.aerial.root;
@@ -230,22 +237,16 @@ test("without HUVPhysics install() declines quietly", () => {
   assert.doesNotThrow(() => PG.install(env.win));
 });
 
-/* ---------------------------------------------------------------- budget (DESIGN §10.2) */
+/* ---------------------------------------------------------------- budget */
 
-test("size budget: playground.js grows by at most 25 KB over the baseline", () => {
-  // The baseline is the file on main. Where there is no git history or no local `main` (a source
-  // archive, a pull-request checkout) the recorded size stands in: 64 039 bytes, the file on main
-  // before the explorer kit landed (2026-12-25). The old recorded size, 38 434, predated the
-  // October redesign and made this test fail wherever the fallback was used.
-  let baseline = 64039;
-  try {
-    baseline = execFileSync("git", ["show", "main:docs/javascripts/playground.js"], { cwd: here, encoding: "buffer" }).length || baseline;
-  } catch (e) { /* no git history available: use the recorded size */ }
-  const now = statSync(js("playground.js")).size;
-  assert.ok(now - baseline <= 25 * 1024, `playground.js grew by ${now - baseline} bytes (baseline ${baseline})`);
+// Counted as it travels, compressed, like the stylesheets in layout.test.mjs, and against a fixed ceiling: the size on
+// `main` moves with every merge and is unknown where the tests run without git history.
+test("size budget: playground.js ≤ 31 KB gzipped", () => {
+  const size = gzipSync(readFileSync(js("playground.js"))).length;
+  assert.ok(size <= 31 * 1024, `playground.js = ${size} bytes gzipped`);
 });
 
-/* ---------------------------------------------------------------- kit v2: core scenarios (their notes quote these) */
+/* ---------------------------------------------------------------- core scenarios (their notes quote these) */
 
 function scenario(name, id) {
   const env = load();
@@ -286,7 +287,7 @@ function tiles(name, q) {
 }
 const R = "Half-pitch R = k₁λ/NA", DP = "Depth of focus, paraxial", DE = "Depth of focus, exact";
 
-test("rayleigh scenario notes, pinned (ids from notes/p0b.md)", () => {
+test("rayleigh scenario notes, pinned", () => {
   const open = at("rayleigh", "preset=arf");
   assert.deepEqual([open[R], open[DP], open[DE]], ["62.3 nm", "223 nm", "153 nm"]);
   const euv = scenario("rayleigh", "wavelength").tiles;                     // wavelength

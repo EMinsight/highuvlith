@@ -1,4 +1,4 @@
-/* playground.js — explorer kit v2 + the core widgets rayleigh, shotnoise, aerial. Guide: work/explore/KIT.md.
+/* playground.js — the explorer kit and the core widgets rayleigh, shotnoise, aerial. Guide: explore/README.md.
  * Loaded on demand by explore-loader.js after huv-physics.js; node: require() it, then install(win) on the shim.
  * Exports: install(win), mountAll() (idempotent: mounts new [data-huv-calc] placeholders and sets data-huv-mounted;
  *   cleans up widgets whose root left the page), register(name, init(root, link, kit), meta { title, needs,
@@ -24,27 +24,28 @@
   var W = null; // window
   var D = null; // document
 
-  /* ---- formatting */
+  /* ---- formatting: thousands with a comma, a true minus, × 10ⁿ instead of a row of zeros, "—" for no number */
 
   var SUPERSCRIPT = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³",
     "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
 
   function fixed(v, digits) {
     if (!isFinite(v)) return "—";
-    return v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return minus(v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
   }
 
   function sig(v, digits) {
     if (!isFinite(v)) return "—";
-    if (Math.abs(v) >= Math.pow(10, digits)) return Math.round(v).toLocaleString("en-US");
-    return v.toLocaleString("en-US", { maximumSignificantDigits: digits });
+    if (Math.abs(v) >= Math.pow(10, digits)) return fixed(v, 0);
+    if (v && Math.abs(v) < 1e-4) return sci(v, digits);
+    return minus(v.toLocaleString("en-US", { maximumSignificantDigits: digits }));
   }
 
   function sci(v, digits) {
     if (!isFinite(v) || v === 0) return sig(v, digits);
     var parts = v.toExponential(digits - 1).split("e");
     var exponent = String(parseInt(parts[1], 10)).replace(/[-0-9]/g, function (c) { return SUPERSCRIPT[c]; });
-    return parts[0] + " × 10" + exponent;
+    return minus(parts[0]) + " × 10" + exponent;
   }
 
   function percent(v) {
@@ -56,11 +57,36 @@
     return (digits === undefined ? sig(v, 3) : fixed(v, digits)) + " nm";
   }
 
-  function minus(text) { return String(text).replace("-", "−"); }
+  function minus(text) { return String(text).replace(/^-(?=[0.]+$)/, "").replace("-", "−"); } // no minus before a zero
+  /* "−1, 0, +1"; of more than five orders the first and the last */
+  function orderList(orders) {
+    var t = orders.map(function (m) { return (m > 0 ? "+" : "") + minus(m); });
+    return t.length > 5 ? t[0] + " to " + t[t.length - 1] : t.join(", ");
+  }
 
   /* ---- DOM helpers */
 
   var uid = 0;
+
+  /* Replaces a node's text; the letters after "_" become a subscript: "z_T". */
+  function write(node, text) {
+    node.textContent = "";
+    return add(node, text);
+  }
+  /* Lines do not break between a value and its unit, beside a sign, in a short bracket, a range or a quotient:
+     "40 nm", "z = 5", "7.6 × 10⁻¹¹", "(1 + σ)", "29–35", "p/λ", "period-p". A run too long for a narrow tile may break at its signs. */
+  function tie(text) {
+    return String(text).replace(/([\d¹²³⁰-⁹]) (?=(?:[nµmk]?[mWsJV]|[kM]?(?:Hz|eV)|%|°|mJ|wph|z_T)(?![a-z]))/g, "$1\u00a0")
+      .replace(/(\([^\s()]{1,8}) ([+−·]) (?=[^\s()]{1,8}\))/g, "$1\u00a0$2\u00a0").replace(/ ([=≈≤≥<>/±]) (?=\S)/g, "\u00a0$1\u00a0").replace(/(\d) × (?=\d)/g, "$1\u00a0×\u00a0")
+      .replace(/[^ ]{25,}/g, function (run) { return run.replace(/\u00a0([=≈≤≥<>/±×])\u00a0/g, " $1 "); })
+      .replace(/(?:\d–|[/|]|[A-Z]-)(?=[^ ])|-(?=[a-z]\b)/g, "$&\u2060"); // a line may end at "|", even before a no-break space
+  }
+  function add(node, text) {
+    tie(text).split(/_([A-Za-z]+)/).forEach(function (part, i) {
+      if (part) node.appendChild(i % 2 ? el("sub", null, [part]) : D.createTextNode(part));
+    });
+    return node;
+  }
 
   function el(tag, props, children) {
     var node = D.createElement(tag);
@@ -68,14 +94,15 @@
       Object.keys(props).forEach(function (key) {
         var value = props[key];
         if (value === null || value === undefined || value === false) return;
-        if (key === "text") node.textContent = value;
+        if (key === "text") write(node, value);
         else if (key === "className") node.className = value;
         else node.setAttribute(key, value === true ? "" : String(value));
       });
     }
     (children || []).forEach(function (child) {
       if (child === null || child === undefined) return;
-      node.appendChild(typeof child === "string" ? D.createTextNode(child) : child.node && !child.nodeType ? child.node : child);
+      if (typeof child === "string") add(node, child);
+      else node.appendChild(child.node && !child.nodeType ? child.node : child);
     });
     return node;
   }
@@ -88,7 +115,8 @@
     return s.indexOf(".") < 0 ? 0 : s.length - s.indexOf(".") - 1;
   }
 
-  /* Slider + number box (or <output>); aria-valuetext with unit; bad numbers described, then clamped. */
+  /* Label and number (or <output>) on one line, the slider under them. The unit is spoken with the label and shown
+     after the number; bad numbers are described, then clamped. */
   function rangeField(opts) {
     var id = "huv-field-" + ++uid;
     var hintId = opts.hint ? id + "-hint" : null;
@@ -97,7 +125,8 @@
     var max = opts.max;
     var step = opts.step;
     var unit = opts.unit ? " " + opts.unit : "";
-    var label = el("label", { for: opts.output ? id + "-range" : id, id: id + "-label", text: opts.label + (opts.unit ? " (" + opts.unit + ")" : "") });
+    var label = el("label", { for: opts.output ? id + "-range" : id, id: id + "-label", text: opts.label },
+      [unit ? el("span", { className: "huv-sr-only", text: " (" + opts.unit + ")" }) : null]);
     var range = el("input", {
       type: "range", id: id + "-range", min: min, max: max, step: step, value: opts.value,
       "aria-labelledby": id + "-label", "aria-describedby": hintId
@@ -108,23 +137,32 @@
     });
     var hint = opts.hint ? el("span", { className: "huv-field__hint", id: hintId, text: opts.hint }) : null;
     var error = el("span", { className: "huv-field__error", id: errId, "aria-live": "polite" });
-    var node = el("div", { className: "huv-field" }, [label, el("div", { className: "huv-field__row" }, [range, number]), hint, error]);
+    var node = el("div", { className: "huv-field" }, [label, el("span", { className: "huv-field__value" },
+      [number, unit ? el("span", { className: "huv-field__unit", "aria-hidden": "true", text: opts.unit }) : null]), range, hint, error]);
     var value = Number(opts.value);
 
     function clamp(v) { return clampTo(v, min, max); }
-    function text(v) { return String(Number(Number(v).toFixed(Math.max(decimals(step), 0) + 2))); }
+    function text(v) { return String(Number(Number(v).toFixed(decimals(step) + 2))); } // what a number field takes
+    function said(v) { return minus(Number(text(v)).toLocaleString("en-US", { maximumFractionDigits: 6 })); }
     function valid() {
       number.removeAttribute("aria-invalid");
       if (!opts.output) number.setAttribute("aria-describedby", hintId || "");
       if (!hintId && !opts.output) number.removeAttribute("aria-describedby");
       error.textContent = "";
     }
-    function speak() { range.setAttribute("aria-valuetext", text(value) + unit); }
+    /* Speak the value, and fill the track from zero (or the end nearest to it) to the thumb (extra.css draws it). */
+    function speak() {
+      range.setAttribute("aria-valuetext", said(value) + unit.replace("_", " "));
+      var zero = clampTo(0, min, max);
+      [["--huv-from", Math.min(zero, value)], ["--huv-fill", Math.max(zero, value)]].forEach(function (p) {
+        range.style.setProperty(p[0], +(100 * (p[1] - min) / (max - min || 1)).toFixed(2) + "%");
+      });
+    }
 
     function show(v) {
       value = v;
       range.value = String(v);
-      if (opts.output) number.textContent = text(v); else number.value = text(v);
+      if (opts.output) number.textContent = said(v); else number.value = text(v);
       valid();
       speak();
     }
@@ -132,7 +170,7 @@
 
     range.addEventListener("input", function () {
       value = Number(range.value);
-      if (opts.output) number.textContent = range.value; else number.value = range.value;
+      if (opts.output) number.textContent = said(value); else number.value = range.value;
       valid();
       speak();
       opts.onInput();
@@ -148,7 +186,7 @@
       } else {
         number.setAttribute("aria-invalid", "true");
         number.setAttribute("aria-describedby", (hintId ? hintId + " " : "") + errId);
-        error.textContent = "Enter a number from " + text(min) + " to " + text(max) + unit + ".";
+        write(error, "Enter a number from " + said(min) + " to " + said(max) + unit + ".");
       }
     });
     number.addEventListener("change", function () {
@@ -174,7 +212,7 @@
         range.step = String(step);
         show(clamp(value));
       },
-      setHint: function (t) { if (hint) hint.textContent = t; }
+      setHint: function (t) { if (hint) write(hint, t); }
     };
   }
 
@@ -207,33 +245,49 @@
     };
   }
 
-  /* A titled group of fields: <fieldset class="huv-group"><legend>. Use it once a widget has more than six controls. */
+  /* A titled group of fields: <fieldset class="huv-group"><legend>. Use it once a widget has more than six controls.
+     The title is set in capitals, which would turn k₁ into another symbol: words with a subscript keep their case. */
   function group(label, fields) {
-    return el("fieldset", { className: "huv-group" }, [el("legend", { className: "huv-group__title", text: label })].concat(fields));
+    return el("fieldset", { className: "huv-group" }, [el("legend", { className: "huv-group__title" }, label.split(/(\S+[₀-₉])/).map(function (t, i) {
+      return i % 2 ? el("span", { className: "huv-symbol", text: t }) : t;
+    }))].concat(fields));
   }
 
+  /* "24.7 %", "≥ 669 nm", "2.4 × 10⁻⁴ %", "50.0 nm (p/2)": one number, then what follows it. Ranges and lists stay whole. */
+  var NUMBER_UNIT = /^(\D{0,3}[\d.,]+(?: × 10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?)( [^\d→(]+(?:\(.*\))?)$/;
+
+  /* A spec's third entry, a short name, puts the value into the strip too: layout() keeps it in sight above the controls of
+     a narrow panel, where tiles and plots are off the screen while a control moves. */
   function tiles(specs) {
     var node = el("ul", { className: "huv-tiles" });
+    var strip = el("p", { className: "huv-live", "aria-hidden": "true" });
     var setters = {};
     specs.forEach(function (spec) {
       var value = el("span", { className: "huv-tile__value", text: "—" });
       var note = el("span", { className: "huv-tile__note" });
+      var twin = el("b", { text: "—" });
+      if (spec[2]) strip.appendChild(el("span", null, [spec[2], twin]));
       node.appendChild(el("li", null, [el("span", { className: "huv-tile__label", text: spec[1] }), value, note]));
       setters[spec[0]] = function (text, noteText) {
-        value.textContent = text;
-        note.textContent = noteText || "";
+        var m = NUMBER_UNIT.exec(text);
+        value.textContent = m ? m[1] : text;
+        // More than ten full-width characters: a narrow panel sets them smaller, on one line
+        value.className = "huv-tile__value" + ((m ? m[1] : text).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀₁₂₃₄]/g, "").length > 10 ? " huv-tile__value--long" : "");
+        if (m) value.appendChild(el("span", { className: "huv-tile__unit", text: m[2] }));
+        write(note, noteText || "");
+        twin.textContent = text.replace(/^.* (?=→ )| \(.*\)$| masks?$/g, ""); // "→ 0.372", "50.0 nm", "SAQP, 2"
       };
     });
-    return { node: node, set: setters };
+    return { node: node, set: setters, strip: strip };
   }
 
   function message() {
-    var node = el("p", { className: "huv-calc__message", role: "status", hidden: true });
+    var line = el("p", { className: "huv-calc__message", role: "status", hidden: true });
     return {
-      node: node,
+      node: el("div", { className: "huv-calc__room" }, [line]),
       show: function (text) {
-        node.textContent = text || "";
-        node.hidden = !text;
+        write(line, text || "");
+        line.hidden = !text;
       }
     };
   }
@@ -262,7 +316,9 @@
         rows.forEach(function (row) {
           var tr = el("tr", { "aria-current": row.current ? "true" : null });
           row.cells.forEach(function (cell, i) {
-            tr.appendChild(el(i === 0 ? "th" : "td", i === 0 ? { scope: "row", text: cell } : { "data-label": headers[i], text: cell }));
+            // On paper a cell of several words may wrap, a number and its unit may not.
+            var words = / .* /.test(cell) && !/^\S+ × 10\S+( \S+)?$/.test(cell) ? "huv-calc__words" : null;
+            tr.appendChild(el(i === 0 ? "th" : "td", i === 0 ? { scope: "row", text: cell } : { "data-label": headers[i], className: words, text: cell }));
           });
           body.appendChild(tr);
         });
@@ -299,22 +355,34 @@
     return fieldset;
   }
 
-  /* parts = { readouts, main, side, after } (KIT.md §4.1); main and side go side by side from 52em. */
+  /* parts = { readouts, main, side, after }. In a wide panel main and side stand side by side and the shorter one
+     stays in view while the page scrolls past the longer one (explore.css), so a slider keeps its plot. */
   function layout(box, parts) {
     function add(n) { if (n) box.appendChild(n.node && !n.nodeType ? n.node : n); }
-    (parts.readouts || []).forEach(add);
-    add(el("div", { className: "huv-calc__body" }, [el("div", { className: "huv-calc__main" }, parts.main || []), el("div", { className: "huv-calc__side" }, parts.side || [])]));
+    var strips = [];
+    (parts.readouts || []).forEach(function (r) { add(r); if (r.strip && r.strip.firstChild) strips.push(r.strip); });
+    var body = el("div", { className: "huv-calc__body" }, [el("div", { className: "huv-calc__main" }, parts.main || []), el("div", { className: "huv-calc__side" }, strips.concat(parts.side || []))]);
+    add(body);
     (parts.after || []).forEach(add);
+    /* While a slider is held the warning line keeps its room, so the plots stand still; one that comes up lies over them. */
+    var room = body.querySelector(".huv-calc__room");
+    ["pointerdown", "pointerup", "pointercancel", "change"].forEach(function (type, i) {
+      if (room) body.addEventListener(type, function (e) { if (i || e.target.type === "range") room.style.height = i ? "" : room.offsetHeight + "px"; });
+    });
   }
 
-  /* The site root URL ("…/highuvlith/"), from the loader's own src; for fetching files under assets/. */
-  function siteRoot() {
-    var s = D.querySelector('script[src*="explore-loader.js"]');
-    return s ? s.src.replace(/javascripts\/explore-loader\.js.*$/, "") : "";
-  }
+  /* The site root URL ("…/highuvlith/"), for files under assets/, from this file's own address while it runs: after a swap
+     of pages the relative src of a script tag reads as if the script lay beside the new page. */
+  function rootAbove(script) { return script && script.src ? script.src.replace(/javascripts\/(playground|explore-loader)\.js.*$/, "") : ""; }
+  var ROOT = typeof document === "undefined" ? "" : rootAbove(document.currentScript);
+  function siteRoot() { return ROOT || rootAbove(D.querySelector('script[src*="explore-loader.js"]')); }
 
-  function hint(text) { return el("p", { className: "huv-field__hint", text: text }); }
-  var HINT = "hover or touch the plot to read values; with the keyboard, Tab to the plot and use the arrow keys (Escape hides the readout).";
+  var HINT = "Point at or touch a plot to read values, or Tab to it and use the arrow keys; Escape hides the readout.";
+  /* Of a hint, the sentence about pointer and keys (HINT) is left out on paper. */
+  function hint(text) {
+    var around = text.split(HINT);
+    return el("p", { className: "huv-field__hint" }, around.length < 2 ? [text] : [around[0], el("span", { className: "huv-calc__howto", text: HINT }), around[1]]);
+  }
 
   /* Polite live region: one summary once the inputs settle, not every tile per step. */
   function announcer() {
@@ -344,8 +412,20 @@
   /* A colour may be a series slot 1–8 (var() in CSS, resolved when drawing). */
   function cssColor(c) { return typeof c === "number" ? "var(--huv-series-" + c + ")" : c; }
 
+  /* Forced colours leave one ink, so a solid curve takes the dash of its slot there and its key shows the same one
+     (--huv-key-dash, explore.css); none of them is a dash that an explorer sets itself. */
+  var DASHES = [null, [14, 5], [14, 5, 2, 5], [14, 5, 2, 5, 2, 5], [4, 4], [6, 4, 2, 4], [14, 5, 6, 5], [1, 6]];
+
   function key(item) {
-    return el("span", { className: "huv-legend__key" + (item[2] ? " huv-legend__key--" + item[2] : ""), style: item[0] ? "--huv-key-color: " + cssColor(item[0]) : null });
+    var own = !!item[2] && typeof item[2] === "object"; // the curve's own dash pattern
+    var dash = own ? item[2] : item[2] ? null : DASHES[item[0] - 1];
+    var x = 0, ink = own ? "var(--huv-key-color) " : "CanvasText ";
+    // The plots draw round caps: a dash is 2 px longer than its number, a gap as much shorter.
+    var stripes = dash && dash.map(function (d, i) { return (i % 2 ? "transparent " : ink) + x + "px " + (x += i % 2 ? d - 2 : d + 2) + "px"; }).join(", ");
+    return el("span", {
+      className: "huv-legend__key" + (item[2] ? " huv-legend__key--" + (own ? "pattern" : item[2]) : ""),
+      style: item[0] ? "--huv-key-color: " + cssColor(item[0]) + (dash ? "; --huv-key-dash: repeating-linear-gradient(90deg, " + stripes + ")" : "") : null
+    });
   }
 
   /* items: [[color, label, style]]: decorative key (aria-hidden). */
@@ -369,10 +449,9 @@
 
   /* tokens.SERIES slots 1–8 (docs/figures/tokens.py; never cycled); --huv-series-N on .huv-calc overrides. */
   var SERIES = {
-    light: ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"],
-    dark: ["#4690ea", "#e5642e", "#1fab78", "#c98f00", "#df5f8d", "#2e952e", "#9a8ff0", "#ec6f6f"]
+    light: ["#2a78d6", "#eb6834", "#116c63", "#864900", "#c6669f", "#008300", "#4a3aa7", "#e34948"],
+    dark: ["#4690ea", "#e5642e", "#3accab", "#d8c740", "#d272a6", "#2e952e", "#9a8ff0", "#ec6f6f"]
   };
-  var DASHES = [null, [7, 5], [2, 3], [10, 3, 2, 3], [4, 2], [12, 4], [1, 4], [6, 2, 2, 2]];
 
   function css(node, name, fallback) {
     var v = W.getComputedStyle(node).getPropertyValue(name).trim();
@@ -385,18 +464,20 @@
 
   function forced() { return !!(W.matchMedia && W.matchMedia("(forced-colors: active)").matches); }
 
-  /* Canvas font 0.55rem (≥ 11 px); forced colours: system ink, dashed series. */
+  /* The site's roles (extra.css) as canvas colours, text at the size of the page's labels (0.62rem, at least 11 px);
+     forced colours: system ink, dashed series. */
   function palette(node) {
-    var family = css(D.body, "--md-text-font-family", "");
+    var family = css(D.body, "--huv-sans", "");
     var root = parseFloat(W.getComputedStyle(D.documentElement).fontSize) || 20;
-    var fs = Math.max(11, Math.round(root * 0.55 * 10) / 10);
+    var fs = Math.max(11, Math.round(root * 0.62 * 10) / 10);
     var pal = {
-      muted: css(node, "--md-default-fg-color--light", "#777"),
-      faint: css(node, "--md-default-fg-color--lighter", "#aaa"),
-      grid: css(node, "--huv-grid", "rgba(0,0,0,.1)"),
-      axis: css(node, "--huv-axis", "rgba(0,0,0,.35)"),
-      surface: css(node, "--md-default-bg-color", "#fff"),
-      ink: css(node, "--md-default-fg-color", "#111"),
+      ink: css(node, "--huv-ink", "#2b2a27"),
+      muted: css(node, "--huv-ink-3", "#686660"),
+      faint: css(node, "--huv-line", "#8b897f"),
+      axis: css(node, "--huv-line", "#8b897f"),
+      grid: css(node, "--huv-border", "#e1e0d9"),
+      surface: css(node, "--huv-surface", "#fff"),
+      accent: css(node, "--huv-accent", "#b87400"),
       fs: fs,
       k: fs / 11,
       font: fs + "px " + (family ? family + ", " : "") + "system-ui, sans-serif",
@@ -404,8 +485,9 @@
     };
     if (pal.forced) {
       var cs = W.getComputedStyle(node);
-      pal.ink = pal.muted = pal.axis = cs.color || "CanvasText";
-      pal.grid = pal.faint = pal.ink;
+      pal.ink = pal.muted = pal.axis = pal.accent = cs.color || "CanvasText";
+      pal.faint = pal.ink;
+      pal.grid = pal.ink.replace(/^rgb\((.*)\)$/, "rgba($1, 0.35)"); // the grid, and the open parts of a mask strip, stay behind the data
       pal.surface = cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" ? cs.backgroundColor : "Canvas";
     }
     return pal;
@@ -439,8 +521,8 @@
   }
 
   function tickLabel(v, step) {
-    if (step !== undefined) return minus(v.toFixed(Math.max(0, Math.ceil(-Math.log10(step) - 1e-9))));
-    return v >= 1 ? Math.round(v).toLocaleString("en-US") : minus(String(+v.toPrecision(2)));
+    if (step !== undefined) return fixed(v, Math.max(0, Math.ceil(-Math.log10(step) - 1e-9)));
+    return v >= 1 ? fixed(v, 0) : String(+v.toPrecision(2));
   }
 
   function decade(v, up) { return Math.pow(10, (up ? Math.ceil : Math.floor)(Math.log10(v))); }
@@ -514,8 +596,9 @@
     };
   }
 
+  /* The same as spoken text: "z_T" is read as "z T". */
   function readoutText(out) {
-    return out.title + ": " + out.rows.map(function (r) { return r[3] + " " + r[2]; }).join(", ");
+    return (out.title + ": " + out.rows.map(function (r) { return r[3] + " " + r[2]; }).join(", ")).replace(/_/g, " ");
   }
 
   function fillTooltip(tooltip, out) {
@@ -555,7 +638,69 @@
 
   /* ---- the line plot */
 
-  /* Stacked panels on one x axis; options and data: KIT.md §4.3. No data.x = point mode. */
+  /* Text that stays legible where a line runs under it. */
+  function haloText(ctx, text, x, y, color, pal) {
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = pal.surface;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  /* The name of a curve or of a reference line goes just above or below it, where every other curve, mark and name
+     is farthest away; the right-hand end is preferred, and a name keeps its place until another is clearly better,
+     so it does not wander while a slider moves. A curve's name is at least twice as near to its own curve as to any
+     other; with no such place it is left out: the legend and the readout have it. A reference line is crossed by
+     curves all the time, so there it is enough that none runs through the name.
+     labels: { text, panel, own (the curve as y at every `cell` px, or the line's y), color }. */
+  function directLabels(ctx, labels, curves, busy, geom, cell, pal, places) {
+    var h = pal.fs * 1.1, gap = 4 * geom.k, enough = 1.6 * h, reach = Math.ceil(enough / cell);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    labels.forEach(function (l) {
+      var w = ctx.measureText(l.text).width + 2, half = Math.ceil(w / 2 / cell), last = Math.floor(geom.plotW / cell);
+      var top = geom.top[l.panel], bottom = geom.bottom[l.panel], id = l.panel + l.text, best = null;
+      for (var c = half + 1; c <= last - half; c++) {
+        var lo = Infinity, hi = -Infinity;
+        for (var j = c - half; j <= c + half; j++) {
+          var v = l.own.length === undefined ? l.own : l.own[j];
+          if (v === undefined) { lo = NaN; break; }
+          lo = Math.min(lo, v);
+          hi = Math.max(hi, v);
+        }
+        if (!isFinite(lo) || lo < top - 1 || hi > bottom + 1) continue;
+        for (var side = -1; side < 2; side += 2) {
+          var y = side < 0 ? lo - gap - h : hi + gap, x = geom.left + c * cell - w / 2, room = enough;
+          if (y < top + 1 || y + h > bottom - 1) continue;
+          curves[l.panel].forEach(function (track) {
+            if (track === l.own) return;
+            for (var m = c - half - reach; m < c + half + reach; m++) { // each step as a whole: a steep one can pass the text
+              var a = track[m], b = track[m + 1];
+              if (a === undefined || b === undefined) continue;
+              var dx = Math.max(0, (c - m - 1) * cell - w / 2, (m - c) * cell - w / 2), dy = Math.max(y - Math.max(a, b), Math.min(a, b) - y - h);
+              room = Math.min(room, dx && dy > 0 ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy));
+            }
+          });
+          if (room < 2 * gap && l.own.length !== undefined) continue;
+          busy.forEach(function (b) {
+            if (b[0] === l.panel && !(b[4] === 0 && b[2] === l.own)) room = Math.min(room, Math.max(b[1] - x - w, x - b[1] - b[3], b[2] - y - h, y - b[2] - b[4]));
+          });
+          if (room < 2) continue;
+          var held = places[id], score = room - (hi - lo) * 0.3 - 0.5 * h * (last - c) / last + (held && held[1] === side && Math.abs(held[0] - c) < 3 ? h : 0);
+          if (!best || score > best.score) best = { score: score, c: c, side: side, x: x + w / 2, y: y };
+        }
+      }
+      places[id] = best && [best.c, best.side];
+      if (!best) return;
+      busy.push([l.panel, best.x - w / 2 - h, best.y, w + 2 * h, h]); // two names never read as one
+      haloText(ctx, l.text, best.x, best.y, l.color, pal);
+    });
+  }
+
+  /* Stacked panels on one x axis; options and data: explore/README.md §4.3. No data.x = point mode. */
   function linePlot(opts) {
     var canvas = el("canvas", { role: "img", "aria-label": opts.label });
     if (opts.height) canvas.style.height = opts.height;
@@ -565,6 +710,7 @@
     var geom = null;
     var flat = [];
     var hidden = {};
+    var places = {}; // where the direct labels stood in the last draw
     var xExtra = opts.xExtra || 0;
     var reader = probe(opts.probeLabel || "Read values along " + opts.xLabel, function (pos) { show(fromPos(pos), true); }, hide);
     var toggleList = opts.legend ? toggles(opts.legend, function (k, shown) {
@@ -595,20 +741,24 @@
       ctx.font = pal.font;
       ctx.lineWidth = 1;
 
-      // y ticks per panel as [value, text]; panels[i].yTicks replaces the automatic ones ([] = none).
+      // Each panel's y label stands over it at the left edge; data.panels[i].yLabel overrides per set().
+      var heads = data.panels.map(function (panel, i) { return panel.yLabel || opts.panels[i].yLabel; });
+      var head = (heads.some(Boolean) ? 2 : 0.8) * pal.fs;
+      var n = data.panels.length;
+      var gap = head + 12 * k;
+      var foot = 39 * k + xExtra;
+      var panelH = Math.max(10, (height - head - foot - gap * (n - 1)) / n);
+      // y ticks per panel as [value, text], fewer on a low panel; panels[i].yTicks replaces the automatic ones ([] = none).
       var yTicks = data.panels.map(function (panel, i) {
         var o = opts.panels[i];
         if (o.yTicks) return { list: o.yTicks, minor: [] };
-        var t = o.logY ? logTicks(panel.min, panel.max) : ticks(panel.min, panel.max, 5);
+        var t = o.logY ? logTicks(panel.min, panel.max) : ticks(panel.min, panel.max, clampTo(Math.round(panelH / (26 * k)), 2, 5));
         return { list: (o.logY ? t.major : t.values).map(function (v) { return [v, tickLabel(v, o.logY ? undefined : t.step)]; }), minor: o.logY ? t.minor : [] };
       });
       var widest = 0;
       yTicks.forEach(function (t) { t.list.forEach(function (p) { widest = Math.max(widest, ctx.measureText(String(p[1])).width); }); });
-      var pad = { left: Math.max(50 * k, Math.ceil(widest) + 24 * k), right: (opts.padRight || 14) * k, top: 12 * k, bottom: 36 * k + xExtra };
-      var n = data.panels.length;
-      var gap = 26 * k;
+      var pad = { left: Math.max(38 * k, Math.ceil(widest) + 9 * k), right: (opts.padRight || 14) * k, top: head, bottom: foot };
       var plotW = Math.max(10, width - pad.left - pad.right);
-      var panelH = Math.max(10, (height - pad.top - pad.bottom - gap * (n - 1)) / n);
       var x0 = scaleX(data.xmin);
       var x1 = scaleX(data.xmax);
       var sx = function (x) { return pad.left + ((scaleX(x) - x0) / (x1 - x0)) * plotW; };
@@ -624,6 +774,7 @@
       var bottom = tops[n - 1] + panelH;
       geom = { sx: sx, sy: sy, top: tops, bottom: tops.map(function (t) { return t + panelH; }), left: pad.left, right: pad.left + plotW, plotW: plotW, width: width, pad: pad, k: k };
 
+      var stems = []; // [panel, x, y, w, h] of axis titles and of the lines at the reader's setting
       data.panels.forEach(function (panel, i) {
         var log = !!opts.panels[i].logY;
         var t = yTicks[i];
@@ -638,16 +789,12 @@
         });
         var base = Math.round(tops[i] + panelH) + 0.5;
         line(ctx, pad.left, base, pad.left + plotW, base, pal.axis);
-        var yl = panel.yLabel || opts.panels[i].yLabel; // data.panels[i].yLabel overrides per set()
-        if (yl) {
-          ctx.save();
-          ctx.translate(pal.fs, tops[i] + panelH / 2);
-          ctx.rotate(-Math.PI / 2);
-          ctx.textAlign = "center";
-          ctx.fillStyle = pal.muted;
-          ctx.fillText(yl, 0, 0);
-          ctx.restore();
-        }
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = pal.muted;
+        if (!heads[i]) return;
+        ctx.fillText(heads[i], 0, tops[i] - head + 1);
+        stems.push([i, 0, tops[i] - head + 1, ctx.measureText(heads[i]).width + 8 * k, pal.fs]);
       });
 
       var xt = opts.logX ? logTicks(data.xmin, data.xmax) : ticks(data.xmin, data.xmax, Math.max(3, Math.floor(plotW / (90 * k))));
@@ -657,107 +804,137 @@
       xs.forEach(function (v) {
         if (v < data.xmin || v > data.xmax) return;
         var x = sx(v);
-        if (opts.logX) line(ctx, Math.round(x) + 0.5, tops[0], Math.round(x) + 0.5, bottom, pal.grid);
+        if (opts.logX) tops.forEach(function (t) { line(ctx, Math.round(x) + 0.5, t, Math.round(x) + 0.5, t + panelH, pal.grid); });
+        else if (!xExtra) line(ctx, Math.round(x) + 0.5, bottom, Math.round(x) + 0.5, bottom + 3 * k, pal.axis);
         ctx.fillStyle = pal.muted;
-        ctx.fillText(tickLabel(v, opts.logX ? undefined : xt.step), x, bottom + 5 * k + xExtra);
+        ctx.fillText(opts.years ? String(v) : tickLabel(v, opts.logX ? undefined : xt.step), x, bottom + 9 * k + xExtra);
       });
       ctx.textAlign = "right";
-      ctx.fillText(opts.xLabel, pad.left + plotW, bottom + 19 * k + xExtra);
+      ctx.fillText(opts.xLabel, pad.left + plotW, bottom + 23 * k + xExtra);
 
-      if (kit.layers) kit.layers.areas(ctx, data, geom, pal, col, on); // bands and polygons (kit-plots.js)
+      var labels = []; // direct labels, placed once everything is drawn
+      var busy = []; // [panel, x, y, w, h] of what they must keep clear of
+      if (kit.layers) kit.layers.areas(ctx, data, geom, pal, col, on, busy); // bands and polygons (kit-plots.js)
       if (opts.extras) opts.extras(ctx, geom, pal, data);
 
+      // Where the reader's setting stands (data.marks, or a reference with set: true): an amber pointer under the axis.
+      function pointer(px) {
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.moveTo(px, bottom + 2);
+        ctx.lineTo(px - 3.5 * k, bottom + 7.5 * k);
+        ctx.lineTo(px + 3.5 * k, bottom + 7.5 * k);
+        ctx.fill();
+      }
       (data.marks || []).forEach(function (x) {
         if (x < data.xmin || x > data.xmax) return;
+        var mx = Math.round(sx(x)) + 0.5;
         ctx.save();
-        ctx.setLineDash([3, 3]);
-        line(ctx, Math.round(sx(x)) + 0.5, tops[0], Math.round(sx(x)) + 0.5, bottom, pal.axis);
+        ctx.setLineDash([4, 4]);
+        tops.forEach(function (t, i) { line(ctx, mx, t, mx, t + panelH, pal.axis); stems.push([i, mx, t, 0, panelH]); });
         ctx.restore();
+        pointer(mx);
       });
 
-      var shelf = [];
+      var shelf = []; // the names of the x references: [panel, x of the line, text]
       data.panels.forEach(function (panel, i) {
         (panel.refs || []).forEach(function (r) {
           ctx.save();
           ctx.setLineDash(r.dashed === false ? [] : [4, 4]);
-          ctx.fillStyle = pal.muted;
           var color = col(r.color || pal.axis);
           if (r.x !== undefined) {
             if (r.x < data.xmin || r.x > data.xmax) { ctx.restore(); return; }
             var rx = Math.round(sx(r.x)) + 0.5;
             line(ctx, rx, tops[i], rx, tops[i] + panelH, color);
-            ctx.textAlign = rx > pad.left + plotW * 0.8 ? "right" : "left";
-            ctx.textBaseline = "top";
-            if (r.label) {
-              // x-ref labels: one more row down while overlapping an earlier one
-              var lx = rx + (ctx.textAlign === "left" ? 4 : -4) * k, w = ctx.measureText(r.label).width, a = ctx.textAlign === "left" ? lx : lx - w, row = 0;
-              while (shelf.some(function (q) { return q[2] === row && q[0] < a + w + 4 && a < q[1] + 4; })) row++;
-              shelf.push([a, a + w, row]);
-              ctx.fillText(r.label, lx, tops[i] + 2 * k + row * pal.fs * 1.3);
-            }
+            busy.push([i, rx, tops[i], 0, panelH]);
+            if (r.set) pointer(rx);
+            if (r.label) shelf.push([i, rx, r.label]);
           } else {
             var ry = Math.round(sy[i](r.y)) + 0.5;
             if (!isFinite(ry) || ry < tops[i] || ry > tops[i] + panelH) { ctx.restore(); return; }
             line(ctx, pad.left, ry, pad.left + plotW, ry, color);
-            ctx.textAlign = "right";
-            ctx.textBaseline = "bottom";
-            if (r.label) ctx.fillText(r.label, pad.left + plotW - 4 * k, ry - 2 * k);
+            busy.push([i, pad.left, ry, plotW, 0]);
+            if (r.label) labels.push({ text: r.label, panel: i, own: ry, color: pal.muted });
           }
           ctx.restore();
         });
       });
 
       // Series: gaps where a value is not finite or not drawable on a log axis.
-      var labels = [];
+      var curves = data.panels.map(function () { return []; }); // per panel and series: y in px at every `cell` px
+      var cell = 6;
       data.panels.forEach(function (panel, i) {
         var log = !!opts.panels[i].logY;
-        (panel.series || []).filter(on).forEach(function (series, si) {
+        (panel.series || []).filter(on).forEach(function (series) {
           ctx.save();
           ctx.strokeStyle = col(series.color);
           ctx.lineWidth = series.width || 2;
           ctx.globalAlpha = series.alpha === undefined ? 1 : series.alpha;
           ctx.lineJoin = ctx.lineCap = "round";
-          var dash = series.dash || (series.dashed ? [7, 5] : pal.forced ? DASHES[si % DASHES.length] : null);
+          var dash = series.dash || (series.dashed ? [7, 5] : pal.forced ? DASHES[series.color - 1] : null);
           if (dash) ctx.setLineDash(dash);
           ctx.beginPath();
-          var pen = false;
-          var last = null;
+          var pen = null; // the last point drawn
+          var track = [];
           for (var j = 0; j < data.x.length; j++) {
             var y = series.y[j];
-            if (!isFinite(y) || (log && y <= 0)) { pen = false; continue; }
-            ctx[pen ? "lineTo" : "moveTo"](sx(data.x[j]), sy[i](y));
-            pen = true;
-            if (data.x[j] >= data.xmin && data.x[j] <= data.xmax && sy[i](y) >= tops[i] - 1 && sy[i](y) <= tops[i] + panelH + 1) last = [sx(data.x[j]), sy[i](y)];
+            if (!isFinite(y) || (log && y <= 0)) { pen = null; continue; }
+            var p = [sx(data.x[j]), sy[i](y)];
+            ctx[pen ? "lineTo" : "moveTo"](p[0], p[1]);
+            for (var g = pen ? Math.max(0, Math.ceil((pen[0] - pad.left) / cell)) : 1; pen && g * cell + pad.left <= p[0] && g * cell <= plotW; g++) {
+              track[g] = pen[1] + (p[1] - pen[1]) * (g * cell + pad.left - pen[0]) / (p[0] - pen[0] || 1);
+            }
+            pen = p;
           }
           ctx.stroke();
           ctx.restore();
-          if (series.label && last) labels.push({ text: series.label, x: last[0], y: last[1], top: tops[i], bottom: tops[i] + panelH });
+          curves[i].push(track);
+          if (series.label) labels.unshift({ text: series.label, panel: i, own: track, color: pal.ink });
         });
         (panel.points || []).forEach(function (pt) {
-          if (isFinite(pt.y) && (!log || pt.y > 0)) marker(ctx, pt.marker, sx(pt.x), sy[i](pt.y), (pt.ring ? 6 : 4) * Math.min(k, 1.5), col(pt.color), pal.surface);
+          if (!isFinite(pt.y) || (log && pt.y <= 0)) return;
+          var r = (pt.ring ? 6 : 4) * Math.min(k, 1.5);
+          marker(ctx, pt.marker, sx(pt.x), sy[i](pt.y), r, col(pt.color), pal.surface);
+          busy.push([i, sx(pt.x) - r, sy[i](pt.y) - r, 2 * r, 2 * r]);
         });
       });
-      // Direct labels at the curve ends, right-aligned and nudged apart.
-      ctx.textAlign = "right";
-      ctx.textBaseline = "bottom";
-      labels.sort(function (a, b) { return a.y - b.y; });
-      var floor = -Infinity;
-      labels.forEach(function (l) {
-        var y = clampTo(Math.max(l.y - 3 * k, floor + pal.fs * 1.2), l.top + pal.fs, l.bottom);
-        floor = y;
-        var tx = Math.min(l.x, pad.left + plotW) - 2 * k;
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = pal.surface;
-        ctx.strokeText(l.text, tx, y);
-        ctx.fillStyle = pal.ink;
-        ctx.fillText(l.text, tx, y);
+      // The name of an x reference goes beside its line, on the right if it can, in the highest row where it lies on no
+      // name or mark (1000), stays in the plot (500), and is crossed by no curve (100) and no line (20). Row -1 is above
+      // the plot, level with the axis title: for a corner that is full.
+      var rowH = pal.fs * 1.3, textH = pal.fs * 1.1, rows = Math.max(1, Math.floor((panelH - 2 * k) / rowH));
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      shelf.forEach(function (q) {
+        var i = q[0], w = ctx.measureText(q[2]).width, id = i + "|" + q[2], best = null;
+        [q[1] + 4 * k, q[1] - 4 * k - w].forEach(function (x, left) {
+          for (var row = heads[i] ? -1 : 0; row < rows; row++) {
+            var y = tops[i] + (row < 0 ? 1 - head : 2 * k + row * rowH), at = left + "/" + row;
+            var score = (row < 0 ? 6 : row) + 1.5 * left - (places[id] === at ? 2 : 0) + (x < pad.left || x + w > pad.left + plotW ? 500 : 0);
+            busy.concat(stems).forEach(function (b) {
+              if (b[0] === i && b[1] !== q[1] && b[1] < x + w + 4 && b[1] + b[3] > x - 4 && b[2] < y + textH && b[2] + b[4] > y) score += b[3] && b[4] ? 1000 : 20;
+            });
+            curves[i].forEach(function (track) {
+              for (var g = Math.floor((x - pad.left) / cell); g < (x + w - pad.left) / cell; g++) {
+                if (Math.max(track[g], track[g + 1]) > y - 3 && Math.min(track[g], track[g + 1]) < y + textH) { score += 100; break; }
+              }
+            });
+            if (!best || score < best.score) best = { score: score, x: x, y: y, at: at };
+          }
+        });
+        places[id] = best.at;
+        busy.push([i, best.x, best.y, w, textH]);
+        haloText(ctx, q[2], best.x, best.y, pal.muted, pal);
+        if (best.y < tops[i]) line(ctx, q[1], best.y, q[1], tops[i], pal.axis, 1); // the line reaches up to its name
       });
+      directLabels(ctx, labels, curves, busy, geom, cell, pal, places);
 
       // Scatter groups (kit-plots.js): `flat` is what the pointer and the probe walk in point mode.
       flat = kit.layers ? kit.layers.scatter(ctx, data, opts, geom, pal, col, on, marker) : [];
       if (hover !== null && !pointMode() && hover < data.x.length) {
-        var hx = Math.round(sx(data.x[hover])) + 0.5;
-        line(ctx, hx, tops[0], hx, bottom, pal.axis);
+        var hx = Math.round(sx(data.x[hover])) + 0.5; // the crosshair: a caliper from the top of the plot to its foot
+        ctx.lineWidth = 1;
+        tops.forEach(function (t) { line(ctx, hx, t, hx, t + panelH, pal.ink); });
+        [tops[0], bottom].forEach(function (y) { line(ctx, hx - 4 * k, Math.round(y) + 0.5, hx + 4 * k, Math.round(y) + 0.5, pal.ink); });
         data.panels.forEach(function (panel, i) {
           (panel.series || []).filter(on).forEach(function (series) {
             var y = series.y[hover];
@@ -837,23 +1014,37 @@
         sync();
       },
       redraw: draw,
-      label: function (text) { canvas.setAttribute("aria-label", text); },
+      label: function (text) { canvas.setAttribute("aria-label", text.replace(/_/g, " ")); },
       shown: function (k) { return !hidden[k]; }
     };
   }
 
+  /* Keeps the plots true to their width, the colour scheme and the loaded font; returns the function that stops it.
+     The same observer gives layout()'s columns their height as --huv-h: one taller than the window sticks by its foot. */
   function watch(plots, update) {
-    var resize = typeof W.ResizeObserver === "function" ? new W.ResizeObserver(scheduler(update)) : null;
-    plots.forEach(function (p) { if (resize) resize.observe(p.node); });
-    var observer = new W.MutationObserver(scheduler(function () { plots.forEach(function (p) { p.redraw(); }); }));
+    var again = scheduler(update);
+    var body = plots.length ? plots[0].node.closest(".huv-calc__body") : null;
+    var columns = body ? [body.childNodes[0], body.childNodes[1].lastChild].filter(Boolean) : [];
+    var resize = typeof W.ResizeObserver === "function" ? new W.ResizeObserver(function (seen) {
+      seen.forEach(function (e) {
+        if (columns.indexOf(e.target) < 0) again();
+        else e.target.style.setProperty("--huv-h", e.target.offsetHeight + "px");
+      });
+    }) : null;
+    if (resize) plots.map(function (p) { return p.node; }).concat(columns).forEach(function (n) { resize.observe(n); });
+    var redraw = function () { plots.forEach(function (p) { p.redraw(); }); };
+    // At once, not in the next frame: layout.js turns the page light in beforeprint, and paper waits for no frame
+    var observer = new W.MutationObserver(redraw);
     observer.observe(D.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
     var media = W.matchMedia ? W.matchMedia("(forced-colors: active)") : null;
-    var redraw = function () { plots.forEach(function (p) { p.redraw(); }); };
+    var fonts = D.fonts && D.fonts.addEventListener ? D.fonts : null; // a canvas keeps the fallback font it was drawn in
     if (media && media.addEventListener) media.addEventListener("change", redraw);
+    if (fonts) fonts.addEventListener("loadingdone", redraw);
     return function () {
       if (resize) resize.disconnect();
       observer.disconnect();
       if (media && media.removeEventListener) media.removeEventListener("change", redraw);
+      if (fonts) fonts.removeEventListener("loadingdone", redraw);
     };
   }
 
@@ -991,10 +1182,10 @@
       hint: "1 reproduces Rayleigh's quarter-wave criterion"
     });
     var out = tiles([
-      ["r", "Half-pitch R = k₁λ/NA"],
-      ["p", "Minimum pitch 2R"],
+      ["r", "Half-pitch R = k₁λ/NA", "half-pitch"],
+      ["p", "Minimum pitch 2R", "pitch"],
       ["dofp", "Depth of focus, paraxial"],
-      ["dofe", "Depth of focus, exact"]
+      ["dofe", "Depth of focus, exact", "DOF, exact"]
     ]);
     var note = message();
     var c1 = 1;
@@ -1026,7 +1217,7 @@
     var curveTable = dataTable("The plotted curves at your settings, every 0.1 in NA", ["NA", "R (nm)", "DOF paraxial (nm)", "DOF exact (nm)"]);
 
     var speak = announcer();
-    layout(box, { readouts: [out, speak, note], main: [key, plot, hint("H" + HINT.slice(1))],
+    layout(box, { readouts: [out, speak], main: [note, key, plot, hint(HINT)],
       side: [controls("Resolution inputs", [preset, lambda, na, index, k1, k2])], after: [tbl, tableNote, curveTable] });
 
     run.write = linkFields("rayleigh", link, {
@@ -1071,7 +1262,7 @@
       var caption = "Every preset at k₁ = " + fixed(k1.get(), 2) + " and k₂ = " + fixed(k2.get(), 2) +
         ", each with its own NA and medium index. * Illustrative NA, not a specific tool.";
       tbl.caption(caption);
-      tableNote.textContent = caption;
+      write(tableNote, caption);
 
       // Curves at the current settings; dots for every preset at its own λ.
       var rCurve = [], dofP = [], dofE = [], lo = Infinity, hi = 0, sampled = [];
@@ -1170,9 +1361,9 @@
     var out = tiles([
       ["energy", "Photon energy"],
       ["density", "Photons per nm²"],
-      ["count", "Photons in the feature"],
-      ["sigma", "1σ fluctuation 1/√N"],
-      ["dose", "Dose for the target"]
+      ["count", "Photons in the feature", "photons"],
+      ["sigma", "1σ fluctuation 1/√N", "1σ"],
+      ["dose", "Dose for the target", "for the target"]
     ]);
     var key = legend(WAVELENGTHS.map(function (p, i) { return [i + 1, p.label, null]; }).concat([[8, "custom λ", null]]));
     function curves() {
@@ -1183,7 +1374,7 @@
     var plot = linePlot({
       root: root, label: "Photons per feature and their fluctuation against feature size", xLabel: "feature size (nm, log scale)", logX: true, height: "24rem",
       probeLabel: "Read values along feature size",
-      panels: [{ yLabel: "incident photons × f_abs, Poisson only", logY: true }, { yLabel: "1σ = 1/√N (%)", logY: true }],
+      panels: [{ yLabel: "incident photons × fraction absorbed, Poisson only", logY: true }, { yLabel: "1σ = 1/√N (%)", logY: true }],
       readout: function (i) {
         var area = P.featureArea(shape.get(), SIZE_GRID[i]);
         return {
@@ -1203,7 +1394,7 @@
     var curveTable = dataTable("Photons in the feature at every plotted wavelength", ["Size (nm)"]);
 
     var speak = announcer();
-    layout(box, { readouts: [out, speak], main: [key, plot, hint("Both panels share the size axis; " + HINT)],
+    layout(box, { readouts: [out, speak], main: [key, plot, hint("Both panels share the size axis. " + HINT)],
       side: [controls("Shot-noise inputs", [group("Exposure", [preset, lambda, dose]), group("Feature", [shape, size]), group("Resist and target", [absorbed, target])])],
       after: [tbl, tableNote, curveTable] });
 
@@ -1243,7 +1434,7 @@
       var caption = "Every preset wavelength at " + sig(dose.get(), 3) + " mJ/cm² on " + sig(area, 3) +
         " nm² with f = " + fixed(absorbed.get(), 2) + "; last column: dose for a " + sig(target.get(), 2) + " % 1σ fluctuation.";
       tbl.caption(caption);
-      tableNote.textContent = caption;
+      write(tableNote, caption);
       var set = curves();
       curveTable.headers(["Size (nm)"].concat(set.map(function (c) { return c.label.split(",")[0]; })));
       curveTable.rows(SIZES.map(function (s) {
@@ -1294,7 +1485,7 @@
     return { pitch: pitch, cd: Math.round(pitch / 2) };
   }
 
-  /* The live pupil (D5): rim of radius 1 (NA/λ), dashed support circle at 1 + σ, a copy of the
+  /* The live pupil: rim of radius 1 (NA/λ), dashed support circle at 1 + σ, a copy of the
      source at every order m/(2k₁) tinted by |m|, the sampled diameter through each copy. */
   function pupilView(root) {
     function svg(tag, attrs, style) {
@@ -1303,21 +1494,19 @@
       Object.keys(style || {}).forEach(function (k) { n.style[k] = style[k]; });
       return picture.appendChild(n);
     }
+    // One pupil radius is 83 px at any width: a wider panel shows more orders, not larger text.
     var picture = D.createElementNS("http://www.w3.org/2000/svg", "svg");
-    ["class", "huv-pupil__svg", "viewBox", "-1.95 -1.55 3.9 3.1", "width", "260", "height", "207", "role", "img", "style", "max-width:100%;height:auto;display:block"]
+    ["class", "huv-pupil__svg", "viewBox", "-1.9 -1.3 3.8 2.6", "width", "100%", "height", "216", "role", "img"]
       .forEach(function (v, i, a) { if (i % 2 === 0) picture.setAttribute(v, a[i + 1]); });
     var key = legend([
-      [1, "order 0", null], [2, "orders ±1", null], [3, "orders ±2", null],
-      [null, "NA/λ rim · dashed (1+σ)NA/λ support", "dashed"]
+      [1, "order 0", "circle"], [2, "orders ±1", "circle"], [3, "orders ±2", "circle"],
+      ["var(--huv-ink)", "pupil rim, NA/λ"], ["var(--huv-line)", "support, (1+σ)NA/λ", "dashed"]
     ]);
-    var node = el("div", { className: "huv-pupil" }, [picture, key]);
+    var node = el("div", { className: "huv-pupil" }, [key, picture]);
 
     function update(geo, pitch) {
-      var pal = palette(root);
       picture.textContent = "";
-      svg("circle", { cx: 0, cy: 0, r: geo.support, fill: "none", "stroke-width": 0.02, "stroke-dasharray": "0.08 0.05" }, { stroke: pal.faint });
-      svg("circle", { cx: 0, cy: 0, r: 1, fill: "none", "stroke-width": 0.03 }, { stroke: pal.ink });
-      svg("line", { x1: -1.95, y1: 0, x2: 1.95, y2: 0, "stroke-width": 0.012 }, { stroke: pal.faint });
+      svg("line", { x1: -9, y1: 0, x2: 9, y2: 0, "stroke-width": 0.012 }, { stroke: "var(--huv-line)" });
       var s = geo.source;
       var passing = [];
       geo.samples.forEach(function (sample) {
@@ -1325,9 +1514,8 @@
       });
       for (var m = -6; m <= 6; m++) {
         var cx = m * geo.spacing;
-        if (Math.abs(cx) > 1.95 + s.outer) continue;
         var slot = Math.abs(m) + 1;
-        var color = slot <= 3 ? cssColor(slot) : pal.faint;
+        var color = slot <= 3 ? cssColor(slot) : "var(--huv-line)";
         var passes = passing.indexOf(m) >= 0;
         var copies = s.kind === "dipole" ? [cx - s.centre, cx + s.centre] : [cx];
         copies.forEach(function (c) {
@@ -1336,10 +1524,15 @@
           svg("line", { x1: c - s.radius, y1: 0, x2: c + s.radius, y2: 0, "stroke-width": 0.05, "stroke-linecap": "round" }, { stroke: color, strokeOpacity: passes ? "1" : "0.45" });
         });
         svg("circle", { cx: cx, cy: 0, r: 0.065, "stroke-width": 0.03 }, { fill: passes ? color : "none", stroke: color });
-        if (Math.abs(m) <= 3 && Math.abs(cx) <= 1.7) svg("text", { x: cx, y: -(s.outer + 0.16), "text-anchor": "middle", "font-size": 0.17 }, { fill: pal.muted }).textContent = m === 0 ? "0" : (m > 0 ? "+" : "−") + Math.abs(m);
+        if (m === 0 || (Math.abs(m) <= 3 && geo.spacing > 0.25)) svg("text", { x: cx, y: -1.1, "text-anchor": "middle", "font-size": 0.15 }, { fill: "var(--huv-ink-2)" }).textContent = m > 0 ? "+" + m : minus(String(m));
       }
-      svg("text", { x: 0.74, y: 0.82, "font-size": 0.15 }, { fill: pal.muted }).textContent = "NA/λ";
-      var passText = passing.length ? passing.sort(function (a, b) { return a - b; }).map(function (m) { return m > 0 ? "+" + m : minus(String(m)); }).join(", ") : "none";
+      svg("circle", { cx: 0, cy: 0, r: 1, fill: "none", "stroke-width": 0.024 }, { stroke: "var(--huv-ink)" });
+      // The support as two arcs: only the horizontal diameter is sampled, and the picture ends above and below.
+      var ay = Math.min(1.02, geo.support), ax = Math.sqrt(Math.max(0, geo.support * geo.support - ay * ay));
+      [1, -1].forEach(function (h) {
+        svg("path", { d: "M" + h * ax + " " + -ay + "A" + geo.support + " " + geo.support + " 0 0 " + (h > 0 ? 1 : 0) + " " + h * ax + " " + ay, fill: "none", "stroke-width": 0.018, "stroke-dasharray": "0.07 0.05" }, { stroke: "var(--huv-line)" });
+      });
+      var passText = passing.length ? orderList(passing.sort(function (a, b) { return a - b; })) : "none";
       picture.setAttribute("aria-label", "Pupil diagram: the orders of the " + nm(pitch, 0) + " grating sit every " + fixed(geo.spacing, 2) +
         " pupil units (NA/λ = 1); a copy of the " + (s.kind === "coherent" ? "on-axis point source" : s.kind === "dipole" ? "two-pole source" : "σ " + fixed(s.outer, 2) + " source") +
         " is drawn at each order and only its horizontal diameter is sampled; orders reaching the pupil for some source point: " + passText +
@@ -1349,7 +1542,7 @@
   }
 
   function initAerial(root, link) {
-    var box = card(root, "Partially coherent aerial image (1-D toy)");
+    var box = card(root, "Partially coherent aerial image (1D toy)");
     var update;
     var run = updater(function () { update(); });
     var touch = run.touch;
@@ -1404,7 +1597,7 @@
     }
     var sigmaOut = rangeField({
       label: "Source σ outer", min: 0, max: 1, step: 0.01, value: 0.7, onInput: touch,
-      hint: "0 = coherent; extent of the 1-D source in pupil units"
+      hint: "0 = coherent; extent of the 1D source in pupil units"
     });
     var sigmaIn = rangeField({
       label: "Source σ inner", min: 0, max: 1, step: 0.01, value: 0, onInput: touch,
@@ -1428,23 +1621,23 @@
 
     var out = tiles([
       ["k1", "k₁ of the half-pitch"],
-      ["contrast", "Image contrast"],
-      ["nils", "NILS at the line edge"],
-      ["cd", "Printed line width"],
+      ["contrast", "Image contrast", "contrast"],
+      ["nils", "NILS at the line edge", "NILS"],
+      ["cd", "Printed line width", "printed line"],
       ["orders", "Orders through the pupil"]
     ]);
     var note = message();
     var c1 = 1;
     var c2 = 2;
-    var key = legend([[c1, "Partially coherent", null], [c2, "Coherent (σ = 0)", "dashed"], ["var(--md-default-fg-color--light)", "Resist threshold", "dotted"], [null, "Opaque mask lines", "mask"]]);
+    var key = legend([[c1, "Partially coherent", null], [c2, "Coherent (σ = 0)", "dashed"], ["var(--huv-line)", "Resist threshold", "dashed"], [null, "Opaque mask lines", "mask"]]);
     var legendMainText = key.children[0].lastElementChild;
     var legendRefItem = key.children[1];
     var state = null; // last computed curves, for the readout
     var plot = linePlot({
-      root: root, label: "Aerial image intensity plot", xLabel: "x (nm)", xExtra: 14, probeLabel: "Read the image along x",
+      root: root, label: "Aerial image intensity plot", xLabel: "x (nm)", height: "19rem", xExtra: 14, probeLabel: "Read the image along x",
       panels: [{ yLabel: "Intensity (clear field = 1)" }],
       extras: function (ctx, s, pal, d) {
-        // Mask strip (opaque lines dark) under the plot, then the threshold.
+        // The mask as a strip under the plot, its opaque lines filled.
         var stripTop = s.bottom[0] + 6 * s.k;
         ctx.fillStyle = pal.grid;
         ctx.fillRect(s.left, stripTop, s.plotW, 7);
@@ -1454,14 +1647,6 @@
           var b = Math.min(d.xmax, k * d.pitch + d.cd / 2);
           if (b > a) ctx.fillRect(s.sx(a), stripTop, s.sx(b) - s.sx(a), 7);
         }
-        ctx.save();
-        ctx.setLineDash([2, 3]);
-        ctx.strokeStyle = pal.muted;
-        ctx.beginPath();
-        ctx.moveTo(s.left, Math.round(s.sy[0](d.threshold)) + 0.5);
-        ctx.lineTo(s.right, Math.round(s.sy[0](d.threshold)) + 0.5);
-        ctx.stroke();
-        ctx.restore();
       },
       readout: function (i) {
         var rows = [[c1, false, fixed(state.main.intensity[i], 3), "partially coherent"]];
@@ -1478,8 +1663,8 @@
     var dataTbl = dataTable("Aerial image samples over one period", ["x (nm)", "Partially coherent", "Coherent"]);
 
     var speak = announcer();
-    layout(box, { readouts: [out, speak, note], main: [key, row,
-      hint("Below the image, the pupil holds a copy of the source at every diffraction order. H" + HINT.slice(1))],
+    layout(box, { readouts: [out, speak], main: [note, key, row,
+      hint("Below the image, the pupil holds a copy of the source at every diffraction order. " + HINT)],
     side: [controls("Aerial image inputs", [
       group("Optics", [preset, lambda, index, na]),
       group("Illumination and k₁", [k1Slider, sigmaOut, sigmaIn, coherent]),
@@ -1542,8 +1727,7 @@
         "mask line " + nm(cd.get(), 1)
       );
       out.set.orders(
-        model.ordersOnAxis.length === 1 ? "0th only"
-          : model.ordersOnAxis.map(function (m) { return m > 0 ? "+" + m : minus(String(m)); }).join(", "),
+        model.ordersOnAxis.length === 1 ? "0th only" : orderList(model.ordersOnAxis),
         "for the on-axis source point; " + model.sourceCount + " source point" + (model.sourceCount === 1 ? "" : "s") + " in total");
       legendRefItem.hidden = !ref;
       legendMainText.textContent = sigmaOut.get() === 0 ? "Your settings (σ = 0, coherent)"
@@ -1575,8 +1759,8 @@
       var series = [{ y: main.intensity, color: c1 }];
       if (ref) series.unshift({ y: ref.intensity, color: c2, dashed: true });
       plot.set({
-        x: main.x, xmin: -pitch.get(), xmax: pitch.get(), pitch: pitch.get(), cd: cd.get(), threshold: params.threshold,
-        panels: [{ min: 0, max: Math.max(1, metrics.imax, ref ? Math.max.apply(null, ref.intensity) : 0, params.threshold) * 1.08, series: series }]
+        x: main.x, xmin: -pitch.get(), xmax: pitch.get(), pitch: pitch.get(), cd: cd.get(),
+        panels: [{ refs: [{ y: params.threshold }], min: 0, max: Math.max(1, metrics.imax, ref ? Math.max.apply(null, ref.intensity) : 0, params.threshold) * 1.08, series: series }]
       });
       pupil.update(P.pupilOrders({ k1: k1, sigma: sigmaOut.get(), fill: sigmaIn.get() > 0 ? "dipole" : "conventional", poles: sigmaIn.get() }), pitch.get());
     };
@@ -1596,7 +1780,7 @@
     var reset = el("button", { type: "button", className: "huv-btn", text: "Reset" });
     var copy = el("button", { type: "button", className: "huv-btn", text: "Copy link" });
     var scenarios = (meta.scenarios || []).length ? el("div", { className: "huv-toolbar__scenarios", role: "group", "aria-label": "Guided scenarios" },
-      [el("span", { className: "huv-toolbar__label", "aria-hidden": "true", text: "Try:" })].concat(meta.scenarios.map(function (s) {
+      [el("span", { className: "huv-toolbar__label", "aria-hidden": "true", text: "Try" })].concat(meta.scenarios.map(function (s) {
         var b = el("button", { type: "button", className: "huv-btn huv-btn--scenario", "data-scenario": s.id, text: s.label });
         b.addEventListener("click", function () { apply(s); b.focus(); });
         buttons.push(b);
@@ -1611,10 +1795,18 @@
       W.clearTimeout(timer);
       timer = W.setTimeout(function () { status.textContent = ""; }, 4000);
     }
-    function current(id) { buttons.forEach(function (b) { if (b.getAttribute("data-scenario") === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
+    function current(id) {
+      buttons.forEach(function (b) {
+        if (b.getAttribute("data-scenario") !== id) { b.removeAttribute("aria-current"); return; }
+        b.setAttribute("aria-current", "true");
+        // A narrow panel scrolls its row of tabs, and only to a tab that is out of sight (40 px: the faded end)
+        var x = b.offsetLeft, from = scenarios.scrollLeft;
+        if (x && (x < from || x + b.offsetWidth > from + scenarios.clientWidth - 40)) scenarios.scrollLeft = x - 48;
+      });
+    }
     function showNote(s) {
       note.textContent = "";
-      if (s) note.appendChild(el("strong", { text: s.label + ": " })), note.appendChild(D.createTextNode(s.note));
+      if (s) note.appendChild(el("strong", { text: s.label + ": " })), add(note, s.note);
       note.hidden = !s;
       current(s ? s.id : null);
     }
@@ -1752,7 +1944,7 @@
     }
   }
 
-  /* Core scenarios (notes/p0b.md "What to try"); quoted numbers pinned in playground.test.mjs. */
+  /* The core widgets' scenarios; the numbers they quote are pinned in playground.test.mjs. */
   register("rayleigh", initRayleigh, { title: "Resolution and depth of focus", scenarios: [
     { id: "wavelength", label: "Shorter wavelength", params: { preset: "euv" },
       note: "EUV's 13.5 nm light cuts the half-pitch from 62.3 to 12.3 nm even at NA 0.33, but the paraxial depth of focus falls only from 223 to 124 nm: R scales with λ/NA, the depth of focus with λ/NA²." },
@@ -1777,7 +1969,7 @@
     { id: "beuv", label: "Beyond EUV", params: { preset: "beuv" },
       note: "A 6.7 nm photon carries 185.1 eV, about twice a 13.5 nm photon's energy, so the same dose delivers about half the photons (4,047) and the fluctuation grows by about √2." }
   ] });
-  register("aerial", initAerial, { title: "Partially coherent aerial image (1-D toy)", scenarios: [
+  register("aerial", initAerial, { title: "Partially coherent aerial image (1D toy)", scenarios: [
     { id: "k1-walk", label: "Walk k₁ down", params: { k1: "0.6" },
       note: "At k₁ 0.6 the ±1 orders pass for every source point: contrast 0.929, coherent 1.000. Walk k₁ down: near 0.49 the coherent image goes flat, at 0.40 the contrast is 0.642, at 0.30 only 0.061, and at 0.29 the pitch falls below λ/((1 + σ)NA) and the image is flat." },
     { id: "dipole", label: "Match a dipole", params: { k1: "0.3", sigma: "0.83", sigmain: "0.83" },
@@ -1791,7 +1983,7 @@
   ] });
 
   var kit = {
-    el: el, rangeField: rangeField, selectField: selectField, checkField: checkField, group: group, tiles: tiles,
+    el: el, write: write, rangeField: rangeField, selectField: selectField, checkField: checkField, group: group, tiles: tiles,
     message: message, table: table, dataTable: dataTable, controls: controls, card: card, layout: layout, hint: hint,
     HINT: HINT, legend: legend, linePlot: linePlot, announcer: announcer, scheduler: scheduler,
     updater: updater, linkFields: linkFields, presetDefault: presetDefault, presetById: presetById,

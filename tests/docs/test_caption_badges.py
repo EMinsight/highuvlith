@@ -1,10 +1,10 @@
-"""Caption ``Model:`` trailers name matrix rows with the rows' headline glyphs (DESIGN §5.0).
+"""Caption ``Model:`` trailers name matrix rows with the rows' headline glyphs.
 
 A thin wrapper over ``docs/figures/check_figures.check_captions()`` — the same function
 ``make_all.py --check`` runs in every mode — so the test and the gate cannot disagree. Labels
 resolve in order: the exact Capability text of a matrix row → the spec's own
-``extra["model_rows"]`` → the frozen ``matrix_parse.CAPTION_ALIASES`` (the 47 baseline
-captions only). Skips when the figure modules cannot be imported (no matplotlib).
+``extra["model_rows"]`` → the frozen ``matrix_parse.CAPTION_ALIASES``. Skips when the
+figure modules cannot be imported (no matplotlib).
 """
 
 from __future__ import annotations
@@ -63,8 +63,8 @@ def test_glyph_in_no_badge_trailer_is_an_error():
 
 
 def test_no_badge_trailers_pass_without_glyphs():
-    for trailer in ("Schematic, not to scale.", "Closed form; not the engine.", "Data chart from litho_tools.csv; no model badge.",
-                    "Drawn from the matrix itself.", "Chips copied from the matrix."):
+    for trailer in ("Schematic, not to scale.", "Closed form; not the engine.", "Reported values from litho_tools.csv, not simulated.",
+                    "Drawn from the matrix itself.", "Grades copied from the matrix."):
         assert check_figures.check_captions([_spec(f"<strong>t.</strong> <em>{trailer}</em>")]) == []
 
 

@@ -16,14 +16,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 
 
-def _config(docs_dir: Path, site_dir: Path, hook: bool = False) -> MkDocsConfig:
+# the repository's own exclusions: docs/figures/ is not part of the site, and in the published repository
+# docs/assets/data/ belongs to the staged build (scripts/publish.sh)
+EXCLUDE = "figures/\nhooks/\n"
+EXCLUDE_STAGED = EXCLUDE + "/assets/data/\n"
+
+
+def _config(docs_dir: Path, site_dir: Path, hook: bool = False, exclude: str = EXCLUDE) -> MkDocsConfig:
     cfg = MkDocsConfig(config_file_path=str(ROOT / "mkdocs.yml"))
     cfg.load_dict({
         "site_name": "test",
         "docs_dir": str(docs_dir),
         "site_dir": str(site_dir),
-        # the repository's own exclusion: docs/figures/ is not part of the site
-        "exclude_docs": "figures/\nhooks/\n",
+        "exclude_docs": exclude,
         "hooks": [str(ROOT / "docs/hooks/data_assets.py")] if hook else [],
     })
     errors, warnings = cfg.validate()
@@ -35,7 +40,7 @@ def _config(docs_dir: Path, site_dir: Path, hook: bool = False) -> MkDocsConfig:
 
 def test_published_csv_is_byte_identical_to_the_source(tmp_path: Path) -> None:
     # loaded through mkdocs.yml-style `hooks:` and run as MkDocs runs the event
-    cfg = _config(DOCS, tmp_path / "site", hook=True)
+    cfg = _config(DOCS, tmp_path / "site", hook=True, exclude=EXCLUDE_STAGED)
     files = cfg.plugins.on_files(get_files(cfg), config=cfg)
     for dest, src in DATASETS.items():
         f = files.get_file_from_path(dest)
@@ -54,8 +59,9 @@ def test_the_tool_dataset_is_registered_and_present() -> None:
     head = (DOCS / "figures/history/litho_tools.csv").read_text(encoding="utf-8").splitlines()[0]
     for column in ("year", "vendor", "model", "wavelength_nm", "na", "resolution_nm", "optics", "year_note"):
         assert column in head.split(","), column
-    # no committed copy anywhere under docs/assets
-    assert not (DOCS / "assets/data/litho_tools.csv").exists()
+    # no committed copy under docs/assets, except the staged build of the published repository
+    assert not (DOCS / "assets/data/litho_tools.csv").exists() or (DOCS / "site-build.json").is_file()
+    assert "\n  /assets/data/\n" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
 
 
 def test_missing_source_stops_the_build(tmp_path: Path) -> None:
@@ -77,6 +83,21 @@ def test_a_committed_copy_is_refused(tmp_path: Path) -> None:
     cfg = _config(docs, tmp_path / "site")
     with pytest.raises(PluginError, match="one source per dataset"):
         add_datasets(get_files(cfg), cfg, {"assets/data/x.csv": "figures/x.csv"})
+
+
+def test_the_staged_copy_of_the_published_repository_gives_way_to_the_source(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    (docs / "figures").mkdir(parents=True)
+    (docs / "assets/data").mkdir(parents=True)
+    (docs / "index.md").write_text("# x\n", encoding="utf-8")
+    (docs / "figures/x.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    (docs / "assets/data/x.csv").write_text("a,b\n0,0\n", encoding="utf-8")  # an older build
+    cfg = _config(docs, tmp_path / "site", exclude=EXCLUDE_STAGED)
+    files = add_datasets(get_files(cfg), cfg, {"assets/data/x.csv": "figures/x.csv"})
+    f = files.get_file_from_path("assets/data/x.csv")
+    assert f is not None and f.inclusion.is_included()
+    f.copy_file()
+    assert (tmp_path / "site/assets/data/x.csv").read_text(encoding="utf-8") == "a,b\n1,2\n"
 
 
 def test_a_generated_dataset_is_copied_from_its_own_source(tmp_path: Path) -> None:

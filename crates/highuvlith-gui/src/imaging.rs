@@ -1001,7 +1001,7 @@ mod tests {
         assert_eq!(pupil.mirrors[0].radial_deg, 15.0);
         assert!(build_optics(&p, 13.5).unwrap().label.contains("multilayer"));
         // Ideal Mo/Si 40 × 6.9 nm at normal incidence: 72.9 % at 13.5 nm
-        // (E1's CXRO-checked scan: 0.729), far off-peak at 6.7 nm.
+        // (the CXRO-checked model: 0.729), far off-peak at 6.7 nm.
         let r = p.multilayer.center_reflectance(13.5).unwrap();
         assert!((r - 0.729).abs() < 2e-3, "{r}");
         assert!(p.multilayer.center_reflectance(6.7).unwrap() < 0.05);

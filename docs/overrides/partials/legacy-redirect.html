@@ -1,0 +1,12 @@
+{#- Old addresses, included by 404.html. Until this site was published, GitHub rendered docs/ itself and a page
+    lived at …/x.html; it now lives at …/x/. A visitor of an old address gets the not-found page, and this
+    script sends them on, with query and hash. The new address never ends in .html, so it cannot loop, and it
+    is built from location.origin, so a path such as //host/x.html cannot leave the site.
+    Test: docs/javascripts/tests/legacy-redirect.test.mjs -#}
+<script>
+  (function (l) {
+    var m = /^(.*\/)([^\/]+)\.html$/.exec(l.pathname);
+    if (!m || m[2] === "404" || !/^https?:$/.test(l.protocol)) return;
+    l.replace(l.origin + m[1] + (m[2] === "index" ? "" : m[2] + "/") + l.search + l.hash);
+  })(window.location);
+</script>

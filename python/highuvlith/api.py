@@ -45,7 +45,7 @@ from highuvlith._native import development_rate as development_rate
 from highuvlith._native import peb_car as _native_peb_car
 from highuvlith._native import peb_gaussian as _native_peb_gaussian
 
-# X-ray materials / LIGA diffraction (WP-E1): thin native pass-throughs.
+# X-ray materials / LIGA diffraction: thin native pass-throughs.
 from highuvlith._native import LigaEdgeProfile as LigaEdgeProfile
 from highuvlith._native import MultilayerMirror as MultilayerMirror
 from highuvlith._native import liga_edge_profile as _native_liga_edge_profile

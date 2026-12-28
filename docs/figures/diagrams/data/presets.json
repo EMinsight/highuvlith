@@ -224,7 +224,7 @@
    "kind": "lpp",
    "wavelength_nm": 13.5,
    "setting": "fixed",
-   "provenance": "projection",
+   "provenance": "measured",
    "row": "Laser-produced plasma (Sn 13.5; Gd 6.7; Tb 6.5 nm)",
    "badge": "✅",
    "span_nm": null
@@ -236,7 +236,7 @@
    "kind": "lpp",
    "wavelength_nm": 13.5,
    "setting": "fixed",
-   "provenance": "projection",
+   "provenance": "measured",
    "row": "Laser-produced plasma (Sn 13.5; Gd 6.7; Tb 6.5 nm)",
    "badge": "✅",
    "span_nm": null
@@ -296,7 +296,7 @@
    "kind": "xfel",
    "wavelength_nm": 13.5,
    "setting": "set-point",
-   "provenance": "projection",
+   "provenance": "measured",
    "row": "XFEL (SASE / seeded)",
    "badge": "✅",
    "span_nm": null
@@ -308,7 +308,7 @@
    "kind": "xfel",
    "wavelength_nm": 13.5,
    "setting": "set-point",
-   "provenance": "projection",
+   "provenance": "measured",
    "row": "XFEL (SASE / seeded)",
    "badge": "✅",
    "span_nm": null

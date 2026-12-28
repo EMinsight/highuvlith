@@ -86,7 +86,7 @@ impl StochasticParams {
     /// Count only ABSORBED photons in the shot-noise model: scales
     /// `photon_density_per_mj_cm2` by `absorbed_fraction` (clamped to
     /// (0, 1]; non-finite values leave the params unchanged). Without this
-    /// call the density is the incident one (the historical default).
+    /// call the density is the incident one (the default).
     pub fn with_absorbed_fraction(mut self, absorbed_fraction: f64) -> Self {
         if absorbed_fraction.is_finite() && absorbed_fraction > 0.0 {
             self.photon_density_per_mj_cm2 *= absorbed_fraction.min(1.0);
@@ -108,10 +108,9 @@ impl StochasticParams {
             // 1 mJ/cm² = 10 J/m² -> 10 / 1.267e-18 = 7.89e18 photons/m²
             // 1 nm² = 1e-18 m² -> 7.89 photons/nm²
             // At a typical dose of 30 mJ/cm²: ~237 photons per (1 nm)² pixel.
-            // (An earlier version of this constant was 0.00789 — a
-            // m²→nm² conversion slip of 1e3 that inflated shot-noise
-            // LER by ~sqrt(1000) ≈ 32x. Pinned against the
-            // LithographySource trait default by a regression test.)
+            // (A test pins this constant against the LithographySource
+            // trait default: a m²→nm² conversion slip of 1e3 would inflate
+            // shot-noise LER by ~sqrt(1000) ≈ 32x.)
             photon_density_per_mj_cm2: 7.89,
             acid_diffusion_sigma_nm: 5.0,
             num_realizations: 100,
@@ -459,7 +458,7 @@ mod tests {
 
     #[test]
     fn test_default_photon_density_matches_source_trait() {
-        // Regression for a m²→nm² conversion slip: default_vuv() must
+        // Guards against a m²→nm² conversion slip: default_vuv() must
         // agree with the LithographySource trait derivation for F2.
         let src = crate::source::VuvSource::f2_laser(0.7).unwrap();
         let expected = src.photon_density_per_mj_cm2();

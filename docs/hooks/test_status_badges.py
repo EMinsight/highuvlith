@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from status_badges import mark_status_paragraph, on_page_content, wrap_badges
+import re
+
+from status_badges import mark_status_paragraph, on_page_content, split_grades, wrap_badges
 
 
 def test_status_paragraph_gets_grade_class() -> None:
@@ -64,7 +66,7 @@ def test_chip_requires_matching_label() -> None:
 def test_chip_in_status_paragraph() -> None:
     out = on_page_content("<p><strong>Status:</strong> ✅ Implemented (🔶 coherence bound) — x · <a href=\"capability-matrix.md#light-sources\">matrix</a></p>", None, None, None)
     assert out.startswith('<p class="huv-status huv-status--implemented" data-huv-grade="implemented"><strong>Status:</strong> ')
-    assert CHIP.format(slug="implemented", glyph="✅", word="Implemented") + " (" in out
+    assert CHIP.format(slug="implemented", glyph="✅", word="Implemented") + ' <span class="huv-quals">' in out
     assert 'huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span> coherence bound' in out
 
 
@@ -88,6 +90,18 @@ def test_split_grade_first_marker_sets_status_grade() -> None:
     assert out.startswith('<p class="huv-status huv-status--simplified" data-huv-grade="simplified">')
     out = mark_status_paragraph("<p><strong>Status:</strong> ✅ Implemented for the analytic field / 🔶 Simplified for absorption</p>")
     assert 'data-huv-grade="implemented"' in out
+
+
+def test_the_qualifiers_of_a_split_grade_become_a_list() -> None:
+    out = split_grades(wrap_badges("<td>✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power)</td>"))
+    assert out.count('<span class="huv-qual"><span class="huv-badge') == 2
+    assert out.startswith('<td><span class="huv-chip huv-chip--implemented">')
+    text = re.sub(r"<[^>]*>", "", out)
+    assert text == "✅Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power)", "the words stay in the text"
+    worded = split_grades(wrap_badges("<td>✅ Implemented depth <abbr>dose</abbr> (🔶 thin-screen absorber)</td>"))
+    assert 'depth <abbr>dose</abbr> <span class="huv-quals">' in worded, "words between the grade and its qualifiers stay between them"
+    plain = wrap_badges("<td>✅ Implemented (broadband imaging)</td><em>Model: LPP ✅ (🔶 étendue)</em>")
+    assert split_grades(plain) == plain, "a bracket without a grade, and a bare marker, stay as written"
 
 
 def test_markers_inside_glightbox_anchor_are_wrapped() -> None:

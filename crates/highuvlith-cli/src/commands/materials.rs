@@ -53,7 +53,7 @@ const HENKE_MAX_NM: f64 = 41.3;
 
 /// Multilayer presets: `(name, periods, period_nm, gamma, default λ, label,
 /// measured-vs-ideal note)` — the defaults of the Python `MultilayerMirror`
-/// factories (WP-E1).
+/// factories.
 const MULTILAYERS: &[(&str, usize, f64, f64, f64, &str, &str)] = &[
     (
         "mo_si",
@@ -152,7 +152,7 @@ fn material_report(db: &MaterialsDatabase, name: &str, wl: f64) -> anyhow::Resul
     if is_henke(db, name, wl) {
         // Henke: n = 1 − δ + iβ; intensity attenuation length λ / (4π β).
         let (delta, beta) = (1.0 - n.re, n.im);
-        let attenuation = (beta > 0.0).then(|| wl / (4.0 * std::f64::consts::PI * beta));
+        let attenuation = (beta > 0.0).then_some(wl / (4.0 * std::f64::consts::PI * beta));
         text.push_str(&format!("  n = {:.6}  (δ = {:.4e})\n", n.re, delta));
         text.push_str(&format!("  k = {:.6}  (β = {:.4e})\n", n.im, beta));
         if let Some(l) = attenuation {
@@ -378,11 +378,11 @@ mod tests {
         }
     }
 
-    /// WP-E1 fixtures (CXRO-validated model): Mo/Si 40 × 6.9 nm, Γ = 0.4 on
+    /// CXRO-validated model: Mo/Si 40 × 6.9 nm, Γ = 0.4 on
     /// SiO2 — R(13.5 nm, 0°) = 0.729, peak 73.0 % at 13.480 nm, FWHM 0.629 nm;
     /// at 10° R_s = 0.532, R_p = 0.441.
     #[test]
-    fn test_mo_si_multilayer_matches_e1_fixtures() {
+    fn test_mo_si_multilayer_reflectance() {
         let r = report(&ml("mo_si")).unwrap().json;
         assert!(
             (r["r_unpolarized"].as_f64().unwrap() - 0.729).abs() < 2e-3,
@@ -418,8 +418,8 @@ mod tests {
         );
     }
 
-    /// La/B 200 × 3.33 nm, Γ = 0.4: ideal peak ≈ 80 % near 6.65 nm (WP-E1:
-    /// 80.3 % at 6.65 nm with the tuned 3.329 nm period).
+    /// La/B 200 × 3.33 nm, Γ = 0.4: ideal peak ≈ 80 % near 6.65 nm
+    /// (80.3 % at 6.65 nm with the tuned 3.329 nm period).
     #[test]
     fn test_la_b_multilayer_peak() {
         let r = report(&ml("la_b")).unwrap().json;
@@ -508,7 +508,7 @@ mod tests {
         assert!(!euv.json["materials"].as_array().unwrap().is_empty());
     }
 
-    /// Range safety (WP-M): "Si" at 13.5 nm is the Henke value (CXRO
+    /// Range safety: "Si" at 13.5 nm is the Henke value (CXRO
     /// delta 9.987e-4), out-of-range lookups are errors naming the range,
     /// and the table shows the data range in place of a value.
     #[test]

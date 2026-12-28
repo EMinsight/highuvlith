@@ -1,4 +1,4 @@
-// Tests for explore/talbot.js (owner: e7). Every expected value comes from somewhere other than the function under
+// Tests for explore/talbot.js. Every expected value comes from somewhere other than the function under
 // test: a hand formula written out here, an analytic identity of the paraxial carpet, a numerical quadrature of the
 // directly summed field, or the engine (highuvlith.api.simulate_talbot, recorded on docs/playground/talbot-carpet.md
 // and re-run by the docs gate's --examples).
@@ -111,6 +111,9 @@ test("averages: closed form against a Simpson quadrature of the direct field; st
   const m = P.metrics(H, 100);
   assert.equal(m.period, 50);
   assert.equal(m.residue, 0);
+  // odd harmonics that only rounding leaves behind are none: no "0.00000000000002 %" in the tile
+  assert.equal(P.metrics([0.3, 2e-17, 0.2, 1e-18, 0.05], 100).residue, 0);
+  close(P.metrics([0.3, 2e-9, 0.2], 100).residue, 1e-8, 1e-20, "a small residue stays");
   // paraxial: a scan of exactly one z_T already equals the stationary image, from any start
   const pp = Object.assign({}, EUV, { paraxial: true }), zp = P.lengths(pp).paraxial;
   const s1 = at(pp, 437, zp, xs), s2 = at(pp, 0, Infinity, xs);
@@ -143,14 +146,14 @@ test("mounts, reads out, links, applies every scenario", () => {
   assert.equal(env.root.getAttribute("data-huv-mounted"), "true");
   assert.equal(env.figure.hidden, true);
   let t = tiles(env.root);
-  assert.equal(t["Talbot length z_T"], "1,481 nm");
+  assert.equal(t["Talbot length zT"], "1,481 nm");  // the T is a <sub>
   assert.equal(t["Propagating orders"], "15");
   assert.equal(t["Averaged image, period"], "50.0 nm (p/2)");
   assert.equal(env.root.querySelectorAll("canvas").length, 2);
   // the plane and the Talbot planes are reference lines on the carpet, named in its accessible label (the plane at
   // z_T hides the z_T line; the exact length is within 4 % of it, so it is left out too)
   assert.match(env.root.querySelector(".huv-plot--heat canvas").getAttribute("aria-label"),
-    /lines mark the plane at 1,481 nm and scan end at 2,963 nm, z_T\/4 at 370 nm, z_T\/2 at 741 nm, 3z_T\/2 at 2,222 nm\./);
+    /lines mark the plane at 1,481 nm and scan end at 2,963 nm, z T\/4 at 370 nm, z T\/2 at 741 nm, 3z T\/2 at 2,222 nm\./);
 
   input(env, field(env.root, "Grating period"), "20");
   t = tiles(env.root);
@@ -202,7 +205,7 @@ test("scenario notes say what the widget then shows", () => {
   assert.ok(Math.abs(q0 - q50) > 0.1, "unequal with exact phases");
   close(r0, r50, 1e-12, "equal with paraxial phases");
   go("three-beams");
-  assert.match(env.root.querySelector(".huv-tiles").textContent, /exact 0\/±1 rephasing 51 nm \(0\.869 z_T\)/);
+  assert.match(env.root.querySelector(".huv-tiles").textContent, /exact for 0, ±1: 51 nm \(0\.869 zT\)/);
   assert.equal(field(env.root, "Plane z").value, "0.869");
   go("dtl");
   assert.match(env.root.textContent, /period-p residue 0 %/);
@@ -229,12 +232,12 @@ test("numbers the page quotes", () => {
     const exactErr = -(o.gr[m] + Math.PI * 13.5 * (m / 100) ** 2) * zt;
     assert.ok(Math.abs(exactErr - lead(m)) / lead(m) < 0.12, `order ${m}: exact ${exactErr} vs lead ${lead(m)}`);
   });
-  // Review r2: the full lags the page also quotes, 0.029 / 0.48 / 2.5 rad (an independent numpy evaluation of
+  // The full lags the page also quotes, 0.029 / 0.48 / 2.5 rad (an independent numpy evaluation of
   // 2π(√(1/λ² − m²/p²) − 1/λ) + πλm²/p², times z_T, gave 0.0289 / 0.4755 / 2.5311).
   const full = [1, 2, 3].map((m) => -(o.gr[m] + Math.PI * 13.5 * (m / 100) ** 2) * zt);
   [0.0289, 0.4755, 2.5311].forEach((want, i) => close(full[i], want, 1e-4, `full lag of order ${i + 1}`));
   assert.deepEqual([full[0].toFixed(3), full[1].toFixed(2), full[2].toFixed(1)], ["0.029", "0.48", "2.5"]);
-  // Review r2: at this pitch the self-image keeps only |m| ≤ 7 (the page's What to try 1): p/λ = 7.41.
+  // At this pitch the self-image keeps only |m| ≤ 7 (the page's What to try 1): p/λ = 7.41.
   assert.equal(P.orders(EUV).propagating, 15);
   // longer exact scans shrink the residue: 0.7 % at 20 z_T (page, What to try 5)
   assert.equal((100 * P.metrics(P.harmonics(EUV, zt, 20 * zt), 100).residue).toFixed(1), "0.7");

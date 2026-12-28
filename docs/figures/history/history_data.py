@@ -3,10 +3,9 @@
 ``litho_tools.csv`` next to this module holds one row per tool generation: year, vendor,
 model, wavelength, numerical aperture (NA), the vendor-stated resolution, an optics class
 and the keys of the sources every value was read from. This module is imported by
-``make_history_figures.py`` (the matplotlib and svgkit charts) and
-``make_history_animation.py`` (the animated resolution story), so the loader, the class
-encoding and the table writer exist once. It registers nothing and imports neither
-numpy nor matplotlib.
+``make_history_figures.py`` (the charts) and ``make_history_animation.py`` (the animated
+resolution story), so the loader, the class encoding and the table writer exist once. It
+registers nothing and needs only the standard library.
 
 Conventions
 -----------
@@ -15,7 +14,7 @@ Conventions
   for), so k1 is an indicator, not a measured process value.
 * A blank field means no source was found; every chart skips that point.
 * The marker shape of a point encodes its optics class; the colour repeats it (``CLASSES``:
-  the categorical slot of ``tokens.SERIES`` and the matplotlib marker).
+  the categorical slot of ``tokens.SERIES`` and the letter of the shape in ``plate.mark``).
 * Dry tools introduced from 2007 on — after immersion reached volume production (Nikon
   NSR-S609B 2005, ASML XT:1700i 2006) — are newer models of older exposure technologies and
   are drawn hollow so the leading edge stays readable.
@@ -123,7 +122,7 @@ SOURCES: dict[str, tuple[str, str]] = {
                       "https://www.semiconductoronline.com/doc/pas-5500900-193-nm-step-and-scan-system-0001"),
 }
 
-#: optics class -> (tokens.SERIES slot, 1-based; matplotlib marker; legend label). The
+#: optics class -> (tokens.SERIES slot, 1-based; shape letter of plate.mark; legend label). The
 #: marker shape is a second, colour-independent encoding of the same class.
 CLASSES: dict[str, tuple[int, str, str]] = {
     "dry": (1, "o", "Dry projection (air)"),
@@ -198,13 +197,13 @@ def find_tool(tools: list[Tool], model: str) -> Tool:
 #: Exposure-technology lanes: (label, short label, test). The era ribbon and the tool-lanes
 #: chart span each lane from the first to the last tool year in the data set.
 LANES: list[tuple[str, str, object]] = [
-    ("g-line  436 nm", "g-line", lambda t: t.wavelength_nm == 436),
-    ("i-line  365 nm", "i-line", lambda t: t.wavelength_nm == 365),
-    ("KrF  248 nm", "KrF", lambda t: t.wavelength_nm == 248),
-    ("ArF dry  193 nm", "ArF dry", lambda t: t.wavelength_nm == 193 and t.optics == "dry"),
-    ("ArF immersion  193 nm", "193i", lambda t: t.optics == "immersion"),
-    ("EUV  13.5 nm, NA 0.25–0.33", "EUV", lambda t: t.optics == "euv" and t.na is not None and t.na < 0.5),
-    ("High-NA EUV  13.5 nm, NA 0.55", "High-NA", lambda t: t.optics == "euv" and t.na is not None and t.na >= 0.5),
+    ("g-line", "436 nm", lambda t: t.wavelength_nm == 436),
+    ("i-line", "365 nm", lambda t: t.wavelength_nm == 365),
+    ("KrF", "248 nm", lambda t: t.wavelength_nm == 248),
+    ("ArF dry", "193 nm", lambda t: t.wavelength_nm == 193 and t.optics == "dry"),
+    ("ArF immersion", "193 nm", lambda t: t.optics == "immersion"),
+    ("EUV", "13.5 nm, NA 0.25–0.33", lambda t: t.optics == "euv" and t.na is not None and t.na < 0.5),
+    ("High-NA EUV", "13.5 nm, NA 0.55", lambda t: t.optics == "euv" and t.na is not None and t.na >= 0.5),
 ]
 
 
@@ -227,7 +226,7 @@ def render_table(tools: list[Tool]) -> str:
         lam = ("13.5" if t.wavelength_nm == 13.5 else f"{t.wavelength_nm:.0f}") \
             if t.wavelength_nm else "–"
         na = f"{t.na:.3g}" if t.na is not None else "–"
-        res = f"{t.resolution_nm:.0f}" if t.resolution_nm is not None else "–"
+        res = f"{t.resolution_nm:,.0f}" if t.resolution_nm is not None else "–"
         lines.append(f"| {t.year} | {t.vendor} | {t.model} | {lam} | {na} | {res} | {k1} | {t.refs} |")
     lines.append("")
     for i, (desc, url) in enumerate(SOURCES.values(), 1):
@@ -239,7 +238,7 @@ def write_table(text: str, page: Path = TABLE_PAGE, marker: str = TABLE_MARKER) 
     """Replace the block between ``<!-- marker:start -->`` / ``<!-- marker:end -->`` on ``page``.
 
     Returns True when the file was written; warns and writes nothing when the page or the
-    marker block is absent (INT and the nightly workflow are the only callers, DESIGN §9.1).
+    marker block is absent. The nightly workflow regenerates the tables this way.
     """
     start, end = f"<!-- {marker}:start -->", f"<!-- {marker}:end -->"
     if not page.exists():

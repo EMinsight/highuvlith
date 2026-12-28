@@ -4,19 +4,28 @@ description: "The tool data behind the history section: the 86-tool sample, how 
 
 # The tool data
 
-<p class="huv-lead">Every chart in the history section is drawn from one file, <code>litho_tools.csv</code>: 86 exposure-tool models from the 1973 Perkin-Elmer Micralign to ASML's 2025 EXE:5200B, each with its year, wavelength, numerical aperture and vendor-stated resolution, and every value tied to a numbered source. This page is the data itself, how it was assembled, and what it is not: a sample of the tool models that mark the turning points, not a catalogue of everything that shipped.</p>
+<p class="huv-lead">Every chart of tool models in the history section is drawn from one file, <code>litho_tools.csv</code>. It holds 86 exposure-tool models, from the 1973 Perkin-Elmer Micralign to ASML's 2025 EXE:5200B, each with its year, wavelength, numerical aperture and vendor-stated resolution, and every value is tied to a numbered source. This page is the data itself, how it was assembled, and what it is not: a sample of the tool models that mark the turning points, not a catalogue of everything that shipped.</p>
 
-The explorer below reads the same file, published with the site: plot each tool's resolution, NA, wavelength, λ/NA or implied k₁ against its year, filter by wavelength class and maker, read a tool by pointer, touch or keyboard, and sort the tools in a table. It carries the caveats of the [methodology](#methodology): a year is the first year of a tool model, not of volume production; R is the vendor's stated resolution, not a measured half-pitch, so k₁ indicates a trend; blank cells are not plotted. It is a data chart, not a model. Without JavaScript, and in print, the [table under Sources](#sources) is its fallback and holds the same data.
+The explorer below reads the same file. Plot each tool's resolution, NA, wavelength, λ/NA or
+implied k₁ against its year, filter by wavelength class and maker, read a tool by pointer, touch or
+keyboard, and sort the tools in a table. It is a data chart, not a model.
 
 <div class="huv-calc" data-huv-calc="tools">
 <noscript>This explorer needs JavaScript. The table under Sources below holds the same data.</noscript>
 </div>
 
+The [methodology](#methodology) applies here too: a year is the first year of a tool model, not of
+volume production; R is the vendor's stated resolution, not a measured half-pitch, so k₁ indicates
+a trend; blank cells are not plotted. Without JavaScript, and in print, the
+[table under Sources](#sources) holds the same data.
+
 ## The sample
 
 The 86 rows cover Nikon, Canon, ASML, GCA, Perkin-Elmer and SVG Lithography models from
 nine exposure technologies: the 1:1 scanning projection aligner, g-line and i-line steppers,
-KrF, dry ArF, the 157 nm prototype, ArF immersion, EUV at NA 0.25–0.33 and High-NA EUV. The
+KrF, dry ArF, the 157 nm prototype, ArF immersion, EUV at NA 0.25–0.33 and High-NA EUV.
+
+The
 selection follows the milestones the histories cite (first tool of a kind, first below a
 resolution mark, the long-running production platforms) and the vendor archives that state
 NA and resolution per model, so it is deliberately thick where the attack on R = k₁λ/NA
@@ -35,7 +44,7 @@ price columns, even where the chapters quote such numbers from the same sources.
   table keeps the vendor's own date.
 - **R** is the vendor's stated resolution, not a measured half-pitch, and vendors define it
   differently: for the NXT:1980Di, for example, ASML quotes 38 nm with dipole illumination and
-  40 nm with C-quad (S30). The derived **k₁ = R·NA/λ** inherits that convention and is an
+  40 nm with C-quad (S30). The derived k₁ = R·NA/λ inherits that convention and is an
   indicator of the trend, not a definition.
 - **Blank cells** (–) mean no source was found for that value, so the charts skip the point.
   The PAS 5500/900's NA is blank because its sources disagree: ASML's product description gives
@@ -46,7 +55,7 @@ price columns, even where the chapters quote such numbers from the same sources.
   row is the Micrascan VII prototype, which never shipped as a production tool.
 - **Reproducing the charts**: [make_history_figures.py](../figures/history/make_history_figures.py)
   reads the CSV through [history_data.py](../figures/history/history_data.py) and draws every
-  history chart; `make_history_figures.py --table` prints the table below, which is pasted
+  chart of tool models; `make_history_figures.py --table` prints the table below, which is pasted
   here verbatim and checked against the CSV on every build.
 
 ## Sources
@@ -59,8 +68,8 @@ Every row cites its sources by number; the list follows the table.
 |---:|---|---|---:|---:|---:|---:|---|
 | 1973 | Perkin-Elmer | Micralign | – | 0.167 | – | – | S1, S2 |
 | 1978 | GCA | DSW 4800 | 436 | 0.28 | – | – | S1, S2 |
-| 1980 | Nikon | NSR-1010G | 436 | – | 1000 | – | S1, S5 |
-| 1981 | Nikon | NSR-1505G | 436 | 0.3 | 1200 | 0.83 | S4, S5 |
+| 1980 | Nikon | NSR-1010G | 436 | – | 1,000 | – | S1, S5 |
+| 1981 | Nikon | NSR-1505G | 436 | 0.3 | 1,200 | 0.83 | S4, S5 |
 | 1984 | Canon | FPA-1500FA | 436 | – | – | – | S1, S2 |
 | 1984 | Nikon | NSR-1010i3 | 365 | – | 800 | – | S1, S2, S5 |
 | 1986 | Canon | FPA-1550MII | 436 | 0.43 | 800 | 0.79 | S4 |
@@ -188,4 +197,4 @@ Every row cites its sources by number; the list follows the table.
 
 <!-- tool-table:end -->
 
-**Where next:** [History](index.md) · [The road to EUV](euv.md) · [Process nodes](../nodes/index.md)
+**Where next:** ← [History](index.md) · Related: [The road to EUV](euv.md) · [Process Nodes](../nodes/index.md)

@@ -1,5 +1,5 @@
-/* explore/window.js — Process window: Bossung curves and the focus–exposure window of a line/space grating
- * (owner: e1). A closed-form teaching toy, not the Rust engine: the core 1-D scalar Abbe image
+/* explore/window.js — Process window: Bossung curves and the focus–exposure window of a line/space grating.
+ * A closed-form teaching toy, not the Rust engine: the core 1-D scalar Abbe image
  * (HUVPhysics.aerialModel, thin mask, 41 source points on one pupil diameter, exact defocus phase) read by a
  * constant-threshold resist. No aberrations, no flare, no resist blur.
  *
@@ -362,7 +362,7 @@
     var step = kit.rangeField({ label: "Dose step between Bossung curves", unit: "%", min: 1, max: 10, step: 0.5, value: 5, onInput: touch,
       hint: "seven curves, centred on the dose-to-size" });
 
-    var out = kit.tiles([["el", "EL at best focus"], ["dof", "DOF at the required EL"], ["iso", "Iso-focal dose"],
+    var out = kit.tiles([["el", "EL at best focus", "latitude"], ["dof", "DOF at the required EL", "DOF"], ["iso", "Iso-focal dose", "iso-focal"],
       ["unit", "λ/NA² for scale"], ["geom", "Pitch"]]);
     var msg = kit.message();
     var speak = kit.announcer();
@@ -370,7 +370,7 @@
 
     var key = kit.legend([[UNDER, "under-dose (E < 1)", "dashed"], [NOMINAL, "dose-to-size E = 1"], [OVER, "over-dose (E > 1)"],
       [WINDOW, "CD tolerance band; in-spec window", "square"], [RECT, "rectangle at the required EL", "dashed"],
-      [null, "iso-focal dose (grey)", "dashed"]]);
+      [null, "iso-focal dose", "dashed"]]);
     var plot = kit.linePlot({
       root: root, label: "Bossung curves and the focus–exposure window", xLabel: "focus z (nm)", height: "30rem",
       panels: [{ yLabel: "printed CD (nm)" }, { yLabel: "relative dose E" }],
@@ -380,7 +380,7 @@
           return [colorOf(E), E < 1, isFinite(c) ? kit.nm(c) : an.why[q][i] === "open" ? "no line" : "space closed", "CD at dose " + kit.fixed(E, 3)];
         });
         rows.push([WINDOW, false, isFinite(an.lo[i]) ? kit.fixed(an.lo[i], 3) + " to " + kit.fixed(an.hi[i], 3) : "none", "in-spec dose"]);
-        return { title: "focus " + kit.minus(kit.fixed(an.z[i], 0)) + " nm", rows: rows };
+        return { title: "focus " + kit.fixed(an.z[i], 0) + " nm", rows: rows };
       }
     });
     var elPlot = kit.linePlot({
@@ -394,8 +394,8 @@
     var elTable = kit.dataTable("Exposure latitude against depth of focus", ["DOF (nm)", "Best EL (%)"], "Show EL against DOF as a table");
 
     kit.layout(box, {
-      readouts: [out, msg, speak],
-      main: [key, plot, kit.hint("H" + kit.HINT.slice(1)), elPlot],
+      readouts: [out, speak],
+      main: [msg, key, plot, kit.hint(kit.HINT), elPlot],
       side: [kit.controls("Process-window inputs", [
         kit.group("Optics", [presetSel, na, illum, sout, sin]),
         kit.group("Pattern", [k1, duty]),
@@ -455,14 +455,9 @@
       var clip = function (v, a, b) { return v >= a && v <= b ? v : NaN; };
       var series = d.doses.map(function (E, q) {
         var nom = Math.abs(E - 1) < 1e-9;
-        return { y: an.cd[q].map(function (v) { return clip(v, cMin, cMax); }), color: colorOf(E), dashed: E < 1 - 1e-9, width: nom ? 3 : 1.75 };
-      });
-      // Dose labels sit at best focus, where the curves are ordered (their ends can leave the panel anywhere):
-      // label-only carriers with a single point at z = 0 draw no line.
-      var mid = (an.z.length - 1) / 2;
-      d.doses.forEach(function (E, q) {
-        var y = an.z.map(function (v, j) { return j === mid ? clip(an.cd[q][mid], cMin, cMax) : NaN; });
-        series.push({ y: y, color: colorOf(E), width: 0, label: "E " + kit.fixed(E, 2) });
+        // The first, the nominal and the last dose are named; the steps between them are even.
+        return { y: an.cd[q].map(function (v) { return clip(v, cMin, cMax); }), color: colorOf(E), dashed: E < 1 - 1e-9, width: nom ? 2.5 : 1.75,
+          label: nom || q === 0 || q === d.doses.length - 1 ? "E " + kit.fixed(E, 2) : null };
       });
       var band = { lower: an.z.map(function () { return d.cdLo; }), upper: an.z.map(function () { return d.cdHi; }), color: WINDOW, alpha: 0.16 };
 
@@ -493,7 +488,7 @@
               { y: lo.map(function (v) { return isFinite(v) ? cl(v) : NaN; }), color: WINDOW }] }
         ]
       });
-      var sentence = "Bossung curves: printed CD against focus from " + kit.minus(kit.nm(-R, 0)) + " to " + kit.nm(R, 0) + " for doses " +
+      var sentence = "Bossung curves: printed CD against focus from " + kit.nm(-R, 0) + " to " + kit.nm(R, 0) + " for doses " +
         kit.fixed(d.doses[0], 2) + " to " + kit.fixed(d.doses[d.doses.length - 1], 2) + " of the dose-to-size, with the ±" + kit.fixed(100 * d.tol, 0) +
         " % band around " + kit.nm(d.cd) + ". Below, the in-spec window: " + (best.el > 0 ? "dose " + kit.fixed(best.lo, 3) + " to " + kit.fixed(best.hi, 3) + " at best focus" : "empty") +
         (dof ? "; the " + kit.fixed(pc, 1) + " % EL rectangle spans " + kit.nm(dof.dof, 0) + " of focus." : ".");
@@ -514,7 +509,7 @@
       table.headers(["Focus (nm)"].concat(d.doses.map(function (E) { return "CD at " + kit.fixed(E, 2) + " (nm)"; }), ["Dose min", "Dose max"]));
       var rows = [];
       for (j = 0; j < an.z.length; j += 10) {
-        rows.push({ cells: [kit.minus(kit.fixed(an.z[j], 0))].concat(an.cd.map(function (r) { return isFinite(r[j]) ? kit.fixed(r[j], 1) : "—"; }),
+        rows.push({ cells: [kit.fixed(an.z[j], 0)].concat(an.cd.map(function (r) { return isFinite(r[j]) ? kit.fixed(r[j], 1) : "—"; }),
           [isFinite(lo[j]) ? kit.fixed(lo[j], 3) : "—", isFinite(hi[j]) ? kit.fixed(hi[j], 3) : "—"]), current: j === (an.z.length - 1) / 2 });
       }
       table.rows(rows);

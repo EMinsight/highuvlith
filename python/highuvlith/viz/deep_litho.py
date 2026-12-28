@@ -107,7 +107,7 @@ def plot_talbot_carpet(
         )
         if mark_talbot_length:
             z_t = float(result.talbot_length_nm)
-            for frac, label in ((0.5, "z_T/2"), (1.0, "z_T")):
+            for frac, label in ((0.5, "$z_T/2$"), (1.0, "$z_T$")):
                 zz = frac * z_t
                 if z[0] <= zz <= z[-1]:
                     ax.axhline(zz, color=ink("secondary", th), linestyle="--", linewidth=1.0)

@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { createWindow, h } from "./dom.test.mjs";
 import { js, Physics } from "./harness.mjs";
 
@@ -53,7 +54,7 @@ test("scriptsFor: physics and the kit, then one script per explorer that is not 
   assert.deepEqual(Object.keys(L.CORE), ["rayleigh", "shotnoise", "aerial"]);
   assert.equal(L.PAGES.thinfilm, "playground/thin-film/");
   assert.equal(L.PAGES.tools, "history/tool-data/");
-  assert.equal(Object.keys(L.PAGES).length, 13, "every calc name of HANDOVER §2");
+  assert.equal(Object.keys(L.PAGES).length, 13, "one page for every explorer");
 });
 
 test("a page without a placeholder loads nothing", async () => {
@@ -156,4 +157,11 @@ test("install(): base from the loader's own script src; scans on document$ for e
   doc.body.appendChild(h(doc, "div", { "data-huv-calc": "rayleigh" }));
   subs[0]();
   assert.equal(urls[0], "https://example.test/highuvlith/javascripts/huv-physics.js");
+});
+
+test("a failed explorer is not held back: its message shows, and the static picture shows at once", () => {
+  const css = readFileSync(js("../stylesheets/explore.css"), "utf8");
+  const held = css.split("\n").filter((l) => l.includes(":not([data-huv-mounted]") && /display: none|animation/.test(l));
+  assert.equal(held.length, 2, "the box and the picture before it");
+  for (const rule of held) assert.ok(rule.includes(".huv-calc:not([data-huv-mounted], [data-huv-load])"), rule);
 });

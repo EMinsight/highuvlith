@@ -10,7 +10,7 @@
 //! **Strict keys** (see [`crate::keys`]): an unknown key is an error with a
 //! did-you-mean hint, and so is a key that exists but is not read by the
 //! selected `[source] type`, `[optics] type`, `[mask] pattern` or
-//! `[illumination] shape` — silently ignored keys were a reported trap.
+//! `[illumination] shape`: a key that is silently ignored is a trap.
 //! Back-compat: a `[source]` without `type` is the legacy VUV source.
 
 use std::collections::BTreeSet;
@@ -3529,9 +3529,9 @@ mod tests {
 
     #[test]
     fn test_coherent_euv_examples_are_bright_field() {
-        // Regression: these laser-like (sigma ~0.05) sources were paired with a
-        // centrally obscured Schwarzschild, whose obscuration blocks the zero
-        // order: the examples imaged in dark field.
+        // A laser-like source (sigma ~0.05) must not be paired with a centrally
+        // obscured Schwarzschild: the obscuration blocks the zero order, and the
+        // example images in dark field.
         use highuvlith_core::aerial::AerialImageEngine;
         use highuvlith_core::source::LithographySource;
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
@@ -3542,7 +3542,7 @@ mod tests {
             "sim_xfel_erl.toml",
             "sim_xfel_cw_sc.toml",
             "sim_ics.toml",
-            // P2: same defect at sigma ~0.11-0.17 (clear field 4 % / 16 %, I_max 5.1 / 1.7).
+            // The same at sigma ~0.11-0.17 (obscured: clear field 4 % / 16 %, I_max 5.1 / 1.7).
             "sim_sxrl.toml",
             "sim_synchrotron.toml",
         ] {

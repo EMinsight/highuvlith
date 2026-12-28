@@ -41,6 +41,9 @@ struct Cli {
     command: Commands,
 }
 
+// clap prints these doc comments as `--help` text, where `[source]` is a TOML table and not a link;
+// escaping the brackets would put backslashes in the help output.
+#[allow(rustdoc::broken_intra_doc_links)]
 #[derive(Subcommand)]
 enum Commands {
     /// Aerial image, contrast and printed CD for one dose/focus condition

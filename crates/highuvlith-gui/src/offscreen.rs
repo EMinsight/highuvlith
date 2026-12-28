@@ -84,6 +84,7 @@ pub fn render_to_png(
 /// Run frames until the visible view has its result, then rasterise the last frame.
 pub fn render_app(app: &mut LithApp, opts: &OffscreenOptions) -> Result<Rendered, String> {
     let ctx = egui::Context::default();
+    crate::widgets::apply_style(&ctx);
     ctx.set_theme(opts.theme);
     let mut textures = Textures::default();
     let started = Instant::now();

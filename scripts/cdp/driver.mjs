@@ -51,6 +51,26 @@ export function findChrome() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** A command without an answer after this long fails under its own name: a hung page must not hang the run. */
+const ANSWER_MS = 180000;
+
+// Whatever ends the script (an error, Ctrl+C, a job's time limit) also ends the browsers it started.
+const running = new Map();   // child process -> its profile folder
+function endBrowsers() {
+  for (const [chrome, profile] of running) {
+    chrome.kill("SIGKILL");
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 2 }); } catch { /* best effort */ }
+  }
+  running.clear();
+}
+let watching = false;
+function endBrowsersOnExit() {
+  if (watching) return;
+  watching = true;
+  process.on("exit", endBrowsers);
+  for (const [signal, number] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]]) process.once(signal, () => process.exit(128 + number));
+}
+
 const NAMED_KEYS = {
   Enter: [13, "Enter", "\r"], Tab: [9, "Tab"], Escape: [27, "Escape"], Backspace: [8, "Backspace"], Delete: [46, "Delete"],
   " ": [32, "Space", " "], Space: [32, "Space", " "], ArrowLeft: [37, "ArrowLeft"], ArrowUp: [38, "ArrowUp"],
@@ -85,6 +105,8 @@ export async function launch(opts = {}) {
   }
   args.push("about:blank");
   const chrome = spawn(chromePath, args, { stdio: "ignore" });
+  running.set(chrome, profile);
+  endBrowsersOnExit();
   let port = 0;
   const portFile = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 150 && !port; i++) {
@@ -104,6 +126,7 @@ export async function launch(opts = {}) {
   }
   if (!port || !targets || !targets.some((t) => t.type === "page")) {
     chrome.kill();
+    running.delete(chrome);
     rmSync(profile, { recursive: true, force: true });
     throw new Error(`Chrome did not expose a DevTools page (${chromePath})`);
   }
@@ -117,7 +140,7 @@ export async function launch(opts = {}) {
   let seq = 0;
   const pending = new Map();
   const loadWaiters = [];
-  const log = [];
+  const log = [], requests = [];
   const verbose = !!opts.verbose;
   const note = (line) => { log.push(line); if (verbose) console.log(line); };
   ws.addEventListener("message", (ev) => {
@@ -126,6 +149,9 @@ export async function launch(opts = {}) {
     switch (msg.method) {
       case "Page.loadEventFired":
         while (loadWaiters.length) loadWaiters.shift()();
+        break;
+      case "Network.requestWillBeSent":
+        requests.push(msg.params.request.url);
         break;
       case "Runtime.consoleAPICalled":
         if (["error", "warning", "assert"].includes(msg.params.type)) {
@@ -149,8 +175,15 @@ export async function launch(opts = {}) {
   });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++seq;
-    pending.set(id, (m) => (m.error ? reject(new Error(`${method}: ${JSON.stringify(m.error)}`)) : resolve(m.result)));
+    const late = setTimeout(() => { pending.delete(id); reject(new Error(`${method}: no answer within ${ANSWER_MS / 1000} s`)); }, ANSWER_MS);
+    late.unref();
+    pending.set(id, (m) => { clearTimeout(late); if (m.error) reject(new Error(`${method}: ${JSON.stringify(m.error)}`)); else resolve(m.result); });
     ws.send(JSON.stringify({ id, method, params }));
+  });
+  ws.addEventListener("close", () => {
+    const open = [...pending.values()];
+    pending.clear();
+    for (const answer of open) answer({ error: "the browser closed the connection" });
   });
 
   await send("Page.enable");
@@ -178,9 +211,10 @@ export async function launch(opts = {}) {
   const page = {
     chromePath,
     log,
+    requests,
     state,
     send,
-    resetLog() { log.length = 0; },
+    resetLog() { log.length = 0; requests.length = 0; },
     /** Change the viewport; { width, height, mobile }. */
     async setViewport(v) { Object.assign(state, v); await applyViewport(); },
     /** Change emulated media; { dark, reducedMotion, media } ("print" | "screen" | ""). */
@@ -210,15 +244,19 @@ export async function launch(opts = {}) {
       return r.result.value;
     },
     /** Wait until the page is quiet: readyState complete, MathJax typeset, mermaid rendered,
-     *  images decoded (each with its own timeout), then `extra` ms. */
-    async settle({ extra = 300, timeout = 8000 } = {}) {
+     *  images decoded (each with its own timeout), then `extra` ms. A flowchart in a closed <details> is drawn
+     *  when that is opened; `folds` opens each once and closes it again, so that a broken one shows up. */
+    async settle({ extra = 300, timeout = 8000, folds = false } = {}) {
       await page.evaluate(`(async () => {
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const until = async (test, limit) => { const t0 = Date.now(); while (!test() && Date.now() - t0 < limit) await sleep(100); };
         if (document.readyState !== "complete") await new Promise((r) => window.addEventListener("load", r, { once: true }));
         if (window.MathJax && MathJax.startup && MathJax.startup.promise) { try { await MathJax.startup.promise; } catch (e) {} }
         await until(() => ![...document.querySelectorAll(".arithmatex")].some((e) => !e.querySelector("mjx-container") && /\\\\[(\\[]/.test(e.textContent)), ${timeout});
-        await until(() => !document.querySelector("pre.mermaid"), ${timeout});
+        const closed = ${folds} ? [...document.querySelectorAll("details:not([open])")].filter((d) => d.querySelector("pre.mermaid")) : [];
+        closed.forEach((d) => { d.open = true; });
+        await until(() => ![...document.querySelectorAll("pre.mermaid")].some((p) => !p.closest("details:not([open])")), ${timeout});
+        closed.forEach((d) => { d.open = false; });
         const imgs = [...document.images].filter((i) => !i.complete && i.loading !== "lazy");
         await Promise.race([Promise.all(imgs.map((i) => new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))), sleep(${timeout})]);
         await sleep(${extra});
@@ -233,11 +271,11 @@ export async function launch(opts = {}) {
     },
     async mouse(x, y) { await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); },
     /** A real key press: rawKeyDown with code and keyCode, a char event for printable keys (and Enter), keyUp.
-     *  A bare { type: "keyDown", key } (the old form) never activated a focused button with Enter or Space and typed
+     *  A bare { type: "keyDown", key } never activates a focused button with Enter or Space and types
      *  nothing. mods: CDP modifier bits (1 Alt, 2 Ctrl, 4 Meta, 8 Shift).
      *  Headless Chrome over CDP schedules no animation frame after a key press that types a character (Enter,
      *  Space, letters) until something forces one, so a handler that defers its update to requestAnimationFrame
-     *  looked as if it never ran (a false "keyboard defect", notes/e10.md). A 1×1 screenshot forces that frame;
+     *  looks as if it never ran, which reads as a keyboard defect of the page. A 1×1 screenshot forces that frame;
      *  a requestAnimationFrame scheduled from Runtime.evaluate does not. { frame: false } skips it. */
     async key(key, mods = 0, { frame = true } = {}) {
       const k = keyInfo(key);
@@ -265,6 +303,7 @@ export async function launch(opts = {}) {
     async close() {
       try { ws.close(); } catch { /* already closed */ }
       chrome.kill();
+      running.delete(chrome);
       await sleep(100);
       try { rmSync(profile, { recursive: true, force: true }); } catch { /* best effort */ }
     },

@@ -5,9 +5,11 @@
 #   .venv-docs/bin/mkdocs serve              # live reload at http://127.0.0.1:8000
 #   .venv-docs/bin/mkdocs build --strict     # what CI runs
 #
-# Deployment: .github/workflows/pages.yml builds on every push to main and publishes
-# with the official GitHub Pages actions. One-time repository setting required:
-# Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
+# Publishing works with both settings of Settings -> Pages -> Build and deployment -> Source:
+#   "Deploy from a branch" (main, /docs): GitHub serves the docs/ folder of the published repository
+#     as it is. scripts/publish.sh builds this site and stages the result there, next to the sources.
+#   "GitHub Actions": .github/workflows/pages.yml builds this site on every push to main and deploys it.
+# Details: CONTRIBUTING.md, "Maintainers: releasing and GitHub Pages".
 
 site_name: highuvlith
 site_description: >-
@@ -34,23 +36,33 @@ theme:
     repo: fontawesome/brands/github
     edit: material/pencil
     view: material/eye
+  # The site hosts its own type (docs/assets/fonts, stylesheets/chrome.css): no request to Google Fonts.
+  font: false
   palette:
-    # Dark by default: the first entry applies until the reader picks a scheme, and the
-    # toggle remembers the choice. No media queries, so the OS preference does not
-    # override the default (the light/dark figure pairs follow this attribute through
-    # their #gh-light-mode-only / #gh-dark-mode-only fragments, not the OS theme).
+    # Dark by default: the first entry has no media query, so it applies until the reader picks a
+    # scheme, whatever the system prefers; the choice is remembered. Auto follows the system.
+    # overrides/partials/palette.html draws the three entries as one switch. The light/dark figure
+    # pairs follow the resulting data-md-color-scheme through their #gh-*-mode-only fragments.
     - scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-night
-        name: Switch to light mode
+        name: Dark
     - scheme: default
       primary: custom
       accent: custom
       toggle:
-        icon: material/weather-sunny
-        name: Switch to dark mode
+        icon: material/white-balance-sunny
+        name: Light
+    - media: "(prefers-color-scheme)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/theme-light-dark
+        name: Auto
+        title: Follow the system setting
   features:
     - content.action.edit
     - content.action.view
@@ -63,7 +75,6 @@ theme:
     - navigation.indexes
     - navigation.instant
     - navigation.instant.prefetch
-    - navigation.instant.preview
     - navigation.instant.progress
     - navigation.path
     - navigation.sections
@@ -87,6 +98,15 @@ exclude_docs: |
   javascripts/explore/README.md
   __pycache__/
   /requirements-docs.txt
+  # The built site that scripts/publish.sh stages in docs/ of the published repository (a development
+  # tree never holds it). Its theme files under assets/javascripts/ and assets/stylesheets/ must stay
+  # out of this list: MkDocs applies the list to the theme's own files too and would drop them.
+  *.html
+  /assets/data/
+  /search/
+  /sitemap.xml
+  /sitemap.xml.gz
+  /site-build.json
 
 hooks:
   # Links leaving docs/ (../crates/..., ../README.md, ../examples/...) -> GitHub URLs.
@@ -97,22 +117,37 @@ hooks:
   # its own word becomes a chip (glyph + word).
   - docs/hooks/status_badges.py
   # The page kit: lazy images with their pixel size (read from the asset file), -anim-
-  # stills, <!-- huv-table: … --> classes, Where-next / Rosetta / strip paragraphs, rung
-  # chips, matrix row ids and tints, data-preview on capability-matrix links; raw <img>/
-  # <source> paths resolved like Markdown images.
+  # stills, <!-- huv-table: … --> classes, the Status line behind the standfirst, Where-next /
+  # See-also / Same-thing-elsewhere / strip paragraphs, rung chips, matrix row ids and tints;
+  # raw <img>/<source> paths resolved like Markdown images.
   - docs/hooks/page_kit.py
+  # What a glossary term or a matrix row says, as the tooltip of the links to it.
+  - docs/hooks/link_titles.py
+  # Quantities written as plain text (E_c, e^(−t/τ)) -> real sub- and superscripts; an inline formula keeps
+  # its punctuation on the same line.
+  - docs/hooks/notation.py
+  # Display formulas: their place until MathJax arrives, and lines that fit a phone.
+  - docs/hooks/formulas.py
+  # Typographic quotes, no-break spaces in values, linked citations, abbreviations marked once
+  # per section. Last of the content hooks: the others match the markup as it was rendered.
+  - docs/hooks/typography.py
   # Publishes the single-source datasets under docs/figures/ that explorers read (no committed copy).
   - docs/hooks/data_assets.py
+  # Search results: formulas as readable text instead of TeX source, grade markers as words.
+  - docs/hooks/search_text.py
+  # Names for the sidebar's groups, which Material leaves empty.
+  - docs/hooks/nav_names.py
 
 plugins:
   - search:
-      separator: '[\s​\-_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
+      separator: '[\s​\-_,:!=\[\]()"''“”‘’`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
   # Click-to-zoom for every Markdown-image figure (the phone strategy for 2x PNGs).
   # auto_themed puts #gh-light-mode-only images in gallery "light" and the others in
   # "dark", so a reader only ever opens the variant they can see; raw <picture> embeds
-  # carry class huv-no-zoom and stay out of the lightbox.
+  # carry class huv-no-zoom: the link would end up inside the <picture>. The animated ones
+  # get theirs from page_kit.py; a drawing with a version for phones needs none.
   - glightbox:
-      touchNavigation: true
+      touchNavigation: false  # an enlarged figure is wider than a phone: the finger moves it
       loop: false
       effect: fade
       slide_effect: fade
@@ -127,8 +162,8 @@ plugins:
       caption_position: bottom
       skip_classes: [huv-no-zoom]
   # Site-side redirects for renamed pages (mkdocs-redirects forwards location.hash, so a
-  # stale masks-and-metrics/#fragment lands on masks/#fragment). GitHub readers follow the
-  # re-pointed Markdown links instead; every inbound link was rewritten by its owner.
+  # stale masks-and-metrics/#fragment lands on masks/#fragment). github.com does not redirect,
+  # so every link inside the docs names the new page.
   - redirects:
       redirect_maps:
         masks-and-metrics.md: masks.md
@@ -143,6 +178,7 @@ markdown_extensions:
   - md_in_html
   - tables
   - toc:
+      title: On this page
       permalink: true
       permalink_title: Link to this section
       # GitHub-compatible anchors, so #fragments written for GitHub work here too.
@@ -196,7 +232,10 @@ markdown_extensions:
       subscript: false
 
 extra_css:
+  # Tokens (generated), typography, the page kit, figures, tables, code.
   - stylesheets/extra.css
+  # The frame around the page: fonts, header, navigation, contents rail, search, footer.
+  - stylesheets/chrome.css
   # Explorer (playground) widgets: controls, readouts, plots.
   - stylesheets/explore.css
 
@@ -214,20 +253,18 @@ extra_javascript:
   # Type-to-filter for the glossary; self-activates on the glossary page only.
   - javascripts/glossary.js
   # Explorers: a 5 KB loader fetches huv-physics.js, playground.js and explore/*.js only on pages that
-  # contain a [data-huv-calc] placeholder (explorer kit v2).
+  # contain a [data-huv-calc] placeholder.
   - javascripts/explore-loader.js
+  # The k₁ slider of the home page's bench (docs/index.md)
+  - javascripts/bench.js
 
 extra:
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/sonoransun/highuvlith
-      name: highuvlith on GitHub
   status:
     new: Recently added
 
 validation:
   nav:
-    omitted_files: warn  # every page must be in the nav (all sections have landed)
+    omitted_files: warn  # every page must be in the nav
     not_found: warn
     absolute_links: info
   links:
@@ -238,7 +275,7 @@ validation:
 
 nav:
   - Home: index.md
-  # Narrative sections: page order follows each section's index page (S1/S2/S3).
+  # Narrative sections: page order follows each section's index page.
   - History:
       - history/index.md
       - From stone to silicon: history/origins.md
@@ -330,7 +367,7 @@ nav:
       - playground/index.md
       - Imaging:
           - Resolution and depth of focus: playground/resolution.md
-          - Aerial image (1-D): playground/aerial-image.md
+          - Aerial image (1D): playground/aerial-image.md
           - Phase-shift masks: playground/phase-shift-masks.md
           - Process window: playground/process-window.md
           - Talbot carpet: playground/talbot-carpet.md

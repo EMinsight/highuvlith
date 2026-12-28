@@ -32,16 +32,19 @@ function glossaryFixture(doc, body) {
   const wrapK = table([row("k1-factor", "k₁ factor", "The process factor in CD = k₁ λ / NA; partial coherence lowers it.")]);
   const page = h(doc, "article", { class: "md-content__inner md-typeset" }, [h(doc, "p", null, ["lead"]), index, mark, h2a, wrapA, h2e, h(doc, "p", null, ["note"]), wrapE, h2k, wrapK]);
   body.appendChild(page);
-  return { page, mark, index, h2a, h2e, h2k, wrapA, wrapE, wrapK, rows: page.querySelectorAll("tbody tr") };
+  const toc = h(doc, "nav", { class: "md-nav md-nav--secondary" }, [h(doc, "ul", null, ["a", "e", "k"].map((id) => h(doc, "li", null, [h(doc, "a", { href: "#" + id }, [id.toUpperCase()])])))]);
+  body.appendChild(toc);
+  return { page, mark, index, toc, h2a, h2e, h2k, wrapA, wrapE, wrapK, rows: page.querySelectorAll("tbody tr") };
 }
 
 const visible = (f) => f.rows.filter((r) => !r.hidden).map((r) => r.querySelector("a[id]").id);
 
-test("normalize folds case, accents, sub/superscript digits and dashes", () => {
+test("normalize folds case, accents, sub/superscript digits, dashes and quotes", () => {
   assert.equal(G.normalize("Étendue"), "etendue");
   assert.equal(G.normalize("k₁ factor"), "k1 factor");
   assert.equal(G.normalize("NA²"), "na2");
   assert.equal(G.normalize("Focus–exposure   matrix"), "focus-exposure matrix");
+  assert.equal(G.normalize("Snell’s “n·sin θ”"), "snell's \"n·sin θ\"");
   assert.deepEqual(G.terms("  Partial   COHERENCE "), ["partial", "coherence"]);
   assert.deepEqual(G.terms(""), []);
 });
@@ -101,6 +104,7 @@ test("typing narrows rows by term, expansion and definition, hides empty letters
   assert.ok(f.h2e.hidden && f.wrapE.hidden && f.h2k.hidden && f.wrapK.hidden, "letters with no match are hidden");
   assert.ok(!f.h2a.hidden && !f.wrapA.hidden);
   assert.deepEqual(f.index.querySelectorAll("a").map((a) => a.hidden), [false, true, true], "the letter index follows");
+  assert.deepEqual(f.toc.querySelectorAll("li").map((li) => li.hidden), [false, true, true], "and so does the table of contents");
   assert.equal(win.history.entries.at(-1), "/highuvlith/reference/glossary/?term=phase#k");
   assert.equal(status.textContent, "All 4 terms", "the live region waits for a pause in typing");
   win.flushFrames();
@@ -123,7 +127,7 @@ test("typing narrows rows by term, expansion and definition, hides empty letters
 test("the letter index loses its text separators, so hidden letters leave no orphan dots", () => {
   const { win, doc, body } = createWindow({ pathname: "/g/", search: "?term=phase" });
   const f = glossaryFixture(doc, body);
-  assert.equal(f.index.textContent, "A\u00a0· E\u00a0· K", "without JavaScript the separators stay");
+  assert.equal(f.index.textContent, "A · E · K", "without JavaScript the separators stay");
   G.activate(doc, win);
   const p = f.index.querySelector("p");
   assert.equal(p.childNodes.length, 3, "only the three links remain");

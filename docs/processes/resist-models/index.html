@@ -1,0 +1,5429 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The depth-averaged 2D resist path: Dill ABC exposure, the Gaussian and chemically amplified post-exposure bakes, the Mack development rate and the centre-row vertical develop — with what each one does not model.">
+      
+      
+        <meta name="author" content="highuvlith contributors">
+      
+      
+        <link rel="canonical" href="https://sonoransun.github.io/highuvlith/processes/resist-models/">
+      
+      
+        <link rel="prev" href="../thin-film/">
+      
+      
+        <link rel="next" href="../volumetric-exposure/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Resist models - highuvlith</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/chrome.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/explore.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="preload" href="../../assets/fonts/huv-serif.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="../../assets/fonts/huv-sans.woff2" as="font" type="font/woff2" crossorigin="">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="highuvlith">
+  <meta property="og:title" content="Resist models - highuvlith">
+  <meta property="og:description" content="The depth-averaged 2D resist path: Dill ABC exposure, the Gaussian and chemically amplified post-exposure bakes, the Mack development rate and the centre-row vertical develop — with what each one does not model.">
+  <meta property="og:url" content="https://sonoransun.github.io/highuvlith/processes/resist-models/">
+  <meta property="og:image" content="https://sonoransun.github.io/highuvlith/assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: none; }
+            .glightbox-clean .gslide-media { -webkit-box-shadow: none; box-shadow: none; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#resist-models" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a href="../.." title="highuvlith" class="md-header__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+    <label class="md-header__button md-icon" for="__drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">highuvlith</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">Resist models</span>
+        </div>
+      </div>
+    </div>
+    
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../history/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  History
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../nodes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Process Nodes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../future/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  The Future
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../simulator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulator
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../extending/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Develop
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../playground/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Playground
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></button>
+    <label class="md-header__button md-icon" for="__search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></label>
+    <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden="" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden="" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    <label class="huv-scheme__choice" title="Dark">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg></span>
+      <span class="huv-scheme__name">Dark</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_0" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Light">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"></path></svg></span>
+      <span class="huv-scheme__name">Light</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_1" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Follow the system setting">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"></path></svg></span>
+      <span class="huv-scheme__name">Auto</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_2" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+      <a href="https://github.com/sonoransun/highuvlith" class="md-header__button md-icon huv-repo" title="Go to repository" aria-label="highuvlith on GitHub">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+      </a>
+    
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="highuvlith" class="md-nav__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    highuvlith
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sonoransun/highuvlith" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">sonoransun/highuvlith</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../history/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0"><span class="huv-sr-only">History</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    History
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/origins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From stone to silicon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/projection-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The projection era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/excimer-duv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer lasers &amp; deep UV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/157nm-detour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The 157 nm detour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/immersion-multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immersion &amp; multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The road to EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/parallel-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/tool-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tool data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../nodes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Nodes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0"><span class="huv-sr-only">Process Nodes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process Nodes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/90-to-28nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90 nm to 28 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/22-to-10nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/7-and-5nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 nm and 5 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/3nm-and-2nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 nm and 2 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/angstrom-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Ångström era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../nodes/litho-math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithography arithmetic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../future/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Future
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0"><span class="huv-sr-only">The Future</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Future
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/high-na-and-hyper-na/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-NA and Hyper-NA EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/beyond-euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Beyond EUV (6.x nm and X-rays)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/accelerator-light-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator light sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/stochastic-frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/alternative-patterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternatives to projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/quantum-and-exotic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum and exotic lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../simulator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex=""><span class="huv-sr-only">Simulator</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../optics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vector-imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector imaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../metrics-and-process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics &amp; process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex=""><span class="huv-sr-only">Sources</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_2" id="__nav_5_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer &amp; lamp lines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Excimer &amp; lamp lines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/duv-heritage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DUV/UV heritage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/vuv-excimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VUV excimer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_3">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_3" id="__nav_5_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plasma EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plasma EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laser-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/dpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discharge-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_4" id="__nav_5_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator EUV concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accelerator EUV concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/synchrotron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Synchrotron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xfel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XFEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpa-fel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LPA-FEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/ssmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSMB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/inverse-compton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Compton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/smith-purcell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smith–Purcell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_5" id="__nav_5_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table-top coherent EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Table-top coherent EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/hhg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-harmonic generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/soft-xray-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soft X-ray laser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_6">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_6" id="__nav_5_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab white-beam (LIGA)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab white-beam (LIGA)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xray-tube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X-ray tube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/betatron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Betatron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_7">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_7" id="__nav_5_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quantum
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/entangled-photon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entangled photons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_10" id="__nav_5_10_label" tabindex=""><span class="huv-sr-only">Processes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thin film
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it works, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dill-exposure-kinetics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dill exposure kinetics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-exposure-bake-2d-gaussian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-exposure bake (2D Gaussian)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-spectral-diffusion-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact spectral diffusion helpers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chemically-amplified-resist-car-bake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemically amplified resist (CAR) bake
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mack-development-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mack development rate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-on-the-centre-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development on the centre row
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#process-regime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process regime
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Process regime, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#car-bake-defaults-and-a-literature-reference-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CAR bake defaults and a literature reference point
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-code-provides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the code provides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-it-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use it in Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-and-toml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI and TOML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../volumetric-exposure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Volumetric exposure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../liga-deep-xray/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIGA deep X-ray
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grayscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grayscale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interference-volumetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interference &amp; two-photon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../talbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ghost-lithography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heralded ghost lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization &amp; research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0"><span class="huv-sr-only">Reference</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../capability-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TOML configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Develop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Develop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending highuvlith
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../playground/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0"><span class="huv-sr-only">Playground</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playground
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2">
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imaging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Imaging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resolution and depth of focus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/aerial-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aerial image (1D)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/phase-shift-masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-shift masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/talbot-carpet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot carpet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3">
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light and dose
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Light and dose
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/shot-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photon shot noise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/stochastic-failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stochastic failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/throughput/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dose and throughput
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/euv-mirrors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EUV mirrors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4">
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and resist
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and resist
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standing waves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resist-blur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist blur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5">
+        
+          
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Patterning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How it works, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dill-exposure-kinetics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dill exposure kinetics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-exposure-bake-2d-gaussian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-exposure bake (2D Gaussian)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-spectral-diffusion-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact spectral diffusion helpers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chemically-amplified-resist-car-bake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chemically amplified resist (CAR) bake
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mack-development-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mack development rate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-on-the-centre-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development on the centre row
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#process-regime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process regime
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Process regime, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#car-bake-defaults-and-a-literature-reference-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CAR bake defaults and a literature reference point
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-code-provides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the code provides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-it-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use it in Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-and-toml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI and TOML
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../simulator/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Simulator
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Processes
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <span class="huv-section" data-huv-section="simulator" hidden=""></span>
+  
+                  
+
+
+
+<h1 id="resist-models">Resist models<a class="headerlink" href="#resist-models" title="Link to this section">¶</a></h1>
+<p class="huv-lead">The resist model turns an aerial image into a developed profile.</p>
+<p class="huv-lead__rest">On the 2D path, <code>resist.rs</code> exposes with one depth-averaged coupling scalar, bakes (Gaussian or chemically amplified) and etches the centre row straight down; the volumetric path reuses its bakes. Use it for dose trends and bake effects, not for predicting critical dimensions (CD): the chemistry is uncalibrated.</p>
+<p class="huv-status huv-status--simplified" data-huv-grade="simplified"><strong>Status<span class="huv-sr-only">:</span></strong> <span class="huv-status__grade"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span> <span class="huv-quals"><span class="huv-sr-only">(</span><span class="huv-qual"><span class="huv-nb"><span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;Gaussian</span> bake</span><span class="huv-sr-only">)</span></span></span><span class="huv-sr-only">&nbsp;— </span> <span class="huv-status__text">Depth-averaged 2D Dill exposure and centre-row Mack development; the chemically amplified bake is standard but uncalibrated</span> <span class="huv-status__links"><a href="../../capability-matrix/#resist-and-development">matrix</a></span></p>
+
+<div class="huv-physics">
+<!-- resist-chain-schematic -> processes/resist-models.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/diagrams/resist-chain-schematic-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Six-step resist chain from photon to dissolution rate (photon, PAC or PAG decomposition, acid, bake diffusion, deprotection, Mack or threshold rate) with the depth-averaged 2D path above it and the z-resolved volumetric path below it, entering at exposure and leaving at development." src="../../assets/images/diagrams/resist-chain-schematic-light.svg#gh-light-mode-only" width="804" height="424"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/diagrams/resist-chain-schematic-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Six-step resist chain from photon to dissolution rate (photon, PAC or PAG decomposition, acid, bake diffusion, deprotection, Mack or threshold rate) with the depth-averaged 2D path above it and the z-resolved volumetric path below it, entering at exposure and leaving at development." src="../../assets/images/diagrams/resist-chain-schematic-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="804" height="424"></a>
+
+<figcaption><span class="huv-eyebrow">Mechanism</span><strong>One chemistry, fed in 2D from above or in 3D from below.</strong> The two paths differ in the light that enters and in how the resist dissolves; sidewalls and standing waves need the volumetric one. PAC is the photo-active compound of a DNQ resist, PAG the photo-acid generator of a chemically amplified one (CAR), with acid h and quencher q; FMM is fast marching. <em>Schematic, not to scale.</em></figcaption>
+</figure>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">What is modelled</th>
+<th role="columnheader">Grade</th>
+<th role="columnheader">Dominant approximation</th>
+<th role="columnheader">Details</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="What is modelled" role="cell">2D resist exposure (Dill ABC)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Dominant approximation" role="cell">one Beer–Lambert coupling scalar, no <span class="huv-nb">z-resolved</span> dose</td>
+<td data-label="Details" role="cell"><a href="#dill-exposure-kinetics">Dill exposure kinetics</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell">Post-exposure bake (anisotropic Gaussian)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+<td data-label="Dominant approximation" role="cell">Fickian diffusion of m itself</td>
+<td data-label="Details" role="cell"><a href="#post-exposure-bake-2d-gaussian">Post-exposure bake</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell">Chemically amplified bake (acid/quencher reaction–diffusion)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Dominant approximation" role="cell">no acid loss, constant diffusivities, illustrative constants</td>
+<td data-label="Details" role="cell"><a href="#chemically-amplified-resist-car-bake">CAR bake</a></td>
+</tr>
+<tr role="row">
+<td data-label="What is modelled" role="cell">2D development (Mack / threshold)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Dominant approximation" role="cell">centre-row vertical etch, no lateral front</td>
+<td data-label="Details" role="cell"><a href="#development-on-the-centre-row">Development</a></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="What is modelled" role="cell">Not modelled</td>
+<td data-label="Grade" role="cell">—</td>
+<td data-label="Dominant approximation" role="cell"><span class="huv-nb">z-resolved</span> dose, bleaching, lateral fronts, sidewalls, <span class="huv-nb">T-topping</span>, stochastics</td>
+<td data-label="Details" role="cell"><a href="#limits">Limits</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="huv-elsewhere"><p class="huv-kicker">Same thing elsewhere</p><dl><div><dt>Python</dt><dd><span class="huv-name"><code>ResistConfig.<wbr>vuv_fluoropolymer()</code></span></dd></div><div><dt>CLI</dt><dd><code>highuvlith deep <span class="huv-nb">--config</span> examples/volumetric.toml</code></dd></div><div><dt>TOML</dt><dd><code class="huv-nb">[deep] peb = "car"</code></dd></div><div><dt>GUI</dt><dd><a href="../../gui/#volume-viewer">Volume viewer</a></dd></div><div><dt>Physics</dt><dd><a href="../../pipeline/">Pipeline</a></dd></div></dl></div>
+</div>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Link to this section">¶</a></h2>
+<p>The 2D path is one chain: the aerial image is scaled by a coupling scalar, exposed by Dill kinetics, blurred (or reacted) by the bake, converted to a rate and etched vertically on the centre&nbsp;row.</p>
+<details>
+<summary>Flowchart<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">from the aerial image to the developed height</span></summary>
+<pre class="mermaid"><code>flowchart TD
+    AER["Aerial image I(x, y)"] --&gt; CPL["× effective coupling&lt;br/&gt;(depth-averaged Beer–Lambert)"]
+    CPL --&gt; DILL["Dill exposure&lt;br/&gt;m = exp(−C·D·I&lt;sub&gt;eff&lt;/sub&gt;)"]
+    DILL --&gt; PEB["Gaussian bake (peb_diffuse)&lt;br/&gt;separable blur, σ = L&lt;sub&gt;D&lt;/sub&gt;"]
+    DILL --&gt; CAR["CAR bake (car_peb_2d)&lt;br/&gt;h₀ = 1 − m → protected m"]
+    PEB --&gt; RATE["Mack or threshold&lt;br/&gt;rate R(m)"]
+    CAR --&gt; RATE
+    RATE --&gt; DEV["develop(): vertical etch&lt;br/&gt;h = max(d − R·t, 0)"]</code></pre>
+</details>
+<!-- resist-2d-chain -> processes/resist-models.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/resist-2d-chain-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The depth-averaged resist chain for 150 nm lines on a 300 nm pitch: the aerial image and the Dill latent image at three doses, the same after a 30 nm Gaussian bake, the Mack rate law for three exponents with the threshold step, and the developed profile at 20, 40 and 60 s." src="../../assets/images/sim/resist-2d-chain-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="620"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/resist-2d-chain-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The depth-averaged resist chain for 150 nm lines on a 300 nm pitch: the aerial image and the Dill latent image at three doses, the same after a 30 nm Gaussian bake, the Mack rate law for three exponents with the threshold step, and the developed profile at 20, 40 and 60 s." src="../../assets/images/sim/resist-2d-chain-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="620"></a>
+
+<figcaption><strong>Depth collapses to one number: the 2D chain exposes and bakes a depth-averaged image and develops only the centre row.</strong> 150&nbsp;nm lines at 300&nbsp;nm pitch are exposed at 157.63&nbsp;nm (NA&nbsp;0.75, σ&nbsp;0.7) in the default VUV resist, 150&nbsp;nm thick. The constants of both rate laws in (c) are illustrative, not a calibration. <em>Model: 2D <span class="huv-nb">exposure&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(depth-averaged)</span>&nbsp;· 2D <span class="huv-nb">development&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(centre</span> row)&nbsp;· Gaussian <span class="huv-nb">PEB&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>.</span></em></figcaption>
+</figure>
+<h3 id="dill-exposure-kinetics">Dill exposure kinetics<a class="headerlink" href="#dill-exposure-kinetics" title="Link to this section">¶</a></h3>
+<p>The normalized concentration <span class="arithmatex">\(m\)</span> of the photo-active compound (<abbr title="Photoactive compound">PAC</abbr>) is 1 when unexposed and 0 when fully exposed. It follows first-order Dill kinetics&nbsp;<a class="huv-cite" href="#ref-1" title="F.&nbsp;H.&nbsp;Dill, W.&nbsp;P.&nbsp;Hornberger, P.&nbsp;S.&nbsp;Hauge and J.&nbsp;M.&nbsp;Shaw, “Characterization of positive photoresist,” IEEE Trans. Electron Devices 22, 445 (1975).">[1]</a> under the dose <span class="arithmatex">\(D\)</span> (mJ/cm²):</p>
+<div class="arithmatex" style="--huv-formula:2.85em;--huv-formula-narrow:4.66em" data-huv-narrow="\begin{aligned} m(x,y) &amp; = \exp\left(-C \, D \, I_\mathrm{eff}(x,y)\right), \\[.7em] I_\mathrm{eff} &amp; = I_\mathrm{aer} \cdot \frac{1 - e^{-\alpha d}}{\alpha d} \end{aligned}">\[
+m(x,y) = \exp\left(-C \, D \, I_\mathrm{eff}(x,y)\right),
+\qquad
+I_\mathrm{eff} = I_\mathrm{aer} \cdot \frac{1 - e^{-\alpha d}}{\alpha d}
+\]</div>
+<p>Here <span class="arithmatex">\(C\)</span> (cm²/mJ) is the exposure rate constant, and the second factor averages the Beer–Lambert decay over the resist thickness <span class="huv-nb"><span class="arithmatex">\(d\)</span>&nbsp;</span><a class="huv-cite" href="#ref-3" title="C.&nbsp;A.&nbsp;Mack, Fundamental Principles of Optical Lithography (Wiley, 2007).">[3]</a>. The absorption coefficient has a bleachable part <span class="arithmatex">\(A\)</span> and a <span class="huv-nb">non-bleachable</span> part&nbsp;<span class="huv-nb"><span class="arithmatex">\(B\)</span>:</span></p>
+<div class="arithmatex" style="--huv-formula:1.55em">\[
+\alpha(m) = A\,m + B \quad [\mu\mathrm{m}^{-1}]
+\]</div>
+<p>The coupling factor is evaluated once, at <span class="huv-nb"><span class="arithmatex">\(m = 1\)</span>,</span> so <strong>bleaching does not evolve during 2D exposure</strong>: <span class="arithmatex">\(A\)</span> enters only through the initial <span class="huv-nb"><span class="arithmatex">\(\alpha\)</span>.</span> For an optically thin film <span class="huv-nb">(<span class="arithmatex">\(\alpha d &lt; 0.01\)</span>)</span> the coupling is set to 1. The split-step model that consumes <span class="arithmatex">\(A\)</span> dynamically belongs to the <a href="../volumetric-exposure/#split-step-dill-bleaching">volumetric path</a>.</p>
+<p>For a chemically amplified resist the same Dill map describes the decomposition of the photo-acid generator (<abbr title="Photoacid generator">PAG</abbr>): <span class="arithmatex">\(m\)</span> is the remaining PAG fraction and <span class="arithmatex">\(1 - m\)</span> the photogenerated acid. Panel (a) above shows <span class="arithmatex">\(m(x)\)</span> at 10, 30 and 50&nbsp;mJ/cm² for the default resist, whose <span class="arithmatex">\(C\)</span> is 0.02&nbsp;cm²/mJ and whose coupling factor is 0.953.</p>
+<h3 id="post-exposure-bake-2d-gaussian">Post-exposure bake (2D Gaussian)<a class="headerlink" href="#post-exposure-bake-2d-gaussian" title="Link to this section">¶</a></h3>
+<p><code>peb_diffuse</code> blurs the latent image with a separable Gaussian whose standard deviation is the diffusion length <span class="arithmatex">\(L_D\)</span> (<code>peb_diffusion_nm</code>), or <span class="arithmatex">\(\sigma = L_D / \mathrm{pixel_{nm}}\)</span> in pixels. The kernel is truncated at <span class="huv-nb"><span class="arithmatex">\(3\sigma\)</span>,</span> normalized to unit sum and applied along x, then y, with clamped (replicate) boundaries; a length of 0 changes nothing. This is isotropic Fickian diffusion of <span class="arithmatex">\(m\)</span> itself, panel (b) above, and it is what <span class="huv-name"><code>SimulationEngine.<wbr>compute_<wbr>resist_<wbr>profile</code></span> uses in Python.</p>
+<p>The exact spectral helpers and the reaction–diffusion bake below are separate entry points. On the 2D path the reaction–diffusion bake is <code>car_peb_2d</code> in Rust or, from Python, <code>peb_car</code> on a volume of one slice.</p>
+<p class="huv-labelled huv-labelled--line"><strong>Explore it<span class="huv-sr-only">:</span></strong> The playground’s <a href="../../playground/resist-blur/?calc=resistblur&amp;scenario=long-bake">resist blur explorer</a> is a one-dimensional browser teaching toy, not this resist chain; its <em>30&nbsp;nm bake</em> scenario blurs a 112&nbsp;nm immersion grating by the default 30&nbsp;nm diffusion length, which keeps only about a quarter of the contrast the lens delivered.</p>
+<h3 id="exact-spectral-diffusion-helpers">Exact spectral diffusion helpers<a class="headerlink" href="#exact-spectral-diffusion-helpers" title="Link to this section">¶</a></h3>
+<p>Diffusion for a time <span class="arithmatex">\(t\)</span> is a Gaussian of standard deviation <span class="arithmatex">\(\sigma = \sqrt{2Dt}\)</span> per axis. Two helpers apply it exactly in Fourier space, one axis at a time, on <code class="huv-nb">(z, y, x)</code> arrays. For <span class="arithmatex">\(N\)</span> samples of spacing <span class="arithmatex">\(h\)</span> along the axis they multiply the spectrum:</p>
+<div class="arithmatex" style="--huv-formula:5.0em;--huv-formula-narrow:6.65em" data-huv-narrow="\begin{aligned} \text{Gaussian:} &amp; \quad \hat c(f) \leftarrow \hat c(f)\; e^{-2\pi^2\sigma^2 f^2} \\[.6em] \text{lattice:} &amp; \quad \hat c_k \leftarrow \hat c_k \\[.45em] &amp; \quad {}\times \exp\left[-\frac{\sigma^2}{h^2}\left(1 - \cos\frac{2\pi k}{N}\right)\right] \end{aligned}">\[
+\begin{aligned}
+\text{Gaussian:}\quad &amp; \hat c(f) \leftarrow \hat c(f)\; e^{-2\pi^2\sigma^2 f^2} \\[.6em]
+\text{lattice:}\quad &amp; \hat c_k \leftarrow \hat c_k\, \exp\left[-\frac{\sigma^2}{h^2}\left(1 - \cos\frac{2\pi k}{N}\right)\right]
+\end{aligned}
+\]</div>
+<p><strong>The Gaussian</strong>, <code>gaussian_diffuse_axis</code>, solves the heat equation exactly for the band-limited (trigonometric) interpolant of the samples and conserves mass. On sharp data it has small negative side lobes when σ is below ~1.5 samples.</p>
+<p><strong>The lattice kernel</strong>, <code>lattice_diffuse_axis</code>, solves the three-point semi-discrete diffusion equation exactly: the kernel is <span class="arithmatex">\(e^{-t} I_n(t)\)</span> with <span class="huv-nb"><span class="arithmatex">\(t = (\sigma/h)^2\)</span>.</span> It is strictly positive, its variance is exactly <span class="arithmatex">\(\sigma^2\)</span> for any <span class="huv-nb"><span class="arithmatex">\(\sigma\)</span>,</span> and it has an <span class="arithmatex">\(O(h^2)\)</span> dispersion error on barely resolved frequencies. The chemically amplified bake uses it because it preserves positivity.</p>
+<p><strong>Boundaries.</strong> <span class="huv-name"><code>DiffusionBoundary::<wbr>Periodic</code></span> uses the plain <abbr title="Fast Fourier transform">FFT</abbr>, which matches the periodic field of the aerial engine. <span class="huv-name"><code>DiffusionBoundary::<wbr>Reflecting</code></span> means zero flux, through the half-sample-symmetric even extension of length <span class="arithmatex">\(2N\)</span> (the <span class="huv-nb">DCT-II</span> eigenbasis of the Neumann problem).</p>
+<p><strong>A bake resolved in depth</strong>, <code>peb_diffuse_anisotropic</code>, combines them with independent lateral and vertical lengths; z always has zero flux, at the air and at the substrate. With <span class="huv-name"><code>vertical_<wbr>diffusivity_<wbr>scale</code></span> the vertical diffusivity varies with depth, <span class="arithmatex">\(D_z(z_k) = D_\mathrm{ref} s_k\)</span> with <span class="huv-nb"><span class="arithmatex">\(\sigma_z^2 = 2 D_\mathrm{ref} t\)</span>,</span> and the z axis gets a propagator of the finite-volume operator <span class="arithmatex">\(\partial_z s(z) \partial_z\)</span> that is exact in time. <span class="huv-name"><code>PebDiffusion::<wbr>with_<wbr>exponential_<wbr>depth_<wbr>profile</code></span> builds <span class="huv-nb"><span class="arithmatex">\(s(z) = 1 + (r - 1)e^{-z/\delta}\)</span>,</span> with <span class="arithmatex">\(r &gt; 1\)</span> for acid that is more mobile near the top and <span class="arithmatex">\(r &lt; 1\)</span> for a denser skin. It is a convenience, not a fitted&nbsp;law.</p>
+<details>
+<summary>Solver details<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">side lobes, the depth-dependent propagator, the CAR time integration</span></summary>
+<p><strong>Side lobes of the band-limited Gaussian.</strong> A unit impulse undershoots by −1.8·10⁻² at σ&nbsp;=&nbsp;0.5 sample, −1.6·10⁻⁴ at σ&nbsp;=&nbsp;1, −2.3·10⁻⁷ at σ&nbsp;=&nbsp;1.5 and −2.6·10⁻¹¹ at σ&nbsp;=&nbsp;2. Smooth, well-sampled fields are unaffected.</p>
+<p><strong>Depth-dependent vertical diffusivity.</strong> The z axis gets the propagator <span class="huv-nb"><span class="arithmatex">\(\exp\big((\sigma_z^2/2) L_s\big)\)</span>,</span> exact in time, of the cell-centred finite-volume operator <span class="huv-nb"><span class="arithmatex">\(L_s = \partial_z s(z) \partial_z\)</span>,</span> with harmonic-mean face diffusivities and zero flux at both ends. It is computed by uniformization plus scaling and squaring. Every term is entrywise <span class="huv-nb">non-negative</span>, so the propagator preserves positivity and conserves mass to roundoff. The lateral operator (constant <span class="huv-nb"><span class="arithmatex">\(D\)</span>)</span> commutes with the vertical one, so the axis-by-axis split is exact.</p>
+<p><strong>CAR time integration.</strong> Strang operator splitting: a half step of diffusion of <span class="arithmatex">\(h\)</span> and <span class="arithmatex">\(q\)</span> with the exact lattice kernel (lateral per <code>lateral_boundary</code>, z reflecting), a full step of <strong>exact</strong> local reaction, and another half step of diffusion. Consecutive half steps are merged into one full step, which is exact because the diffusion propagators compose.</p>
+<pre class="mermaid"><code>flowchart TD
+    H0["h₀ = 1 − m&lt;sub&gt;exp&lt;/sub&gt;&lt;br/&gt;q₀ uniform, m₀ = 1"] --&gt; D1["½Δt lattice-exact&lt;br/&gt;diffusion of h, q"]
+    D1 --&gt; R["Δt exact local reaction&lt;br/&gt;h, q closed form&lt;br/&gt;m ×= exp(−k&lt;sub&gt;amp&lt;/sub&gt; ∫h dt)"]
+    R --&gt; D2["½Δt diffusion&lt;br/&gt;(merged with the next ½Δt)"]
+    D2 --&gt;|"repeat to t&lt;sub&gt;PEB&lt;/sub&gt;"| R
+    D2 --&gt; OUT["protected m, h, q,&lt;br/&gt;neutralized total"]</code></pre>
+<p>The local pair <span class="arithmatex">\(\dot h = \dot q = -k_q h q\)</span> conserves <span class="arithmatex">\(c = h - q\)</span> and has a closed form. With <span class="huv-nb"><span class="arithmatex">\(a = |c|\)</span>,</span> <span class="arithmatex">\(F = 1 - e^{-k_q a \Delta t}\)</span> and&nbsp;<span class="huv-nb"><span class="arithmatex">\(\phi = F/(k_q a \Delta t)\)</span>:</span></p>
+<div class="arithmatex" style="--huv-formula:13.0em;--huv-formula-narrow:18.71em" data-huv-narrow="\begin{aligned} &amp; c \ge 0:\quad h' = \frac{h}{1 + q\,k_q\Delta t\,\phi}, \\[.7em] &amp; q' = \frac{q\,e^{-k_q a\Delta t}}{1 + q\,k_q\Delta t\,\phi} \\[.6em] &amp; \int h\,dt = a\,\Delta t + \frac{\ln(1 + q\,k_q\Delta t\,\phi)}{k_q} \\[1.2em] &amp; c &lt; 0:\quad h' = \frac{h\,e^{-k_q a\Delta t}}{1 + h\,k_q\Delta t\,\phi}, \\[.7em] &amp; q' = \frac{q}{1 + h\,k_q\Delta t\,\phi} \\[.6em] &amp; \int h\,dt = \frac{\ln(1 + h\,k_q\Delta t\,\phi)}{k_q} \end{aligned}">\[
+\begin{aligned}
+c \ge 0:\quad &amp; h' = \frac{h}{1 + q\,k_q\Delta t\,\phi}, \qquad q' = \frac{q\,e^{-k_q a\Delta t}}{1 + q\,k_q\Delta t\,\phi} \\[.6em]
+&amp; \int h\,dt = a\,\Delta t + \frac{\ln(1 + q\,k_q\Delta t\,\phi)}{k_q} \\[1.2em]
+c &lt; 0:\quad &amp; h' = \frac{h\,e^{-k_q a\Delta t}}{1 + h\,k_q\Delta t\,\phi}, \qquad q' = \frac{q}{1 + h\,k_q\Delta t\,\phi} \\[.6em]
+&amp; \int h\,dt = \frac{\ln(1 + h\,k_q\Delta t\,\phi)}{k_q}
+\end{aligned}
+\]</div>
+<p>The deprotection over the same substep is exact, <span class="huv-nb"><span class="arithmatex">\(m' = m \exp(-k_\mathrm{amp}\int h \mathrm{d}t)\)</span>.</span> These forms stay finite as <span class="huv-nb"><span class="arithmatex">\(a \to 0\)</span>,</span> <span class="huv-nb"><span class="arithmatex">\(q_0 \to 0\)</span>,</span> <span class="arithmatex">\(h_0 \to 0\)</span> or&nbsp;<span class="huv-nb"><span class="arithmatex">\(k_q \to 0\)</span>.</span></p>
+<p><strong>The step.</strong> Both substeps are unconditionally stable, so the step limit is an <strong>accuracy</strong> limit on the <span class="arithmatex">\(O(\Delta t^2)\)</span> splitting error. The automatic step keeps the diffusion length per step at or below one sample on every diffused axis <span class="huv-nb">(<span class="arithmatex">\(\Delta t \le h^2 / 2D_\mathrm{max}\)</span>),</span> capped by <code>max_time_step_s</code>, with an integer number of steps that ends exactly at <code>peb_time_s</code>. Without diffusion a single exact step is taken, and a bake that would need more than 10⁶ steps is rejected.</p>
+<p><strong>The result.</strong> <code>CarPebResult</code> returns <code>protected</code>, <code>acid</code>, <code>quencher</code>, <code>steps</code>, <code>time_step_s</code> and <code>neutralized_total</code>, the difference between <span class="arithmatex">\(\sum h_0\)</span> and&nbsp;<span class="huv-nb"><span class="arithmatex">\(\sum h\)</span>.</span></p>
+</details>
+<h3 id="chemically-amplified-resist-car-bake">Chemically amplified resist (<abbr title="Chemically amplified resist">CAR</abbr>) bake<a class="headerlink" href="#chemically-amplified-resist-car-bake" title="Link to this section">¶</a></h3>
+<p><code>car_peb</code> solves the standard Mack/PROLITH-class post-exposure bake&nbsp;<a class="huv-cite" href="#ref-3" title="C.&nbsp;A.&nbsp;Mack, Fundamental Principles of Optical Lithography (Wiley, 2007).">[3]</a>. All concentrations are normalized to the initial PAG concentration, so the rate constants are in&nbsp;1/s:</p>
+<div class="arithmatex" style="--huv-formula:9.15em">\[
+\begin{aligned}
+\frac{\partial m}{\partial t} &amp;= -k_\mathrm{amp}\, m\, h \\[.6em]
+\frac{\partial h}{\partial t} &amp;= D_h \nabla^2 h - k_q\, h\, q \\[.6em]
+\frac{\partial q}{\partial t} &amp;= D_q \nabla^2 q - k_q\, h\, q
+\end{aligned}
+\]</div>
+<p>Here <span class="arithmatex">\(h\)</span> is the acid, <span class="arithmatex">\(q\)</span> the base quencher and <span class="arithmatex">\(m\)</span> the fraction of protected (blocked) sites. The bake starts from <span class="huv-nb"><span class="arithmatex">\(h_0 = 1 - m_\mathrm{exposure}\)</span>,</span> the decomposed PAG of the Dill latent image, from a uniform <span class="arithmatex">\(q_0\)</span> (<code>quencher_initial</code>) and from <span class="huv-nb"><span class="arithmatex">\(m = 1\)</span>.</span> The lateral diffusivities are <span class="arithmatex">\(D_h\)</span> and <span class="huv-nb"><span class="arithmatex">\(D_q\)</span>;</span> <span class="huv-name"><code>vertical_<wbr>diffusivity_<wbr>ratio</code>,</span> <span class="huv-nb"><span class="arithmatex">\(D_z/D_{xy}\)</span>,</span> scales the vertical ones. After the bake the Mack rate consumes <span class="huv-nb"><span class="arithmatex">\(m\)</span>:</span> 1 is protected and slow, 0 deprotected and fast. The time integration is the Strang splitting of the solver details above.</p>
+<p><strong>On the 2D path</strong> <code>car_peb_2d</code> treats the depth-averaged <code>LatentImage</code> as a single slice without vertical diffusion and writes the protected fraction back into <code>latent.pac</code>. <code>development_rate</code> and <code>develop</code> consume it unchanged; after the call <code>pac</code> holds the protected-site fraction, not the&nbsp;PAG.</p>
+<p><strong>The CAR constants are illustrative, not a calibration of this code.</strong> Deprotection is first order in acid, no acid is lost by evaporation or trapping, and the diffusivities are constant, whatever the deprotection or the free volume. The <a href="#car-bake-defaults-and-a-literature-reference-point">default values</a> are not a fit to a specific resist.</p>
+<!-- resist-car-deprotection -> processes/resist-models.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/resist-car-deprotection-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Left: deprotection profiles across a 128 nm period for quencher loadings 0 to 0.3, sharper and narrower with more quencher. Right: cross-sections through a 150 nm resist showing standing-wave bands in the photo-acid after exposure and their smoothing into a deprotected trench after the bake." src="../../assets/images/sim/resist-car-deprotection-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="300"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/resist-car-deprotection-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Left: deprotection profiles across a 128 nm period for quencher loadings 0 to 0.3, sharper and narrower with more quencher. Right: cross-sections through a 150 nm resist showing standing-wave bands in the photo-acid after exposure and their smoothing into a deprotected trench after the bake." src="../../assets/images/sim/resist-car-deprotection-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="300"></a>
+
+<figcaption><strong>More quencher, less deprotection and a steeper edge.</strong> The acid/quencher reaction–diffusion runs at the default rates (60&nbsp;s, k<sub>amp</sub> 0.1&nbsp;s⁻¹, D<sub>acid</sub> 2&nbsp;nm²/s). (a) starts from one fixed acid profile, (b,&nbsp;c) from a volumetric latent image of 150&nbsp;nm lines at 300&nbsp;nm pitch (157.63&nbsp;nm, NA&nbsp;0.75) in 150&nbsp;nm of resist on silicon, so standing waves band the acid. <em>Model: volumetric <span class="huv-nb">exposure&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;·</span> chemically amplified <span class="huv-nb">bake&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(standard</span> Mack/PROLITH-class equations; illustrative constants, no acid loss).</em></figcaption>
+</figure>
+<h3 id="mack-development-rate">Mack development rate<a class="headerlink" href="#mack-development-rate" title="Link to this section">¶</a></h3>
+<p><code>DevelopmentModel::Mack</code> implements the Mack “kinetic” rate&nbsp;<a class="huv-cite" href="#ref-2" title="C.&nbsp;A.&nbsp;Mack, “Development of positive photoresists,” J.&nbsp;Electrochem. Soc. 134, 148 (1987).">[2]</a>, in nm/s:</p>
+<div class="arithmatex" style="--huv-formula:2.65em;--huv-formula-narrow:5.70em" data-huv-narrow="\begin{aligned} R(m) &amp; = R_\mathrm{max}\,\frac{(a+1)(1-m)^n}{a + (1-m)^n} + R_\mathrm{min}, \\[.7em] a &amp; = \frac{n+1}{n-1}\,(1 - m_\mathrm{th})^n \end{aligned}">\[
+R(m) = R_\mathrm{max}\,\frac{(a+1)(1-m)^n}{a + (1-m)^n} + R_\mathrm{min},
+\qquad
+a = \frac{n+1}{n-1}\,(1 - m_\mathrm{th})^n
+\]</div>
+<p><span class="arithmatex">\(m\)</span> is clamped to <span class="arithmatex">\([0, 1]\)</span> first; panel (c) above shows the rate for <span class="huv-nb"><span class="arithmatex">\(n = 1\)</span>,</span> 3 and 10. The prefactor <span class="arithmatex">\(a\)</span> is singular at <span class="huv-nb"><span class="arithmatex">\(n = 1\)</span>,</span> so for <span class="arithmatex">\(|n - 1| &lt; 10^{-12}\)</span> the code falls back to the linear interpolation&nbsp;<span class="huv-nb"><span class="arithmatex">\(R = R_\mathrm{max}(1 - m) + R_\mathrm{min}\)</span>.</span></p>
+<p><span class="huv-name"><code>DevelopmentModel::<wbr>Threshold</code></span> is the fast alternative: 1000&nbsp;nm/s where <span class="huv-nb"><span class="arithmatex">\(m &lt; m_\mathrm{threshold}\)</span>,</span> 0.01&nbsp;nm/s otherwise. For a chemically amplified resist, <span class="arithmatex">\(m\)</span> is the protected fraction after the bake.</p>
+<h3 id="development-on-the-centre-row">Development on the centre row<a class="headerlink" href="#development-on-the-centre-row" title="Link to this section">¶</a></h3>
+<p><code>develop()</code> reads the rate on the <strong>centre row only</strong> (<code class="huv-nb">ny / 2</code>) of the 2D rate image and etches each column straight down:</p>
+<div class="arithmatex" style="--huv-formula:1.55em">\[
+h(x) = \max\big(d - R(m(x, y_c))\cdot t_\mathrm{dev},\; 0\big)
+\]</div>
+<p>There is no lateral development front, no rate that varies with depth and no profile resolved in y: the result is a 1D cross-section, panel (d) above. That is adequate for symmetric line/space cuts at best focus. For sidewall angle, undercut, surface inhibition or developer depletion use the fast-marching or level-set tier of <a href="../volumetric-exposure/#dissolution-rate-law">volumetric exposure</a>.</p>
+<h2 id="process-regime">Process regime<a class="headerlink" href="#process-regime" title="Link to this section">¶</a></h2>
+<p>The defaults, <span class="huv-name"><code>ResistParams::<wbr>vuv_fluoropolymer</code>,</span> model a <abbr title="Vacuum ultraviolet: wavelengths below about 200 nm, absorbed by air">VUV</abbr> (157&nbsp;nm) fluoropolymer resist; every parameter can be&nbsp;set.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Default</th>
+<th>Typical range modelled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thickness</td>
+<td>150&nbsp;nm</td>
+<td><span class="huv-nb">50–400</span>&nbsp;nm (one thin layer; thick resists are volumetric or <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr>)</td>
+</tr>
+<tr>
+<td>Dill A (bleachable)</td>
+<td>0.2&nbsp;µm⁻¹</td>
+<td><span class="huv-nb">0.1–0.3</span>&nbsp;µm⁻¹ for VUV fluoropolymers (≪&nbsp;<abbr title="Deep ultraviolet: KrF (248 nm) and ArF (193 nm) lithography">DUV</abbr> novolacs)</td>
+</tr>
+<tr>
+<td>Dill B (<span class="huv-nb">non-bleachable</span>)</td>
+<td>0.45&nbsp;µm⁻¹</td>
+<td><span class="huv-nb">0.3–0.6</span>&nbsp;µm⁻¹</td>
+</tr>
+<tr>
+<td class="huv-nb">Dill C</td>
+<td>0.02&nbsp;cm²/mJ</td>
+<td>resist-dependent</td>
+</tr>
+<tr>
+<td><abbr title="Post-exposure bake">PEB</abbr> diffusion length</td>
+<td>30&nbsp;nm</td>
+<td><span class="huv-nb">0–50</span>&nbsp;nm</td>
+</tr>
+<tr>
+<td class="huv-nb">Mack rate</td>
+<td>R<sub>max</sub> 100&nbsp;nm/s, R<sub>min</sub> 0.1&nbsp;nm/s, m<sub>th</sub> 0.5, n 3</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dose</td>
+<td>30&nbsp;mJ/cm² (pipeline default)</td>
+<td><span class="huv-nb">10–50</span>&nbsp;mJ/cm²</td>
+</tr>
+<tr>
+<td class="huv-nb">Aspect ratio</td>
+<td>≲&nbsp;3 (thin film, vertical etch only)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="car-bake-defaults-and-a-literature-reference-point"><abbr title="Chemically amplified resist">CAR</abbr> bake defaults and a literature reference point<a class="headerlink" href="#car-bake-defaults-and-a-literature-reference-point" title="Link to this section">¶</a></h3>
+<p>The values of <code>CarParams::default()</code> are illustrative:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Default</th>
+<th>Typical range modelled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="huv-nb">Bake time</td>
+<td>60&nbsp;s</td>
+<td><span class="huv-nb">30–120</span>&nbsp;s</td>
+</tr>
+<tr>
+<td>k<sub>amp</sub> (deprotection)</td>
+<td>0.1&nbsp;s⁻¹</td>
+<td>resist- and temperature-dependent</td>
+</tr>
+<tr>
+<td>k<sub>q</sub> (neutralization)</td>
+<td>10&nbsp;s⁻¹</td>
+<td>fast relative to the bake</td>
+</tr>
+<tr>
+<td>Quencher loading q₀</td>
+<td>0.15 of the <abbr title="Photoacid generator">PAG</abbr></td>
+<td><span class="huv-nb">0.05–0.3</span></td>
+</tr>
+<tr>
+<td>Acid diffusivity D<sub>h</sub></td>
+<td>2&nbsp;nm²/s, or √(2D<sub>h</sub>&nbsp;t)&nbsp;≈&nbsp;15.5&nbsp;nm at 60&nbsp;s</td>
+<td>diffusion lengths <span class="huv-nb">5–30</span>&nbsp;nm</td>
+</tr>
+<tr>
+<td>Quencher diffusivity D<sub>q</sub></td>
+<td>0.5&nbsp;nm²/s</td>
+<td>usually&nbsp;≤&nbsp;D<sub>h</sub></td>
+</tr>
+<tr>
+<td>Vertical ratio D<sub>z</sub>/D<sub>xy</sub></td>
+<td>1</td>
+<td>&lt;&nbsp;1 for interface-hindered vertical diffusion</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>Reported values<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">a calibrated EUV CAR model and an estimated deprotection blur; not used as defaults, not a calibration of this&nbsp;code</span></summary>
+<p>Representative values from the literature for a calibrated <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> <abbr title="Chemically amplified resist">CAR</abbr> model&nbsp;<a class="huv-cite" href="#ref-4" title="S.&nbsp;Bhattarai, A.&nbsp;R.&nbsp;Neureuther and P.&nbsp;P.&nbsp;Naulleau, J.&nbsp;Vac. Sci. Technol. B 35(6), 061602 (2017)">[4]</a>:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Quantity</th>
+<th role="columnheader">Reported value</th>
+<th role="columnheader">Mapping onto <code>CarParams</code></th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Quantity" role="cell">PAG / quencher loading</td>
+<td data-label="Reported value" role="cell">0.4&nbsp;nm⁻³ / 0.04&nbsp;nm⁻³</td>
+<td data-label="Mapping onto CarParams" role="cell"><code>quencher_initial</code> ≈&nbsp;0.1 (quencher / PAG)</td>
+</tr>
+<tr role="row">
+<td data-label="Quantity" role="cell">Acids per absorbed EUV photon</td>
+<td data-label="Reported value" role="cell">2 (≈&nbsp;3&nbsp;nm electron range)</td>
+<td data-label="Mapping onto CarParams" role="cell">sets the scale of h₀; the electron blur is outside this model</td>
+</tr>
+<tr role="row">
+<td data-label="Quantity" role="cell">Estimated deprotection blur¹</td>
+<td data-label="Reported value" role="cell">≈&nbsp;<span class="huv-nb">2–3.5</span>&nbsp;nm at 90&nbsp;°C PEB, <span class="huv-nb">4.5–5.5</span>&nbsp;nm at 110&nbsp;°C</td>
+<td data-label="Mapping onto CarParams" role="cell">a first guess is D<sub>h</sub>&nbsp;≈&nbsp;σ²/(2t<sub>PEB</sub>): σ&nbsp;=&nbsp;3&nbsp;nm over 60&nbsp;s gives 0.075&nbsp;nm²/s</td>
+</tr>
+<tr role="row">
+<td data-label="Quantity" role="cell">Organic CAR absorption at 13.5&nbsp;nm</td>
+<td data-label="Reported value" role="cell">≈&nbsp;4.8&nbsp;µm⁻¹ (a 35&nbsp;nm film absorbs&nbsp;≈&nbsp;15&nbsp;%)&nbsp;<a class="huv-cite" href="#ref-5" title="Fallica et&nbsp;al., J.&nbsp;Micro/Nanolithogr. MEMS MOEMS 17(2), 023505 (2018).">[5]</a></td>
+<td data-label="Mapping onto CarParams" role="cell">the Dill absorption Am + B in µm⁻¹ (exposure, not the bake)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p class="huv-table-note"><em>¹ σ of a Gaussian point-spread function: a rough fit, without acid–quencher reactions, to the thickness a film lost after low-energy-electron exposures, so a blur through the depth.</em></p>
+<p>The default diffusion length of <code>CarParams</code> (≈&nbsp;15.5&nbsp;nm) is therefore long for an EUV CAR; set the diffusivities from the estimated blur when modelling&nbsp;EUV.</p>
+<p>The model is a deterministic continuum. Photon shot noise and the counting statistics of acid and quencher, to which the same calibrated model attributes 46&nbsp;%, 22&nbsp;% and 32&nbsp;% of the <abbr title="Line-edge roughness">LER</abbr> budget&nbsp;<a class="huv-cite" href="#ref-4" title="S.&nbsp;Bhattarai, A.&nbsp;R.&nbsp;Neureuther and P.&nbsp;P.&nbsp;Naulleau, J.&nbsp;Vac. Sci. Technol. B 35(6), 061602 (2017)">[4]</a>, are outside it. So is the trade-off between resolution, LER and sensitivity that the <span class="huv-nb">Z-factor</span> <span class="arithmatex">\(Z = \mathrm{HP}^3 \cdot \mathrm{LER}^2 \cdot \mathrm{dose}\)</span> summarizes&nbsp;<a class="huv-cite" href="#ref-6" title="Wallow et&nbsp;al., Proc. SPIE 6921 (2008).">[6]</a>; see <a href="../../future/stochastic-frontier/">The stochastic frontier</a>.</p>
+</details>
+<h2 id="what-the-code-provides">What the code provides<a class="headerlink" href="#what-the-code-provides" title="Link to this section">¶</a></h2>
+<p>Everything lives in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/resist.rs"><code>resist.rs</code></a>.</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Item</th>
+<th role="columnheader">What it gives</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Item" role="cell"><code>ResistParams</code></td>
+<td class="huv-prose" data-label="What it gives" role="cell">thickness, Dill A, B and C, bake length and development model, with the defaults of <code>vuv_fluoropolymer()</code>; <code>absorption(m)</code>, in nm⁻¹, and&nbsp;<span class="huv-name"><code>effective_<wbr>coupling()</code></span></td>
+</tr>
+<tr role="row">
+<td data-label="Item" role="cell"><code>expose(aerial, dose, &amp;params)</code></td>
+<td data-label="What it gives" role="cell">a <code>LatentImage</code>: the 2D <abbr title="Photoactive compound">PAC</abbr> field m</td>
+</tr>
+<tr role="row">
+<td data-label="Item" role="cell"><code>peb_diffuse</code></td>
+<td data-label="What it gives" role="cell">the 2D Gaussian bake with a truncated kernel</td>
+</tr>
+<tr role="row">
+<td data-label="Item" role="cell"><span class="huv-name"><code>gaussian_<wbr>diffuse_<wbr>axis</code>,</span> <span class="huv-name"><code>lattice_<wbr>diffuse_<wbr>axis</code>,</span> <span class="huv-name"><code>peb_diffuse_<wbr>anisotropic</code></span></td>
+<td data-label="What it gives" role="cell">the exact spectral bakes, per axis</td>
+</tr>
+<tr role="row">
+<td data-label="Item" role="cell"><code>car_peb</code>, <code>car_peb_2d</code></td>
+<td data-label="What it gives" role="cell">the chemically amplified bake, from <code>CarParams</code> to <code>CarPebResult</code></td>
+</tr>
+<tr role="row">
+<td data-label="Item" role="cell"><code>development_rate</code>, <code>develop</code></td>
+<td data-label="What it gives" role="cell">the rate image, and a <code>ResistProfile</code> (<code>x_nm</code>, <code>height_nm</code>)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The stored fields of <code>ResistParams</code>, and what consumes each one:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Field</th>
+<th role="columnheader">Used by</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Field" role="cell"><code>thickness_nm</code></td>
+<td data-label="Used by" role="cell"><code>effective_coupling</code>; the height clamp of <code>develop</code></td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Field" role="cell"><code>dill_a</code> (µm⁻¹)</td>
+<td data-label="Used by" role="cell"><code>absorption(m)</code>&nbsp;→ coupling, at m&nbsp;=&nbsp;1 here and dynamically in volumetric bleaching</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Field" role="cell"><code>dill_b</code> (µm⁻¹)</td>
+<td data-label="Used by" role="cell"><code>absorption(m)</code>&nbsp;→ coupling</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Field" role="cell"><code>dill_c</code> (cm²/mJ)</td>
+<td data-label="Used by" role="cell">the exponent in <code>expose</code></td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>peb_diffusion_nm</code></td>
+<td data-label="Used by" role="cell">σ of <code>peb_diffuse</code>, passed by <span class="huv-name"><code>SimulationEngine.<wbr>compute_<wbr>resist_<wbr>profile</code></span></td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>development</code></td>
+<td data-label="Used by" role="cell"><code>development_rate</code>&nbsp;→ <code>develop</code>, fast marching, level set; <code>Mack { r_max, r_min, m_th, <span class="huv-nb">n }</span></code> or <code>Threshold</code></td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The fields of <code>CarParams</code>, for <code>car_peb</code>, <code>car_peb_2d</code> and <span class="huv-name"><code>PebModel::<wbr>ChemicallyAmplified</code>:</span></p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Field</th>
+<th role="columnheader">Used by</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Field" role="cell"><code>peb_time_s</code></td>
+<td data-label="Used by" role="cell">the bake duration (step count)</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>k_amp_per_s</code></td>
+<td data-label="Used by" role="cell">deprotection, m′&nbsp;=&nbsp;m·exp(−k<sub>amp</sub> ∫h dt)</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>k_quench_per_s</code></td>
+<td data-label="Used by" role="cell">exact local neutralization</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>quencher_initial</code></td>
+<td data-label="Used by" role="cell">uniform q₀, as a fraction of the <abbr title="Photoacid generator">PAG</abbr></td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><span class="huv-name"><code>acid_<wbr>diffusivity_<wbr>nm2_s</code></span></td>
+<td data-label="Used by" role="cell">lattice diffusion of h</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><span class="huv-name"><code>quencher_<wbr>diffusivity_<wbr>nm2_s</code></span></td>
+<td data-label="Used by" role="cell">lattice diffusion of q</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><span class="huv-name"><code>vertical_<wbr>diffusivity_<wbr>ratio</code></span></td>
+<td data-label="Used by" role="cell">D<sub>z</sub>&nbsp;=&nbsp;ratio&nbsp;· D<sub>xy</sub> for both species</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>lateral_boundary</code></td>
+<td data-label="Used by" role="cell">periodic or reflecting x and y (z always has zero flux)</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>max_time_step_s</code></td>
+<td data-label="Used by" role="cell">an optional cap on the splitting step</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell">acid evaporation and trapping loss, deprotection-dependent diffusivity, higher reaction orders</td>
+<td class="huv-none" data-label="Used by" role="cell">—</td>
+<td data-label="Status" role="cell">planned</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The fields of <code>PebDiffusion</code>, for <code>peb_diffuse_anisotropic</code> and <code>PebModel::Gaussian</code>:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Field</th>
+<th role="columnheader">Used by</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Field" role="cell"><code>lateral_nm</code></td>
+<td data-label="Used by" role="cell">σ of the x and y passes</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>vertical_nm</code></td>
+<td data-label="Used by" role="cell">σ of the z pass (the reference σ with a depth profile)</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><span class="huv-name"><code>vertical_<wbr>diffusivity_<wbr>scale</code></span></td>
+<td data-label="Used by" role="cell">the propagator for a depth-dependent D<sub>z</sub>; one value per slice</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell"><code>lateral_boundary</code></td>
+<td data-label="Used by" role="cell">periodic or reflecting x and y</td>
+<td data-label="Status" role="cell">live</td>
+</tr>
+<tr role="row">
+<td data-label="Field" role="cell">depth-dependent lateral diffusivity</td>
+<td class="huv-none" data-label="Used by" role="cell">—</td>
+<td data-label="Status" role="cell">planned</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="use-it-in-python">Use it in Python<a class="headerlink" href="#use-it-in-python" title="Link to this section">¶</a></h2>
+<p>The 2D chain, end to end; the factories are in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-py/src/py_config.rs"><code>py_config.rs</code></a>. The example prints the range of the remaining height along the developed centre&nbsp;row:</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">resist</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">ResistConfig</span><span class="p">(</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">thickness_nm</span><span class="o">=</span><span class="mf">150.0</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">dill_a</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">dill_b</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span> <span class="n">dill_c</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">peb_diffusion_nm</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"mack"</span><span class="p">,</span>  <span class="c1"># or "threshold"</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># or: resist = huv.ResistConfig.vuv_fluoropolymer()</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">engine</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SimulationEngine</span><span class="p">(</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">source</span><span class="o">=</span><span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">f2_laser</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">0.7</span><span class="p">),</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">optics</span><span class="o">=</span><span class="n">huv</span><span class="o">.</span><span class="n">OpticsConfig</span><span class="p">(</span><span class="n">numerical_aperture</span><span class="o">=</span><span class="mf">0.75</span><span class="p">),</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">mask</span><span class="o">=</span><span class="n">huv</span><span class="o">.</span><span class="n">MaskConfig</span><span class="o">.</span><span class="n">line_space</span><span class="p">(</span><span class="n">cd_nm</span><span class="o">=</span><span class="mf">65.0</span><span class="p">,</span> <span class="n">pitch_nm</span><span class="o">=</span><span class="mf">180.0</span><span class="p">),</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">resist</span><span class="o">=</span><span class="n">resist</span><span class="p">,</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">)</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">profile</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">compute_resist_profile</span><span class="p">(</span><span class="n">dose_mj_cm2</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">focus_nm</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">dev_time_s</span><span class="o">=</span><span class="mf">60.0</span><span class="p">)</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">x_nm</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns, remaining height </span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">height_nm</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">–"</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">height_nm</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> nm of </span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">thickness_nm</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>512 columns, remaining height 0.0–13.8 nm of 150
+</span></code></pre></div>
+</details>
+<p>The chemically amplified bake and the anisotropic Gaussian bake act on volumes, in <code>highuvlith.api</code>; a 2D latent image is a volume of one slice. The example prints the protected fraction left after the bake and the neutralized acid:</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">highuvlith.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">peb_car</span><span class="p">,</span> <span class="n">peb_gaussian</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">engine</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SimulationEngine</span><span class="p">(</span><span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">f2_laser</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">0.7</span><span class="p">),</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>                              <span class="n">huv</span><span class="o">.</span><span class="n">OpticsConfig</span><span class="p">(</span><span class="n">numerical_aperture</span><span class="o">=</span><span class="mf">0.85</span><span class="p">),</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>                              <span class="n">huv</span><span class="o">.</span><span class="n">MaskConfig</span><span class="o">.</span><span class="n">line_space</span><span class="p">(</span><span class="n">cd_nm</span><span class="o">=</span><span class="mf">64.0</span><span class="p">,</span> <span class="n">pitch_nm</span><span class="o">=</span><span class="mf">128.0</span><span class="p">),</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>                              <span class="n">grid</span><span class="o">=</span><span class="n">huv</span><span class="o">.</span><span class="n">GridConfig</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">pixel_nm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">))</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">intensity</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">compute_aerial_image</span><span class="p">(</span><span class="n">focus_nm</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">intensity</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">m_exp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.05</span> <span class="o">*</span> <span class="mf">30.0</span> <span class="o">*</span> <span class="n">intensity</span><span class="p">)</span>  <span class="c1"># Dill exp(-C D I): C 0.05 cm²/mJ, 30 mJ/cm²</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">extent</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">256.0</span><span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">vol</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">VolumetricResult</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span><span class="n">m_exp</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:],</span> <span class="n">extent</span><span class="p">,</span> <span class="n">extent</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">car</span> <span class="o">=</span> <span class="n">peb_car</span><span class="p">(</span><span class="n">vol</span><span class="p">,</span> <span class="n">peb_time_s</span><span class="o">=</span><span class="mf">60.0</span><span class="p">,</span> <span class="n">k_amp</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">k_quench</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">quencher</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>              <span class="n">acid_diffusivity_nm2_s</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">quencher_diffusivity_nm2_s</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">protected</span> <span class="o">=</span> <span class="n">car</span><span class="o">.</span><span class="n">protected</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>          <span class="c1"># feed to the development rate</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">acid_left</span><span class="p">,</span> <span class="n">neutralized</span> <span class="o">=</span> <span class="n">car</span><span class="o">.</span><span class="n">acid</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">car</span><span class="o">.</span><span class="n">neutralized_total</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">blurred</span> <span class="o">=</span> <span class="n">peb_gaussian</span><span class="p">(</span><span class="n">vol</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">)</span>            <span class="c1"># exact Gaussian (lateral only for nz = 1)</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"protected fraction </span><span class="si">{</span><span class="n">protected</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">–</span><span class="si">{</span><span class="n">protected</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"neutralized acid </span><span class="si">{</span><span class="n">neutralized</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, summed over the 256² pixels (PAG units)"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>protected fraction 0.245–0.461
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>neutralized acid 9830, summed over the 256² pixels (PAG units)
+</span></code></pre></div>
+</details>
+<h2 id="cli-and-toml"><abbr title="Command-line interface">CLI</abbr> and <abbr title="Tom's Obvious Minimal Language: the CLI's configuration format">TOML</abbr><a class="headerlink" href="#cli-and-toml" title="Link to this section">¶</a></h2>
+<p><a href="../../cli/#simulate"><code class="huv-nb">highuvlith simulate</code></a> computes aerial images and metrics only and never runs this 2D resist path. The 2D chemistry (Dill A, B and C, the bake, the Mack rate) cannot be set in <abbr title="Tom's Obvious Minimal Language: the CLI's configuration format">TOML</abbr> today: use the Python or the Rust <abbr title="Application programming interface">API</abbr>. The <span class="huv-nb">z-resolved</span> path has a command, <a href="../../cli/#deep"><code class="huv-nb">highuvlith deep</code></a> with <code>[deep] <span class="huv-nb">mode =</span> "volumetric"</code>, which runs the same bake solvers.</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Keys</th>
+<th role="columnheader">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Keys" role="cell"><code>[process] dose_mj_cm2</code>, <code>focus_nm</code></td>
+<td data-label="Meaning" role="cell">dose and focus of the aerial-image run (<code>simulate</code>, <code>sweep</code>)</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Keys" role="cell"><code>[deep] peb</code></td>
+<td data-label="Meaning" role="cell"><code>"gaussian"</code> or <code>"car"</code>: the bake on the volumetric path</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Keys" role="cell"><code>[deep] car_*</code></td>
+<td data-label="Meaning" role="cell">the parameters of the chemically amplified bake (<a href="../../configuration/#deep">all keys</a>)</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[process]</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">dose_mj_cm2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">30.0</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">focus_nm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span></code></pre></div>
+<details>
+<summary>Rust</summary>
+<div class="language-rust highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">use</span><span class="w"> </span><span class="n">highuvlith_core</span><span class="p">::</span><span class="n">resist</span><span class="p">::{</span><span class="n">car_peb_2d</span><span class="p">,</span><span class="w"> </span><span class="n">develop</span><span class="p">,</span><span class="w"> </span><span class="n">expose</span><span class="p">,</span><span class="w"> </span><span class="n">CarParams</span><span class="p">,</span><span class="w"> </span><span class="n">ResistParams</span><span class="p">};</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kd">let</span><span class="w"> </span><span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ResistParams</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">latent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">expose</span><span class="p">(</span><span class="o">&amp;</span><span class="n">aerial</span><span class="p">.</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="mf">30.0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">params</span><span class="p">);</span><span class="w">  </span><span class="c1">// remaining PAG</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="kd">let</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">car_peb_2d</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">latent</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">CarParams</span><span class="p">::</span><span class="n">default</span><span class="p">(),</span><span class="w"> </span><span class="n">pixel_nm</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">// latent.pac now holds the protected fraction the Mack rate consumes.</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="kd">let</span><span class="w"> </span><span class="n">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">develop</span><span class="p">(</span><span class="o">&amp;</span><span class="n">latent</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="mf">60.0</span><span class="p">,</span><span class="w"> </span><span class="n">pixel_nm</span><span class="p">);</span>
+</span></code></pre></div>
+</details>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Link to this section">¶</a></h2>
+<ul class="huv-terms huv-terms--wide">
+<li><strong>Exposure<span class="huv-sr-only">:</span></strong> <span>Depth-averaged through <span class="arithmatex">\((1 - e^{-\alpha d})/(\alpha d)\)</span> at <span class="huv-nb"><span class="arithmatex">\(m = 1\)</span>:</span> no <span class="huv-nb">z-resolved</span> dose, no standing waves, no bleaching during the exposure.</span></li>
+<li><strong>Development<span class="huv-sr-only">:</span></strong> <span><code>develop()</code> reads the centre row only and etches straight down. No lateral front, sidewall angle, undercut, surface inhibition or developer depletion; those are the <a href="../volumetric-exposure/#dissolution-rate-law">volumetric tiers</a>.</span></li>
+<li><strong>CAR bake<span class="huv-sr-only">:</span></strong> <span>No acid loss, constant diffusivities, first-order deprotection, <span class="arithmatex">\(O(\Delta t^2)\)</span> splitting. The default constants are illustrative.</span></li>
+<li><strong>Statistics<span class="huv-sr-only">:</span></strong> <span>None. The model is a deterministic continuum, without photon shot noise or acid counting statistics; <abbr title="Line-edge roughness">LER</abbr> is outside this page (<a href="../../future/stochastic-frontier/">The stochastic frontier</a>).</span></li>
+<li><strong>Planned<span class="huv-sr-only">:</span></strong> <span>Acid loss, deprotection-dependent diffusivity and depth-dependent lateral diffusivity, the planned rows of the tables above, are not implemented.</span></li>
+</ul>
+<details>
+<summary>Validation<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">32 tests</span></summary>
+<p>The 2D path, in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/resist.rs"><code>resist.rs</code></a> like the next two groups:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:42%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Test</th>
+<th role="columnheader">What it pins</th>
+<th role="columnheader">Tolerance</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>unexposed_<wbr>pac_<wbr>is_one</code>,</span> <span class="huv-name"><code>test_<wbr>expose_<wbr>zero_<wbr>dose_<wbr>pac_one</code></span></td>
+<td data-label="What it pins" role="cell">the Dill boundary conditions: m&nbsp;=&nbsp;1 for I&nbsp;=&nbsp;0 or D&nbsp;=&nbsp;0</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-10</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>high_<wbr>dose_<wbr>pac_<wbr>near_<wbr>zero</code>,</span> <span class="huv-name"><code>test_<wbr>higher_<wbr>dose_<wbr>lower_pac</code></span></td>
+<td data-label="What it pins" role="cell">m falls with the dose</td>
+<td data-label="Tolerance" role="cell">m&nbsp;&lt;&nbsp;0.01</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>beer_<wbr>lambert_<wbr>coupling</code></span></td>
+<td data-label="What it pins" role="cell">coupling&nbsp;→&nbsp;1 at zero absorption</td>
+<td data-label="Tolerance" role="cell">0.01</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>mack_<wbr>development_<wbr>rate</code></span></td>
+<td data-label="What it pins" role="cell">R(0)&nbsp;→ R<sub>max</sub>, R(1)&nbsp;→ R<sub>min</sub></td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>mack_<wbr>n_<wbr>near_<wbr>one_<wbr>no_<wbr>panic</code></span></td>
+<td data-label="What it pins" role="cell">the guard of the n&nbsp;→&nbsp;1 singularity</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>threshold_<wbr>model_<wbr>exposed</code></span></td>
+<td data-label="What it pins" role="cell">the switch of the threshold rate</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>peb_<wbr>diffusion_<wbr>broadens</code></span></td>
+<td data-label="What it pins" role="cell">the Gaussian bake lowers the peak of a delta latent image</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>development_<wbr>profile</code>,</span> <span class="huv-name"><code>test_<wbr>develop_<wbr>zero_<wbr>time_<wbr>full_<wbr>thickness</code></span></td>
+<td data-label="What it pins" role="cell">the vertical develop; full thickness at zero time</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-10</span></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Spectral diffusion, against fixtures from independent numpy and power-series evaluations:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:42%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Test</th>
+<th role="columnheader">What it pins</th>
+<th role="columnheader">Tolerance</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>gaussian_<wbr>diffuse_<wbr>axis_<wbr>fixture_<wbr>periodic_<wbr>and_<wbr>reflecting</code></span></td>
+<td data-label="What it pins" role="cell">periodic and reflecting kernels on every axis, with the −5.2·10⁻⁴ side lobe at σ&nbsp;=&nbsp;1 sample</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-14</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>lattice_<wbr>kernel_<wbr>matches_<wbr>modified_<wbr>bessel</code></span></td>
+<td data-label="What it pins" role="cell">the lattice kernel equals e<sup>−t</sup>·I<sub>n</sub>(t) at t&nbsp;=&nbsp;1 and 2.25 and is <span class="huv-nb">non-negative</span></td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-14</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>gaussian_<wbr>variance_<wbr>exact_<wbr>per_<wbr>axis</code></span></td>
+<td data-label="What it pins" role="cell">anisotropic variances (16, 16, 36&nbsp;nm²), periodic and reflecting</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-9</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>lattice_<wbr>variance_<wbr>exact_<wbr>even_<wbr>for_<wbr>small_<wbr>sigma</code></span></td>
+<td data-label="What it pins" role="cell">variance exactly σ² at σ&nbsp;=&nbsp;0.3 sample</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-12</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>peb_<wbr>axes_<wbr>independent_<wbr>and_<wbr>commuting</code></span></td>
+<td data-label="What it pins" role="cell">lateral-only and vertical-only bakes leave the projections of the other axis unchanged; the passes commute</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-11</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>depth_<wbr>profile_<wbr>uniform_<wbr>scale_<wbr>matches_<wbr>lattice_<wbr>and_<wbr>gaussian</code></span></td>
+<td data-label="What it pins" role="cell">a uniform depth profile reproduces the reflecting lattice kernel and converges to the continuous Gaussian at second order (2.46·10⁻³&nbsp;→&nbsp;6.3·10⁻⁴ from dz&nbsp;=&nbsp;4 to 2&nbsp;nm)</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-12</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>depth_<wbr>profile_<wbr>conserves_<wbr>mass_<wbr>and_<wbr>slows_<wbr>low_<wbr>d_<wbr>region</code></span></td>
+<td data-label="What it pins" role="cell">variance 36&nbsp;nm² where D&nbsp;=&nbsp;D<sub>ref</sub> and 3.6&nbsp;nm² where D is 10×&nbsp;lower; mass conserved; <span class="huv-nb">non-negative</span></td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-4</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>peb_<wbr>zero_<wbr>sigma_<wbr>identity_<wbr>and_<wbr>invalid_<wbr>params</code></span></td>
+<td data-label="What it pins" role="cell">identity at σ&nbsp;=&nbsp;0; invalid parameters rejected</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The chemically amplified bake:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:42%"><col><col style="width:14%"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Test</th>
+<th role="columnheader">What it pins</th>
+<th role="columnheader">Tolerance</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>no_<wbr>quencher_<wbr>no_<wbr>diffusion_<wbr>exact_<wbr>exponential</code></span></td>
+<td data-label="What it pins" role="cell">m&nbsp;= exp(−k<sub>amp</sub>·h₀·t) =&nbsp;e<sup>−1.2</sup>, e<sup>−3</sup> and e<sup>−5.4</sup>, in one exact step or&nbsp;many</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-12</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>reaction_<wbr>only_<wbr>matches_<wbr>rk4_<wbr>fixtures</code></span></td>
+<td data-label="What it pins" role="cell">four reaction-only cases, a stiff one (k<sub>q</sub>&nbsp;=&nbsp;50&nbsp;s⁻¹) included, against an independent RK4 integration</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-10</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>pure_<wbr>diffusion_<wbr>variance_<wbr>is_2dt</code></span></td>
+<td data-label="What it pins" role="cell">variance 2Dt per axis (6, 6, 3&nbsp;nm² with D<sub>z</sub>/D<sub>xy</sub>&nbsp;=&nbsp;0.5), periodic and reflecting</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-8</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>mass_<wbr>balance</code></span></td>
+<td data-label="What it pins" role="cell">Σ(h&nbsp;−&nbsp;q) conserved and Σh + neutralized =&nbsp;Σh₀</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-12</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>quencher_<wbr>reduces_<wbr>deprotection_<wbr>and_<wbr>sharpens_<wbr>edge</code></span></td>
+<td data-label="What it pins" role="cell">raising q₀ from 0 to 0.3 lowers the mean deprotection (0.654&nbsp;→&nbsp;0.366) and raises the edge slope (0.042&nbsp;→&nbsp;0.077&nbsp;nm⁻¹) monotonically; the unexposed line stays protected (m&nbsp;&gt;&nbsp;0.999)</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>strang_<wbr>splitting_<wbr>is_<wbr>second_<wbr>order</code></span></td>
+<td data-label="What it pins" role="cell">halving Δt reduces the error&nbsp;≈&nbsp;4×&nbsp;for m and h</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>default_<wbr>step_<wbr>is_<wbr>accuracy_<wbr>limited</code></span></td>
+<td data-label="What it pins" role="cell">the automatic step</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-15</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>2d_<wbr>writes_<wbr>protected_<wbr>fraction</code></span></td>
+<td data-label="What it pins" role="cell">the 2D call equals the single-slice 3D call; the Mack rate then develops the exposed centre&nbsp;&gt;&nbsp;100×&nbsp;faster than the edges</td>
+<td data-label="Tolerance" role="cell"><span class="huv-nb">1e-15</span></td>
+</tr>
+<tr role="row">
+<td data-label="Test" role="cell"><span class="huv-name"><code>test_<wbr>car_<wbr>zero_<wbr>time_<wbr>identity_<wbr>and_<wbr>invalid_<wbr>params</code></span></td>
+<td data-label="What it pins" role="cell">identity at zero time; guards</td>
+<td class="huv-none" data-label="Tolerance" role="cell">—</td>
+</tr>
+</tbody>
+</table></div></div>
+<ul class="huv-terms">
+<li><strong>Volumetric<span class="huv-sr-only">:</span></strong> <span><span class="huv-name"><code>test_<wbr>z_<wbr>mean_<wbr>matches_<wbr>effective_<wbr>coupling</code></span> in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-core/src/volumetric.rs"><code>volumetric.rs</code></a> shows that the exact transfer-matrix S(z) averages to this page’s coupling factor for a <span class="huv-nb">non-bleaching</span> stack; <code>test_apply_peb_models</code> checks the exact limit of the chemically amplified bake through the volumetric pipeline.</span></li>
+<li><strong>Python<span class="huv-sr-only">:</span></strong> <span><span class="huv-name"><code>test_<wbr>peb_<wbr>car_<wbr>exact_<wbr>limit_<wbr>and_<wbr>mass_<wbr>balance</code></span> and <span class="huv-name"><code>test_<wbr>peb_<wbr>gaussian_<wbr>anisotropic_<wbr>moments</code></span> in <span class="huv-name"><code>tests/<wbr>python/<wbr>test_volumetric.py</code>.</span></span></li>
+</ul>
+</details>
+<h2 id="references">References<a class="headerlink" href="#references" title="Link to this section">¶</a></h2>
+<ol class="huv-refs">
+<li id="ref-1">F.&nbsp;H.&nbsp;Dill, W.&nbsp;P.&nbsp;Hornberger, P.&nbsp;S.&nbsp;Hauge and J.&nbsp;M.&nbsp;Shaw, “Characterization of positive photoresist,” <em>IEEE Trans. Electron Devices</em> <strong>22</strong>, 445 (1975).</li>
+<li id="ref-2">C.&nbsp;A.&nbsp;Mack, “Development of positive photoresists,” <em>J.&nbsp;Electrochem. Soc.</em> <strong>134</strong>, 148 (1987).</li>
+<li id="ref-3">C.&nbsp;A.&nbsp;Mack, <em>Fundamental Principles of Optical Lithography</em> (Wiley, 2007).</li>
+<li id="ref-4">S.&nbsp;Bhattarai, A.&nbsp;R.&nbsp;Neureuther and P.&nbsp;P.&nbsp;Naulleau, <em>J.&nbsp;Vac. Sci. Technol. B</em> <strong>35</strong>(6), 061602 (2017), <a href="https://doi.org/10.1116/1.4991054">doi:10.1116/1.4991054</a>, for the calibrated model; S.&nbsp;Bhattarai, <em>Study of Line Edge Roughness and Interactions of Secondary Electrons in Photoresists for EUV Lithography</em>, PhD thesis, University of California at Berkeley, <a class="huv-external" href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2017/EECS-2017-125.html">Technical Report UCB/EECS-2017-125</a> (2017), section&nbsp;4.7 and Fig.&nbsp;4.14, for the deprotection blur: the standard deviation σ of a Gaussian deprotection point-spread function.</li>
+<li id="ref-5">Fallica et&nbsp;al., <em>J.&nbsp;Micro/Nanolithogr. MEMS MOEMS</em> <strong>17</strong>(2), 023505 (2018).</li>
+<li id="ref-6">Wallow et&nbsp;al., <em>Proc. SPIE</em> <strong>6921</strong> (2008).</li>
+</ol>
+<p class="huv-next"><strong>Related<span class="huv-sr-only">:</span></strong> <span><a href="../../future/stochastic-frontier/">The stochastic frontier</a>&nbsp;· <a href="../../gui/#volume-viewer">GUI volume viewer</a>&nbsp;· <a href="../../configuration/#deep">Configuration</a></span></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../thin-film/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Thin film">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Thin film
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../volumetric-exposure/" class="md-footer__link md-footer__link--next" aria-label="Next: Volumetric exposure">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Volumetric exposure
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <nav class="huv-footer-links" aria-label="Site links">
+    <ul>
+      <li><a href="../../reference/glossary/">Glossary</a></li>
+      <li><a href="../../reference/accessibility/">Accessibility</a></li>
+      <li><a href="../../capability-matrix/">Capability matrix</a></li>
+      <li><a href="../../playground/">Playground</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith">GitHub</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/edit/main/docs/processes/resist-models.md" rel="edit">Edit this page</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/raw/main/docs/processes/resist-models.md">Page source</a></li>
+    </ul>
+  </nav>
+  <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    Copyright © 2026 the highuvlith authors · MIT License · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.footnote.tooltips", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/diagrams.js"></script>
+      
+        <script src="../../javascripts/layout.js"></script>
+      
+        <script src="../../javascripts/matrix-filter.js"></script>
+      
+        <script src="../../javascripts/glossary.js"></script>
+      
+        <script src="../../javascripts/explore-loader.js"></script>
+      
+        <script src="../../javascripts/bench.js"></script>
+      
+    
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        var fade = document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
+      }, true);
+    })();
+  </script>
+
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": false, "loop": false, "zoomable": true, "draggable": false, "openEffect": "fade", "closeEffect": "fade", "slideEffect": "fade"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

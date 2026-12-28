@@ -1,0 +1,10 @@
+{#- The repository link of the navigation drawer (the header has its own icon link). Material's partial carries
+    data-md-component="source", which makes the theme ask api.github.com for stars and forks on every visit;
+    this one is a plain link, so the site makes no request to a third party for it. -#}
+<a{{ {'href': config.repo_url} | xmlattr }} title="{{ lang.t('source') }}" class="md-source">
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">{{ config.repo_name }}</div>
+</a>

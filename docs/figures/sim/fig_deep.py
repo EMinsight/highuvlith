@@ -2,24 +2,23 @@
 
 Every spec here is engine output at the parameters its caption states. Physical asserts live in
 ``compute()`` (``make_all.py --verify --group deep`` runs them without drawing). The canonical
-process scene shared by P1, P2, P3 and P12 is the CAR figure's: F₂ 157.63 nm, NA 0.75, σ 0.7,
+process scene, shared by ``process-pipeline-strip``, ``levelset-development``, ``volumetric-latent-xz``
+and ``config-volumetric-dose-window``, is the CAR figure's: F₂ 157.63 nm, NA 0.75, σ 0.7,
 150 nm lines on a 300 nm pitch, 150 nm of the default (illustrative, low-contrast) resist on Si.
 """
 
 from __future__ import annotations
 
 import base64
-import re
 import struct
 import zlib
 
 import numpy as np
 from matplotlib import pyplot as plt
-from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
 
 import style as S
-from common import FigureSpec, native, register
+from common import FigureSpec, between_samples, native, register, stated
 
 WAVELENGTH_NM = 157.63
 
@@ -63,30 +62,38 @@ def liga_dose_compute(fast: bool):
     # every curve is scaled to the 3 kJ/cm³ bottom target; a filtered beam always lowers the top dose
     assert all(abs(r["dose"][-1] - 3.0) < 0.05 for r in out), "bottom dose is not the 3 kJ/cm³ target"
     assert out[0]["dose"][0] > max(r["dose"][0] for r in out[1:]), "an unfiltered beam must give the highest top dose"
+    # the caption: of the three filters, beryllium alone leaves the top above the damage ceiling
+    assert [r["label"] for r in out if r["dose"][0] > 20.0] == ["no filter", "100 µm Be"]
     return out
 
 
-def liga_dose_draw(rows, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.3))
-    S.style_axes(ax, th, grid="both")
+def _through_pmma(title: str, colors, rows, th: S.Theme, height: float):
+    """The depth-dose chart of the LIGA figures: every beam delivers the clearing dose at the bottom."""
+    fig, ground = S.canvas(height)
+    S.heading(ground, 34, 18, title, th)
+    ax = S.place(fig, 34, 46, S.COLUMN_PX - 50, 200)
+    S.style_axes(ax, th)
     ax.set_yscale("log")
-    ends = []
-    for slot, r in enumerate(rows, start=1):
-        ax.plot(r["z"], r["dose"], color=th.s(slot), zorder=3)
-        S.dot(ax, [r["z"][0]], [r["dose"][0]], th.s(slot), th)
-        ends.append((r["z"][-1], r["dose"][-1] * 1.0,
-                     f"{r['label']}: top {r['dose'][0]:.1f} kJ/cm³, {r['time']:.0f} s ({r['charge']:.1f} mA·h)"))
-    S.limit_line(ax, 20.0, th, "damage ceiling 20 kJ/cm³", axis="y", where=0.99, side="left", va="bottom")
-    S.limit_line(ax, 3.0, th, "bottom target 3 kJ/cm³", axis="y", where=0.99, side="left", va="top")
+    for color, r in zip(colors, rows):
+        ax.plot(r["z"], r["dose"], color=color, zorder=3)
+    S.limit_line(ax, 20.0, th, "damage ceiling, 20 kJ/cm³", axis="y", where=0.995, side="left", va="bottom")
+    S.limit_line(ax, 3.0, th, "clearing dose, 3 kJ/cm³", axis="y", where=0.005, side="right", va="top")
     ax.set_xlim(0, 500)
     ax.set_ylim(2, 100)
-    ax.set_yticks([2, 3, 5, 10, 20, 50, 100])
-    ax.set_yticklabels(["2", "3", "5", "10", "20", "50", "100"])
+    ax.set_yticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
+    ax.minorticks_off()
     ax.set_xlabel("Depth in PMMA (µm)")
     ax.set_ylabel("Absorbed dose (kJ/cm³)")
-    ax.set_title("LIGA depth dose, 2.5 GeV / 1.5 T bending magnet, 15 m, 50 mm scan, 200 mA")
-    handles = [Line2D([], [], color=th.s(i + 1)) for i in range(len(rows))]
-    ax.legend(handles, [e[2] for e in ends], loc="upper right", fontsize=S.SMALL_PT)
+    return fig, ground
+
+
+def liga_dose_draw(rows, th: S.Theme):
+    colors = [th.s(slot) for slot in range(1, len(rows) + 1)]
+    fig, ground = _through_pmma("Dose through 500 µm of PMMA behind four beam filters", colors, rows, th, 422)
+    S.table(ground, 298, [(0, "left", "Beam filter"), (300, "right", "Dose at the top (kJ/cm³)"), (430, "right", "Top ÷ bottom"),
+                          (580, "right", "Exposure time (s)"), (S.COLUMN_PX, "right", "Beam charge (mA·h)")],
+            [({"color": color}, [r["label"], f"{r['dose'][0]:.1f}", f"{r['ratio']:.1f}", f"{r['time']:.0f}", f"{r['charge']:.1f}"])
+             for color, r in zip(colors, rows)], th)
     return fig
 
 
@@ -96,13 +103,13 @@ register(FigureSpec(
     compute=liga_dose_compute,
     draw=liga_dose_draw,
     alt="Log-scale depth-dose curves through 500 micrometres of PMMA for no filter and Be, Kapton and Al "
-        "filters; unfiltered the top dose is about 62 kJ/cm3, far above the 20 kJ/cm3 damage ceiling, while the "
-        "aluminium filter keeps it near 9 kJ/cm3 at the cost of a longer exposure.",
-    caption="<strong>A harder beam flattens the depth dose.</strong> 500 µm PMMA exposed through 20 µm Au on "
-            "2 µm Ti, every curve scaled so the bottom receives 3 kJ/cm³: a filtered beam keeps the top below the "
-            "20 kJ/cm³ damage ceiling at the price of exposure time, which is absolute (bending-magnet flux at "
-            "200 mA, 15 m, 50 mm scan). <em>Model: LIGA / deep X-ray depth dose and exposure time ✅ (NIST μ and "
-            "μ<sub>en</sub>, bending-magnet photons per ln E; scan-averaged collimated beam, no beamline mirrors).</em>",
+        "filters, over a table of their numbers; unfiltered the top dose is about 62 kJ/cm3, far above the "
+        "20 kJ/cm3 damage ceiling, while the aluminium filter keeps it near 9 kJ/cm3 for a longer exposure.",
+    caption="<strong>A harder beam flattens the depth dose.</strong> Only Kapton and aluminium keep the top below the "
+            "damage ceiling, and each filter costs exposure time. The mask is 20 µm Au on 2 µm Ti, and every curve is "
+            "scaled to 3 kJ/cm³ at the bottom. The times are absolute (2.5 GeV / 1.5 T bending magnet at 200 mA, 15 m, "
+            "50 mm scan). <em>Model: LIGA / deep X-ray depth dose and exposure time ✅ (NIST μ and μ<sub>en</sub>, "
+            "bending-magnet photons per ln E; scan-averaged collimated beam, no beamline mirrors).</em>",
     pages=("processes/liga-deep-xray.md", "python-api-modules.md"),
 ))
 
@@ -142,50 +149,59 @@ def liga_edge_compute(fast: bool):
     at_edge = float(np.interp(0.0, x, fresnel))
     assert abs(at_edge - 0.25) < 0.03, f"Fresnel edge value {at_edge:.3f} is not the knife-edge 0.25"
     assert abs(fresnel.max() - 1.37) < 0.03, f"Fresnel first maximum {fresnel.max():.3f} is not 1.37"
+    edges, sidewall = poly.edge_positions_nm(thr), poly.sidewall_angle_deg(thr)
+    assert abs(sidewall - np.degrees(np.arctan(np.polyfit(np.array(depths) * 1e3, edges, 1)[0]))) < 1e-6  # a fitted line
+    if not fast:  # the numbers in the caption, here and below: a coarse run comes close, but not to every digit
+        stated(edges[-1] - edges[0], "310")
+        stated(sidewall, "0.033")
     return {
         "x": x, "fresnel": fresnel,
         "xg": xg_rel[order], "gauss": row[sel][order] / open_level,
         "poly_x": np.asarray(poly.x_nm), "poly": np.asarray(poly.dose_kj_cm3), "depths": depths, "thr": thr,
-        "edges": poly.edge_positions_nm(thr), "sidewall": poly.sidewall_angle_deg(thr),
+        "edges": edges,
         "lam_nm": 1.23984193 / EDGE_E_KEV,
     }
 
 
 def liga_edge_draw(d, th: S.Theme):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 4.1), gridspec_kw={"wspace": 0.28})
-    S.style_axes(ax1, th, grid="both")
-    ax1.axvspan(-400, 0, color=th.band, zorder=0, lw=0)
-    ax1.text(-390, 1.42, "Au absorber", color=th.ink2, fontsize=S.SMALL_PT, va="top")
+    fig, _ground = S.canvas(326)
+    ax1 = S.place(fig, 34, 46, 320, 232)
+    ax2 = S.place(fig, 424, 46, 300, 232)
+    for ax in (ax1, ax2):
+        S.style_axes(ax, th)
+        ax.axvspan(-400, 0, color=th.band, zorder=0, lw=0)
+        ax.text(0.02, 0.975, "behind the absorber", transform=ax.transAxes, color=th.ink2, fontsize=S.SMALL_PT, va="top")
+        ax.set_xlim(-400, 400)
+        ax.set_xticks([-400, -200, 0, 200, 400])
+        ax.set_xlabel("x from the absorber edge (nm)")
+
+    at_edge, first = float(np.interp(0.0, d["x"], d["fresnel"])), int(np.argmax(d["fresnel"]))
     ax1.plot(d["xg"], d["gauss"], color=th.s(2), zorder=3)
     ax1.plot(d["x"], d["fresnel"], color=th.s(1), zorder=4)
-    scale = np.sqrt(d["lam_nm"] * EDGE_GAP_UM * 1e3)
-    ax1.set_xlim(-400, 400)
-    ax1.set_ylim(0, 1.45)
-    ax1.set_xlabel("x from the absorber edge (nm)")
-    ax1.set_ylabel("Dose / open-field dose at the resist top")
-    ax1.set_title(f"(a) {EDGE_E_KEV:.0f} keV, {EDGE_GAP_UM:.0f} µm gap: √(λg) = {scale:.0f} nm")
-    ax1.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))],
-               ["Fresnel (default)", "legacy Gaussian, σ = ½√(λg)"], loc="center left",
-               bbox_to_anchor=(0.0, 0.62))
-    ax2.set_title("(b) Bending-magnet beam: edge through 500 µm PMMA")
-    S.style_axes(ax2, th, grid="both")
-    cols = S.ordinal(th, len(d["depths"]))
-    for col, z, prof in zip(cols, d["depths"], d["poly"]):
-        ax2.plot(d["poly_x"], prof, color=col, zorder=3, linewidth=S.LINE_PT * 0.85)
-    S.limit_line(ax2, d["thr"], th, f"development threshold {d['thr']:.1f} kJ/cm³", axis="y", where=0.02,
-                 side="right", va="bottom")
-    for col, e in zip(cols, d["edges"]):
-        if e is not None:
-            S.dot(ax2, [e], [d["thr"]], col, th, size_px=7)
+    S.dot(ax1, [0.0, d["x"][first]], [at_edge, d["fresnel"][first]], th.s(1), th, zorder=5)
+    S.note(ax1, (0.0, at_edge), f"{at_edge:.2f} at the edge", th, 9, -7)
+    S.note(ax1, (d["x"][first], d["fresnel"][first]), f"Fresnel, up to {d['fresnel'][first]:.2f}", th, 9, 2, va="center")
+    S.note(ax1, (-25.0, float(np.interp(-25.0, d["xg"], d["gauss"]))), "Gaussian, σ = ½√(λg)", th, -9, 0,
+           path_effects=[])
+    ax1.set_ylim(0, 1.5)
+    ax1.set_yticks([0, 0.5, 1.0, 1.5])
+    ax1.set_ylabel("Dose at the resist top (open field = 1)")
+    ax1.set_title(f"(a) {EDGE_E_KEV:.0f} keV, {EDGE_GAP_UM:.0f} µm gap: √(λg) = {np.sqrt(d['lam_nm'] * EDGE_GAP_UM * 1e3):.0f} nm")
+
     ax2.set_yscale("log")
-    ax2.set_xlim(-600, 600)
-    ax2.set_ylim(0.05, 150)
-    ax2.set_xlabel("x from the absorber edge (nm)")
+    cols = S.ordinal(th, len(d["depths"]))
+    for col, prof in zip(cols, d["poly"]):
+        ax2.plot(d["poly_x"], prof, color=col, zorder=3)
+    S.limit_line(ax2, d["thr"], th, "threshold", axis="y", where=0.99, side="left", va="top")
+    for col, e in zip(cols, d["edges"]):
+        S.dot(ax2, [e], [d["thr"]], col, th, size_px=7, zorder=5)
+    S.end_labels(ax2, [(400.0, float(np.interp(400.0, d["poly_x"], prof)), "top" if z == 0 else f"{z:.0f} µm")
+                       for z, prof in zip(d["depths"], d["poly"])], th)
+    ax2.set_ylim(0.03, 200)
+    ax2.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    ax2.minorticks_off()
     ax2.set_ylabel("Absorbed dose (kJ/cm³)")
-    leg = ax2.legend([Line2D([], [], color=c) for c in cols], [f"{z:.0f} µm deep" for z in d["depths"]],
-                     loc="lower right", title=f"sidewall {d['sidewall']:.3f}° from vertical",
-                     title_fontsize=S.SMALL_PT)
-    leg.get_title().set_color(th.ink2)
+    ax2.set_title("(b) Bending-magnet beam, five depths")
     return fig
 
 
@@ -197,15 +213,14 @@ register(FigureSpec(
     alt="Left: dose across an absorber edge at 8 keV, where Fresnel diffraction gives the knife-edge 0.25 at the "
         "edge and ringing up to 1.37, unlike the smooth legacy Gaussian blur; right: dose across the edge at five "
         "depths of the polychromatic beam, the developed edge moving about 300 nm over 500 µm.",
-    caption="<strong>At a LIGA absorber edge the dose rings: Fresnel diffraction, not a Gaussian "
-            "blur.</strong> (a) A monochromatic 8 keV straight edge at a 100 µm gap: the default Fresnel "
-            "(angular-spectrum) model gives the knife-edge pattern (0.25 at the geometric edge, a 1.37 "
-            "maximum, ringing), the legacy <code>gaussian</code> option a step smoothed with σ = ½√(λg). "
-            "(b) An unfiltered bending-magnet beam: the absorbed dose across the edge at five depths and "
-            "the developed edge at a 2.5 kJ/cm³ threshold. <em>Model: LIGA proximity diffraction ✅ (🔶 "
-            "thin-screen absorber; no photo- or secondary-electron transport).</em>",
+    caption="<strong>At a LIGA absorber edge the dose rings: Fresnel diffraction, not a Gaussian blur.</strong> (a) In "
+            "monochromatic X-rays the default Fresnel model gives the knife-edge pattern, the "
+            "legacy <code>gaussian</code> option a smoothed step. (b) In an unfiltered bending-magnet beam the "
+            "developed edge (dots, 2.5 kJ/cm³ threshold) moves 310 nm over 500 µm; a straight line fitted through the "
+            "five depths stands 0.033° from vertical. <em>Model: LIGA proximity diffraction ✅ (🔶 thin-screen absorber; no photo- or "
+            "secondary-electron transport).</em>",
     pages=("processes/liga-deep-xray.md", "README.md", "history/parallel-paths.md"),
-    extra={"width": {"README.md": 820}},  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+    extra={"width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -238,44 +253,69 @@ def multilayer_compute(fast: bool):
     # at normal incidence s and p coincide; by 20° the Bragg peak has walked off (the page's 4.2 % s)
     assert abs(out["s"][0] - out["p"][0]) < 1e-9, "s and p must coincide at normal incidence"
     assert out["s"][-1] < 0.1 and out["p"][-1] < 0.1, "Mo/Si reflectance at 25° should be far below the Bragg peak"
+    if not fast:  # as the table of materials.md gives them
+        stated(_width_at_half(out["lam2"], out["lab4c"]), "0.061")
+        stated(_width_at_half(out["lam2"], out["lab"]), "0.067")
     return out
 
 
+def _width_at_half(x, y) -> float:
+    """Full width of a single peak at half its height, interpolated between the samples."""
+    half, k = y.max() / 2, np.flatnonzero(y >= y.max() / 2)
+    lo = np.interp(half, y[k[0] - 1:k[0] + 1], x[k[0] - 1:k[0] + 1])
+    hi = np.interp(-half, -y[k[-1]:k[-1] + 2], x[k[-1]:k[-1] + 2])
+    return float(hi - lo)
+
+
 def multilayer_draw(d, th: S.Theme):
-    fig, axes = plt.subplots(1, 3, figsize=(S.WIDE_WIDTH + 0.6, 3.9), gridspec_kw={"wspace": 0.32,
-                                                                                    "width_ratios": [1.1, 1.1, 1]})
+    fig, ground = S.canvas(406)
+    axes = [S.place(fig, x, 46, 214, 206) for x in (30, 298, 566)]
     for ax in axes:
-        S.style_axes(ax, th, grid="both")
-        ax.set_ylim(0, 0.9)
+        S.style_axes(ax, th)
+        ax.set_ylim(0, 90)
+        ax.set_yticks([0, 20, 40, 60, 80])
+        ax.set_ylabel("Reflectance (%)" if ax is axes[2] else "Reflectance, normal incidence (%)")
+
     ax = axes[0]
-    ax.plot(d["lam1"], d["mosi"], color=th.s(1), zorder=3)
-    S.limit_line(ax, 0.7015, th, "record ≈ 70.15 %\n(2007)", axis="y", where=0.99, side="left", va="bottom")
-    lp, rp = d["mosi_peak"]
-    ax.annotate(f"model peak {rp * 100:.1f} % at {lp:.2f} nm\nFWHM {d['mosi_fwhm']:.2f} nm", xy=(lp, rp),
-                xytext=(12.85, 0.84), color=th.ink2, fontsize=S.SMALL_PT, va="top",
-                arrowprops=dict(arrowstyle="-", color=th.axis, lw=S.HAIR_PT, shrinkA=1, shrinkB=2))
+    ax.plot(d["lam1"], 100 * d["mosi"], color=th.s(1), zorder=3)
+    S.limit_line(ax, 70.15, th, "record", axis="y", where=1.0, side="left", va="bottom")
     ax.set_xlim(12.8, 14.2)
+    ax.set_xticks([13.0, 13.5, 14.0])
     ax.set_xlabel("Wavelength (nm)")
-    ax.set_ylabel("Reflectance (normal incidence)")
-    ax.set_title("(a) Mo/Si, 40 × 6.9 nm")
+    ax.set_title("(a) Mo/Si")
+
     ax = axes[1]
-    ax.plot(d["lam2"], d["lab4c"], color=th.s(1), zorder=3)
-    ax.plot(d["lam2"], d["lab"], color=th.s(2), zorder=3)
-    S.limit_line(ax, 0.641, th, "La/B record\n64.1 % (2015)", axis="y", where=0.01, side="right", va="bottom")
+    ax.plot(d["lam2"], 100 * d["lab4c"], color=th.s(2), zorder=3)
+    ax.plot(d["lam2"], 100 * d["lab"], color=th.s(3), zorder=3)
+    S.limit_line(ax, 64.1, th, "La/B record", axis="y", where=1.0, side="left", va="bottom")
+    S.note(ax, (d["lab_peak"][0], 100 * d["lab_peak"][1]), "La/B", th, -12, 0)
+    S.note(ax, (d["lab4c_peak"][0], 100 * d["lab4c_peak"][1]), "La/B$_4$C", th, 12, -14)
     ax.set_xlim(6.45, 6.95)
+    ax.set_xticks([6.5, 6.7, 6.9])
     ax.set_xlabel("Wavelength (nm)")
-    ax.set_title("(b) 200-period La-based, ideal")
-    ax.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))],
-              [f"La/B₄C, d {d['lab4c_d']:.3f} nm: {d['lab4c_peak'][1] * 100:.1f} %".replace("₄", "$_4$"),
-               f"La/B, d {d['lab_d']:.3f} nm: {d['lab_peak'][1] * 100:.1f} %"], loc="center right")
+    ax.set_title("(b) La/B$_4$C and La/B")
+
     ax = axes[2]
-    ax.plot(d["ang"], d["s"], color=th.s(1), zorder=3)
-    ax.plot(d["ang"], d["p"], color=th.s(2), zorder=3)
+    for curve, color in ((d["s"], th.s(1)), (d["p"], th.s(4))):
+        ax.plot(d["ang"], 100 * curve, color=color, zorder=3)
+    k = int(np.argmin(np.abs(d["s"] - 0.45)))
+    S.note(ax, (d["ang"][k], 45), "s", th, 8, 0)
+    k = int(np.argmin(np.abs(d["p"] - 0.45)))
+    S.note(ax, (d["ang"][k], 45), "p", th, -8, 0)
     ax.set_xlim(0, 25)
+    ax.set_xticks([0, 10, 20])
     ax.set_xlabel("Angle of incidence (°)")
-    ax.set_title("(c) Mo/Si at 13.5 nm vs angle")
-    ax.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))], ["s (TE)", "p (TM)"],
-              loc="upper right")
+    ax.set_title("(c) Mo/Si at 13.5 nm")
+
+    def peak(p):
+        return f"{100 * p[1]:.1f} % at {p[0]:.2f} nm"
+
+    widths = _width_at_half(d["lam2"], d["lab4c"]), _width_at_half(d["lam2"], d["lab"])
+    S.table(ground, 304, [(0, "left", "Mirror"), (270, "right", "Period"), (450, "right", "Computed peak"),
+                          (610, "right", "Width at half height"), (S.COLUMN_PX, "right", "Measured record")],
+            [({"color": th.s(1)}, ["Mo/Si, 40 periods", "6.9 nm", peak(d["mosi_peak"]), f"{d['mosi_fwhm']:.2f} nm", "≈ 70.15 % (2007)"]),
+             ({"color": th.s(2)}, ["La/B$_4$C, 200 periods", f"{d['lab4c_d']:.3f} nm", peak(d["lab4c_peak"]), f"{widths[0]:.3f} nm", "–"]),
+             ({"color": th.s(3)}, ["La/B, 200 periods", f"{d['lab_d']:.3f} nm", peak(d["lab_peak"]), f"{widths[1]:.3f} nm", "64.1 % (2015)"])], th)
     return fig
 
 
@@ -287,13 +327,11 @@ register(FigureSpec(
     alt="Three reflectance charts: a Mo/Si multilayer peaking near 73 percent at 13.5 nm with a 0.6 nm "
         "bandwidth; La/B4C and La/B multilayers near 6.7 nm with much narrower peaks; and Mo/Si reflectance "
         "falling with angle of incidence, faster for p polarization.",
-    caption="<strong>Computed peaks sit above the measured records, because every interface here is "
-            "ideal.</strong> Parratt recursion with CXRO/Henke constants: (a) Mo/Si, 40 × 6.9 nm, "
-            "against the best reported measured reflectance; (b) La/B<sub>4</sub>C and La/B tuned to 6.7 "
-            "/ 6.65 nm, well above the 64.1 % La/B record (Opt. Lett. 40, 3778, 2015) with "
-            "interdiffusion and roughness off; (c) Mo/Si at 13.5 nm against the angle of incidence, s "
-            "and p. <em>Model: EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; "
-            "no interdiffusion layers by default).</em>",
+    caption="<strong>Computed peaks sit above the measured records, because every interface here is ideal.</strong> "
+            "The Parratt recursion uses CXRO/Henke constants and leaves out interdiffusion and roughness. The records "
+            "are the best reported measured reflectances, for La/B from Opt. Lett. 40, 3778 (2015). <em>Model: "
+            "EUV/BEUV multilayer mirrors ✅ (matches the CXRO calculator within 3·10⁻³; no interdiffusion layers by "
+            "default).</em>",
     pages=("materials.md", "future/beyond-euv.md", "history/euv.md", "sources/lpp.md"),
 ))
 
@@ -332,32 +370,46 @@ def dev_compute(fast: bool):
     return out
 
 
+def past_the_end(arrival, t_end: float):
+    """Arrival times with the cells next to the front filled in: a level set stops at ``t_end`` and knows no later ones.
+
+    Each of them gets the time at which the front would be there at its last speed. A contour against "never" would snap
+    to the cell centres instead and draw a smooth front as a staircase.
+    """
+    reached = np.isfinite(arrival) & (arrival < 1e8)
+    known = np.pad(np.where(reached, arrival, np.nan), 2, constant_values=np.nan)
+    later = np.full(arrival.shape, np.inf)
+    for axis in (0, 1):
+        for step in (1, -1):
+            near, far = (np.roll(known, k * step, axis)[2:-2, 2:-2] for k in (1, 2))
+            later = np.fmin(later, np.where(near > far, 2 * near - far, np.inf))
+    return np.where(reached, arrival, np.minimum(np.maximum(later, 1.0001 * t_end), 1e9))
+
+
 def dev_draw(d, th: S.Theme):
-    fig, axes = plt.subplots(1, 2, figsize=(S.FULL_WIDTH + 0.6, 3.8), sharey=True, gridspec_kw={"wspace": 0.08})
+    fig, ground = S.canvas(292)
     x, z = d["x"], d["z"]
-    cmap = S.field_cmap()
+    dx, dz = x[1] - x[0], z[1] - z[0]
+    thick, thin = S.LINE_PT * 1.9, S.LINE_PT * 0.7
     field = np.broadcast_to(1 - d["m"][None, :], (len(z), len(x)))
-    titles = {"plain": "(a) no surface inhibition", "inhibited": "(b) surface inhibition r = 0.1, δ = 10 nm"}
-    im = None
-    for ax, key in zip(axes, ("plain", "inhibited")):
-        c = d["cases"][key]
-        im = ax.imshow(field, origin="upper", extent=[x[0], x[-1], z[-1], z[0]], aspect="auto", cmap=cmap, vmin=0,
-                       vmax=1, interpolation="bilinear")
-        fm = np.where(np.isfinite(c["fm"]), c["fm"], 1e9)  # undeveloped voxels carry inf
-        ls = np.where(np.isfinite(c["ls"]), c["ls"], 1e9)
-        ax.contour(x, z, fm, levels=[DEV_T], colors=[th.s(2)], linewidths=S.LINE_PT * 1.8)
-        ax.contour(x, z, ls, levels=[DEV_T], colors=[th.s(1)], linewidths=S.LINE_PT * 0.75)
+    axes = [S.place(fig, left, 74, 340, 170) for left in (34, 392)]
+    for ax, key, title in zip(axes, ("plain", "inhibited"), ("(a) No surface inhibition", "(b) Surface inhibition, r = 0.1, δ = 10 nm")):
+        im = ax.imshow(field, origin="upper", extent=[x[0] - dx / 2, x[-1] + dx / 2, z[-1] + dz / 2, z[0] - dz / 2],
+                       aspect="auto", cmap=S.field_cmap(), vmin=0, vmax=1, interpolation="bilinear")
+        for solver, color, width in (("fm", th.s(2), thick), ("ls", th.ink, thin)):
+            ax.contour(x, z, past_the_end(d["cases"][key][solver], DEV_T), levels=[DEV_T], colors=[color], linewidths=width)
         S.image_axes(ax, th)
-        ax.set_title(titles[key])
+        ax.set_title(title)
         ax.set_xlabel("x (nm)")
         ax.set_xlim(-60, 60)
+        ax.set_xticks([-40, -20, 0, 20, 40])
         ax.set_ylim(60, 0)
+        ax.set_yticks([0, 20, 40, 60])
     axes[0].set_ylabel("Depth below the original surface (nm)")
-    S.colorbar(fig, im, axes, th, "Exposed fraction 1 − m")
-    fig.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2), linewidth=S.LINE_PT * 1.4)],
-               [f"level set, front at t = {DEV_T:.0f} s", f"fast marching, arrival time = {DEV_T:.0f} s"],
-               loc="lower center", ncol=2, bbox_to_anchor=(0.45, 0.0))
-    fig.subplots_adjust(bottom=0.25, right=0.86)
+    axes[1].tick_params(labelleft=False)
+    S.colorbar(fig, im, axes[1], th, "Exposed fraction, 1 − m", ticks=[0, 0.5, 1])
+    S.key_row(ground, 34, 12, [Line2D([], [], color=th.s(2), linewidth=thick), Line2D([], [], color=th.ink, linewidth=thin)],
+              [f"fast marching, arrival time {DEV_T:.0f} s", f"level set, front at {DEV_T:.0f} s"])
     return fig
 
 
@@ -369,13 +421,11 @@ register(FigureSpec(
     alt="Two cross-sections of a developing resist trench over an exposure map: the level-set and fast-marching "
         "development fronts after 3 seconds coincide; with surface inhibition both show a narrowed neck a few "
         "nanometres below the top surface (T-top).",
-    caption="<strong>Two solvers, one front: the thin and the thick line coincide.</strong> 3-D "
-            "development of an exposed trench (PAC m = 1 − 0.9·exp(−x²/2·20²), uniform in depth; default "
-            "Mack resist): the moving-boundary level set (thin) and the static-rate fast-marching "
-            "arrival time (thick) agree within a grid cell after 3 s, and surface inhibition "
-            "(top-surface rate × 0.1, 10 nm decay) necks the opening just below the surface, the T-top. "
-            "<em>Model: 3D development (fast marching) ✅ · 3D development (level set) ✅ (🔶 first order; "
-            "phenomenological inhibition constants).</em>",
+    caption="<strong>Two solvers, one front: the thin and the thick line coincide.</strong> The moving-boundary level "
+            "set and the static-rate fast-marching arrival time agree within a grid cell. The trench is exposed "
+            "uniformly in depth (PAC m = 1 − 0.9·exp(−x²/2·20²), default Mack resist). Surface inhibition necks the "
+            "opening just below the surface, the T-top. <em>Model: 3D development (fast marching) ✅ · 3D development "
+            "(level set) ✅ (🔶 first order; phenomenological inhibition constants).</em>",
     pages=("processes/volumetric-exposure.md", "python-api-modules.md"),
 ))
 
@@ -413,43 +463,37 @@ def car_compute(fast: bool):
 
 
 def car_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=(8.0, 3.9))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1.15, 1, 1, 0.05], wspace=0.3)
-    ax = fig.add_subplot(gs[0, 0])
-    S.style_axes(ax, th, grid="both")
-    ax.plot(d["xs"], d["h0"], color=th.ink2, linewidth=S.HAIR_PT * 1.5, linestyle=(0, (4, 3)), zorder=2)
+    fig, ground = S.canvas(300)
     cols = S.ordinal(th, len(CAR_QUENCH))
+    S.heading(ground, 34, 18, "(a) Deprotected fraction", th)
+    S.key_row(ground, 34, 34, [S.swatch(c, th) for c in cols],
+              [f"quencher {q:g}" if k == 0 else f"{q:g}" for k, q in enumerate(CAR_QUENCH)])
+    ax = S.place(fig, 34, 52, 290, 200)
+    S.style_axes(ax, th)
+    ax.plot(d["xs"], d["h0"], color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
+    S.note(ax, (64, 0.6), "acid before\nthe bake", th, 0, -6)
     for col, q in zip(cols, CAR_QUENCH):
         ax.plot(d["xs"], d["sweep"][q], color=col, zorder=3)
     ax.set_xlim(0, 128)
+    ax.set_xticks([0, 32, 64, 96, 128])
     ax.set_ylim(0, 1.0)
+    ax.set_yticks([0, 0.5, 1.0])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("Fraction")
-    ax.set_title("(a) Deprotection vs quencher")
-    ax.legend([Line2D([], [], color=th.ink2, linestyle=(0, (4, 3)))] + [Line2D([], [], color=c) for c in cols],
-              ["initial acid h₀".replace("₀", "$_0$")] + [f"deprotected, quencher {q:.1f}" for q in CAR_QUENCH],
-              loc="upper center", fontsize=S.SMALL_PT - 0.5, bbox_to_anchor=(0.5, -0.2), ncol=2)
-    cmap = S.field_cmap()
+
     x, z = d["x"], d["z"]
-    im = None
-    for k, (key, title) in enumerate((("acid", "(b) Acid after exposure"),
-                                      ("dep", "(c) After the bake"))):
-        axm = fig.add_subplot(gs[0, 1 + k])
-        im = axm.imshow(d[key], origin="upper", extent=[x[0], x[-1], z[-1], z[0]], aspect="auto", cmap=cmap,
-                        vmin=0, vmax=1, interpolation="bilinear")
+    dx, dz = x[1] - x[0], z[1] - z[0]
+    maps = [S.place(fig, 384, top, 348, 87) for top in (46, 165)]
+    for axm, key, title in zip(maps, ("acid", "dep"), ("(b) Acid after the exposure", "(c) Deprotected after the bake")):
+        im = axm.imshow(d[key], origin="upper", extent=[x[0] - dx / 2, x[-1] + dx / 2, z[-1] + dz / 2, z[0] - dz / 2],
+                        aspect="auto", cmap=S.field_cmap(), vmin=0, vmax=1, interpolation="bilinear")
         S.image_axes(axm, th)
+        axm.set_xticks([-300, -150, 0, 150, 300])
+        axm.set_yticks([0, 75, 150])
         axm.set_title(title)
-        axm.set_xlabel("x (nm)")
-        if k == 0:
-            axm.set_ylabel("Depth in resist (nm)")
-        else:
-            axm.tick_params(labelleft=False)
-    cax = fig.add_subplot(gs[0, 3])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT)
-    cb.set_label("Acid (b) / deprotected (c) fraction", color=th.ink2, fontsize=S.SMALL_PT)
-    fig.subplots_adjust(bottom=0.3)
+    maps[0].tick_params(labelbottom=False)
+    maps[0].set_ylabel("Depth in the resist (nm)")
+    maps[1].set_xlabel("x (nm)")
+    S.colorbar(fig, im, maps[::-1], th, "Fraction", ticks=[0, 0.5, 1])  # the upper map carries the bar and its name
     return fig
 
 
@@ -461,13 +505,12 @@ register(FigureSpec(
     alt="Left: deprotection profiles across a 128 nm period for quencher loadings 0 to 0.3, sharper and narrower "
         "with more quencher. Right: cross-sections through a 150 nm resist showing standing-wave bands in the "
         "photo-acid after exposure and their smoothing into a deprotected trench after the bake.",
-    caption="<strong>More quencher, less deprotection and a steeper edge.</strong> Acid/quencher "
-            "reaction–diffusion at the default rates (60 s, k<sub>amp</sub> 0.1 s⁻¹, D<sub>acid</sub> 2 "
-            "nm²/s): (a) a fixed 1-D acid profile baked with more and more quencher; (b, c) a real "
-            "volumetric latent image (F<sub>2</sub> 157.63 nm, NA 0.75, 150 nm lines on a 300 nm pitch "
-            "in 150 nm of resist on silicon, so standing waves band the acid) before and after the bake. "
-            "<em>Model: volumetric exposure 🔶 · chemically amplified bake 🔶 (standard Mack/PROLITH-class "
-            "equations; illustrative constants, no acid loss).</em>",
+    caption="<strong>More quencher, less deprotection and a steeper edge.</strong> The acid/quencher "
+            "reaction–diffusion runs at the default rates (60 s, k<sub>amp</sub> 0.1 s⁻¹, D<sub>acid</sub> 2 nm²/s). "
+            "(a) starts from one fixed acid profile, (b, c) from a volumetric latent image of 150 nm lines at 300 nm "
+            "pitch (157.63 nm, NA 0.75) in 150 nm of resist on silicon, so standing waves band the acid. <em>Model: "
+            "volumetric exposure 🔶 · chemically amplified bake 🔶 (standard Mack/PROLITH-class equations; illustrative "
+            "constants, no acid loss).</em>",
     pages=("processes/resist-models.md",),
     extra={"model_rows": {"volumetric exposure": "Volumetric (z-resolved) exposure",
                           "chemically amplified bake": "Chemically amplified bake (acid/quencher reaction–diffusion)"}},
@@ -501,13 +544,13 @@ def _area_average_z(a: np.ndarray, m: int) -> np.ndarray:
     return a[: n * m].reshape(n, m, *a.shape[1:]).mean(axis=1)
 
 
-def _talbot_quarter(huv, duty: float, orders: int = 10):
-    """The paraxial row at z_T/4 behind a 100 nm amplitude grating at 13.5 nm with open fraction ``duty``:
+def _talbot_quarter(huv, duty: float, propagation: str = "paraxial"):
+    """The row of the ±10 orders at z_T/4 behind a 100 nm amplitude grating at 13.5 nm with open fraction ``duty``:
     (Michelson contrast, index of the dominant Fourier component on the two-period field, |p/2 component| / mean).
     The field holds two periods, so index 2 is the grating period p and index 4 is p/2."""
     zt = 2 * 100.0 ** 2 / 13.5
-    r = huv.simulate_talbot(13.5, 100.0, grating="amplitude", duty_cycle=duty, max_order=orders,
-                            propagation="paraxial", gap_nm=zt / 4, nx=128, carpet_nz=4)
+    r = huv.simulate_talbot(13.5, 100.0, grating="amplitude", duty_cycle=duty, max_order=10,
+                            propagation=propagation, gap_nm=zt / 4, nx=128, carpet_nz=4)
     row = np.asarray(r.coherent_image)[0]
     f = np.abs(np.fft.rfft(row))
     dominant = int(np.argmax(f[1:])) + 1
@@ -519,6 +562,8 @@ def _assert_quarter_talbot(huv) -> None:
     assert c > 0.9 and k == 4, f"no period-halved image at z_T/4 for a {TALBOT_DUTY:.0%} grating: contrast {c:.3f}, index {k}"
     _, k50, a50 = _talbot_quarter(huv, 0.5)
     assert k50 != 4 and a50 < 0.05, f"a 50 % grating should have no p/2 image at z_T/4 (index {k50}, p/2 amplitude {a50:.3f})"
+    c50, _, _ = _talbot_quarter(huv, 0.5, "exact")
+    assert c50 > 0.5, f"talbot.md gives its exact image a contrast above 0.5 there, not {c50:.3f}"
 
 
 def talbot_compute(fast: bool):
@@ -540,47 +585,41 @@ def talbot_compute(fast: bool):
     z = _area_average_z(np.asarray(r.carpet_z_nm), CARPET_OVERSAMPLE)
     assert carpet.shape[0] == nz_show and abs(z[1] - z[0] - 2 * r.talbot_length_exact_nm / nz_show) < 0.05 * (z[1] - z[0])
     return {"carpet": carpet, "x": np.asarray(r.carpet_x_nm), "z": z,
-            "zt": r.talbot_length_nm, "zt_exact": r.talbot_length_exact_nm, "coh": np.asarray(r.coherent_image),
+            "zt_exact": r.talbot_length_exact_nm, "coh": np.asarray(r.coherent_image),
             "dtl": dtl, "xi": np.asarray(r.x_nm)}
 
 
 def talbot_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=(7.2, 5.0))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.0, 0.025], height_ratios=[2.1, 1.0], hspace=0.62, wspace=0.03,
-                          left=0.085, right=0.92, top=0.93, bottom=0.1)
-    ax = fig.add_subplot(gs[0, 0])
-    cmap = S.field_cmap()
-    car = d["carpet"]
-    zt = d["zt_exact"] or d["zt"]
+    fig, _ground = S.canvas(314)
+    ax = S.place(fig, 34, 46, 520, 214)
+    car, zt = d["carpet"], d["zt_exact"]
     dz = float(d["z"][1] - d["z"][0])
-    im = ax.imshow(car.T, origin="lower", aspect="auto", cmap=cmap, vmin=0, vmax=float(np.percentile(car, 99.5)),
-                   extent=[(d["z"][0] - dz / 2) / zt, (d["z"][-1] + dz / 2) / zt, d["x"][0], d["x"][-1]],
-                   interpolation=CARPET_INTERP)
+    im = ax.imshow(car.T, origin="lower", aspect="auto", cmap=S.field_cmap(), vmin=0, vmax=float(np.percentile(car, 99.5)),
+                   extent=[(d["z"][0] - dz / 2) / zt, (d["z"][-1] + dz / 2) / zt, 0, 200], interpolation=CARPET_INTERP)
     S.image_axes(ax, th)
-    for k in (0.5, 1.0, 1.5):
+    for k, name in ((0.5, "shifted by p/2"), (1.0, "self-image"), (1.5, "shifted by p/2")):
         ax.axvline(k, color=th.axis, linewidth=S.HAIR_PT, linestyle=(0, (3, 3)))
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0])
-    ax.set_xticklabels(["0", "", "½", "", "1", "", "1½", "", "2"])
+        S.note(ax, (k, 200), name, th, 0, 9, va="baseline")
+    S.scales(ax, th, ("z$_T$", [(k / 2, name) for k, name in enumerate(("0", "½", "1", "1½", "2"))]),
+             ("nm", [(k / 2, f"{k / 2 * zt:,.0f}") for k in range(5)]))
     ax.set_yticks([0, 50, 100, 150, 200])
-    ax.set_xlabel(f"Distance from the grating, in Talbot lengths (z$_T$ = {zt:.1f} nm)")
     ax.set_ylabel("x (nm)")
-    ax.set_title(f"(a) Talbot carpet: 100 nm amplitude grating, {TALBOT_DUTY * 100:.0f} % open, at 13.5 nm")
-    cax = fig.add_subplot(gs[0, 1])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_label("intensity", color=th.ink2, fontsize=S.SMALL_PT)
-    ax2 = fig.add_subplot(gs[1, 0])
-    S.style_axes(ax2, th, grid="both")
-    xi = d["xi"]
-    mid = d["coh"].shape[0] // 2
-    ax2.plot(xi, d["dtl"][mid], color=th.s(1), zorder=3)
-    ax2.set_xlim(xi[0], xi[-1])
-    ax2.set_xticks([0, 50, 100, 150, 200])
-    ax2.set_xlabel("x (nm)")
-    ax2.set_ylabel("intensity")
-    ax2.set_title("(b) Averaged over the gap (DTL): period p/2 = 50 nm")
+    ax.set_title(f"(a) Behind a 100 nm grating, {TALBOT_DUTY * 100:.0f} % open, at 13.5 nm")
+    S.colorbar(fig, im, ax, th, "Intensity", ticks=[0, 0.5, 1.0])
+
+    ax2 = S.place(fig, 636, 46, 140, 214)
+    S.style_axes(ax2, th, grid="x")
+    x, dtl = between_samples(d["xi"], d["dtl"][d["dtl"].shape[0] // 2], 0.0, 200.0)
+    ax2.plot(dtl, x, color=th.s(1), zorder=3)
+    ax2.set_xlim(0, 0.5)
+    ax2.set_xticks([0, 0.2, 0.4])
+    ax2.set_ylim(0, 200)
+    ax2.set_yticks([0, 50, 100, 150, 200], [""] * 5)
+    ax2.annotate("", (0.47, 50), (0.47, 100), arrowprops=dict(arrowstyle="<->", color=th.ink2, lw=S.HAIR_PT, shrinkA=0, shrinkB=0,
+                                                              mutation_scale=7))
+    S.note(ax2, (0.47, 75), "50 nm", th, -4, 0)
+    ax2.set_xlabel("Intensity (clear field = 1)")
+    ax2.set_title("(b) Gap average")
     return fig
 
 
@@ -590,21 +629,17 @@ register(FigureSpec(
     compute=talbot_compute,
     draw=talbot_draw,
     alt="A Talbot carpet: the intensity behind a 100 nm grating, 25 percent open, lit at 13.5 nm repeats itself at "
-        "the Talbot length and shows shifted and frequency-doubled images in between; below it, the displacement "
+        "the Talbot length and shows shifted and frequency-doubled images in between; beside it, the displacement "
         "Talbot image averaged over the gap has half the grating period.",
     caption="<strong>The grating re-images itself at the Talbot length, and averaging over the gap halves the "
-            "period.</strong> (a) Intensity behind a 100 nm-period binary amplitude grating, 25 % open, at 13.5 nm "
-            "(±10 orders, exact angular-spectrum propagation): self-images at z<sub>T</sub> (1475 nm for the ±1 "
-            "orders, 2p²/λ ≈ 1481 nm paraxially), shifted and period-halved images between, and a fine herringbone "
-            "where the high orders beat; each drawn z step averages eight finer samples (display anti-aliasing); a 50 % "
-            "open grating is uniform at z<sub>T</sub>/4 only paraxially with all orders (with these ±10 exact orders its "
-            "contrast there is about 0.6). "
-            "(b) The image averaged over a scanned gap (displacement Talbot lithography) "
-            "has half the period. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, "
-            "coherent normal illumination, wavelength-independent grating coefficients).</em>",
-    pages=("processes/talbot.md", "README.md", "python-api-modules.md", "future/alternative-patterning.md"),
+            "period.</strong> (a) The ±10 orders of a binary amplitude grating are propagated exactly. The ±1 orders "
+            "rephase after 1475 nm (2p²/λ, the paraxial length, is 1481 nm); the fine herringbone is the high orders "
+            "beating. (b) Displacement Talbot lithography (DTL) prints this image by scanning the gap. <em>Model: "
+            "Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating "
+            "coefficients).</em>",
+    pages=("processes/talbot.md", "README.md", "python-api-modules.md"),
     extra={"model_rows": {"Talbot / DTL / ATL": "Talbot / DTL / ATL proximity lithography"},
-           "width": {"README.md": 280}},
+           "width": {"README.md": S.COLUMN_PX}},
 ))
 
 
@@ -623,7 +658,7 @@ def interference_compute(fast: bool):
         v = huv.simulate_interference(preset, 200.0, 1.6, 30.0, n_xy, n_xy, 8, 1000.0, 1000.0, 200.0,
                                       dose_scale=20.0)
         vals = np.asarray(v.values)
-        out[preset] = {"img": 1 - vals[0], "x": np.asarray(v.x_nm), "y": np.asarray(v.y_nm)}
+        out[preset] = {"img": 1 - vals[0], "x": np.asarray(v.x_nm)}
     v = huv.simulate_interference("four_beam_umbrella", 200.0, 1.6, UMBRELLA_DEG, n_xy, 4, n_xy, 1000.0, 40.0,
                                   2000.0, dose_scale=20.0)
     vals = np.asarray(v.values)
@@ -638,29 +673,24 @@ def interference_compute(fast: bool):
 
 
 def interference_draw(d, th: S.Theme):
-    fig, axes = plt.subplots(1, 3, figsize=(S.WIDE_WIDTH, 3.6), gridspec_kw={"wspace": 0.3,
-                                                                              "width_ratios": [1, 1, 1]})
-    cmap = S.field_cmap()
-    panels = (("two_beam", "(a) two beams, 30°: lines (x–y)"), ("three_beam_hex", "(b) three beams, 30°: hexagonal (x–y)"),
-              ("four_beam_umbrella", f"(c) four beams, {UMBRELLA_DEG:.0f}°: x–z slice"))
-    vmax = max(float(d[p]["img"].max()) for p, _ in panels)
-    im = None
-    for ax, (preset, title) in zip(axes, panels):
+    fig, _ground = S.canvas(322)
+    axes = [S.place(fig, left, 46, width, 228) for left, width in ((40, 228), (320, 228), (612, 114))]
+    vmax = max(float(e["img"].max()) for e in d.values())
+    for ax, preset, title in zip(axes, ("two_beam", "three_beam_hex", "four_beam_umbrella"),
+                                 ("(a) Two beams: lines", "(b) Three beams: hexagonal", "(c) Four beams")):
         e = d[preset]
-        if preset != "four_beam_umbrella":
-            ext = [e["x"][0], e["x"][-1], e["y"][0], e["y"][-1]]
-            im = ax.imshow(e["img"], origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=vmax, interpolation="nearest")
-            ax.set_ylabel("y (nm)", fontsize=S.SMALL_PT)
-        else:
-            ext = [e["x"][0], e["x"][-1], e["z"][-1], e["z"][0]]
-            im = ax.imshow(e["img"], origin="upper", extent=ext, cmap=cmap, vmin=0, vmax=vmax, interpolation="nearest")
-            ax.set_ylabel("depth (nm)", fontsize=S.SMALL_PT)
-        ax.set_aspect("auto")
+        depth = "z" in e
+        im = ax.imshow(e["img"], origin="upper" if depth else "lower", extent=[0, 1000, 2000, 0] if depth else [0, 1000, 0, 1000],
+                       cmap=S.field_cmap(), vmin=0, vmax=vmax, interpolation="nearest", aspect="auto")
         S.image_axes(ax, th)
-        ax.set_title(title, fontsize=S.SMALL_PT + 0.5)
-        ax.set_xlabel("x (nm)", fontsize=S.SMALL_PT)
-        ax.tick_params(labelsize=S.SMALL_PT - 1)
-    S.colorbar(fig, im, list(axes), th, "Exposed fraction 1 − m", fraction=0.02, pad=0.02)
+        ax.set_xticks([0, 500, 1000])
+        ax.set_yticks([0, 500, 1000, 1500, 2000] if depth else [0, 500, 1000])
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_formatter("{x:,.0f}")
+        ax.set_xlabel("x (nm)")
+        ax.set_ylabel("Depth (nm)" if depth else "y (nm)")
+        ax.set_title(title)
+    S.colorbar(fig, im, axes[2], th, "1 − m", ticks=[0, 0.25, 0.5, 0.75])
     return fig
 
 
@@ -671,9 +701,9 @@ register(FigureSpec(
     draw=interference_draw,
     alt="Three exposure maps from multi-beam interference: parallel lines from two beams, a hexagonal dot lattice "
         "from three beams, and a vertical slice through the three-dimensional lattice written by four beams.",
-    caption="<strong>Two beams write lines, three a hexagonal lattice, four a 3-D lattice.</strong> "
+    caption="<strong>Two beams write lines, three a hexagonal lattice, four a 3D lattice.</strong> "
             "Coherent 200 nm beams recorded in a resist of index 1.6 as a Dill latent image (exposed "
-            "fraction): lines and the hexagonal lattice at a 30° air-side half-angle (top slice), and "
+            "fraction 1 − m): lines and the hexagonal lattice at a 30° air-side half-angle (top slice), and "
             "the four-beam umbrella (60°) cut in x–z. <em>Model: multi-beam interference ✅ (🔶 per-beam "
             "scalar absorption; single-exposure Dill kinetics).</em>",
     pages=("processes/interference-volumetric.md",),
@@ -705,38 +735,39 @@ def grayscale_compute(fast: bool):
 
 
 def grayscale_draw(d, th: S.Theme):
-    fig = plt.figure(figsize=(S.WIDE_WIDTH, 3.2))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 1.3], wspace=0.62)
-    cmap = S.field_cmap()
-    x = d["x"]
-    ext = [x[0], x[-1], x[0], x[-1]]
-    ax0 = fig.add_subplot(gs[0, 0])
-    im0 = ax0.imshow(d["trans"], origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
-    S.image_axes(ax0, th)
-    ax0.set_title("(a) designed mask transmission")
-    S.colorbar(fig, im0, ax0, th, "Intensity transmission")
-    ax1 = fig.add_subplot(gs[0, 1])
-    im1 = ax1.imshow(d["printed"], origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=d["thickness"],
-                     interpolation="bilinear")
-    S.image_axes(ax1, th)
-    ax1.set_title("(b) printed resist height")
-    S.colorbar(fig, im1, ax1, th, "Height (nm)")
-    for a in (ax0, ax1):
-        a.set_xlabel("x (nm)")
-        a.tick_params(labelsize=S.SMALL_PT - 1)
-    ax0.set_ylabel("y (nm)")
-    ax2 = fig.add_subplot(gs[0, 2])
-    S.style_axes(ax2, th, grid="both")
+    fig, _ground = S.canvas(270)
+    x, field = d["x"], d["thickness"]
+    edge = x[-1] + (x[1] - x[0]) / 2
+    maps = [S.place(fig, left, 46, 176, 176) for left in (42, 292)]
+    for ax, img, top, name, ticks, title in zip(maps, (d["trans"], d["printed"]), (1.0, field), ("Transmission", "Height (nm)"),
+                                                ([0, 0.5, 1.0], [0, 250, 500]), ("(a) Designed mask", "(b) Printed resist")):
+        im = ax.imshow(img, origin="lower", extent=[-edge, edge, -edge, edge], cmap=S.field_cmap(), vmin=0, vmax=top,
+                       interpolation="bilinear", aspect="auto")
+        S.image_axes(ax, th)
+        ax.set_xticks([-400, 0, 400])
+        ax.set_yticks([-400, 0, 400])
+        ax.set_xlabel("x (nm)")
+        ax.set_title(title)
+        S.colorbar(fig, im, ax, th, name, ticks=ticks)
+    maps[0].set_ylabel("y (nm)")
+    maps[1].tick_params(labelleft=False)
+
+    ax = S.place(fig, 570, 46, 206, 176)
+    S.style_axes(ax, th)
     mid = d["printed"].shape[0] // 4  # through the lens centres of the first row
-    ax2.plot(x, d["target"][mid], color=th.ink2, linewidth=S.HAIR_PT * 1.5, linestyle=(0, (4, 3)), zorder=2)
-    ax2.plot(x, d["printed"][mid], color=th.s(1), zorder=3)
-    ax2.set_xlim(x[0], x[-1])
-    ax2.set_ylim(0, d["thickness"] * 1.05)
-    ax2.set_xlabel("x (nm)")
-    ax2.set_ylabel("Height (nm)")
-    ax2.set_title("(c) cut through a lens row")
-    ax2.legend([Line2D([], [], color=th.ink2, linestyle=(0, (4, 3))), Line2D([], [], color=th.s(1))],
-               ["target microlens profile", "printed (imaged + contrast curve)"], loc="lower center")
+    target, printed = d["target"][mid], d["printed"][mid]
+    ax.plot(x, target, color=th.ink2, linewidth=S.HAIR_PT * 1.3, linestyle=(0, (4, 3)), zorder=2)
+    ax.plot(x, printed, color=th.s(1), zorder=3)
+    centre = len(x) // 2
+    S.note(ax, (0, target[centre]), "target", th, 0, -5)
+    S.note(ax, (0, printed[centre]), "printed", th, 0, 74, leader=True)
+    ax.set_xlim(-edge, edge)
+    ax.set_xticks([-400, 0, 400])
+    ax.set_ylim(0, field)
+    ax.set_yticks([0, 250, 500])
+    ax.set_xlabel("x (nm)")
+    ax.set_ylabel("Height (nm)")
+    ax.set_title("(c) Cut through a lens row")
     return fig
 
 
@@ -759,7 +790,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 9. P1 · process-pipeline-strip: one exposure, five stages (the Processes signature)
+# 9. process-pipeline-strip: one exposure, five stages (the Processes signature)
 # ---------------------------------------------------------------------------
 
 STRIP_DOSE, STRIP_PEB_XY, STRIP_PEB_Z, STRIP_T_DEV = 24.0, 20.0, 10.0, 30.0
@@ -811,88 +842,95 @@ def strip_compute(fast: bool):
     lst = np.where(np.isfinite(lst), lst, 1e9)
     f_fm, f_ls = float(np.mean(fmt <= STRIP_T_DEV)), float(np.mean(lst <= STRIP_T_DEV))
     assert abs(f_fm - f_ls) < 0.05, f"FMM and level-set developed fractions at 30 s differ: {f_fm:.3f} vs {f_ls:.3f}"
+    if not fast:  # the range that volumetric-exposure.md gives
+        stated(S_z.min(), "0.12")
+        stated(S_z.max(), "2.60")
     return {"xi": xi, "aerial": aerial, "contrast": img.image_contrast(),
-            "zs": zs, "S": S_z, "period": period, "swing": (float(S_z.min()), float(S_z.max())), "maxima": maxima,
+            "zs": zs, "S": S_z, "period": period, "maxima": maxima,
             "x": x, "z": z, "latent": 1 - np.asarray(lat.values)[:, mid, :],
             "baked": 1 - np.asarray(baked.values)[:, mid, :], "fm": fmt, "ls": lst}
 
 
-STRIP_ISO_STYLES = (":", "--", "-")  # fast-marching isochrones 10 / 20 / 30 s
+def _cross_section(ax, d, img, th: S.Theme):
+    """An x–z field of the canonical scene on ``ax``, in the exposed fraction 1 − m, depth downwards; returns the image."""
+    x, z = d["x"], d["z"]
+    dx, dz = x[1] - x[0], z[1] - z[0]
+    im = ax.imshow(img, origin="upper", extent=[x[0] - dx / 2, x[-1] + dx / 2, z[-1] + dz / 2, z[0] - dz / 2], aspect="auto",
+                   cmap=S.field_cmap(), vmin=0, vmax=1, interpolation="bilinear")
+    S.image_axes(ax, th)
+    ax.set_xticks([-300, -150, 0, 150, 300])
+    ax.set_yticks([0, 50, 100, 150])
+    ax.set_xlabel("x (nm)")
+    return im
+
+
+def to_the_edges(d, arrival):
+    """``(x, z, arrival)`` of a cross-section, extended from the outer cell centres to the edges of the field."""
+    x, z = d["x"], d["z"]
+    dx, dz = x[1] - x[0], z[1] - z[0]
+    return np.r_[x[0] - dx / 2, x, x[-1] + dx / 2], np.r_[z[0] - dz / 2, z, z[-1] + dz / 2], np.pad(arrival, 1, mode="edge")
+
+
+def _develop(ax, im, front, t: float) -> None:
+    """Takes the resist that is gone by the time ``t`` out of the image ``im``.
+
+    The openings are holes and not painted over: the page behind them has another colour on the site than on GitHub.
+    """
+    left = ax.contourf(*front, levels=[t, 2 * max(t, float(front[2].max()))])
+    im.set_clip_path(left.get_paths()[0], ax.transData)
+    left.remove()
 
 
 def strip_draw(d, th: S.Theme):
-    # two rows at the page column (D3): the 1-D stages above, the three x–z fields below on one colour scale
-    fig = plt.figure(figsize=(7.2, 6.3))
-    top = fig.add_gridspec(1, 2, width_ratios=[1.55, 1.0], wspace=0.3, left=0.085, right=0.97, top=0.94, bottom=0.6)
-    gs = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.0, 0.05], wspace=0.12, left=0.085, right=0.9, top=0.47,
-                          bottom=0.16)
-    x, z = d["x"], d["z"]
-    cmap = S.field_cmap()
-    # (a) aerial image
-    ax = fig.add_subplot(top[0, 0])
-    S.style_axes(ax, th, grid="both")
-    ax.fill_between(d["xi"], 0, d["aerial"], color=th.s(1), alpha=0.12, lw=0)
-    ax.plot(d["xi"], d["aerial"], color=th.s(1), zorder=3)
-    ax.set_xlim(x[0], x[-1])
-    ax.set_ylim(0, 1.05)
+    fig, ground = S.canvas(526)
+    ax = S.place(fig, 34, 46, 424, 150)
+    S.style_axes(ax, th)
+    fine, aerial = between_samples(d["xi"], d["aerial"], -300.0, 300.0)
+    ax.fill_between(fine, 0, aerial, color=th.s(1), alpha=0.12, lw=0)
+    ax.plot(fine, aerial, color=th.s(1), zorder=3)
+    ax.set_xlim(-300, 300)
+    ax.set_xticks([-300, -150, 0, 150, 300])
+    ax.set_ylim(0, 1.0)
+    ax.set_yticks([0, 0.5, 1.0])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("I / clear field")
-    ax.set_title("(a) aerial image")
-    ax.text(0.03, 0.06, f"contrast {d['contrast']:.2f}", transform=ax.transAxes, color=th.ink2, fontsize=S.SMALL_PT)
-    # (b) S(z): depth vertical, as in the x–z panels below
-    ax = fig.add_subplot(top[0, 1])
-    S.style_axes(ax, th, grid="both")
+    ax.set_ylabel("Intensity (clear field = 1)")
+    ax.set_title(f"(a) Aerial image, contrast {d['contrast']:.2f}")
+
+    ax = S.place(fig, 512, 46, 219, 150)
+    S.style_axes(ax, th, grid="x")
     ax.plot(d["S"], d["zs"], color=th.s(2), zorder=3)
-    ax.set_ylim(z[-1] + (z[1] - z[0]) / 2, 0)
-    ax.set_xlim(0, float(d["S"].max()) * 1.75)
-    ax.set_xticks([0, 1, 2])
-    ax.set_xlabel("S(z)")
-    ax.set_ylabel("depth z (nm)")
-    ax.set_title("(b) in-resist S(z)")
-    mx = d["maxima"]
-    if len(mx) >= 2:
-        z1, z2 = float(mx[0]), float(mx[1])
-        xv = float(d["S"].max()) * 1.12
-        ax.annotate("", xy=(xv, z1), xytext=(xv, z2), arrowprops=dict(arrowstyle="<->", color=th.ink2, lw=S.HAIR_PT))
-        ax.text(xv * 1.04, (z1 + z2) / 2, f"λ/2n =\n{d['period']:.1f} nm", color=th.ink2, fontsize=S.SMALL_PT,
-                ha="left", va="center", linespacing=1.2)
-    lo, hi = d["swing"]
-    ax.text(0.97, 0.03, f"swing\n{lo:.2f}–{hi:.2f}", transform=ax.transAxes, color=th.ink2, fontsize=S.SMALL_PT,
-            va="bottom", ha="right", linespacing=1.2)
-    # (c) latent, (d) baked, (e) developed
-    ext = [x[0], x[-1], z[-1], z[0]]
-    im = None
-    for k, (key, title) in enumerate((("latent", "(c) latent 1 − m(x, z)"), ("baked", f"(d) baked σ {STRIP_PEB_XY:.0f}/{STRIP_PEB_Z:.0f} nm"),
-                                      ("baked", f"(e) developed, {STRIP_T_DEV:.0f} s"))):
-        ax = fig.add_subplot(gs[0, k])
-        im = ax.imshow(d[key], origin="upper", extent=ext, aspect="auto", cmap=cmap, vmin=0, vmax=1,
-                       interpolation="bilinear")
-        if k == 2:
-            removed = np.ma.masked_where(d["ls"] > STRIP_T_DEV, np.ones_like(d["ls"]))
-            ax.imshow(removed, origin="upper", extent=ext, aspect="auto", cmap=ListedColormap([th.band]), vmin=0,
-                      vmax=1, interpolation="nearest", zorder=2)
-            for ls, t in zip(STRIP_ISO_STYLES, (10.0, 20.0, 30.0)):
-                ax.contour(x, z, d["fm"], levels=[t], colors=[th.s(2)], linestyles=[ls], linewidths=S.HAIR_PT * 1.6,
-                           zorder=3)
-            ax.contour(x, z, d["ls"], levels=[STRIP_T_DEV], colors=[th.s(1)], linewidths=S.LINE_PT, zorder=4)
-        S.image_axes(ax, th)
+    ax.set_xlim(0, 4)
+    ax.set_xticks([0, 1, 2, 3])
+    ax.set_ylim(150, 0)
+    ax.set_yticks([0, 50, 100, 150])
+    first, second = d["maxima"][:2]
+    ax.annotate("", (2.85, first), (2.85, second), arrowprops=dict(arrowstyle="<->", color=th.ink2, lw=S.HAIR_PT, shrinkA=0,
+                                                                   shrinkB=0, mutation_scale=7))
+    S.note(ax, (2.85, (first + second) / 2), f"λ/2n =\n{d['period']:.1f} nm", th, 6, 0)
+    ax.set_xlabel("Intensity S(z)")
+    ax.set_ylabel("Depth (nm)")
+    ax.set_title("(b) Standing wave")
+
+    maps = [S.place(fig, left, 296, 219, 150) for left in (34, 273, 512)]
+    for ax, key, title in zip(maps, ("latent", "baked", "baked"), ("(c) Latent image", "(d) After the bake",
+                                                                   f"(e) Developed for {STRIP_T_DEV:.0f} s")):
+        im = _cross_section(ax, d, d[key], th)
+        ax.set_xticks([-200, 0, 200])
         ax.set_title(title)
-        ax.set_xlabel("x (nm)")
-        if k:
-            ax.tick_params(labelleft=False)
-        else:
-            ax.set_ylabel("depth z (nm)")
-        ax.set_xlim(x[0], x[-1])
-        ax.set_ylim(z[-1] + (z[1] - z[0]) / 2, 0)
-    cax = fig.add_subplot(gs[0, 3])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT)
-    cb.set_label("exposed fraction 1 − m", color=th.ink2, fontsize=S.SMALL_PT)
-    fig.legend([Line2D([], [], color=th.s(2), linestyle=ls, linewidth=S.HAIR_PT * 1.6) for ls in STRIP_ISO_STYLES]
-               + [Line2D([], [], color=th.s(1))],
-               [f"fast-marching isochrone {t:.0f} s" for t in (10, 20, 30)] + ["level-set front at 30 s"],
-               loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.0), fontsize=S.SMALL_PT)
+        ax.tick_params(labelleft=ax is maps[0])
+    maps[0].set_ylabel("Depth (nm)")
+    S.colorbar(fig, im, maps[2], th, "Exposed fraction, 1 − m", ticks=[0, 0.5, 1])
+    marched, front = to_the_edges(d, d["fm"]), to_the_edges(d, past_the_end(d["ls"], STRIP_T_DEV))
+    _develop(maps[2], im, front, STRIP_T_DEV)
+    times, handles = (10.0, 20.0, 30.0), []
+    for t, share in zip(times, (0.5, 0.75, 1.0)):
+        style = dict(color=S.mix(th.surface, th.s(2), share), linewidth=S.LINE_PT * (1.9 if t == STRIP_T_DEV else 0.8))
+        maps[2].contour(*marched, levels=[t], colors=[style["color"]], linewidths=style["linewidth"], zorder=3)
+        handles.append(Line2D([], [], **style))
+    maps[2].contour(*front, levels=[STRIP_T_DEV], colors=[th.ink], linewidths=S.LINE_PT * 0.7, zorder=4)
+    handles.append(Line2D([], [], color=th.ink, linewidth=S.LINE_PT * 0.7))
+    S.key_row(ground, 34, 512, handles, [f"(e) fast marching, {times[0]:.0f} s", *(f"{t:.0f} s" for t in times[1:]),
+                                         f"level set, {STRIP_T_DEV:.0f} s"])
     return fig
 
 
@@ -904,26 +942,22 @@ register(FigureSpec(
     alt="Five panels along the process pipeline for one exposure: the aerial image of 150 nm lines, the standing-"
         "wave exposing intensity through the resist, the banded latent image, the same image smoothed by the bake, "
         "and the developed profile at 30 s with fast-marching isochrones and the level-set front.",
-    caption="<strong>One exposure, five stages: standing waves band the latent image, the bake smooths "
-            "it, development opens the spaces.</strong> 150 nm lines on a 300 nm pitch at 157.63 nm (NA "
-            "0.75, σ 0.7) in 150 nm of resist on Si at 24 mJ/cm²: (a) the aerial image, (b) the "
-            "in-resist intensity S(z) with its λ/2n standing wave, (c) the latent image, (d) after a "
-            "20/10 nm Gaussian bake, (e) development at 30 s with surface inhibition (rate ratio 0.3, 15 nm): fast-marching "
-            "isochrones and the level-set front. The default resist is illustrative and low-contrast. "
-            "<em>Model: Hopkins imaging ✅ · thin-film transfer matrix ✅ · volumetric exposure 🔶 · "
-            "post-exposure bake ✅ · 3D development (fast marching) ✅ · 3D development (level set) ✅ (🔶 "
-            "first-order front).</em>",
-    pages=("processes/index.md", "pipeline.md", "README.md"),
+    caption="<strong>One exposure, five stages: standing waves band the latent image, the bake smooths it, development "
+            "opens the spaces.</strong> 150 nm lines at 300 nm pitch are exposed at 157.63 nm (NA 0.75, σ 0.7, "
+            "24 mJ/cm²) in 150 nm of the default resist (illustrative, low contrast) on silicon. The bake is a "
+            "20/10 nm Gaussian; development includes surface inhibition (rate ratio 0.3 over 15 nm). <em>Model: "
+            "Hopkins imaging ✅ · thin-film transfer matrix ✅ · volumetric exposure 🔶 · post-exposure bake ✅ · 3D "
+            "development (fast marching) ✅ · 3D development (level set) ✅ (🔶 first-order front).</em>",
+    pages=("processes/index.md", "pipeline.md"),
     hero_on=("processes/index.md",),
     extra={"model_rows": {"Hopkins imaging": "Hopkins imaging (factorized TCC/SOCS)",
                           "volumetric exposure": "Volumetric (z-resolved) exposure",
-                          "post-exposure bake": "Post-exposure bake (anisotropic Gaussian)"},
-           "width": {"README.md": 820}},
+                          "post-exposure bake": "Post-exposure bake (anisotropic Gaussian)"}},
 ))
 
 
 # ---------------------------------------------------------------------------
-# 10. P2 · levelset-development: the moving front, t = 0 … 30 s (APNG + still + README GIF)
+# 10. levelset-development: the moving front, t = 0 … 30 s (APNG + still)
 # ---------------------------------------------------------------------------
 
 LS_FRAMES, LS_HOLD = 30, 6
@@ -949,41 +983,43 @@ def levelset_compute(fast: bool):
 
 
 def levelset_draw(d, th: S.Theme):
-    x, z, field, plane_t = d["x"], d["z"], d["field"], d["t"]
-    dz = float(z[1] - z[0])
-    ext = [x[0], x[-1], z[-1] + dz / 2, z[0] - dz / 2]
-    cmap = S.field_cmap()
+    x, arrival = d["x"], d["t"]
+    dz = float(d["z"][1] - d["z"][0])
+    front = to_the_edges(d, past_the_end(arrival, STRIP_T_DEV))
     frames = []
     plt.rcParams["figure.max_open_warning"] = 0  # the frame writer closes the 36 figures after saving
     for t in d["times"]:
-        fig = plt.figure(figsize=(S.ANIM_WIDTH_PX / S.LOGICAL_DPI, 4.0))
-        gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1], wspace=0.3)
-        ax0 = fig.add_subplot(gs[0, 0])
-        ax0.imshow(field, origin="upper", extent=ext, aspect="auto", cmap=cmap, vmin=0, vmax=1,
-                   interpolation="bilinear")
-        removed = np.ma.masked_where(plane_t > t, np.ones_like(plane_t))
-        ax0.imshow(removed, origin="upper", extent=ext, aspect="auto", cmap=ListedColormap([th.band]), vmin=0, vmax=1,
-                   interpolation="nearest", zorder=2)
-        if t > 0 and plane_t.min() < t:
-            ax0.contour(x, z, plane_t, levels=[t], colors=[th.s(1)], linewidths=S.LINE_PT, zorder=3)
-        S.image_axes(ax0, th)
-        ax0.set_xlabel("x (nm)")
-        ax0.set_ylabel("depth z (nm)")
-        ax0.set_title(f"x–z slice: baked latent image, developed region at t = {t:4.1f} s")
-        ax1 = fig.add_subplot(gs[0, 1])
-        S.style_axes(ax1, th, grid="y")
-        remaining = (plane_t > t).sum(axis=0) * dz
-        ax1.fill_between(x, 0, remaining, color=th.s(1), alpha=0.25, step="mid", lw=0)
-        ax1.step(x, remaining, where="mid", color=th.s(1), linewidth=S.LINE_PT * 0.9)
-        ax1.set_xlim(x[0], x[-1])
-        ax1.set_ylim(0, d["thickness"] * 1.04)
-        ax1.set_xlabel("x (nm)")
-        ax1.set_ylabel("resist remaining per column (nm)")
-        ax1.set_title("resist remaining")
-        ax1.text(0.97, 0.95, f"t = {t:4.1f} s of {STRIP_T_DEV:.0f} s", transform=ax1.transAxes, color=th.ink2,
-                 fontsize=S.SMALL_PT, ha="right", va="top")
-        fig.subplots_adjust(left=0.075, right=0.985, bottom=0.17, top=0.88)
-        frames.append(fig)
+        fig, ground = S.canvas(330)
+        ax = S.place(fig, 34, 46, 424, 200)
+        im = _cross_section(ax, d, d["field"], th)
+        if arrival.min() < t:
+            _develop(ax, im, front, t)
+            ax.contour(*front, levels=[t], colors=[th.ink], linewidths=S.LINE_PT, zorder=3)
+        ax.text(0, 75, "resist", ha="center", va="center", fontsize=S.SMALL_PT, color="#ffffff", zorder=4)
+        ax.set_ylabel("Depth (nm)")
+        ax.set_title("(a) The front in the baked latent image")
+
+        ax = S.place(fig, 512, 46, 256, 200)
+        S.style_axes(ax, th)
+        left = (arrival > t).sum(axis=0) * dz
+        ax.fill_between(x, 0, left, color=th.s(1), alpha=0.25, step="mid", lw=0)
+        ax.step(x, left, where="mid", color=th.s(1))
+        ax.set_xlim(-300, 300)
+        ax.set_xticks([-300, -150, 0, 150, 300])
+        ax.set_ylim(0, d["thickness"])
+        ax.set_yticks([0, 50, 100, 150])
+        ax.set_xlabel("x (nm)")
+        ax.set_ylabel("Height (nm)")
+        ax.set_title("(b) Resist left in each column")
+
+        at = 70 + (706 - 70) * t / STRIP_T_DEV
+        ground.plot([70, 706], [316, 316], color=th.grid, linewidth=S.LINE_PT, solid_capstyle="round")
+        ground.plot([70, at], [316, 316], color=th.s(1), linewidth=S.LINE_PT, solid_capstyle="round")
+        S.dot(ground, [at], [316], th.s(1), th)
+        for px, text, ha in ((60, "0 s", "right"), (716, f"{STRIP_T_DEV:.0f} s", "left")):
+            ground.text(px, 320, text, ha=ha, fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(at, 306, f"{t:.1f} s", ha="center", fontsize=S.SMALL_PT, color=th.ink)
+        frames.append(S.finish(fig, th))
     return frames
 
 
@@ -995,18 +1031,17 @@ register(FigureSpec(
     alt="Animation: a level-set development front advancing through the baked latent image of 150 nm lines in "
         "150 nm of resist over 30 seconds, the developed region opening from the top and the remaining resist "
         "height per column shrinking beside it.",
-    caption="<strong>Development is a moving front: watch it open the spaces from the top.</strong> x–z "
-            "slice of the baked latent image with the developed region and the level-set front at t = 0 "
-            "… 30 s (F<sub>2</sub>, σ 0.7, NA 0.75, 150/300 nm lines, 150 nm resist on Si, 24 mJ/cm², "
-            "Gaussian bake 20/10 nm, surface inhibition 15 nm, surface-rate ratio 0.3); right, the "
-            "resist remaining per column. The default resist is illustrative and low-contrast. "
-            "<em>Model: volumetric exposure 🔶 (separable I<sub>aer</sub>·S(z)) · anisotropic Gaussian "
-            "bake ✅ · level-set development ✅ (🔶 first-order front, rate re-evaluated at the front).</em>",
-    pages=("processes/volumetric-exposure.md", "README.md", "processes/index.md"),
+    caption="<strong>Development is a moving front: watch it open the spaces from the top.</strong> 150 nm lines at "
+            "300 nm pitch are exposed at 157.63 nm (NA 0.75, σ 0.7, 24 mJ/cm²) in 150 nm of the default resist "
+            "(illustrative, low contrast) on silicon. The bake is a 20/10 nm Gaussian; development includes surface "
+            "inhibition (rate ratio 0.3 over 15 nm). <em>Model: volumetric exposure 🔶 (separable I<sub>aer</sub>·S(z)) "
+            "· anisotropic Gaussian bake ✅ · level-set development ✅ (🔶 first-order front, rate re-evaluated at the "
+            "front).</em>",
+    pages=("processes/volumetric-exposure.md", "processes/index.md"),
     subdir="anim",
     fmt="apng",
     still_frame=LS_FRAMES + LS_HOLD - 1,
-    extra={"gif": True, "duration_ms": 180,
+    extra={"duration_ms": 180,
            "model_rows": {"volumetric exposure": "Volumetric (z-resolved) exposure",
                           "anisotropic Gaussian bake": "Post-exposure bake (anisotropic Gaussian)",
                           "level-set development": "3D development (level set)"}},
@@ -1014,14 +1049,14 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 11. P3 · volumetric-latent-xz: the separable model made visible
+# 11. volumetric-latent-xz: the separable model made visible
 # ---------------------------------------------------------------------------
 
 LATENT_THRESHOLD = 0.7
 ARC_NM, ARC_N, ARC_K = 60.0, 1.8, 0.3
 
 
-def _sw_amplitude(col, z, period):
+def sw_amplitude(col, z, period):
     """Amplitude of the standing-wave harmonic (period ``period``) in a depth profile, interior only."""
     sel = (z > 15.0) & (z < z[-1] - 15.0)
     zz = z[sel]
@@ -1051,10 +1086,10 @@ def latent_compute(fast: bool):
     mid = lat_bare.values.shape[1] // 2
     m_bare, m_arc = np.asarray(lat_bare.values)[:, mid, :], np.asarray(lat_arc.values)[:, mid, :]
     m5, m20 = np.asarray(b5.values)[:, mid, :], np.asarray(b20.values)[:, mid, :]
-    a0 = _sw_amplitude(m_bare.mean(axis=1), z, period)
-    damp = {5.0: _sw_amplitude(m5.mean(axis=1), z, period) / a0, 20.0: _sw_amplitude(m20.mean(axis=1), z, period) / a0}
+    a0 = sw_amplitude(m_bare.mean(axis=1), z, period)
+    damp = {5.0: sw_amplitude(m5.mean(axis=1), z, period) / a0, 20.0: sw_amplitude(m20.mean(axis=1), z, period) / a0}
     closed = {s: float(np.exp(-2 * np.pi ** 2 * s ** 2 / period ** 2)) for s in (5.0, 20.0)}
-    arc_ratio = _sw_amplitude(m_arc.mean(axis=1), z, period) / a0
+    arc_ratio = sw_amplitude(m_arc.mean(axis=1), z, period) / a0
     # the exact spectral Gaussian damps the standing wave by exp(-2π²σ_z²/P²); the ARC suppresses it at the source
     assert abs(damp[5.0] - closed[5.0]) < 0.05, f"5 nm bake damping {damp[5.0]:.3f} ≠ closed form {closed[5.0]:.3f}"
     assert damp[20.0] < 0.1, f"20 nm bake leaves {damp[20.0]:.3f} of the standing wave"
@@ -1063,67 +1098,45 @@ def latent_compute(fast: bool):
     for key, vol in (("bare", lat_bare), ("5 nm", b5), ("20 nm", b20)):
         cds[key] = [None if c is None else float(c) for c in vol.cd_at_z(LATENT_THRESHOLD)]
     assert all(c is not None for c in cds["20 nm"]), "the 20 nm-baked latent CD is undefined in some slice"
+    if not fast:
+        assert [row.count(None) for row in cds.values()] == [21, 21, 0], "the gaps in panel (e) have changed"
     R = {"bare": bare.reflectance(WAVELENGTH_NM), "arc": arc.reflectance(WAVELENGTH_NM)}
     return {"x": np.asarray(lat_bare.x_nm), "z": z, "period": period,
             "bare": 1 - m_bare, "arc": 1 - m_arc, "b5": 1 - m5, "b20": 1 - m20,
-            "damp": damp, "closed": closed, "arc_ratio": arc_ratio, "cds": cds, "R": R}
+            "damp": damp, "cds": cds, "R": R}
 
 
 def latent_draw(d, th: S.Theme):
-    # two rows at the page column (D3): the four x–z fields above, the latent CD against depth below
-    fig = plt.figure(figsize=(7.2, 6.4))
-    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 0.06], wspace=0.1, left=0.085, right=0.9, top=0.93,
-                          bottom=0.57)
-    low = fig.add_gridspec(1, 2, width_ratios=[1.1, 1.0], wspace=0.05, left=0.085, right=0.97, top=0.42, bottom=0.09)
-    x, z = d["x"], d["z"]
-    dz = float(z[1] - z[0])
-    ext = [x[0], x[-1], z[-1] + dz / 2, z[0] - dz / 2]
-    cmap = S.field_cmap()
-    panels = (("bare", "(a) bare Si"), ("arc", f"(a′) {ARC_NM:.0f} nm ARC"),
-              ("b5", "(b) bake σ$_z$ 5 nm"), ("b20", "(b′) bake σ$_z$ 20 nm"))
-    im = None
-    for k, (key, title) in enumerate(panels):
-        ax = fig.add_subplot(gs[0, k])
-        im = ax.imshow(d[key], origin="upper", extent=ext, aspect="auto", cmap=cmap, vmin=0, vmax=1,
-                       interpolation="bilinear")
-        S.image_axes(ax, th)
-        ax.set_title(title, fontsize=S.SMALL_PT)
-        ax.set_xlabel("x (nm)")
+    fig, ground = S.canvas(462)
+    maps = [S.place(fig, 34 + 178 * k, 46, 166, 120) for k in range(4)]
+    for ax, key, title, value in zip(maps, ("bare", "arc", "b5", "b20"),
+                                     ("(a) Bare silicon", f"(b) {ARC_NM:.0f} nm ARC", "(c) 5 nm bake", "(d) 20 nm bake"),
+                                     (f"reflectance {d['R']['bare']:.2f}", f"reflectance {d['R']['arc']:.3f}",
+                                      f"{100 * d['damp'][5.0]:.0f} % of the wave left", f"{100 * d['damp'][20.0]:.0f} % of the wave left")):
+        im = _cross_section(ax, d, d[key], th)
         ax.set_xticks([-200, 0, 200])
-        if k == 0:
-            ax.set_ylabel("depth z (nm)")
-        else:
-            ax.tick_params(labelleft=False)
-        note = {"bare": f"R = {d['R']['bare']:.2f}", "arc": f"R = {d['R']['arc']:.3f}",
-                "b5": f"damping {d['damp'][5.0]:.2f}\n(closed form {d['closed'][5.0]:.2f})",
-                "b20": f"damping {d['damp'][20.0]:.2f}\n(closed form {d['closed'][20.0]:.2f})"}[key]
-        ax.text(0.04, 0.03, note, transform=ax.transAxes, color="#ffffff", fontsize=S.SMALL_PT - 0.5, linespacing=1.2,
-                bbox=dict(boxstyle="round,pad=0.25", facecolor="#0b0b0b", alpha=0.55, lw=0))
-    cax = fig.add_subplot(gs[0, 4])
-    cb = fig.colorbar(im, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT)
-    cb.set_label("exposed fraction 1 − m", color=th.ink2, fontsize=S.SMALL_PT)
-    ax = fig.add_subplot(low[0, 0])
-    S.style_axes(ax, th, grid="both")
-    cols = {"bare": th.ink2, "5 nm": th.s(2), "20 nm": th.s(1)}
-    for key, cd in d["cds"].items():
-        zz = np.array([zi for zi, c in zip(z, cd) if c is not None])
-        cc = np.array([c for c in cd if c is not None])
-        if key == "bare":
-            S.dot(ax, cc, zz, cols[key], th, size_px=5.5)
-        else:
-            ax.plot(cc, zz, color=cols[key], zorder=3)
-    ax.set_ylim(z[-1] + dz / 2, 0)
-    cd_all = np.array([c for cd in d["cds"].values() for c in cd if c is not None])
-    ax.set_xlim(cd_all.min() - 10.0, cd_all.max() + 10.0)
-    ax.set_xlabel(f"latent CD at m = {LATENT_THRESHOLD} (nm)")
-    ax.set_ylabel("depth z (nm)")
-    ax.set_title("(c) Latent CD against depth")
-    ax.legend([Line2D([], [], marker="o", linestyle="none", color=cols["bare"], markersize=5),
-               Line2D([], [], color=cols["5 nm"]), Line2D([], [], color=cols["20 nm"])],
-              ["bare, unbaked (gaps at the nodes)", "bake σ$_z$ 5 nm", "bake σ$_z$ 20 nm"], loc="center left",
-              bbox_to_anchor=(1.06, 0.5), fontsize=S.SMALL_PT, handlelength=1.6)
+        ax.set_title(title)
+        ax.tick_params(labelleft=ax is maps[0])
+        ground.text(ax.get_position().x0 * S.COLUMN_PX, 220, value, fontsize=S.SMALL_PT, color=th.ink)
+    maps[0].set_ylabel("Depth (nm)")
+    S.colorbar(fig, im, maps[3], th, "Exposed fraction", ticks=[0, 0.5, 1])
+
+    ax = S.place(fig, 34, 288, 654, 126)
+    S.style_axes(ax, th)
+    z = d["z"]
+    # NaN where a slice has no edge at the threshold: the lines break there
+    cd = {key: np.array([np.nan if c is None else c for c in row]) for key, row in d["cds"].items()}
+    ax.plot(z, cd["5 nm"], color=th.s(2), zorder=3)
+    ax.plot(z, cd["20 nm"], color=th.s(1), zorder=3)
+    S.dot(ax, z, cd["bare"], th.ink2, th, size_px=5.0, zorder=4)
+    S.end_labels(ax, [(z[-1], cd[key][-1], text) for key, text in (("bare", "no bake"), ("5 nm", "5 nm bake"), ("20 nm", "20 nm bake"))], th)
+    ax.set_xlim(0, 150)
+    ax.set_xticks([0, 50, 100, 150])
+    ax.set_ylim(125, 275)
+    ax.set_yticks([150, 200, 250])
+    ax.set_xlabel("Depth (nm)")
+    ax.set_ylabel(f"Width of the latent line at m = {LATENT_THRESHOLD} (nm)")
+    ax.set_title("(e) The latent linewidth against depth")
     return fig
 
 
@@ -1133,16 +1146,13 @@ register(FigureSpec(
     compute=latent_compute,
     draw=latent_draw,
     alt="Four x–z latent images of 150 nm lines in 150 nm resist: bare silicon with strong standing-wave bands, a "
-        "60 nm anti-reflection layer that suppresses them, and the bare case after 5 and 20 nm vertical bakes; "
-        "beside them, latent linewidth against depth, undefined at the nodes until a bake smooths it.",
-    caption="<strong>Standing waves band the latent image; an ARC or a vertical bake removes the "
-            "bands.</strong> 150 nm lines on a 300 nm pitch (157.63 nm, NA 0.75, σ 0.7, 24 mJ/cm²) in "
-            "150 nm of resist: (a) on bare Si, banded every λ/2n; (a′) over a 60 nm ARC (1.8 + 0.3i, the "
-            "test fixture's constants); (b, b′) bare Si after a 5 and a 20 nm vertical bake, damped by "
-            "exp(−2π²σ<sub>z</sub>²/P²) = 0.81 and 0.03; (c) the latent linewidth against depth, "
-            "undefined at the nodes until the bake. The default resist is illustrative. <em>Model: "
-            "volumetric exposure 🔶 (separable I<sub>aer</sub>·S(z)) · post-exposure bake ✅ · thin-film "
-            "transfer matrix ✅.</em>",
+        "60 nm anti-reflection layer that suppresses them, and bare silicon after 5 and 20 nm vertical bakes. "
+        "Below, linewidth against depth, with gaps at the nodes that only the 20 nm bake closes.",
+    caption="<strong>Standing waves band the latent image; an ARC weakens the bands, a 20 nm vertical bake all but "
+            "removes them.</strong> 150 nm lines at 300 nm pitch are exposed at 157.63 nm (NA 0.75, σ 0.7, 24 mJ/cm²) "
+            "in 150 nm of the default, illustrative resist. The ARC (1.8 + 0.3i) is a test fixture, not a product. (e) "
+            "has gaps where no linewidth exists. <em>Model: volumetric exposure 🔶 (separable I<sub>aer</sub>·S(z)) · "
+            "post-exposure bake ✅ · thin-film transfer matrix ✅.</em>",
     pages=("processes/volumetric-exposure.md",),
     extra={"model_rows": {"volumetric exposure": "Volumetric (z-resolved) exposure",
                           "post-exposure bake": "Post-exposure bake (anisotropic Gaussian)"}},
@@ -1150,15 +1160,15 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 12. P8a · talbot-flythrough-anim: flying through the Talbot carpet (two-layer SVG)
+# 12. talbot-flythrough-anim: flying through the Talbot carpet (two-layer SVG)
 # ---------------------------------------------------------------------------
 
 FLY_LAMBDA, FLY_PERIOD, FLY_ORDERS = 13.5, 100.0, 10
 FLY_ROWS = 24  # live profiles per 2 z_T (one every z_T/12)
-DTL_STEPS = 12  # A2: the scanned gap grows over one z_T in this many steps
+DTL_STEPS = 12  # the DTL phase: the scanned gap grows over one z_T in this many steps
 
 
-def _palette_png(index_rows: np.ndarray, palette) -> bytes:
+def palette_png(index_rows: np.ndarray, palette) -> bytes:
     """An 8-bit indexed PNG (one byte per pixel) — a third of the RGB form svgkit writes."""
     h, w = index_rows.shape
 
@@ -1188,7 +1198,7 @@ def talbot_fly_compute(fast: bool):
     # computed CARPET_OVERSAMPLE times finer in z than it is drawn (the fine orders alias at 240 samples), the
     # running gap averages taken on the fine samples, the drawn carpet area-averaged down
     r = huv.simulate_talbot(FLY_LAMBDA, FLY_PERIOD, carpet_nz=nz * CARPET_OVERSAMPLE, carpet_z_max_nm=2 * zte, **kw)
-    carpet, cz, cx = np.asarray(r.carpet), np.asarray(r.carpet_z_nm), np.asarray(r.carpet_x_nm)
+    carpet, cz = np.asarray(r.carpet), np.asarray(r.carpet_z_nm)
     shown = _area_average_z(carpet, CARPET_OVERSAMPLE)
     rows = [coherent(k * zte / (FLY_ROWS / 2))[0] for k in range(FLY_ROWS + 1)]
     # the self-image: exact for the paraxial carpet and for the ±1 orders at the exact Talbot length;
@@ -1201,7 +1211,6 @@ def talbot_fly_compute(fast: bool):
     one0, _ = coherent(0.0, "exact", 1)
     one_t, _ = coherent(zte, "exact", 1)
     assert _rms(one_t, one0) < 0.02, f"±1-order exact self-image at z_T off by {_rms(one_t, one0):.3f} rms"
-    exact_dev = _rms(rows[FLY_ROWS // 2], rows[0])
     # the z_T/4 pause: the exact row the cursor stops on is the period-halved image (p/2 = index 4 on two periods)
     q = rows[FLY_ROWS // 8]  # rows are one per z_T/12, so z_T/4 is row 3
     fq = np.abs(np.fft.rfft(q))
@@ -1211,7 +1220,7 @@ def talbot_fly_compute(fast: bool):
     rd = huv.simulate_talbot(FLY_LAMBDA, FLY_PERIOD, gap_nm=zte, scan_length_nm=zte, carpet_nz=4, **kw)
     dtl = np.asarray(rd.dtl_image)[0]
     stationary = np.asarray(rd.stationary_image)[0]
-    # A2, the DTL phase: the gap scanned over [z_T, z_T + Δz], Δz = m·z_T/DTL_STEPS, averaged on the fine samples
+    # the DTL phase: the gap scanned over [z_T, z_T + Δz], Δz = m·z_T/DTL_STEPS, averaged on the fine samples
     averages = {}
     for m in range(1, DTL_STEPS + 1):
         sel = (cz >= zte) & (cz <= zte + m * zte / DTL_STEPS)
@@ -1222,183 +1231,137 @@ def talbot_fly_compute(fast: bool):
     # the engine's stationary (infinite-scan) image is exactly p/2-periodic; the one-z_T scan average is within 2 %
     assert _rms(np.roll(stationary, len(stationary) // 4), stationary) < 1e-6, "the stationary image is not p/2-periodic"
     assert _rms(dtl, stationary) < 0.02, f"dtl_image deviates {_rms(dtl, stationary):.3f} rms from the stationary image"
-    return {"carpet": shown, "cz": _area_average_z(cz, CARPET_OVERSAMPLE), "cx": cx, "x": np.asarray(r.x_nm),
-            "zt": zt, "zte": zte, "rows": np.array(rows), "averages": averages, "dtl": dtl, "exact_dev": exact_dev,
+    return {"carpet": shown, "x": np.asarray(r.x_nm), "zte": zte, "rows": np.array(rows), "averages": averages, "dtl": dtl,
             "vmax": float(np.percentile(shown, 99.5))}
 
 
 def talbot_fly_draw(d, theme: S.Theme):
     import svgkit as K
 
-    W, H = 960, 470
-    cx0, cy0, cw, ch = 64, 88, 600, 300          # the carpet box: z →, x ↑ (air above it for the station tags)
-    px0, pw = 724, 206                            # the live-profile panel, sharing the x axis
-    s = K.Svg(W, H, theme.name, "Flying through a Talbot carpet", FLY_ALT, generator="docs/figures/sim/fig_deep.py (talbot-flythrough-anim)")
-    zte, carpet = d["zte"], d["carpet"]
-    z_max = 2 * zte
-    xs = d["x"]
-    x_min, x_max = float(d["cx"][0]), float(d["cx"][-1])
-
-    def X(z):  # carpet z → svg x
-        return cx0 + cw * z / z_max
-
-    def Y(x):  # carpet x → svg y (x increases upward)
-        return cy0 + ch * (1 - (x - x_min) / (x_max - x_min))
-
-    # --- the carpet as an indexed PNG through the OKLab field ramp (rows = x from the top, columns = z)
-    ramp = K.field_ramp(256)
-    norm = np.clip(carpet / d["vmax"], 0, 1)
-    idx = (norm.T[::-1] * 255).round().astype(np.uint8)   # (nx, nz): first row = largest x
-    uri = "data:image/png;base64," + base64.b64encode(_palette_png(idx, ramp)).decode("ascii")
-    s.add(f'<image x="{K.fmt(cx0)}" y="{K.fmt(cy0)}" width="{K.fmt(cw)}" height="{K.fmt(ch)}" '
-          f'preserveAspectRatio="none" href="{uri}"/>')
-    s.rect(cx0, cy0, cw, ch, fill="none", stroke="axis", sw=1.0)
-    # --- axes and labels
-    s.eyebrow(cx0, 24, f"Talbot carpet · {FLY_PERIOD:.0f} nm grating · {FLY_LAMBDA} nm · ±{FLY_ORDERS} orders")
-    s.text(cx0, 46, f"I(x, z) behind the grating ({TALBOT_DUTY * 100:.0f} % open), exact propagation; brightness = intensity", size=K.SMALL, anchor="start", color="ink2")
-    ticks = [(0, "0"), (0.5, "z_T/2"), (1.0, "z_T"), (1.5, "3z_T/2"), (2.0, "2z_T")]
-    for f, label in ticks:
-        xx = X(f * zte)
-        s.line(xx, cy0 + ch, xx, cy0 + ch + 6, "axis", 1.0)
-        s.text(xx, cy0 + ch + 22, label.replace("z_T", "zᵀ"), size=K.SMALL, color="ink2")
-    for f in (0.25, 0.75, 1.25, 1.75):
-        s.line(X(f * zte), cy0 + ch, X(f * zte), cy0 + ch + 4, "axis", 1.0)
-    s.text(cx0 + cw / 2, cy0 + ch + 46, f"distance behind the grating z (zᵀ = {zte:.0f} nm for the ±1 orders; 2p²/λ = {d['zt']:.0f} nm paraxial)", size=K.SMALL, color="ink2")
-    for xv in (0, 50, 100, 150, 200):
-        yy = Y(xv)
-        s.line(cx0 - 6, yy, cx0, yy, "axis", 1.0)
-        s.text(cx0 - 10, yy + 4.5, str(xv), size=K.SMALL, anchor="end", color="ink2")
-    s.text(18, cy0 + ch / 2, "x (nm)", size=K.SMALL, color="ink2", rotate=-90)
-    # the three stations on the carpet (shared by both layers)
-    stations = ((0.25, "zᵀ/4", "period halved"), (0.5, "zᵀ/2", "shifted by p/2"), (1.0, "zᵀ", "self-image"))
-    for f, *_ in stations:
-        s.line(X(f * zte), cy0, X(f * zte), cy0 + ch, "surface", 1.2, dash="4 4", opacity=0.75)
-    # --- the right panel frame
-    s.eyebrow(px0, 24, "I(x) at the cursor")
-    s.rect(px0, cy0, pw, ch, fill="none", stroke="axis", sw=1.0)
-    i_max = 1.5
+    cx0, cy0, cw, ch = 40, 58, 520, 236  # the carpet: z to the right, x upwards
+    px0, pw, i_max = 612, 160, 1.5       # the profile beside it, on the same x axis
+    low, field = cy0 + ch, 2 * FLY_PERIOD
+    s = K.Svg(S.COLUMN_PX, 346, theme.name, "Flying through a Talbot carpet", FLY_ALT, generator="docs/figures/sim/fig_deep.py (talbot-flythrough-anim)")
     assert float(d["rows"].max()) < i_max * 0.97, "a live profile would touch its panel edge"
-    for iv in (0.0, 0.5, 1.0):
-        xx = px0 + pw * iv / i_max
-        s.line(xx, cy0 + ch, xx, cy0 + ch + 6, "axis", 1.0)
-        s.text(xx, cy0 + ch + 22, f"{iv:g}", size=K.SMALL, color="ink2")
-    s.text(px0 + pw / 2, cy0 + ch + 46, "intensity (clear field = 1)", size=K.SMALL, color="ink2")
 
-    def profile(row, x0, w, y_top, h, lo, hi):
-        pts = [(x0 + w * min(max(v, 0.0), hi) / hi, y_top + h * (1 - (xx - lo) / (x_max - x_min))) for xx, v in zip(xs, row)]
-        return " ".join(f"{int(round(px))},{int(round(py))}" for px, py in pts)
+    def X(f: float) -> float:
+        """The x of a distance behind the grating, in Talbot lengths."""
+        return cx0 + cw * f / 2
 
-    def polyline(row, cls, color, *, dash=None, sw=1.6):
-        pts = profile(row, px0, pw, cy0, ch, x_min, i_max)
-        extra = f' stroke-dasharray="{dash}"' if dash else ""
-        s.add(f'<polyline class="{cls}" points="{pts}" fill="none" stroke="{s.c(color)}" stroke-width="{sw}" '
-              f'stroke-linejoin="round"{extra}/>')
+    # the carpet as an indexed PNG through the field ramp: rows are x from the top, columns z
+    ramp = K.field_ramp(256)
+    idx = (np.clip(d["carpet"] / d["vmax"], 0, 1).T[::-1] * 255).round().astype(np.uint8)
+    uri = "data:image/png;base64," + base64.b64encode(palette_png(idx, ramp)).decode("ascii")
+    s.rich(cx0, 17, f"(a) **Behind a {FLY_PERIOD:.0f} nm grating, {TALBOT_DUTY * 100:.0f} % open, at {FLY_LAMBDA} nm**", size=K.HEAD, color="ink")
+    s.add(f'<image x="{cx0}" y="{cy0}" width="{cw}" height="{ch}" preserveAspectRatio="none" href="{uri}"/>')
+    s.rich(cx0, cy0 - 10, "x (nm)")
+    for v in range(0, 201, 50):
+        y = low - ch * v / field
+        s.line(cx0 - 4, y, cx0, y, "axis", 1.0)
+        s.rich(cx0 - 8, y + 4.5, f"{v}", anchor="end")
+    # the same two scales as the still figure: Talbot lengths, and nanometres under them
+    for unit, y in (("z_T", low + 21), ("nm", low + 39)):
+        s.rich(cx0 - 8, y, unit, anchor="end")
+    for f, name in ((0, "0"), (0.25, "¼"), (0.5, "½"), (1, "1"), (1.5, "1½"), (2, "2")):
+        s.line(X(f), low, X(f), low + 4, "axis", 1.0)
+        s.rich(X(f), low + 21, name, anchor="middle")
+        s.rich(X(f), low + 39, f"{f * d['zte']:,.0f}", anchor="middle")
+    stations = ((0.25, "period halved"), (0.5, "shifted by p/2"), (1.0, "self-image"))
+    for f, _name in stations:
+        s.line(X(f), cy0, X(f), low, "axis", 1.0, dash="3 3")
+    for v, name in ((0.0, "0"), (0.5, "0.5"), (1.0, "1.0")):
+        x = px0 + pw * v / i_max
+        s.line(x, cy0, x, low, "grid" if v else "axis", 1.0)
+        s.rich(x, low + 21, name, anchor="middle")
+    s.rich(px0, low + 39, "Intensity (clear field = 1)")
 
-    # --- timeline: a 10 s sweep at 60 px/s with 1 s pauses at the three stations; then (A2) the DTL phase, the
-    # scanned gap growing over one zᵀ from zᵀ in DTL_STEPS steps of 0.5 s; then a hold
-    V, PAUSE, BEAT, STEP, HOLD = cw / 10.0, 1.0, 0.6, 0.5, 2.5
-    pause_x = [X(f * zte) - cx0 for f, *_ in stations]
+    def profile(row, color: str, sw: float = 2.0, dash: str | None = None) -> None:
+        """An intensity profile in the right panel, in tenths of a pixel (short coordinates keep the file small)."""
+        pts = " ".join(f"{10 * pw * v / i_max:.0f},{10 * ch * (1 - x / field):.0f}" for x, v in zip(d["x"], row))
+        s.add(f'<polyline transform="translate({px0} {cy0}) scale(.1)" points="{pts}" fill="none" stroke="{s.c(color)}" '
+              f'stroke-width="{10 * sw:g}" stroke-linejoin="round"{f""" stroke-dasharray="{dash}" """.rstrip() if dash else ""}/>')
 
-    def t_of(xpx: float) -> float:
-        return xpx / V + PAUSE * sum(1 for p in pause_x if xpx > p + 1e-9)
+    def scan(m: int) -> None:
+        """Step ``m`` of the gap scan: the carpet outside the scanned gap veiled, the running average beside it."""
+        end = X(1 + m / DTL_STEPS)
+        if end < cx0 + cw:
+            s.rect(end, cy0, cx0 + cw - end, ch, fill="surface", opacity=0.66)
+        s.line(end, cy0, end, low, "#ffffff", 1.6)
+        s.rich(X(1) + 5, cy0 - 10, "gap scanned over " + ("one z_T" if m == DTL_STEPS else f"{m}/{DTL_STEPS} z_T"), color="ink")
+        profile(d["averages"][m], "blue", 2.4)
 
-    t_sweep = t_of(cw)
-    t_dtl = t_sweep + BEAT
-    T = t_dtl + DTL_STEPS * STEP + HOLD
-    anim = K.Anim(s, loops=3)
-    kf = anim.keyframes("cursor", T)
-    kf.at(0, "transform:translateX(0px);opacity:1")
-    for p in pause_x:
-        t_in = t_of(p)
-        kf.at(t_in, f"transform:translateX({K.fmt(p)}px);opacity:1").at(t_in + PAUSE, f"transform:translateX({K.fmt(p)}px);opacity:1")
-    kf.at(t_sweep, f"transform:translateX({K.fmt(cw)}px);opacity:1")
-    kf.at(t_sweep + 0.3, f"transform:translateX({K.fmt(cw)}px);opacity:0").at(T, f"transform:translateX({K.fmt(cw)}px);opacity:0")
-    anim.animate(".cursor", "cursor", T)
-    step = cw / FLY_ROWS
-    fade = 0.12
+    def scan_frame() -> None:
+        """What every step of the scan shares: the veil before z_T and the key of the profile."""
+        s.rect(cx0, cy0, X(1) - cx0, ch, fill="surface", opacity=0.66)
+        s.rich(px0, 17, "(b) **Gap average**", size=K.HEAD, color="ink")
+        s.line(px0, cy0 - 14, px0 + 16, cy0 - 14, "blue", 2.4)
+        s.rich(px0 + 22, cy0 - 10, "so far")
+        s.line(px0 + 72, cy0 - 14, px0 + 88, cy0 - 14, "ink", 1.3, dash="4 3")
+        s.rich(px0 + 94, cy0 - 10, "DTL image")
 
-    def window(k: int) -> tuple[float, float]:
-        lo = (k - 0.5) * step
-        hi = min(cw, (k + 0.5) * step)
-        t0 = 0.0 if k == 0 else t_of(max(lo, 0.0))
-        t1 = t_sweep if k == FLY_ROWS else t_of(hi)
-        return t0, t1
+    def target() -> None:
+        """The engine's DTL image, over the average: at the end of the scan the two coincide."""
+        profile(d["dtl"], "ink", 1.3, "50 40")
 
-    def visible(name: str, t0: float, t1: float) -> None:
-        k = anim.keyframes(name, T)
-        k.at(0, "opacity:0")
+    # timeline: a sweep over the carpet in 10 s with a pause at each station, then the scanned gap growing over one
+    # Talbot length in DTL_STEPS steps, then a hold
+    SWEEP, PAUSE, BEAT, STEP, HOLD, FADE = 10.0, 1.0, 0.6, 0.5, 2.5, 0.12
+
+    def t_of(f: float) -> float:
+        """When the cursor leaves ``f`` Talbot lengths."""
+        return SWEEP * f / 2 + PAUSE * sum(1 for at, _name in stations if f > at + 1e-9)
+
+    t_sweep = t_of(2.0)
+    t_scan = t_sweep + BEAT
+    T = t_scan + DTL_STEPS * STEP + HOLD
+    anim = K.Anim(s, loops=S.ANIM_PLAYS)
+
+    def shown(name: str, t0: float, t1: float):
+        """A group visible from ``t0`` to ``t1`` of every play."""
+        k = anim.keyframes(name, T).at(0, "opacity:0" if t0 > 0 else "opacity:1")
         if t0 > 0:
-            k.at(max(t0 - fade, 0), "opacity:0")
-        k.at(t0, "opacity:1").at(t1, "opacity:1")
+            k.at(max(t0 - FADE, 0), "opacity:0").at(t0, "opacity:1")
+        k.at(t1, "opacity:1")
         if t1 < T:
-            k.at(min(t1 + fade, T), "opacity:0").at(T, "opacity:0")
+            k.at(min(t1 + FADE, T), "opacity:0").at(T, "opacity:0")
         anim.animate(f".{name}", name, T)
-
-    def classed(n_parts: int, cls: str) -> None:
-        """Put ``class`` on the last ``n_parts`` emitted elements."""
-        for i in range(1, n_parts + 1):
-            s.parts[-i] = re.sub(r"<([a-z]+) ", rf'<\1 class="{cls}" ', s.parts[-i], count=1)
+        return s.group(name)
 
     with anim.layer("anim"):
+        with shown("fly", 0.0, t_sweep):
+            s.rich(px0, 17, "(b) **Row at the cursor**", size=K.HEAD, color="ink")
+        half = 1 / FLY_ROWS  # a computed row stands for the cursor within half a row spacing of it
         for k in range(FLY_ROWS + 1):
-            t0, t1 = window(k)
-            polyline(d["rows"][k], f"p{k}", "blue")
-            visible(f"p{k}", t0, t1)
-        for i, (f, tag, what) in enumerate(stations):
-            t_in = t_of(pause_x[i])
-            visible(f"st{i}", t_in, t_in + PAUSE)
-            s.label_box(X(f * zte), cy0 - 15, f"{tag} · {what}", size=K.SMALL, color="ink", fill="surface", stroke="axis")
-            classed(2, f"st{i}")
-        # A2: everything but the scanned gap dimmed, the window [zᵀ, zᵀ + Δz] outlined, the running average at right
-        def dim(x0: float, w: float, cls: str | None) -> None:
-            """A surface veil (fill-opacity, since the class's opacity keyframes would override an opacity)."""
-            s.rect(x0, cy0, w, ch, fill="surface")
-            s.parts[-1] = s.parts[-1].replace(' stroke="none"', ' fill-opacity="0.62" stroke="none"', 1)
-            if cls:
-                classed(1, cls)
-
-        def dtl_frame(m: int, cls: str | None) -> None:
-            """Step m of the DTL phase; m = DTL_STEPS is the converged end state (the last frame and the still)."""
-            x_hi = X(zte + m * zte / DTL_STEPS)
-            if m < DTL_STEPS:
-                dim(x_hi, cx0 + cw - x_hi, cls)
-            s.rect(X(zte), cy0, x_hi - X(zte), ch, fill="none", stroke="brand:cyan300", sw=1.6)
-            if cls:
-                classed(1, cls)
-            polyline(d["averages"][m], cls or "dtl-end", "orange", sw=2.0)
-            # the scanned length, beside the tag above the carpet (on the page surface, clear of the image)
-            s.text(X(zte) + K.text_width("scanned gap from zᵀ →", K.SMALL) + 22, cy0 - 15 + K.SMALL * 0.36,
-                   f"Δz = {m}/{DTL_STEPS} zᵀ" if m < DTL_STEPS else "Δz = zᵀ", size=K.SMALL, anchor="start", color="ink2")
-            if cls:
-                classed(1, cls)
-
-        def dtl_common(cls: str | None) -> None:
-            """What the whole DTL phase shares: the veil before zᵀ, the tag, the engine's DTL image, the legend line."""
-            dim(cx0, X(zte) - cx0, cls)
-            s.label_box(X(zte), cy0 - 15, "scanned gap from zᵀ →", size=K.SMALL, color="ink", fill="surface", stroke="axis", anchor="start")
-            if cls:
-                classed(2, cls)
-            polyline(d["dtl"], cls or "dtl-ref", "ink2", dash="5 4", sw=1.3)
-            # above the panel, clear of the profiles: orange = the running gap average, dashed = the engine's DTL image
-            s.text(px0, 48, "orange: gap average", size=K.SMALL, anchor="start", color="ink2")
-            s.text(px0, 68, "dashed: engine's DTL image", size=K.SMALL, anchor="start", color="ink2")
-            if cls:
-                classed(2, cls)
-
+            f = 2 * k / FLY_ROWS
+            with shown(f"p{k}", t_of(f - half) if k else 0.0, t_of(f + half) if k < FLY_ROWS else t_sweep):
+                profile(d["rows"][k], "orange")
+        for k, (f, name) in enumerate(stations):
+            with shown(f"st{k}", t_of(f), t_of(f) + PAUSE):
+                s.rich(X(f) + 5, cy0 - 10, name, color="ink")
+        cursor = anim.keyframes("cursor", T).at(0, "transform:translateX(0px);opacity:1")
+        for f, _name in stations:
+            for t in (t_of(f), t_of(f) + PAUSE):
+                cursor.at(t, f"transform:translateX({K.fmt(cw * f / 2)}px);opacity:1")
+        end = f"transform:translateX({K.fmt(cw)}px);opacity:"
+        cursor.at(t_sweep, end + "1").at(t_sweep + 0.3, end + "0").at(T, end + "0")
+        anim.animate(".cursor", "cursor", T)
+        with s.group("cursor"):
+            s.line(cx0, cy0 - 4, cx0, low, "orange", 2.2)
+            s.path(f"M{cx0 - 5},{cy0 - 10} h10 l-5,7 z", fill="orange", stroke="none", sw=0)
+        with shown("scan", t_scan, T):
+            scan_frame()
         for m in range(1, DTL_STEPS + 1):
-            t0 = t_dtl + (m - 1) * STEP
-            t1 = T if m == DTL_STEPS else t0 + STEP
-            dtl_frame(m, f"w{m}")
-            visible(f"w{m}", t0, t1)
-        dtl_common("dtl")
-        visible("dtl", t_dtl, T)
-        s.line(cx0, cy0 - 4, cx0, cy0 + ch + 4, "brand:cyan300", 2.2, cls="cursor")
-        s.add(f'<polygon class="cursor" points="{K.fmt(cx0 - 5)},{K.fmt(cy0 - 12)} {K.fmt(cx0 + 5)},{K.fmt(cy0 - 12)} {K.fmt(cx0)},{K.fmt(cy0 - 4)}" fill="{s.c("brand:cyan300")}"/>')
-    # --- the designed still: the animation's last frame, the DTL phase converged (what the caption ends on)
+            t0 = t_scan + (m - 1) * STEP
+            with shown(f"w{m}", t0, T if m == DTL_STEPS else t0 + STEP):
+                scan(m)
+        with shown("dtl", t_scan, T):
+            target()
+    # the still is the last frame: the scan over one Talbot length, its average on the engine's DTL image
     with anim.layer("still"):
-        dtl_frame(DTL_STEPS, None)
-        dtl_common(None)
-    s.style(".still text,.anim text{font-family:inherit}")
+        scan_frame()
+        scan(DTL_STEPS)
+        target()
+    s.rect(cx0, cy0, cw, ch, fill="none", stroke="axis", sw=1.0)
     anim.install()
     return s.render()
 
@@ -1413,17 +1376,12 @@ register(FigureSpec(
     compute=talbot_fly_compute,
     draw=talbot_fly_draw,
     alt=FLY_ALT,
-    caption="<strong>Fly through the carpet, then scan the gap: the running average converges to the half-period "
-            "DTL image.</strong> Intensity behind a 100 nm binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, "
-            "exact propagation; each drawn z step averages eight finer samples, display anti-aliasing); the "
-            "cursor's row, drawn at right, pauses at z<sub>T</sub>/4, z<sub>T</sub>/2 and "
-            "z<sub>T</sub>, where the paraxial carpet halves its period, shifts by p/2 and re-images (approximately, "
-            "since at λ/p = 0.135 the high orders are non-paraxial); a 50 % open grating is uniform at z<sub>T</sub>/4 only "
-            "paraxially with all orders (with these ±10 exact orders its contrast there is about 0.6). "
-            "A gap scanned from z<sub>T</sub> then grows to "
-            "one Talbot length while its average converges to the engine's displacement-Talbot image. "
-            "<em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent "
-            "grating coefficients); computed, not measured.</em>",
+    caption="<strong>Fly through the carpet, then scan the gap: the running average converges to the half-period image "
+            "of displacement Talbot lithography (DTL).</strong> The ±10 orders of a binary amplitude grating are "
+            "propagated exactly. The cursor pauses where the paraxial carpet halves its period, shifts by p/2 and "
+            "re-images; the exact one does so only approximately, because its high orders are non-paraxial. <em>Model: "
+            "Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating "
+            "coefficients); computed, not measured.</em>",
     pages=("processes/talbot.md", "future/alternative-patterning.md"),
     subdir="anim",
     fmt="svg",
@@ -1432,7 +1390,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 13. P8c · talbot-atl-euvil: achromatic Talbot convergence and two-grating EUV-IL fringes
+# 13. talbot-atl-euvil: achromatic Talbot convergence and two-grating EUV-IL fringes
 # ---------------------------------------------------------------------------
 
 ATL_BAND_NM = 0.3
@@ -1462,13 +1420,15 @@ def talbot_atl_compute(fast: bool):
     # beyond a few achromatic distances the spectral average is the stationary (DTL) image
     assert dev[gaps >= 2.5 * z_a].max() < 0.02, f"ATL image at ≥ 2.5 z_A still deviates {dev[gaps >= 2.5 * z_a].max():.3f} rms from the stationary image"
     assert abs(atl_c[-1] - stat_c) < 0.01, "ATL contrast at 3 z_A ≠ stationary contrast"
-    # two-grating EUV-IL: fringe period p/(2m), wavelength-independent
+    # two-grating EUV-IL: fringe period p/(2m), wavelength-independent. A 50 % open grating has no second order, so its
+    # ±2 "fringes" would be rounding noise: use the grating of (a), and check the peaks against 4|c_m|²
     il = {}
     for lam, m in ((13.5, 1), (13.5, 2), (6.7, 1)):
-        e = huv.simulate_euv_il(FLY_PERIOD, lam, order=m, nx=256)
+        e = huv.simulate_euv_il(FLY_PERIOD, lam, order=m, nx=256, duty_cycle=TALBOT_DUTY)
         assert abs(e.fringe_period_nm - FLY_PERIOD / (2 * m)) < 1e-9, f"EUV-IL period at order {m} ≠ p/2m"
-        il[(lam, m)] = {"x": np.asarray(e.intensity.x_nm), "I": np.asarray(e.intensity.values)[0, 0, :],
-                        "period": e.fringe_period_nm, "visibility": e.visibility, "angle": e.diffraction_angle_deg}
+        fringes, peak = np.asarray(e.intensity.values)[0, 0, :], 4 * (np.sin(np.pi * m * TALBOT_DUTY) / (np.pi * m)) ** 2
+        assert abs(fringes.max() / peak - 1) < 0.01, f"EUV-IL peak at order {m}: {fringes.max():.3g} instead of {peak:.3g}"
+        il[(lam, m)] = {"x": np.asarray(e.intensity.x_nm), "I": fringes, "period": e.fringe_period_nm}
     assert il[(13.5, 1)]["period"] == il[(6.7, 1)]["period"], "the EUV-IL period depends on wavelength"
     assert abs(stat_c - 0.404) < 2e-3, stat_c      # the 25 % grating's stationary contrast (0.479 at 50 % open)
     return {"gaps": gaps, "z_a": z_a, "atl": atl_c, "coh": coh_c, "dev": dev, "stat_c": stat_c,
@@ -1476,36 +1436,41 @@ def talbot_atl_compute(fast: bool):
 
 
 def talbot_atl_draw(d, th: S.Theme):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.9), gridspec_kw={"wspace": 0.3, "width_ratios": [1.15, 1]})
-    S.style_axes(ax, th, grid="both")
-    g = d["gaps"] / d["z_a"]
-    ax.plot(g, d["coh"], color=th.muted, linewidth=S.HAIR_PT, zorder=2)
-    ax.plot(g, d["atl"], color=th.s(1), zorder=3)
-    S.limit_line(ax, d["stat_c"], th, f"stationary DTL image, contrast {d['stat_c']:.2f}", axis="y", where=0.99,
-                 side="left", va="bottom")
-    S.limit_line(ax, 1.0, th, "z_A = 2p²/Δλ".replace("z_A", "z$_A$"), axis="x", where=0.55, side="right", va="top")
-    ax.set_xlim(0, 3)
-    ax.set_ylim(0.3, 1.05)
-    ax.set_xlabel(f"gap / achromatic distance ({d['z_a'] / 1e3:.1f} µm)")
-    ax.set_ylabel("image contrast")
-    ax.set_title(f"(a) achromatic Talbot: {ATL_BAND_NM} nm FWHM Gaussian band")
-    ax.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.muted, linewidth=S.HAIR_PT * 1.3)],
-              ["spectrally averaged (ATL) image", "monochromatic carpet row"], loc="center right",
-              bbox_to_anchor=(1.0, 0.36))
-    S.style_axes(ax2, th, grid="both")
-    styles = {(13.5, 1): (th.s(1), "-", 1.0), (13.5, 2): (th.s(2), "-", 1.0), (6.7, 1): (th.s(3), (0, (4, 3)), 0.8)}
-    labels = []
-    for key, e in d["il"].items():
-        col, ls, wf = styles[key]
-        ax2.plot(e["x"], e["I"] / e["I"].max(), color=col, linestyle=ls, linewidth=S.LINE_PT * wf, zorder=3)
-        labels.append(f"λ {key[0]} nm, order {key[1]}: Λ = {e['period']:.0f} nm, V = {e['visibility']:.2f}")
-    ax2.set_xlim(0, 200)
-    ax2.set_ylim(0, 1.3)
-    ax2.set_xlabel("x (nm)")
-    ax2.set_ylabel("intensity (normalised)")
-    ax2.set_title("(b) two-grating EUV-IL fringes, p = 100 nm")
-    ax2.legend([Line2D([], [], color=styles[k][0], linestyle=styles[k][1]) for k in d["il"]], labels,
-               loc="upper center", ncol=1, fontsize=S.SMALL_PT - 0.5)
+    fig, _ground = S.canvas(332)
+    ax = S.place(fig, 34, 70, 372, 212)
+    S.style_axes(ax, th)
+    # one marker per computed gap: the step is longer than the Talbot length, a line through them would be a false curve
+    um = d["gaps"] / 1e3
+    S.dot(ax, um, d["coh"], th.muted, th, size_px=3.6, zorder=2)
+    S.dot(ax, um, d["atl"], th.s(1), th, size_px=4.6, zorder=4)
+    S.limit_line(ax, d["stat_c"], th, f"scanned gap (DTL), {d['stat_c']:.2f}", axis="y", where=1.0, side="left", va="top")
+    S.limit_line(ax, d["z_a"] / 1e3, th, f"z$_A$ = 2p²/Δλ\n= {d['z_a'] / 1e3:.1f} µm", where=0.36, side="right", va="top")
+    ax.set_xlim(0, um[-1])
+    ax.set_xticks([0, 50, 100, 150, 200])
+    ax.set_ylim(0.3, 1.0)
+    ax.set_yticks([0.4, 0.6, 0.8, 1.0])
+    ax.set_xlabel("Gap behind the grating (µm)")
+    ax.set_ylabel("Image contrast")
+    S.key(ax, [S.swatch(th.s(1), th, "o", size_px=6), S.swatch(th.muted, th, "o", size_px=5)],
+          [f"{ATL_BAND_NM} nm band (ATL)", "one wavelength"])
+    ax.set_title("(a) A band settles, one wavelength does not")
+
+    ax = S.place(fig, 452, 70, 312, 212)
+    S.style_axes(ax, th)
+    first, second, short = (d["il"][k] for k in ((13.5, 1), (13.5, 2), (6.7, 1)))
+    ax.plot(first["x"], first["I"], color=th.s(1), zorder=3)
+    ax.plot(second["x"], second["I"], color=th.s(2), zorder=3)
+    some = np.flatnonzero(short["x"] <= 100.0)[3::8]
+    S.dot(ax, short["x"][some], short["I"][some], th.s(3), th, size_px=4.6, zorder=4)
+    ax.set_xlim(0, 100)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_ylim(0, 0.22)
+    ax.set_yticks([0, 0.1, 0.2])
+    ax.set_xlabel("x (nm)")
+    ax.set_ylabel("Intensity (beam on the gratings = 1)")
+    S.key(ax, [S.swatch(th.s(1), th), S.swatch(th.s(2), th), S.swatch(th.s(3), th, "o", size_px=6)],
+          ["13.5 nm, ±1", "13.5 nm, ±2", "6.7 nm, ±1"])
+    ax.set_title("(b) Fringes behind two gratings")
     return fig
 
 
@@ -1514,16 +1479,14 @@ register(FigureSpec(
     group="deep",
     compute=talbot_atl_compute,
     draw=talbot_atl_draw,
-    alt="Left: image contrast against the mask–wafer gap for a 0.3 nm band, settling on the stationary DTL value "
-        "beyond the achromatic distance; right: two-grating EUV-IL fringes of period 50 and 25 nm from the first "
-        "and second orders at 13.5 nm, the 6.7 nm first-order fringes coinciding with the 50 nm ones.",
+    alt="Left: image contrast against the mask–wafer gap for a 0.3 nm band, settling on the DTL value beyond the "
+        "achromatic distance. Right: two-grating EUV fringes at 13.5 nm, 50 nm apart from the first orders and, half "
+        "as bright, 25 nm from the second; the 6.7 nm first-order fringes lie on the 50 nm ones.",
     caption="<strong>A bandwidth washes out the revivals; two gratings give fringes that ignore the "
-            "wavelength.</strong> (a) Contrast behind a 100 nm grating, 25 % open, for a 0.3 nm FWHM "
-            "Gaussian band: beyond z<sub>A</sub> = 2p²/Δλ it settles on the stationary DTL image, which "
-            "a scanned gap reaches by averaging instead; (b) two-grating EUV-IL fringes of periods p/2 "
-            "and p/4 from the ±1 and ±2 orders at 13.5 nm, and the same 50 nm period from the ±1 orders "
-            "at 6.7 nm. <em>Model: Talbot / DTL / ATL 🔶 · two-grating EUV-IL 🔶 (ideal gratings, no "
-            "zero-order background); computed, not measured.</em>",
+            "wavelength.</strong> (a) Each dot is one gap behind a 100 nm grating, 25 % open. With a Gaussian band of "
+            "0.3 nm FWHM the contrast settles beyond z<sub>A</sub> on the value that a scanned gap (DTL) averages to. "
+            "(b) The ±1 orders give p/2 at both wavelengths, the ±2 orders p/4. <em>Model: Talbot / DTL / ATL 🔶 · "
+            "two-grating EUV-IL 🔶 (ideal gratings, no zero-order background); computed, not measured.</em>",
     pages=("processes/talbot.md",),
     extra={"model_rows": {"Talbot / DTL / ATL": "Talbot / DTL / ATL proximity lithography",
                           "two-grating EUV-IL": "Two-grating EUV interference lithography"}},
@@ -1531,7 +1494,7 @@ register(FigureSpec(
 
 
 # ---------------------------------------------------------------------------
-# 14. P9b · liga-hardening: harder beam, flatter dose, longer exposure
+# 14. liga-hardening: harder beam, flatter dose, longer exposure
 # ---------------------------------------------------------------------------
 
 HARDENING_AL_UM = (0.0, 20.0, 50.0)
@@ -1564,28 +1527,12 @@ def liga_hardening_compute(fast: bool):
 
 
 def liga_hardening_draw(rows, th: S.Theme):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.3))
-    S.style_axes(ax, th, grid="both")
-    ax.set_yscale("log")
-    cols = S.ordinal(th, len(rows))
-    labels = []
-    for col, r in zip(cols, rows):
-        ax.plot(r["z"], r["dose"], color=col, zorder=3)
-        S.dot(ax, [r["z"][0]], [r["dose"][0]], col, th)
-        labels.append(f"Al {r['al']:.0f} µm: top {r['top']:.1f} kJ/cm³ (×{r['ratio']:.1f}), {r['time']:.0f} s, "
-                      f"⟨E⟩ {r['e_top']:.1f} → {r['e_bot']:.1f} keV")
-    S.limit_line(ax, 20.0, th, "damage ceiling 20 kJ/cm³", axis="y", where=0.99, side="left", va="bottom")
-    S.limit_line(ax, 3.0, th, "bottom target 3 kJ/cm³", axis="y", where=0.99, side="left", va="top")
-    ax.set_xlim(0, 500)
-    ax.set_ylim(2, 100)
-    ax.set_yticks([2, 3, 5, 10, 20, 50, 100])
-    ax.set_yticklabels(["2", "3", "5", "10", "20", "50", "100"])
-    ax.set_xlabel("Depth in PMMA (µm)")
-    ax.set_ylabel("Absorbed dose (kJ/cm³)")
-    ax.set_title("Beam hardening by aluminium filters: 500 µm PMMA, 20 µm Au on 2 µm Ti, bending magnet at 200 mA")
-    leg = ax.legend([Line2D([], [], color=c) for c in cols], labels, loc="upper right", fontsize=S.SMALL_PT,
-                    title="top dose · exposure time · mean photon energy top → bottom", title_fontsize=S.SMALL_PT)
-    leg.get_title().set_color(th.ink2)
+    colors = S.ordinal(th, len(rows))
+    fig, ground = _through_pmma("Dose through 500 µm of PMMA behind aluminium", colors, rows, th, 398)
+    S.table(ground, 298, [(0, "left", "Aluminium filter"), (270, "right", "Dose at the top (kJ/cm³)"), (385, "right", "Top ÷ bottom"),
+                          (520, "right", "Exposure time (s)"), (S.COLUMN_PX, "right", "Mean photon energy, top → bottom")],
+            [({"color": color}, ["none" if r["al"] == 0 else f"{r['al']:.0f} µm", f"{r['top']:.1f}", f"{r['ratio']:.1f}",
+                                 f"{r['time']:,.0f}", f"{r['e_top']:.1f} → {r['e_bot']:.1f} keV"]) for color, r in zip(colors, rows)], th)
     return fig
 
 
@@ -1595,20 +1542,20 @@ register(FigureSpec(
     compute=liga_hardening_compute,
     draw=liga_hardening_draw,
     alt="Depth-dose curves through 500 micrometres of PMMA for 0, 20 and 50 micrometres of aluminium filter, "
-        "each scaled to 3 kJ/cm3 at the bottom: thicker filters flatten the curve below the 20 kJ/cm3 ceiling "
-        "while the exposure time and the mean photon energy rise.",
-    caption="<strong>Harder beam, flatter dose, longer exposure.</strong> The soft photons are absorbed first, so "
-            "the mean photon energy rises with depth and with filtering; the filter buys a top dose under the "
-            "ceiling at the price of exposure time (every curve scaled so the bottom receives 3 kJ/cm³; times "
-            "absolute from the bending-magnet flux at 200 mA, 15 m, 50 mm scan). <em>Model: LIGA depth dose and "
-            "exposure time ✅ (NIST μ/μ<sub>en</sub>, scan-averaged collimated beam, no beamline mirrors).</em>",
+        "each scaled to 3 kJ/cm3 at the bottom, over a table: thicker filters flatten the curve below the "
+        "20 kJ/cm3 ceiling while the exposure time and the mean photon energy rise.",
+    caption="<strong>Harder beam, flatter dose, longer exposure.</strong> The soft photons are absorbed first, so the "
+            "mean photon energy rises with depth and with filtering. Every curve is scaled to 3 kJ/cm³ at the bottom, "
+            "behind 20 µm Au on 2 µm Ti; the times are absolute (bending magnet at 200 mA, 15 m, 50 mm scan). "
+            "<em>Model: LIGA depth dose and exposure time ✅ (NIST μ/μ<sub>en</sub>, scan-averaged collimated beam, no "
+            "beamline mirrors).</em>",
     pages=("processes/liga-deep-xray.md",),
     extra={"model_rows": {"LIGA depth dose and exposure time": "LIGA / deep X-ray depth dose and exposure time"}},
 ))
 
 
 # ---------------------------------------------------------------------------
-# 15. P12 · config-volumetric-dose-window: the documented default stack against dose (+ the dose table)
+# 15. config-volumetric-dose-window: the documented default stack against dose (+ the dose table)
 # ---------------------------------------------------------------------------
 
 DOSE_TABLE_ROWS = (6.0, 10.0, 12.0, 15.0, 30.0)
@@ -1658,6 +1605,9 @@ def dose_window_compute(fast: bool):
     assert cleared and all(r["dose"] > d2c[60.0] for r in cleared), "a space cleared below the open-frame dose-to-clear"
     mids = [r["mid"] for r in cleared]
     assert all(a >= b - 1e-6 for a, b in zip(mids, mids[1:])), "developed mid-height CD is not monotone in dose"
+    if not fast:
+        stated(d2c[DOSE_DEV_T], "6.6")
+        stated(next(r["mean_h"] for r in sweep if r["dose"] == 30.0), "9")  # what the fallback dose leaves
     return {"sweep": sweep, "d2c": d2c, "table_doses": DOSE_TABLE_ROWS, "fallback": 30.0, "thickness": res.thickness_nm}
 
 
@@ -1678,48 +1628,38 @@ def dose_window_table(d) -> str:
 
 
 def dose_window_draw(d, th: S.Theme):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.7), gridspec_kw={"wspace": 0.3})
-    doses = np.array([r["dose"] for r in d["sweep"]])
-    mid = np.array([np.nan if r["mid"] is None else r["mid"] for r in d["sweep"]])
-    bot = np.array([np.nan if r["bottom"] is None else r["bottom"] for r in d["sweep"]])
-    mean_h = np.array([r["mean_h"] for r in d["sweep"]])
-    lo_h = np.array([r["min_h"] for r in d["sweep"]])
-    hi_h = np.array([r["max_h"] for r in d["sweep"]])
-    d2c = d["d2c"][DOSE_DEV_T]
-    for a in (ax, ax2):
-        S.style_axes(a, th, grid="both")
-        a.axvspan(doses[0], d2c, color=th.band, lw=0, zorder=0)
-        S.limit_line(a, d2c, th, f"open-frame dose-to-clear {d2c:.1f} mJ/cm² ({DOSE_DEV_T:.0f} s)", axis="x", where=0.97,
-                     side="right", va="top")
-        S.limit_line(a, d["fallback"], th, f"{d['fallback']:.0f} mJ/cm² fallback", axis="x", where=0.40, side="right", va="bottom")
-        a.set_xlim(doses[0], doses[-1])
-        a.set_xlabel("dose (mJ/cm²)")
-    ax.plot(doses, mid, color=th.s(1), zorder=3)
-    ax.plot(doses, bot, color=th.s(2), zorder=3)
-    for dose in d["table_doses"]:
-        r = next(r for r in d["sweep"] if r["dose"] == dose)
-        if r["mid"] is not None:
-            S.dot(ax, [dose], [r["mid"]], th.s(1), th, size_px=7)
-            S.dot(ax, [dose], [r["bottom"]], th.s(2), th, size_px=7)
-    ax.set_ylim(0, 300)
+    fig, _ground = S.canvas(302)
+    sweep, d2c = d["sweep"], d["d2c"][DOSE_DEV_T]
+    doses = np.array([r["dose"] for r in sweep])
+
+    def series(name: str):
+        return np.array([np.nan if r[name] is None else r[name] for r in sweep])
+
     # cd_at_z measures the feature straddling the field centre, which for the 150/300 nm line/space mask is the
-    # resist line (metrics.rs measure_cd: "whichever tone that feature has"): the remaining resist, not the space
-    ax.set_ylabel("developed line CD, remaining resist (nm)")
-    ax.set_title("(a) developed line CD at mid-height and at the substrate")
-    ax.text(0.02, 0.04, "spaces do not clear", transform=ax.transAxes, color=th.ink2, fontsize=S.SMALL_PT - 1)
-    ax.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))], ["mid-height", "bottom (substrate)"],
-              loc="upper right")
-    ax2.fill_between(doses, lo_h, hi_h, color=th.s(1), alpha=0.15, lw=0, zorder=2)
-    ax2.plot(doses, mean_h, color=th.s(1), zorder=3)
-    for dose in d["table_doses"]:
-        r = next(r for r in d["sweep"] if r["dose"] == dose)
-        S.dot(ax2, [dose], [r["mean_h"]], th.s(1), th, size_px=7)
-    ax2.set_ylim(0, d["thickness"] * 1.04)
-    ax2.set_ylabel("resist remaining (nm)")
-    ax2.set_title("(b) mean remaining height (band: thinnest to thickest column)")
-    ax2.legend([Line2D([], [], color=th.s(1)), Line2D([], [], marker="o", linestyle="none", color=th.s(1), markersize=5)],
-               ["mean over the field", "the table's doses"], loc="upper right")
-    fig.subplots_adjust(bottom=0.17, top=0.88, left=0.08, right=0.98)
+    # resist line (metrics.rs measure_cd: "whichever tone that feature has"): the resist that is left, not the space
+    axes = [S.place(fig, left, 46, 326, 208) for left in (34, 440)]
+    for ax, names, unit, top, title in ((axes[0], (("mid", 1), ("bottom", 2)), "Developed CD (nm)", 300, "(a) Width of the resist line"),
+                                        (axes[1], (("mean_h", 1),), "Height (nm)", 180, "(b) Resist left over the field")):
+        S.style_axes(ax, th)
+        for name, slot in names:
+            ax.plot(doses, series(name), color=th.s(slot), zorder=3)
+            rows = [r for r in sweep if r["dose"] in d["table_doses"] and r[name] is not None]
+            S.dot(ax, [r["dose"] for r in rows], [r[name] for r in rows], th.s(slot), th, size_px=7, zorder=4)
+        S.limit_line(ax, d2c, th, "dose to clear", where=0.99, side="right")
+        S.limit_line(ax, d["fallback"], th, "fallback", where=0.99, side="right")
+        ax.set_xlim(doses[0], doses[-1])
+        ax.set_xticks([10, 20, 30, 40])
+        ax.set_ylim(0, top)
+        ax.set_yticks([0, 50, 100, 150] if top == 180 else [0, 100, 200, 300])
+        ax.set_xlabel("Dose (mJ/cm²)")
+        ax.set_ylabel(unit)
+        ax.set_title(title)
+    by_dose = {r["dose"]: r for r in sweep}
+    S.note(axes[0], (20.0, by_dose[20.0]["mid"]), "at mid-height", th, 4, 5)
+    S.note(axes[0], (24.0, next(r["bottom"] for r in sweep if r["dose"] >= 24.5)), "at the substrate", th, -6, 0)
+    axes[1].fill_between(doses, series("min_h"), series("max_h"), color=th.s(1), alpha=0.12, lw=0, zorder=1)
+    S.note(axes[1], (21.0, 112), "thinnest to thickest column", th, path_effects=[])
+    S.note(axes[1], (14.0, by_dose[14.0]["mean_h"]), "mean", th, 8, 8)
     return fig
 
 
@@ -1731,13 +1671,12 @@ register(FigureSpec(
     alt="Developed resist-line width at mid-height and at the substrate, and the mean remaining resist height, "
         "against dose for the default volumetric stack; the spaces clear just above the open-frame dose-to-clear, "
         "the line then narrows with dose and the 30 mJ/cm2 fallback leaves under 10 nm of resist.",
-    caption="<strong>No single volumetric dose fits: the spaces clear late, then the line thins "
-            "fast.</strong> The documented default stack (F<sub>2</sub> 157.63 nm, NA 0.75, 150/300 nm "
-            "lines, 150 nm resist on Si, 30 nm Gaussian bake, 60 s of fast-marching development) against "
-            "dose: the spaces clear only above the open-frame dose-to-clear, the resist line then "
-            "narrows, and the 30 mJ/cm² fallback leaves under 10 nm of resist; the dots are the rows of "
-            "the dose table. <em>Model: volumetric exposure 🔶 · post-exposure bake ✅ · 3D development "
-            "(fast marching) ✅; illustrative low-contrast resist; computed, not transcribed.</em>",
+    caption="<strong>No single volumetric dose fits: the spaces clear late, then the line thins fast.</strong> The "
+            "stack is the documented default: F<sub>2</sub>, NA 0.75, 150/300 nm lines, 150 nm resist on silicon, "
+            "30 nm bake, 60 s development. The spaces clear only above the open-frame dose-to-clear, 6.6 mJ/cm²; the "
+            "fallback leaves 9 nm of resist on average. The steps are the 9.4 nm grid. <em>Model: volumetric exposure "
+            "🔶 · post-exposure bake ✅ · 3D development (fast marching) ✅; illustrative low-contrast resist; computed, "
+            "not transcribed.</em>",
     pages=("configuration.md", "processes/volumetric-exposure.md"),
     extra={"model_rows": {"volumetric exposure": "Volumetric (z-resolved) exposure",
                           "post-exposure bake": "Post-exposure bake (anisotropic Gaussian)"},

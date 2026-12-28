@@ -12,9 +12,12 @@ After Markdown rendering this hook
   Markdown stays plain ``✅ Implemented`` on GitHub, and
 * wraps every other marker in ``<span class="huv-badge huv-badge--<grade>" title="<Grade>"
   role="img" aria-label="<Grade>">``, giving readers a tooltip and screen readers a name. A
-  mismatched label ("✅ Simplified") keeps the bare badge and the label text unchanged.
+  mismatched label ("✅ Simplified") keeps the bare badge and the label text unchanged, and
+* sets the qualifiers of a split grade — ``✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power)`` — as a list of
+  their own, ``<span class="huv-quals">`` with one ``<span class="huv-qual">`` per part and its badge: a table cell
+  stacks them under the chip. The brackets and semicolons stay in the text and are read, not shown.
 
-The chip lives in exactly four places by convention (DESIGN §4.7): Status lines, at-a-glance /
+The chip lives in exactly four places by convention: Status lines, at-a-glance /
 model tables, caption trailers and the legend; the hook does not know pages, it knows markup.
 
 Text inside code, pre, script, style, svg, textarea and kbd elements is left untouched.
@@ -39,7 +42,7 @@ BADGES = {
 }
 
 # The marker, its optional variation selector and — consumed, not looked ahead at — an
-# optional label: one space (or NBSP) and one of the four grade words (DESIGN §4.7).
+# optional label: one space (or NBSP) and one of the four grade words.
 _MARKER = re.compile(
     "(?P<marker>[" + "".join(BADGES) + "])(?P<vs>\ufe0f?)"
     r"(?P<label>[ \u00a0]?(?:Implemented|Simplified|Theoretical|Planned)\b)?"
@@ -51,6 +54,11 @@ _SKIP = frozenset({"code", "pre", "script", "style", "svg", "textarea", "kbd", "
 _VOID = frozenset(
     {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
      "param", "source", "track", "wbr"}
+)
+_CHIP = r'<span class="huv-chip\b[^>]*><span\b[^>]*>[^<]*</span>[^<]*</span>'
+#: a chip, perhaps a few words, and a bracket that opens with another grade
+_SPLIT_GRADE = re.compile(
+    rf'(?P<chip>{_CHIP}(?:[^()<]|</?(?:abbr|code|sub|sup)\b[^>]*>){{0,60}}?)\s\((?P<quals><span class="huv-badge\b(?:[^()<]|<[^>]*>)*)\)'
 )
 _STATUS_P = re.compile(r"<p>(?=\s*<strong>Status:</strong>)(?P<body>.*?)</p>", re.S)
 
@@ -122,5 +130,16 @@ def mark_status_paragraph(html: str) -> str:
     )
 
 
+def split_grades(html: str) -> str:
+    """The bracketed qualifiers of a chip as a list (after :func:`wrap_badges`)."""
+
+    def split(m: re.Match[str]) -> str:
+        parts = re.split(r';\s*(?=<span class="huv-badge)', m.group("quals"))
+        spans = '<span class="huv-sr-only">; </span>'.join(f'<span class="huv-qual">{p}</span>' for p in parts)
+        return f'{m.group("chip")} <span class="huv-quals"><span class="huv-sr-only">(</span>{spans}<span class="huv-sr-only">)</span></span>'
+
+    return _SPLIT_GRADE.sub(split, html)
+
+
 def on_page_content(html: str, page: Page, config: MkDocsConfig, files: Files) -> str:
-    return wrap_badges(mark_status_paragraph(html))
+    return split_grades(wrap_badges(mark_status_paragraph(html)))

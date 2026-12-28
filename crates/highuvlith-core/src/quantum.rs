@@ -352,8 +352,8 @@ pub fn n_photon_absorption_image(
 /// the given classical image, after validating `params`.
 ///
 /// `params.fidelity` has **no effect**: classical N-photon absorption
-/// involves no entanglement. (The earlier `F·I^N + (1 − F)·I` mix with
-/// *linear* absorption had no physical basis.) The entangled model needs
+/// involves no entanglement. (A mix `F·I^N + (1 − F)·I` with *linear*
+/// absorption would have no physical basis.) The entangled model needs
 /// more than a classical image — use [`TwoBeamNPhoton`] or
 /// [`noon_ideal_image`]; prefer [`n_photon_absorption_image`] for this one.
 pub fn compute_quantum_aerial_image(

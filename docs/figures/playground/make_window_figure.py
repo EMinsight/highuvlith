@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explorer e1 · the process-window toy's static fallback figure (``playground-window-{light,dark}.svg``).
+"""The process-window toy's static fallback figure (``playground-window-{light,dark}.svg``).
 
 Stands in for the ``window`` explorer (``docs/javascripts/explore/window.js``) where JavaScript does not run
 (github.com, print, no-JS); the page hides it when the widget mounts. Standard library + svgkit only.
@@ -25,14 +25,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_window_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 #: The explorer's presets used here (huv-physics.js PRESETS): λ (nm), NA, medium index n.
 PRESETS = {"arf": (193.0, 0.93, 1.0), "euv": (13.5, 0.33, 1.0), "hna": (13.5, 0.55, 1.0)}
@@ -216,44 +217,6 @@ def check() -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-class Chart:
-    def __init__(self, svg: K.Svg, x, y, w, h, xlim, ylim):
-        self.s, self.x, self.y, self.w, self.h, self.xlim, self.ylim = svg, x, y, w, h, xlim, ylim
-
-    def px(self, v):
-        return self.x + (v - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
-
-    def py(self, v):
-        return self.y + self.h - (v - self.ylim[0]) / (self.ylim[1] - self.ylim[0]) * self.h
-
-    def frame(self, xticks, yticks, xlabel, ylabel, title, yfmt):
-        s = self.s
-        for v in yticks:
-            s.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
-            s.text(self.x - 6, self.py(v) + 4, yfmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            s.line(self.px(v), self.y, self.px(v), self.y + self.h, "grid", 1.0)
-            s.text(self.px(v), self.y + self.h + 16, f"{v:g}".replace("-", "−"), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 48, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def inside(self, xv, yv):
-        return self.xlim[0] <= xv <= self.xlim[1] and self.ylim[0] <= yv <= self.ylim[1]
-
-    def curves(self, pts, color, *, dash=None, sw=2.0):
-        """Polylines through the points, broken at gaps (None) and outside the frame."""
-        run = []
-        for xv, yv in pts + [(None, None)]:
-            if yv is not None and self.inside(xv, yv):
-                run.append((self.px(xv), self.py(yv)))
-                continue
-            if len(run) > 1:
-                self.s.polyline(run, color, sw, dash=dash)
-            run = []
-
-
 DOSES = [1 + (k - 3) * 0.05 for k in range(7)]
 EL_REQ = 5.0
 _T = Toy()
@@ -273,45 +236,44 @@ CAPTION = (f"<strong>The process-window toy's opening state.</strong> ArF 193 nm
 
 
 def draw(theme: str) -> str:
-    t = _T
-    s = K.Svg(900, 456, theme, "Bossung curves and the process window of the toy", ALT, generator=GENERATOR)
-    R = t.reach
+    t, R = _T, _T.reach
+    c = P.SERIES[theme]
+    spec = K.tokens.mix(c[3], K.tokens.theme(theme)["surface"], 0.24)
+    s = K.Svg(K.PLATE_W, 392, theme, "Bossung curves and the process window of the toy", ALT, generator=GENERATOR)
     xt = [-300, -200, -100, 0, 100, 200, 300]
-    left = Chart(s, 78, 44, 340, 290, (-R, R), (50.0, 140.0))
-    right = Chart(s, 540, 44, 330, 290, (-R, R), (0.80, 1.20))
-    left.frame(xt, [60, 80, 100, 120, 140], "focus z (nm)", "printed CD (nm)", "(a) Bossung curves", lambda v: f"{v:g}")
-    right.frame(xt, [0.8, 0.9, 1.0, 1.1, 1.2], "focus z (nm)", "relative dose E", "(b) Focus–exposure window",
-                lambda v: f"{v:.1f}")
 
-    # (a) tolerance band, then one curve per dose with its dose written at the right end
-    s.rect(left.x, left.py(t.w * 1.1), left.w, left.py(t.w * 0.9) - left.py(t.w * 1.1), fill=s.tint("aqua", 0.25), stroke="none")
+    # (a) the tolerance band, then one curve per dose
+    s.heading(0, 1, 384, "Bossung curves", "a")
+    s.rich(0, 44, "printed width through focus at doses in steps of 0.05")
+    left = P.Panel(s, 34, 88, 350, 232, (-R, R), (50.0, 140.0))
+    s.rect(left.x, left.py(t.w * 1.1), left.w, left.py(t.w * 0.9) - left.py(t.w * 1.1), fill=spec, stroke="none")
+    left.frame(xt, [60, 80, 100, 120, 140], "focus z (nm)", "printed CD (nm)", left=0)
     for dose in DOSES:
-        col = "violet" if abs(dose - 1) < 1e-9 else ("blue" if dose < 1 else "orange")
-        pts = [(z, t.cd(z, dose)) for z in _FOCUS]
-        left.curves(pts, col, dash="6 4" if dose < 1 - 1e-9 else None, sw=3.0 if abs(dose - 1) < 1e-9 else 1.8)
-    s.text(left.x + left.w / 2, left.y + 16, "E = 0.85, 0.90, 0.95 (dashed, top)", size=K.SMALL, color="ink2", halo=True)
-    s.text(left.x + left.w / 2, left.y + left.h - 8, "E = 1.05, 1.10, 1.15 (bottom)", size=K.SMALL, color="ink2", halo=True)
-    s.text(left.x + 6, left.py(t.w * 1.1) - 6, "±10 % band", size=K.SMALL, anchor="start", color="ink2", halo=True)
+        nominal = abs(dose - 1) < 1e-9
+        left.curve([(z, t.cd(z, dose)) for z in _FOCUS], c[7] if nominal else (c[1] if dose < 1 else c[2]), 2.6 if nominal else 1.75,
+                   dash="6 4" if dose < 1 - 1e-9 else None)
+    left.name(0, t.cd(0, DOSES[0]), f"E = {DOSES[0]:.2f}", dy=-11, anchor="middle")
+    left.name(0, t.cd(0, DOSES[-1]), f"E = {DOSES[-1]:.2f}", dy=12, anchor="middle")
+    left.name(R, t.w, "E = 1", dx=-5, dy=-11, anchor="end", on=spec)
+    left.name(-R, t.w * 1.1, "±10 %", dx=5, dy=-10, color="ink2")
 
-    # (b) the window, its two boundary curves and the 5 % EL rectangle
+    # (b) the window, its two edges and the 5 % EL rectangle
+    s.heading(416, 1, 384, "Focus–exposure window", "b")
+    s.rich(416, 44, "the doses that print in spec; EL is the exposure latitude")
+    right = P.Panel(s, 446, 88, 354, 232, (-R, R), (0.80, 1.20))
     zs = [-R + 2 * R * i / 120 for i in range(121)]
-    lims = [t.limits(z) for z in zs]
-    poly = [(right.px(z), right.py(min(1.2, hi))) for z, (lo, hi) in zip(zs, lims)]
-    poly += [(right.px(z), right.py(max(0.8, lo))) for z, (lo, hi) in reversed(list(zip(zs, lims)))]
-    s.polyline(poly, "aqua", 0.0, fill=s.tint("aqua", 0.30), close=True)
-    right.curves([(z, hi) for z, (lo, hi) in zip(zs, lims)], "aqua", sw=2.0)
-    right.curves([(z, lo) for z, (lo, hi) in zip(zs, lims)], "aqua", sw=2.0)
+    lo, hi = zip(*(t.limits(z) for z in zs))
+    right.between(zs, lo, hi, spec)
+    right.frame(xt, [0.8, 0.9, 1.0, 1.1, 1.2], "focus z (nm)", "relative dose E", left=416, yfmt=lambda v: f"{v:.1f}")
+    for edge in (hi, lo):
+        right.curve(list(zip(zs, edge)), c[3])
     rlo, rhi = t.limits(_DOF / 2)
     s.rect(right.px(-_DOF / 2), right.py(rhi), right.px(_DOF / 2) - right.px(-_DOF / 2), right.py(rlo) - right.py(rhi),
-           fill="none", stroke="red", sw=1.8, dash="6 4")
-    s.text(right.px(0), right.py(rhi) - 6, f"5 % EL: {_DOF:.0f} nm", size=K.SMALL, color="ink", halo=True)
-    s.text(right.px(0), right.py(_HI0) + 18, f"{_EL0:.1f} % EL in focus", size=K.SMALL, color="ink2", halo=True)
-    s.swatch_legend(78, 390, [("blue", "under-dose", "dash"), ("violet", "dose-to-size E = 1", "line"), ("orange", "over-dose", "line"),
-                              ("aqua", "±10 % CD band", "rect")], size=K.SMALL, gap=18)
-    s.swatch_legend(78, 414, [("aqua", "in spec: upper edge CD −10 %, lower edge CD +10 %", "rect"),
-                              ("red", "widest rectangle with 5 % EL", "dash")], size=K.SMALL, gap=18)
-    s.text(78, 440, "1-D scalar Abbe image, 41 source points, thin mask, constant-threshold resist; no aberrations, flare or blur.",
-           size=K.SMALL, anchor="start", color="muted")
+           fill="none", stroke=c[8], sw=1.6, dash="6 4")
+    right.name(0, (rlo + rhi) / 2, f"**{_DOF:.0f} nm** at 5 % EL", anchor="middle", on=spec)
+    right.name(0, _HI0, f"**{_EL0:.1f} %** EL in focus", dy=-11, anchor="middle")
+
+    s.rich(0, 388, "1D scalar Abbe image, 41 source points, thin mask, constant-threshold resist; no aberrations, flare or blur.", color="muted")
     return s.render()
 
 

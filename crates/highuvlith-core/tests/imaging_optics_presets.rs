@@ -681,7 +681,7 @@ fn absolute_mode_is_relative_times_clear_field() {
         let a = abs.compute(&mask, z).data;
         let scaled = &r * c;
         assert!(max_abs_diff(&scaled, &a) < 1e-12);
-        // The C1 identity holds in both modes with each engine's kernels.
+        // The `KernelSet` invariant holds in both modes with each engine's kernels.
         let fft = Fft2D::new();
         let spectrum = mask.spectrum(rel.grid(), &fft);
         for (engine, image) in [(&rel, &r), (&abs, &a)] {

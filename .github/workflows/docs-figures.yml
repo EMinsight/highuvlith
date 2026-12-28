@@ -1,0 +1,139 @@
+# Nightly figure audit. NON-BLOCKING: a schedule / dispatch workflow, never a required pull-request
+# check.
+#
+# CI never renders a platform-dependent figure. The figure machine recorded in
+# docs/figures/README.md ("Renderer of record": macOS, HUV Sans, pinned numpy / matplotlib /
+# Pillow) is the only place a PNG, APNG, GIF or matplotlib SVG is drawn, and the reproducibility
+# diff of the whole tree runs there (`scripts/docs_gates.sh <worktree> --figures`). This workflow
+# only
+#   1. runs every FigureSpec's compute() and the physical asserts inside it (`make_all.py
+#      --verify --require cli`: nothing drawn, no file written; a missing CLI probe is an error);
+#   2. checks both registries against the committed assets (`make_all.py --check`,
+#      `check_figures.py --check`: variants, pages, sizes, captions, legend, matrix map, readiness);
+#   3. regenerates the PLATFORM-INDEPENDENT subset only (svgkit SVGs, presets.json, the marker
+#      tables through the writers' --write mode) and diffs exactly those paths — a freshness
+#      check; nothing is committed;
+#   4. builds the site strictly and walks every page with scripts/qa_site.mjs.
+# So this file holds no make_all.py call without --verify or --check, and runs no narrative
+# generator without --platform-independent.
+name: Docs figures (nightly)
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  figures:
+    name: Figure asserts, registries, platform-independent diff, site QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Missing nav pages fail the build (docs/hooks/pending_nav.py; CI=true does the same).
+      HUV_DOCS_STRICT_NAV: "1"
+      # Material's MkDocs 2.0 notice; requirements-docs.txt pins MkDocs 1.x.
+      NO_MKDOCS_2_WARNING: "true"
+      MPLBACKEND: Agg
+      PYTHONDONTWRITEBYTECODE: "1"
+      # HUV_QA_STRICT is not set: page-form findings of the walk over every page are warnings here
+      # (ci.yml makes them errors on its sample). The figure checks are strict by default.
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      # `maturin develop` installs into the active virtualenv and refuses to run without
+      # one (setup-python does not create it).
+      - name: Create a virtualenv
+        run: |
+          python -m venv .venv
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      # The figure modules import numpy / matplotlib at module level; Pillow is imported lazily by
+      # the APNG writer, which never runs here. requirements-figures.txt documents the figure
+      # machine's versions where PyPI has them; it is not a renderer of record.
+      - name: Install dependencies
+        run: |
+          pip install maturin pytest -r docs/requirements-docs.txt -r docs/figures/requirements-figures.txt
+
+      - name: Build the extension (release)
+        run: maturin develop --release
+
+      # The CLI output gallery's compute() runs the binary; `--require cli` makes a missing probe an
+      # error, not a skip.
+      - name: Build the CLI
+        run: cargo build --release -p highuvlith-cli
+
+      # Every selected spec's compute() and the physical asserts inside it; no draw(), no file
+      # written.
+      - name: Run every figure's compute() and physical asserts (nothing drawn)
+        env:
+          PYTHONPATH: python
+        run: python docs/figures/sim/make_all.py --verify --require cli
+
+      - name: Check the figure registry against the committed assets
+        env:
+          PYTHONPATH: python
+        run: python docs/figures/sim/make_all.py --check
+
+      - name: Check the narrative and schematic registry
+        env:
+          PYTHONPATH: python
+        run: python docs/figures/check_figures.py --check
+
+      # Freshness of the platform-independent outputs only: `--platform-independent` prints the
+      # paths (svgkit SVGs, presets.json, the marker tables via --write) and `--regenerate` rewrites
+      # exactly those; the diff is limited to them. PNG / APNG / GIF / matplotlib SVG are never
+      # touched (fonts, matplotlib, Pillow and zlib differ from the figure machine).
+      - name: Regenerate the platform-independent subset and diff it
+        env:
+          PYTHONPATH: python
+        run: |
+          python docs/figures/check_figures.py --platform-independent > "$RUNNER_TEMP/paths"
+          test -s "$RUNNER_TEMP/paths"
+          python docs/figures/check_figures.py --platform-independent --regenerate
+          xargs git diff --exit-code -- < "$RUNNER_TEMP/paths"
+
+      - name: Test the MkDocs hooks
+        run: python -m pytest docs/hooks -q -p no:cacheprovider
+
+      # Under /highuvlith/, as on GitHub Pages and in scripts/docs_gates.sh.
+      - name: Build the site (strict)
+        run: mkdocs build --strict --site-dir site/highuvlith
+
+      # Every page in sitemap.xml, light/dark/print/phone, full-page screenshots, plus the
+      # GitHub-preview leak check of README.md and CONTRIBUTING.md. Chrome is preinstalled on
+      # ubuntu-latest; $CHROME overrides the binary path. Page-form asserts are warnings
+      # (HUV_QA_STRICT is not set); structural asserts are errors in every mode. The walk took 14 to 18 minutes in
+      # a container on an Apple M-series Mac (83 pages, four modes); the limit only ends a walk that hangs.
+      - name: Visual QA over every page (scripts/qa_site.mjs --all --github-preview)
+        timeout-minutes: 60
+        run: |
+          (python3 scripts/serve_site.py 8793 --bind 127.0.0.1 --directory site >/dev/null 2>&1 &)
+          sleep 2
+          node scripts/qa_site.mjs --site http://127.0.0.1:8793/highuvlith --modes light,dark,print,phone --all --github-preview --out qa-report
+          node scripts/qa_site.mjs --github-preview README.md CONTRIBUTING.md
+          # The walk loads its pages. Readers load the first one; the theme swaps in the rest.
+          node scripts/swap_check.mjs --site http://127.0.0.1:8793/highuvlith --all
+
+      - name: Upload the QA report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-figures-qa
+          path: qa-report
+          if-no-files-found: ignore
+          retention-days: 14

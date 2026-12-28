@@ -247,7 +247,7 @@ pub fn dominant_period_nm(profile: &[f64], pixel_nm: f64) -> Option<f64> {
             best = (k, power);
         }
     }
-    (best.0 > 0).then(|| n as f64 * pixel_nm / best.0 as f64)
+    (best.0 > 0).then_some(n as f64 * pixel_nm / best.0 as f64)
 }
 
 // ============================================================================

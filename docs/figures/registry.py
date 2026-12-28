@@ -1,6 +1,6 @@
 """The asset registry: every image under ``docs/assets/images/`` is a registered spec.
 
-Two spec types share one contract (DESIGN §5.0):
+Two spec types share one contract:
 
 * :class:`FigureSpec` (``docs/figures/sim/common.py``) — engine figures: ``compute(fast)``
   + ``draw(data, theme)``, rendered by ``make_all.py``;
@@ -33,7 +33,7 @@ subdir, fmt and platform_independent; the parent's renderer writes
 ``<parent>-<crop>-{light,dark}.<fmt>`` from the same output (``box`` = a pixel box for
 PNG, a sub-``viewBox`` for SVG). A crop page is listed only on the derived spec.
 
-:func:`md_embed` is the only writer of page embeds (the five forms of DESIGN §4.6);
+:func:`md_embed` is the only writer of page embeds (five forms, see ``README.md``, "The embed forms");
 ``--sync-embeds`` rewrites existing blocks from it and ``--check`` compares pages with it.
 """
 
@@ -327,7 +327,7 @@ def all_specs() -> list:
 
 
 # ---------------------------------------------------------------------------
-# Embeds (the only writer; DESIGN §4.6 forms 1–5)
+# Embeds (the only writer; the five forms are listed in README.md, "The embed forms")
 # ---------------------------------------------------------------------------
 
 
@@ -357,13 +357,16 @@ def md_embed(spec, page: str) -> str:
 
     Docs pages get a ``<figure markdown="span">`` whose blank lines keep it valid on
     both renderers (MkDocs md_in_html and github.com); the README gets a ``<picture>``
-    with ``prefers-color-scheme`` sources.
+    with ``prefers-color-scheme`` sources, a narrow twin's first: the first match wins.
     """
     alt = spec.alt.replace('"', "&quot;") if page == "README.md" else spec.alt
     if page == "README.md":
         img = _url(spec, page, readme_file(spec, "light"))
         dark = _url(spec, page, readme_file(spec, "dark"))
         lines = ["<picture>"]
+        if getattr(spec, "narrow", False):
+            for t, scheme in (("dark", " and (prefers-color-scheme: dark)"), ("light", "")):
+                lines.append(f'  <source media="(max-width: 600px){scheme}" srcset="{_url(spec, page, narrow_file(spec, t))}">')
         if is_animated(spec):
             lines.append(f'  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="{_url(spec, page, still_file(spec, "dark"))}">')
             lines.append(f'  <source media="(prefers-reduced-motion: reduce)" srcset="{_url(spec, page, still_file(spec, "light"))}">')
@@ -456,8 +459,7 @@ _FIGCAP = re.compile(r"<figcaption>(.*?)</figcaption>", re.S)
 def check_embeds(specs, pages: list[str] | None = None, strict: bool = False) -> tuple[list[str], list[str]]:
     """Page-side checks: every listed page exists, embeds the asset and carries its caption.
 
-    Returns ``(errors, warnings)``. Page-side findings are warnings unless ``strict``
-    (DESIGN §9.0 rule 4).
+    Returns ``(errors, warnings)``. Page-side findings are warnings unless ``strict``.
     """
     errors: list[str] = []
     warnings: list[str] = []
@@ -488,20 +490,20 @@ def check_embeds(specs, pages: list[str] | None = None, strict: bool = False) ->
                 else:
                     m = _FIGCAP.search(block)
                     if not m or m.group(1).strip() != spec.caption.strip():
-                        out.append(f"{spec.name}: caption on {page} differs from the registry (run --sync-embeds --pages {page})")
+                        out.append(f"{spec.name}: caption on {page} differs from the registry (run --sync-embeds --pages docs/{page})")
                     elif block != md_embed(spec, page):
-                        out.append(f"{spec.name}: embed block on {page} differs from the registry form (run --sync-embeds --pages {page})")
+                        out.append(f"{spec.name}: embed block on {page} differs from the registry form (run --sync-embeds --pages docs/{page})")
     return errors, warnings
 
 
 def sync_embeds(specs, pages: list[str] | None, *, site_wide: bool = False) -> int:
     """Rewrite every existing embed of ``specs`` on the selected pages from :func:`md_embed`.
 
-    Refused without ``pages`` unless ``site_wide`` (INT's flag, DESIGN §9.1). Only
-    blocks that already exist are rewritten; new embeds are pasted from ``--catalog``.
+    Refused without ``pages`` unless ``site_wide``, so nobody rewrites every page by accident.
+    Only blocks that already exist are rewritten; new embeds are pasted from ``--catalog``.
     """
     if not pages and not site_wide:
-        raise SystemExit("site-wide sync is INT's step (DESIGN §9.1); pass --pages <your pages> or --site-wide")
+        raise SystemExit("--sync-embeds rewrites pages: name yours with --pages <paths>, or pass --site-wide for every page (docs/figures/README.md, 'Who runs what')")
     changed = 0
     for spec in specs:
         for page in spec.pages:
@@ -528,7 +530,7 @@ def sync_embeds(specs, pages: list[str] | None, *, site_wide: bool = False) -> i
 
 
 def catalog(specs, pages: list[str] | None = None) -> str:
-    """The embed text of every spec for every selected page (what page groups paste)."""
+    """The embed text of every spec for every selected page, ready to paste."""
     out: list[str] = []
     for spec in specs:
         for page in spec.pages or ("docs/<page>.md",):

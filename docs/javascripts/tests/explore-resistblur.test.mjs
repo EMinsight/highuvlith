@@ -1,4 +1,4 @@
-// Tests for explore/resistblur.js (owner e8). Expected values come from closed forms written out here
+// Tests for explore/resistblur.js. Expected values come from closed forms written out here
 // (two-beam image algebra, the Gaussian transfer function), not from the functions under test; the same
 // numbers are asserted by docs/figures/playground/make_resistblur_figure.py, which computes the image from
 // the diffraction orders instead of a DFT of the core toy.
@@ -105,6 +105,9 @@ test("threshold CD does not depend on γ; contrast against pitch follows aerial 
   // below the cutoff the aerial image is flat
   const flat = physics.contrastCurve(OPEN, [5], 15, 23, 5);
   flat.aerial.forEach((v) => close(v, 0, 1e-12, "no first order below the cutoff"));
+  // the curves treat the source as continuous: s ≥ λ/(p·NA) − 1 = 0.2784 of σ 0.7 passes a first order, not 24 of 41 points
+  const f = (0.7 - (13.5 / (32 * 0.33) - 1)) / 0.7;
+  close(physics.contrastCurve(OPEN, [5], 32, 33, 2).aerial[0], (f / Math.PI) / (0.25 + f / Math.PI ** 2), 1e-9, "continuous source at 32 nm");
   // the 112 nm ArF-water grating passes the same 24 of 41 source points: the same aerial contrast
   const arfi = physics.analyse(Object.assign({}, OPEN, { wavelength: 193, na: 1.35, pitch: 112 }));
   close(arfi.aerial.contrast, A1 / I0, 1e-9, "193i at 112 nm");
@@ -186,4 +189,27 @@ test("tile notes quote the numbers the scenario notes use", () => {
   assert.match(note("long-bake"), /first harmonic × 0\.243/);
   assert.match(note("long-bake"), /lens cutoff 84\.1 nm: the blur bites first/);
   assert.match(note("low-gamma"), /line keeps 76 %, space keeps 29 %/);
+});
+
+test("a continuous source is the limit of many points, runs without steps, and lies within 0.03 of the 41-point readouts", () => {
+  const at = (h, x) => physics.blurred(h, 0).at(x);
+  const optics = [[13.5, 0.33], [193, 1.35], [248, 0.8]], sources = [[0.7, 0], [0.3, 0], [1, 0], [0.9, 0.6]];
+  for (const [wavelength, na] of optics) for (const [sigmaOut, sigmaIn] of sources) for (const duty of [0.3, 0.5, 0.7]) for (const k1 of [0.3, 0.45, 0.8, 1.7]) {
+    const pitch = (2 * k1 * wavelength) / na, p = { wavelength, na, sigmaOut, sigmaIn, pitch, duty };
+    const h = physics.continuousHarmonics(p);
+    const many = Physics.aerialModel({ wavelength, na, sigmaOut, sigmaIn, pitch, cd: duty * pitch, sourceCount: 4001 });
+    for (const x of [0, 0.13, 0.25, 0.5]) close(at(h, x * pitch), many.at(x * pitch), 2e-4, `λ ${wavelength}, σ ${sigmaOut}/${sigmaIn}, w/p ${duty}, k₁ ${k1}, x/p ${x}`);
+    close(physics.contrastOf(physics.blurred(h, 0), pitch), physics.contrastOf(physics.blurred(physics.harmonics(p), 0), pitch), 0.03, `41 points at k₁ ${k1}`);
+  }
+  // a source without width, one point or two poles, has nothing to integrate: the same harmonics as ever
+  for (const s of [0, 0.8]) {
+    const p = Object.assign({}, OPEN, { sigmaOut: s, sigmaIn: s });
+    assert.deepEqual(physics.continuousHarmonics(p).a, physics.harmonics(p).a);
+  }
+  const c = physics.contrastCurve(OPEN, [5, 10], 14.4, 96, 121);
+  for (const y of [c.aerial, ...c.curves]) {
+    let turns = 0, was = 0;
+    for (let i = 2; i < y.length; i++) { const d = y[i] - 2 * y[i - 1] + y[i - 2], now = Math.abs(d) > 0.002 ? Math.sign(d) : 0; if (now && was && now !== was) turns++; was = now || was; }
+    assert.ok(turns <= 4, `the curve changes its bend ${turns} times`);
+  }
 });

@@ -8,19 +8,24 @@ description: "A browser explorer for multiple patterning: which scheme (one expo
 
 **Status:** 🔶 Simplified — the k₁ arithmetic of pitch splitting and the engine's geometric spacer model, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">When one exposure cannot print a pitch, the pitch is divided: several litho-etch passes each print a coarser grating, or spacers grown on a printed mandrel double or quadruple the lines. Pick a scanner and a target pitch to see which schemes reach it and how many masks each costs, then nudge the mandrel or the spacer and watch the pitch start to walk. A teaching toy: the k₁ rule stands in for imaging, and the spacers are the <a href="../research-modules.md#multiple-patterning-lele-sadp-saqp">engine's geometric model</a>.</p>
+<p class="huv-lead">When one exposure cannot print a pitch, the pitch is divided: several litho-etch passes each print a coarser grating, or spacers grown on a printed mandrel double or quadruple the lines.</p>
 
 <figure markdown="span">
 
 ![Opening state, ArF immersion NA 1.35, 36 nm target, k₁ 0.28: left, k₁ per exposure against final pitch for LE, LELE/SADP, LE³, LE⁴/SAQP (0.13, 0.25, 0.38, 0.50 at 36 nm), 0.25 floor; right, the walk-free SAQP cross-section, 144 nm mandrel pitch to 18 nm lines at 36 nm pitch.](../assets/images/playground/playground-multipatterning-light.svg#gh-light-mode-only)
 ![Opening state, ArF immersion NA 1.35, 36 nm target, k₁ 0.28: left, k₁ per exposure against final pitch for LE, LELE/SADP, LE³, LE⁴/SAQP (0.13, 0.25, 0.38, 0.50 at 36 nm), 0.25 floor; right, the walk-free SAQP cross-section, 144 nm mandrel pitch to 18 nm lines at 36 nm pitch.](../assets/images/playground/playground-multipatterning-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The explorer's opening state.</strong> ArF immersion (193 nm, NA 1.35), a 36 nm target pitch and a practical k₁ of 0.28. Left: the k₁ each exposure needs, k₁ = (f·p/2)·NA/λ for a scheme that prints f times the final pitch p; at 36 nm one exposure needs 0.13, LELE or SADP 0.25 (just above the 0.25 floor, below the practical 0.28), LE³ 0.38, LE⁴ or SAQP 0.50; rings mark the smallest pitch each reaches at k₁ 0.28. Right: the walk-free SAQP recipe for that target, as the engine's geometric spacer model builds it. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The explorer's opening state.</strong> ArF immersion (193 nm, NA 1.35), a 36 nm target pitch and a practical k₁ of 0.28. Left: the k₁ each exposure needs when its scheme prints a multiple of the final pitch: alone 0.13, LELE or SADP 0.25, LE³ 0.38, LE⁴ or SAQP 0.50; rings mark the smallest pitch each reaches. Right: the SAQP recipe for that target, without pitch walk, from the engine's geometric spacer model. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="multipatterning">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+Pick a scanner and a target pitch to see which schemes reach it and how many masks each costs, then
+nudge the mandrel or the spacer and watch the pitch start to walk. This is a teaching toy: the k₁ rule
+stands in for imaging, and the spacers are the
+[engine's geometric model](../research-modules.md#multiple-patterning-lele-sadp-saqp).
 
 ## What to try
 
@@ -84,9 +89,10 @@ spacer-is-line tone the last spacers are the final lines. Written out, as
 
 ```math
 \begin{aligned}
-\text{SADP:}&\quad \text{pitches } W + t,\; P - W - t; \qquad \text{walk} = \lvert 2W + 2t - P \rvert, \\
-\text{SAQP:}&\quad \text{spaces } t_1,\; W - 2t_2,\; t_1,\; P - W - 2t_1 - 2t_2; \quad
-\text{pitches } t_1 + t_2,\; W - t_2,\; t_1 + t_2,\; P - W - 2t_1 - t_2 ,
+\text{SADP:}&\quad \text{pitches } W + t,\; P - W - t; \\
+&\quad \text{walk} = \lvert 2W + 2t - P \rvert, \\
+\text{SAQP:}&\quad \text{spaces } t_1,\; W - 2t_2,\; t_1,\; P - W - 2t_1 - 2t_2; \\
+&\quad \text{pitches } t_1 + t_2,\; W - t_2,\; t_1 + t_2,\; P - W - 2t_1 - t_2 ,
 \end{aligned}
 ```
 
@@ -113,7 +119,8 @@ imaged exposures (below).
 | λ, NA | Scanner | ArF immersion 193 nm NA 1.35, ArF dry NA 0.93, EUV 13.5 nm NA 0.33 or 0.55 (the playground's presets) |
 | p | Target final pitch | the grating the layer needs; f·p is printed per exposure |
 | k₁ | Practical k₁ per exposure | the lowest k₁ you accept from one exposure (0.25 is the floor) |
-| — | Cut or block masks · Overlay of one LE pass | the extra masks of every scheme; δ of one LE pass |
+| masks | Cut or block masks | the extra masks of every scheme |
+| δ | Overlay of one LE pass | how far that pass lands off the others |
 | P, W, t₁, t₂ | Spacer scheme drawn · the three errors | the mandrel pitch from p, and W, t₁, t₂ as the walk-free recipe plus your errors |
 
 ## Verify

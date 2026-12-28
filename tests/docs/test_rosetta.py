@@ -1,5 +1,5 @@
 """The canonical run (65 nm lines / 180 nm pitch, F₂ 157.63 nm, NA 0.75, σ 0.7 = ``examples/sim.toml``)
-gives the same numbers through every front end (DESIGN §1.2 D6, §7.9).
+gives the same numbers through every front end.
 
 * Python ``simulate_line_space(65.0, 180.0, na=0.75)`` against the CLI transcript recorded on
   ``docs/cli.md`` (``Contrast: 0.4545 … Printed CD … 41.20 nm … NILS: 0.654``) — the numbers are
@@ -7,8 +7,8 @@ gives the same numbers through every front end (DESIGN §1.2 D6, §7.9).
 * the same against a live ``highuvlith simulate --config examples/sim.toml`` run when the CLI
   binary exists (``target/release/highuvlith`` or ``$HUV_CLI``), else that part skips;
 * the Rosetta table on ``docs/reference/index.md`` between ``<!-- rosetta:start -->`` /
-  ``<!-- rosetta:end -->`` (written by P8a) must quote the same numbers; skips while the page
-  or its markers are absent.
+  ``<!-- rosetta:end -->`` must quote the same numbers; skips if the page or its markers
+  are absent.
 
 The heralded ghost-lithography example (``examples/ghost.toml``, 🧪) gets the same treatment, with
 tighter tolerances because both front ends call the same core writer and the same seeded sampler:
@@ -110,11 +110,11 @@ def test_python_matches_a_live_cli_run(python_numbers, tmp_path):
 def test_reference_rosetta_table_quotes_the_same_numbers(python_numbers):
     page = ROOT / "docs" / "reference" / "index.md"
     if not page.exists():
-        pytest.skip("docs/reference/index.md absent (G0a stub lands it; P8a fills it)")
+        pytest.skip("docs/reference/index.md absent")
     text = page.read_text(encoding="utf-8")
     a, b = text.find("<!-- rosetta:start -->"), text.find("<!-- rosetta:end -->")
     if a < 0 or b < 0:
-        pytest.skip("no <!-- rosetta:start --> … <!-- rosetta:end --> block yet (P8a)")
+        pytest.skip("docs/reference/index.md has no <!-- rosetta:start --> … <!-- rosetta:end --> block")
     block = text[a:b]
     nums = [float(x) for x in re.findall(r"\b0\.\d{2,4}\b", block)]
     assert any(_close(python_numbers["contrast"], n) for n in nums), f"contrast {python_numbers['contrast']:.4f} not in the Rosetta block"

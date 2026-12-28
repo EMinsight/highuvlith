@@ -803,8 +803,8 @@ impl LpaFelSource {
             bandwidth_override_pm: None,
         };
         // Store the derived SASE bandwidth (2 rho lambda ~ 266 pm, 1.06 %),
-        // consistent with the preset's own beam (an earlier version kept an
-        // independent 25 pm = 0.1 % set-point).
+        // consistent with the preset's own beam, not an independent
+        // set-point (25 pm = 0.1 %).
         src.bandwidth_pm = src.effective_bandwidth_pm();
         Ok(src)
     }
@@ -915,8 +915,7 @@ impl LpaFelSource {
             wavelength_nm,
             // SASE-class 0.1% relative bandwidth: d-lambda = 1e-3 * lambda,
             // converted nm -> pm (x1e3), i.e. bandwidth_pm = wavelength_nm.
-            // (An earlier version wrote `wavelength_nm * 1e-3`, silently
-            // producing a 1000x too-narrow 1e-6 relative bandwidth.)
+            // (`wavelength_nm * 1e-3` would be a 1000x too narrow 1e-6.)
             bandwidth_pm: wavelength_nm,
             electron_energy_mev: 500.0,
             rep_rate_hz: 1000.0,
@@ -1224,8 +1223,8 @@ pub(crate) fn evaluate_illumination(shape: &IlluminationShape, fx_norm: f64, fy_
             orientation_deg,
         } => {
             // Two poles on the orientation axis, at `orient` and `orient + pi`.
-            // (An earlier version placed them at `orient +- pi`, which is the
-            // same point: every "dipole" was a single off-axis monopole.)
+            // (`orient +- pi` would be the same point twice: a single
+            // off-axis monopole.)
             let orient = orientation_deg.to_radians();
             for pole in [orient, orient + std::f64::consts::PI] {
                 let cx = sigma_center * pole.cos();
@@ -1778,10 +1777,9 @@ mod tests {
 
     #[test]
     fn test_lpa_fel_new_default_bandwidth_is_sase_class() {
-        // Regression: the generic constructor's default bandwidth must be
-        // the documented ~0.1% relative (25 pm at 25 nm), matching the
-        // bella_target_25nm preset — not the 1000x-narrower 1e-6 an
-        // earlier version produced.
+        // The generic constructor's default bandwidth must be the
+        // documented ~0.1% relative (25 pm at 25 nm), not a 1000x narrower
+        // 1e-6.
         let src = LpaFelSource::new(25.0, 0.7).unwrap();
         assert_relative_eq!(src.bandwidth_pm, 25.0, epsilon = 1e-9);
         let rel = src.bandwidth_pm * 1e-3 / src.wavelength_nm;
@@ -2105,7 +2103,7 @@ mod tests {
         assert_relative_eq!(w5[2].1, 1.0, epsilon = 1e-15);
         // (1e-8: the sample grid is built at 193 nm, where one ulp is 3e-14 nm.)
         assert_relative_eq!(w5[3].1, 2f64.powf(-1.25 * 1.25 * 4.0), max_relative = 1e-8);
-        // The Lorentzian sampler was always exact and is unchanged.
+        // The Lorentzian sampler has the stated FWHM too.
         let l = sample_line_unnormalized(157.63, 1.1, 2001, &SpectralShape::Lorentzian);
         assert_relative_eq!(measured_fwhm_pm(&l), 1.1, max_relative = 1e-2);
         let l5 = sample_line_unnormalized(157.63, 1.1, 5, &SpectralShape::Lorentzian);
@@ -2406,9 +2404,9 @@ mod tests {
 
     #[test]
     fn test_source_kind_keeps_xray_tube_photon_density() {
-        // Regression: SourceKind used the trait-default photon density
-        // (hc / mean wavelength), dropping the tube's mean-photon-energy
-        // override and overcounting photons per dose by <E><1/E>.
+        // SourceKind must forward the tube's mean-photon-energy override:
+        // the trait-default photon density (hc / mean wavelength) would
+        // overcount photons per dose by <E><1/E>.
         use crate::source_models::xray_tube::XrayTubeSource;
         let tube = XrayTubeSource::w_60kv().unwrap();
         let kind: SourceKind = tube.clone().into();
@@ -2428,7 +2426,7 @@ mod tests {
 
     #[test]
     fn test_dipole_has_two_symmetric_poles() {
-        // Regression: both poles used to land on the same point.
+        // The two poles must not land on the same point.
         let x = IlluminationShape::Dipole {
             sigma_center: 0.7,
             sigma_radius: 0.15,

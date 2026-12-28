@@ -1,30 +1,34 @@
 ---
 hide:
   - toc
-description: "A browser explorer for a 1-D partially coherent aerial image: which diffraction orders a lens admits, how the source shape rescues them, and what defocus and the resist threshold do to the printed line."
+description: "A browser explorer for a 1D partially coherent aerial image: which diffraction orders a lens admits, how the source shape rescues them, and what defocus and the resist threshold do to the printed line."
 ---
 
-# Partially coherent aerial image (1-D)
+# Partially coherent aerial image (1D)
 
-**Status:** 🔶 Simplified — a 1-D scalar Abbe image of a line/space grating through a circular pupil, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
+**Status:** 🔶 Simplified — a 1D scalar Abbe image of a line/space grating through a circular pupil, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Why does a grating still image when its first diffraction orders miss the lens, and why does it stop at k₁ = 0.25? The image is rebuilt from the orders the pupil admits, and tilting the illumination lets more of them in. Start by walking k₁ down from 0.6 and watch the pupil beside the plot. A teaching toy in one dimension; the <a href="../pipeline.md">engine</a> images with a 2-D source.</p>
+<p class="huv-lead">Why does a grating still image when its first diffraction orders miss the lens, and why does it stop at k₁ = 0.25? The image is rebuilt from the orders the pupil admits.</p>
 
 <figure markdown="span">
 
-![The aerial toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: left the pupil with the ±1 orders at ±1.11 pupil units, outside the pupil on axis but inside the (1+σ) support; right the 1-D partially coherent image over two periods, contrast 0.792, with the 0.3 threshold.](../assets/images/playground/playground-aerial-light.svg#gh-light-mode-only)
-![The aerial toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: left the pupil with the ±1 orders at ±1.11 pupil units, outside the pupil on axis but inside the (1+σ) support; right the 1-D partially coherent image over two periods, contrast 0.792, with the 0.3 threshold.](../assets/images/playground/playground-aerial-dark.svg#gh-dark-mode-only)
+![The aerial toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: left the pupil with the ±1 orders at ±1.11 pupil units, outside the pupil on axis but inside the (1+σ) support; right the 1D partially coherent image over two periods, contrast 0.792, with the 0.3 threshold.](../assets/images/playground/playground-aerial-light.svg#gh-light-mode-only)
+![The aerial toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: left the pupil with the ±1 orders at ±1.11 pupil units, outside the pupil on axis but inside the (1+σ) support; right the 1D partially coherent image over two periods, contrast 0.792, with the 0.3 threshold.](../assets/images/playground/playground-aerial-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The aerial toy's opening state.</strong> ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: the pupil with the orders at m·λ/(p·NA) = ±1.11 — outside the pupil for the on-axis source point, inside the (1+σ) support, so they pass for part of the source — and the 1-D scalar Abbe image over two periods, contrast 0.792, with the 0.3 resist threshold. <em>Closed-form toy, same formulas as the calculator; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The aerial toy's opening state.</strong> ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: the pupil with the orders at m·λ/(p·NA) = ±1.11 — outside the pupil for the on-axis source point, inside the (1+σ) support, so they pass for part of the source — and the 1D scalar Abbe image over two periods, contrast 0.792, with the 0.3 resist threshold. <em>Closed-form toy, same formulas as the calculator; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="aerial">
 <noscript>This calculator needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
 
+Tilting the illumination lets more of the orders in. Start by walking k₁ down from 0.6 and watch the
+pupil beside the plot. This is a teaching toy in one dimension; the [engine](../pipeline.md) images
+with a 2D source.
+
 ## What to try
 
-The buttons above the explorer start each experiment below under the same name; Reset returns
+The scenarios along the top of the explorer start each experiment below under the same name; Reset returns
 to the opening state (ArF dry, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch, in focus,
 threshold 0.3).
 
@@ -115,18 +119,19 @@ maps to one control:
 The three limits the k₁ slider names are the same geometry drawn once: a 1:1 grating's orders
 sit at m/(2k₁) in pupil units, so the ±1 orders leave a conventional fill's support at
 k₁ = 1/(2(1 + σ)) and a matched dipole keeps two-beam imaging down to k₁ = 0.25.
+[Lithography arithmetic](../nodes/litho-math.md#the-floor-k₁--025) shows the same pupils in motion.
 
 <figure markdown="span">
 
 ![Three pupil diagrams: a sigma 0.7 fill at k1 0.40 with the first orders inside the support circle, a matched dipole at k1 0.30 with its zeroth and first order placed symmetrically, and the k1 = 0.25 limit with pole and order on opposite rims; the toy's image cut and contrast sit under each.](../assets/images/diagrams/pupil-orders-still-light.svg#gh-light-mode-only)
 ![Three pupil diagrams: a sigma 0.7 fill at k1 0.40 with the first orders inside the support circle, a matched dipole at k1 0.30 with its zeroth and first order placed symmetrically, and the k1 = 0.25 limit with pole and order on opposite rims; the toy's image cut and contrast sit under each.](../assets/images/diagrams/pupil-orders-still-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Three pupils, one rule.</strong> A conventional σ 0.7 fill still images at k₁ = 0.40 (the ±1 orders are inside the (1+σ)·NA/λ support circle); a dipole matched to the pitch images at k₁ = 0.30 with two beams; at k₁ = 0.25 pole and order sit on opposite rims and nothing below it prints in one exposure. The resting frame of the animation on the lithography-arithmetic page. <em>Closed form and geometry; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>A grating prints only while two of its orders pass the lens.</strong> An order inside the dashed circle still passes for some points of the source; the dipole's poles sit at ±σ<sub>c</sub>, matched to the pitch. Below k₁ = 0.25 no dense grating prints in one exposure. The curves are the playground toy's closed-form image, drawn over the mask lines. <em>Closed form and geometry; not the engine.</em></figcaption>
 </figure>
 
 ## In the engine
 
-The same kind of calculation in the engine, with a 2-D source and Hopkins TCC/SOCS
+The same kind of calculation in the engine, with a 2D source and Hopkins TCC/SOCS
 imaging, for the toy's opening state: 94 nm lines at 187 nm pitch (k₁ = 0.45), a 193 nm
 source, NA 0.93 and σ = 0.7. The numbers differ somewhat from the toy's, because the
 engine's source is a filled disc and it adds 2 % flare.
@@ -152,10 +157,10 @@ for focus_nm in (0.0, 100.0, 200.0):
     ```
 
 <!-- huv-table: stack -->
-| Opening state (193 nm, NA 0.93, σ 0.7, 94/187 nm) | Toy (1-D, this page) | Engine (recorded above) |
+| Opening state (193 nm, NA 0.93, σ 0.7, 94/187 nm) | Toy (1D, this page) | Engine (recorded above) |
 |---|---|---|
 | Contrast at best focus | 0.792 | 0.650 |
-| Source | 41 points on one diameter of the pupil | a filled 2-D disc of radius σ, Hopkins TCC/SOCS |
+| Source | 41 points on one diameter of the pupil | a filled 2D disc of radius σ, Hopkins TCC/SOCS |
 | Flare, mask, polarization | none · thin mask · scalar | 2 % uniform flare · thin mask · scalar here (a vector mode exists) |
 
 The engine's pupil fills are two-dimensional, which is where the toy's line of source points
@@ -164,24 +169,24 @@ orientation, which the engine shows and the toy cannot.
 
 <figure markdown="span">
 
-![Three pupil fills (a filled disk, a ring and two poles on the x axis), the aerial-image cross-sections they give for 65 nm lines on a 130 nm pitch, below the coherent limit lambda/NA of 210 nm, with the dipole giving the deepest modulation, and contrast versus pitch for the three fills.](../assets/images/sim/imaging-illumination-shapes-light.png#gh-light-mode-only)
-![Three pupil fills (a filled disk, a ring and two poles on the x axis), the aerial-image cross-sections they give for 65 nm lines on a 130 nm pitch, below the coherent limit lambda/NA of 210 nm, with the dipole giving the deepest modulation, and contrast versus pitch for the three fills.](../assets/images/sim/imaging-illumination-shapes-dark.png#gh-dark-mode-only)
+![Three pupil fills (a filled disc, a ring and two poles on the x axis), the aerial-image cross-sections they give for 65 nm lines on a 130 nm pitch, below the coherent limit lambda/NA of 210 nm, with the dipole giving the deepest modulation, and contrast versus pitch for the three fills.](../assets/images/sim/imaging-illumination-shapes-light.png#gh-light-mode-only)
+![Three pupil fills (a filled disc, a ring and two poles on the x axis), the aerial-image cross-sections they give for 65 nm lines on a 130 nm pitch, below the coherent limit lambda/NA of 210 nm, with the dipole giving the deepest modulation, and contrast versus pitch for the three fills.](../assets/images/sim/imaging-illumination-shapes-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Light at the pupil edge restores contrast below λ/NA.</strong> F<sub>2</sub> 157.63 nm, NA 0.75, 1:1 lines on a 130 nm pitch (k<sub>1</sub> ≈ 0.31; λ/NA = 210 nm): (a–c) fills with outer σ ≤ 0.8 share the λ/(NA·1.8) ≈ 117 nm cutoff; (d) annular and, most of all, the x-dipole put more light into two-beam (0, ±1) imaging. (e) Across pitch the dipole wins only for this orientation, not rotated by 90°. <em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · illumination pupil fills ✅; no flare, thin mask, no resist.</em></figcaption>
+<figcaption><strong>Light at the pupil edge restores contrast below λ/NA.</strong> All three fills reach out to σ = 0.8 and share the cutoff λ/(NA·1.8) ≈ 117 nm, but the ring and, most of all, the x-dipole put more light into two-beam (0, ±1) imaging. The dipole wins only for lines of this orientation, not for lines rotated by 90°. F<sub>2</sub> 157.63 nm, NA 0.75. <em>Model: Hopkins imaging (factorized TCC/SOCS) ✅ · illumination pupil fills ✅; no flare, thin mask, no resist.</em></figcaption>
 </figure>
 
 ## What the toy leaves out
 
 What the toy leaves out, all of which matter in practice: the source is a line through the
-pupil rather than a disk or a freeform shape; the light is scalar (no polarization, so no
-high-NA TM contrast loss); the mask is infinitely thin (no mask 3-D effects); there are no
+pupil rather than a disc or a freeform shape; the light is scalar (no polarization, so no
+high-NA TM contrast loss); the mask is infinitely thin (no mask 3D effects); there are no
 aberrations besides defocus, no flare, no thin-film stack and no resist blur. The Rust engine
 models each of these, graded as the matrix grades it, and the [pipeline](../pipeline.md)
 page states them stage by stage; it shares the toy's thin-mask assumption.
 
 | What the toy leaves out | In the engine | Grade |
 |---|---|---|
-| A 2-D source | conventional, annular, dipole and quadrupole fills | ✅ Implemented |
+| A 2D source | conventional, annular, dipole and quadrupole fills | ✅ Implemented |
 | Polarization at high NA | the vector TE/TM mode ([vector imaging](../vector-imaging.md)) | ✅ Implemented |
 | Aberrations beyond defocus | Fringe-indexed Zernike aberrations | ✅ Implemented |
 | Flare | a uniform zeroth-order fraction | 🔶 Simplified |

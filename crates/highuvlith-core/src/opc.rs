@@ -199,7 +199,7 @@ impl OpcRuleTable {
                     transmittance: *transmittance,
                 }
             }
-            // Periodic primitives (WP-B): bias the element width like a rectangle's.
+            // Periodic primitives: bias the element width like a rectangle's.
             periodic @ (MaskFeature::LineSpace { .. } | MaskFeature::RectArray { .. }) => {
                 periodic.with_edge_bias(self.find_bias(periodic.element_width_nm().unwrap_or(0.0)))
             }
@@ -473,7 +473,8 @@ pub fn apply_flare(image: &mut Array2<f64>, flare_fraction: f64) {
 /// engine's uniform flare: `I = (1 − φ) Σ_k λ_k |F⁻¹(K_k ⊙ M)|² + φ⟨·⟩`.
 ///
 /// With `spectrum = FFT(t)` this equals
-/// `engine.compute_from_transmittance(t, kset.defocus_nm)` (contract C1).
+/// `engine.compute_from_transmittance(t, kset.defocus_nm)` (the invariant of
+/// [`KernelSet`]).
 pub fn socs_image(
     kset: &KernelSet,
     spectrum: &Array2<Complex64>,

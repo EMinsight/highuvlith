@@ -29,8 +29,7 @@ Caveats that the chart reflects:
   `PROJECTED*` as projections or designs.
 - ids 50–51 are ERL-FEL design studies (Socol et al. 2011, 5 kW FEL output; xLight's 2026
   public dual-ERL design, 38 kW at IF shared by up to 16 scanners), taken from the
-  references of `docs/future/accelerator-light-sources.md` and merged here on 2026-10-03
-  from the Future section's former copy of this file; both are `PROJECTED-DESIGN`.
+  references of `docs/future/accelerator-light-sources.md`; both are `PROJECTED-DESIGN`.
 
 HVM requirement used for the band in the chart (13.5 nm, at IF, 2 % bandwidth):
 about 250 W (NXE:3400B, ≥ 125 wph at 20 mJ/cm²) rising to 500–600 W (NXE:3800E

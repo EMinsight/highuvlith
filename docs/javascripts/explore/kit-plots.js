@@ -1,9 +1,9 @@
-/* explore/kit-plots.js — kit-v2 plots that only some explorers need: heatmap, and the linePlot layers for bands,
+/* explore/kit-plots.js — kit plots that only some explorers need: heatmap, and the linePlot layers for bands,
  * polygons and scatter groups. The loader fetches it after an explorer that registers meta.needs = ["plots"].
  * Browser: attaches itself to window.HUVPlayground; node: require(...).attach(PG) after PG.install(win).
  * Exports: name, attach(PG) (sets PG.kit.heatmap, PG.kit.layers = { areas, scatter }, PG.kit.shapes and PG.kit.MARKERS:
- *   circle, square, triangle, triangle-down, diamond, plus, hexagon, star), VIRIDIS (heat-map stops).
- * heatmap(opts).set(data): KIT.md §5. Pixel work is one ImageData per set(), scaled by drawImage.
+ *   circle, square, triangle, triangle-down, diamond, plus, hexagon, star), FIELD (heat-map stops).
+ * heatmap(opts).set(data): explore/README.md §5. Pixel work is one ImageData per set(), scaled by drawImage.
  */
 (function (root, factory) {
   "use strict";
@@ -15,18 +15,19 @@
 
   var kit, el, probe, palette, sizeCanvas, ticks, tickLabel, line, fillTooltip, placeTooltip, readoutText, clampTo, sig;
 
-  /* Heat-map scale: viridis (perceptually uniform, colour-vision-deficiency safe, legible on both schemes),
-     nine stops interpolated linearly in sRGB. */
-  /* Marks drawn on the heat map: a light core in a dark outline. White holds 3:1 on the dark end of viridis, the
-     near-black outline on the bright end (contrasts in tests/kit.test.mjs). */
+  /* Heat-map scale: the field ramp of the site's figures (docs/figures/tokens.py FIELD_ANCHORS_OKLCH), so that the
+     toy's carpet and the engine's read alike. One blue hue, even steps of lightness, dark = none, light = full: it
+     survives every colour-vision deficiency. Nine samples of svgkit.field_ramp(), interpolated linearly in sRGB. */
+  var FIELD = ["#030b1a", "#062248", "#0f3c76", "#1b59a6", "#2a78d7", "#5b9be8", "#92bdf1", "#c7defa", "#f6fbff"];
+  /* Marks drawn on the heat map: a light core in a dark outline. White holds 3:1 on the dark end of the ramp, the
+     near-black outline on the light end (contrasts in tests/kit.test.mjs). */
   var SCALE_LIGHT = "#ffffff", SCALE_DARK = "#14121a";
-  var VIRIDIS = ["#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"];
   function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
   var LUT = null;
   function lut() {
     if (LUT) return LUT;
     LUT = [];
-    var stops = VIRIDIS.map(hex);
+    var stops = FIELD.map(hex);
     for (var i = 0; i < 256; i++) {
       var t = (i / 255) * (stops.length - 1);
       var a = Math.min(stops.length - 2, Math.floor(t));
@@ -36,8 +37,21 @@
     return LUT;
   }
 
-  /* Bands (between two curves on data.x) and polygons (a process window), drawn under the series. */
-  function areas(ctx, data, geom, pal, col, on) {
+  /* Canvas text from x on, the letters after "_" as a subscript ("z_T/2"). Returns its width; without y it only measures. */
+  function textRun(ctx, text, x, y) {
+    var font = ctx.font, size = parseFloat(font.match(/[\d.]+(?=px)/)[0]), w = 0;
+    text.split(/_([A-Za-z]+)/).forEach(function (part, i) {
+      ctx.font = i % 2 ? font.replace(/[\d.]+px/, 0.75 * size + "px") : font;
+      if (y !== undefined) ctx.fillText(part, x + w, y + (i % 2 ? 0.25 * size : 0));
+      w += ctx.measureText(part).width;
+    });
+    ctx.font = font;
+    return w;
+  }
+
+  /* Bands (between two curves on data.x) and polygons (a process window), drawn under the series. The edges of a
+     simple polygon go into `busy`, so that no direct label lies across them. */
+  function areas(ctx, data, geom, pal, col, on, busy) {
     var sx = geom.sx, sy = geom.sy;
     data.panels.forEach(function (panel, i) {
       (panel.bands || []).filter(on).forEach(function (b) {
@@ -57,7 +71,11 @@
         if (!g.points.length) return;
         ctx.save();
         ctx.beginPath();
-        g.points.forEach(function (p, m) { ctx[m ? "lineTo" : "moveTo"](sx(p[0]), sy[i](p[1])); });
+        g.points.forEach(function (p, m) {
+          var q = g.points[(m + 1) % g.points.length], a = [sx(p[0]), sy[i](p[1])], b = [sx(q[0]), sy[i](q[1])];
+          ctx[m ? "lineTo" : "moveTo"](a[0], a[1]);
+          if (g.points.length < 9) busy.push([i, Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])]);
+        });
         ctx.closePath();
         ctx.globalAlpha = g.alpha === undefined ? 0.2 : g.alpha;
         ctx.fillStyle = col(g.color);
@@ -108,7 +126,7 @@
     return flat;
   }
 
-  /* A 2-D field on a canvas: viridis scale with a labelled colour bar, an optional contour, a crosshair read
+  /* A 2-D field on a canvas: the field ramp with a labelled colour bar, an optional contour, a crosshair read
      by pointer or by two hidden range inputs (x and y).
        heatmap({ root, label, xLabel, yLabel, zLabel, height, format(z), readout(ix, iy) -> { title, rows } })
        .set({ nx, ny, z (row-major, z[iy*nx + ix], iy = 0 at ymin), xmin, xmax, ymin, ymax, zmin, zmax, contour,
@@ -205,8 +223,9 @@
       var widest = 0, zWidest = 0;
       yt.values.forEach(function (v) { widest = Math.max(widest, ctx.measureText(tickLabel(v, yt.step)).width); });
       zt.values.forEach(function (v) { zWidest = Math.max(zWidest, ctx.measureText(fmt(v)).width); });
-      var bar = 12 * k;
-      var pad = { left: Math.max(50 * k, Math.ceil(widest) + 24 * k), right: bar + zWidest + 2.6 * pal.fs + 18 * k, top: 12 * k, bottom: 36 * k };
+      // The y label stands over the map at the left edge, the z label over the colour bar at the right edge.
+      var bar = 10 * k;
+      var pad = { left: Math.max(38 * k, Math.ceil(widest) + 9 * k), right: bar + zWidest + 20 * k, top: 2 * pal.fs, bottom: 37 * k };
       var plotW = Math.max(10, c.width - pad.left - pad.right);
       var plotH = Math.max(10, c.height - pad.top - pad.bottom);
       var sx = function (x) { return pad.left + ((x - data.xmin) / (data.xmax - data.xmin)) * plotW; };
@@ -223,22 +242,19 @@
       ctx.fillStyle = pal.muted;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      yt.values.forEach(function (v) { var y = Math.round(sy(v)) + 0.5; line(ctx, pad.left - 4 * k, y, pad.left, y, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(tickLabel(v, yt.step), pad.left - 6 * k, y); });
+      yt.values.forEach(function (v) { var y = Math.round(sy(v)) + 0.5; line(ctx, pad.left - 3 * k, y, pad.left, y, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(tickLabel(v, yt.step), pad.left - 6 * k, y); });
       var xt = ticks(data.xmin, data.xmax, Math.max(3, Math.floor(plotW / (90 * k))));
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      xt.values.forEach(function (v) { var x = Math.round(sx(v)) + 0.5; line(ctx, x, pad.top + plotH, x, pad.top + plotH + 4 * k, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(tickLabel(v, xt.step), x, pad.top + plotH + 5 * k); });
+      xt.values.forEach(function (v) { var x = Math.round(sx(v)) + 0.5; line(ctx, x, pad.top + plotH, x, pad.top + plotH + 3 * k, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(tickLabel(v, xt.step), x, pad.top + plotH + 7 * k); });
       ctx.textAlign = "right";
-      ctx.fillText(opts.xLabel, pad.left + plotW, pad.top + plotH + 19 * k);
-      ctx.save();
-      ctx.translate(pal.fs, pad.top + plotH / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.textAlign = "center";
-      ctx.fillText(opts.yLabel, 0, 0);
-      ctx.restore();
+      ctx.fillText(opts.xLabel, pad.left + plotW, pad.top + plotH + 21 * k);
+      if (opts.zLabel) ctx.fillText(opts.zLabel, c.width, 1);
+      ctx.textAlign = "left";
+      ctx.fillText(opts.yLabel, 0, 1);
 
-      // Colour bar with ticks, the contour level and the z label.
-      var bx = pad.left + plotW + 12 * k;
+      // Colour bar with ticks and the contour level.
+      var bx = pad.left + plotW + 14 * k;
       var table = lut();
       for (var i = 0; i < plotH; i++) {
         var t = table[Math.round((1 - i / plotH) * 255)];
@@ -250,19 +266,10 @@
       var bz = function (v) { return pad.top + plotH - ((v - data.lo) / (data.hi - data.lo)) * plotH; };
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      zt.values.forEach(function (v) { var y = Math.round(bz(v)) + 0.5; line(ctx, bx + bar, y, bx + bar + 4 * k, y, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(fmt(v), bx + bar + 6 * k, y); });
+      zt.values.forEach(function (v) { var y = Math.round(bz(v)) + 0.5; line(ctx, bx + bar, y, bx + bar + 3 * k, y, pal.axis); ctx.fillStyle = pal.muted; ctx.fillText(fmt(v), bx + bar + 6 * k, y); });
       if (data.contour !== undefined && data.contour !== null) {
         var ly = Math.round(bz(data.contour)) + 0.5;
         if (ly >= pad.top && ly <= pad.top + plotH) duo(function (c) { line(ctx, bx - 3 * k, ly, bx + bar + 3 * k, ly, c); }, 1.2);
-      }
-      if (opts.zLabel) {
-        ctx.save();
-        ctx.translate(c.width - pal.fs * 0.8, pad.top + plotH / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.textAlign = "center";
-        ctx.fillStyle = pal.muted;
-        ctx.fillText(opts.zLabel, 0, 0);
-        ctx.restore();
       }
 
       // Contour: the scale pair (a light core in a dark outline), legible on every part of the scale.
@@ -281,7 +288,7 @@
       var placed = [];
       /* A label chip: dark, opaque, light text; moved by `dir` (±1) rows until it overlaps no earlier chip. */
       var chip = function (t, x, y, align, dir) {
-        var w = ctx.measureText(t).width + 8 * k, h = pal.fs * 1.45, l = align === "right" ? x - w : x, top = y;
+        var w = textRun(ctx, t) + 8 * k, h = pal.fs * 1.45, l = align === "right" ? x - w : x, top = y;
         for (var n = 0; n < 12 && placed.some(function (q) { return l < q[0] + q[2] && q[0] < l + w && top < q[1] + q[3] && q[1] < top + h; }); n++) top += dir * (h + 2);
         placed.push([l, top, w, h]);
         ctx.fillStyle = OUTLINE();
@@ -289,7 +296,7 @@
         ctx.fillStyle = CORE();
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(t, l + 4 * k, top + h / 2);
+        textRun(ctx, t, l + 4 * k, top + h / 2);
       };
       (data.bands || []).forEach(function (b) {
         var vert = b.xmin !== undefined;
@@ -412,7 +419,7 @@
         }
       },
       redraw: draw,
-      label: function (text) { canvas.setAttribute("aria-label", text); },
+      label: function (text) { canvas.setAttribute("aria-label", text.replace(/_/g, " ")); },
       /* Fill a dataTable with a cols × rows sample of the field (fx, fy, fz format x, y and z). */
       table: function (dt, o) {
         if (!data) return;
@@ -471,5 +478,5 @@
     return kit;
   }
 
-  return { name: "kit-plots", attach: attach, VIRIDIS: VIRIDIS, SCALE_LIGHT: SCALE_LIGHT, SCALE_DARK: SCALE_DARK };
+  return { name: "kit-plots", attach: attach, FIELD: FIELD, SCALE_LIGHT: SCALE_LIGHT, SCALE_DARK: SCALE_DARK };
 });

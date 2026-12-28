@@ -198,6 +198,7 @@ fn main() -> eframe::Result {
         "highuvlith",
         options,
         Box::new(move |cc| {
+            widgets::apply_style(&cc.egui_ctx);
             if let Some(theme) = theme {
                 cc.egui_ctx.set_theme(theme);
             }

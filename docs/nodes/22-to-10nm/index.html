@@ -1,0 +1,5092 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="FinFETs arrive while the tightest pitches fall below what one ArF-immersion exposure can print: LELE, SADP, SAQP, cut masks, pitch walk and overlay budgets.">
+      
+      
+        <meta name="author" content="highuvlith contributors">
+      
+      
+        <link rel="canonical" href="https://sonoransun.github.io/highuvlith/nodes/22-to-10nm/">
+      
+      
+        <link rel="prev" href="../90-to-28nm/">
+      
+      
+        <link rel="next" href="../7-and-5nm/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>22 nm to 10 nm - highuvlith</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/chrome.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/explore.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="preload" href="../../assets/fonts/huv-serif.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="../../assets/fonts/huv-sans.woff2" as="font" type="font/woff2" crossorigin="">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="highuvlith">
+  <meta property="og:title" content="22 nm to 10 nm - highuvlith">
+  <meta property="og:description" content="FinFETs arrive while the tightest pitches fall below what one ArF-immersion exposure can print: LELE, SADP, SAQP, cut masks, pitch walk and overlay budgets.">
+  <meta property="og:url" content="https://sonoransun.github.io/highuvlith/nodes/22-to-10nm/">
+  <meta property="og:image" content="https://sonoransun.github.io/highuvlith/assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: none; }
+            .glightbox-clean .gslide-media { -webkit-box-shadow: none; box-shadow: none; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#22-nm-to-10-nm" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a href="../.." title="highuvlith" class="md-header__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+    <label class="md-header__button md-icon" for="__drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">highuvlith</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">22 nm to 10 nm</span>
+        </div>
+      </div>
+    </div>
+    
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../history/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  History
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Process Nodes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../future/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  The Future
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../simulator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulator
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../extending/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Develop
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../playground/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Playground
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></button>
+    <label class="md-header__button md-icon" for="__search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></label>
+    <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden="" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden="" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    <label class="huv-scheme__choice" title="Dark">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg></span>
+      <span class="huv-scheme__name">Dark</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_0" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Light">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"></path></svg></span>
+      <span class="huv-scheme__name">Light</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_1" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Follow the system setting">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"></path></svg></span>
+      <span class="huv-scheme__name">Auto</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_2" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+      <a href="https://github.com/sonoransun/highuvlith" class="md-header__button md-icon huv-repo" title="Go to repository" aria-label="highuvlith on GitHub">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+      </a>
+    
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="highuvlith" class="md-nav__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    highuvlith
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sonoransun/highuvlith" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">sonoransun/highuvlith</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../history/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0"><span class="huv-sr-only">History</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    History
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/origins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From stone to silicon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/projection-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The projection era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/excimer-duv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer lasers &amp; deep UV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/157nm-detour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The 157 nm detour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/immersion-multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immersion &amp; multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The road to EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/parallel-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../history/tool-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tool data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Nodes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex=""><span class="huv-sr-only">Process Nodes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process Nodes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../90-to-28nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90 nm to 28 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-finfet-arrives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The FinFET arrives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitch-splitting-lele" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pitch splitting: LELE
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pitch splitting: LELE, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spacers-sadp-and-saqp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spacers: SADP and SAQP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cut-and-block-masks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cut and block masks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitch-walk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pitch walk
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pitch walk, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overlay-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlay budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-and-5nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 nm and 5 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3nm-and-2nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 nm and 2 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../angstrom-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Ångström era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../litho-math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithography arithmetic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../future/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Future
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0"><span class="huv-sr-only">The Future</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Future
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/high-na-and-hyper-na/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-NA and Hyper-NA EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/beyond-euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Beyond EUV (6.x nm and X-rays)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/accelerator-light-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator light sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/stochastic-frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/alternative-patterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternatives to projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../future/quantum-and-exotic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum and exotic lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../simulator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0"><span class="huv-sr-only">Simulator</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../optics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vector-imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector imaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../metrics-and-process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics &amp; process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex="0"><span class="huv-sr-only">Sources</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_2" id="__nav_5_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer &amp; lamp lines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Excimer &amp; lamp lines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/duv-heritage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DUV/UV heritage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/vuv-excimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VUV excimer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_3">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_3" id="__nav_5_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plasma EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plasma EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laser-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/dpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discharge-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_4" id="__nav_5_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator EUV concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accelerator EUV concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/synchrotron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Synchrotron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xfel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XFEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/lpa-fel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LPA-FEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/ssmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSMB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/inverse-compton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Compton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/smith-purcell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smith–Purcell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_5" id="__nav_5_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table-top coherent EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Table-top coherent EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/hhg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-harmonic generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/soft-xray-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soft X-ray laser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_6">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_6" id="__nav_5_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab white-beam (LIGA)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab white-beam (LIGA)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/xray-tube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X-ray tube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/betatron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Betatron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_7">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_7" id="__nav_5_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quantum
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sources/entangled-photon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entangled photons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../processes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_10" id="__nav_5_10_label" tabindex="0"><span class="huv-sr-only">Processes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thin film
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/resist-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/volumetric-exposure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Volumetric exposure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/liga-deep-xray/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIGA deep X-ray
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/grayscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grayscale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/interference-volumetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interference &amp; two-photon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/talbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/ghost-lithography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heralded ghost lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../research-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization &amp; research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0"><span class="huv-sr-only">Reference</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../capability-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TOML configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../python-api-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Develop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Develop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending highuvlith
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../playground/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0"><span class="huv-sr-only">Playground</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playground
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2">
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imaging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Imaging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resolution and depth of focus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/aerial-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aerial image (1D)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/phase-shift-masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-shift masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/talbot-carpet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot carpet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3">
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light and dose
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Light and dose
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/shot-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photon shot noise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/stochastic-failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stochastic failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/throughput/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dose and throughput
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/euv-mirrors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EUV mirrors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4">
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and resist
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and resist
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standing waves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/resist-blur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist blur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5">
+        
+          
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Patterning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../playground/multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-finfet-arrives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The FinFET arrives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitch-splitting-lele" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pitch splitting: LELE
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pitch splitting: LELE, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spacers-sadp-and-saqp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spacers: SADP and SAQP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cut-and-block-masks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cut and block masks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitch-walk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pitch walk
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pitch walk, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#try-it-in-highuvlith_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try it in highuvlith
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overlay-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlay budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#key-takeaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Key takeaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Process Nodes
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <span class="huv-section" data-huv-section="nodes" hidden=""></span>
+  
+                  
+
+
+
+<h1 id="22-nm-to-10-nm">22&nbsp;nm to 10&nbsp;nm<a class="headerlink" href="#22-nm-to-10-nm" title="Link to this section">¶</a></h1>
+<p class="huv-lead"><span class="huv-eyebrow">Chapter&nbsp;2 of 5</span> Between 2011 and 2019 two things happened at once: the transistor went three-dimensional, and the tightest pitches on the chip fell below the roughly <span class="huv-nb">76–80</span>&nbsp;nm that a single ArF immersion exposure can print.</p>
+<p class="huv-lead__rest">EUV was not ready for production, so these generations were built by splitting patterns across several exposures and by growing lines as spacers on sacrificial mandrels. Lithography stopped being one exposure per layer and became a small process flow of its&nbsp;own.</p>
+
+<figure class="huv-locator">
+
+<picture><source media="(max-width: 600px)" srcset="../../assets/images/nodes/node-ladder-22-to-10nm-narrow-light.svg" width="600" height="694"><img class="huv-no-zoom" src="../../assets/images/nodes/node-ladder-22-to-10nm-light.svg#gh-light-mode-only" alt="The node ruler of the section index with the years 2011–2019 highlighted and the rest dimmed: transistor type, tightest metal pitch, node name and critical-layer tool against the year." width="960" height="400"></picture>
+<picture><source media="(max-width: 600px)" srcset="../../assets/images/nodes/node-ladder-22-to-10nm-narrow-dark.svg" width="600" height="694"><img class="huv-no-zoom" src="../../assets/images/nodes/node-ladder-22-to-10nm-dark.svg#gh-dark-mode-only" alt="The node ruler of the section index with the years 2011–2019 highlighted and the rest dimmed: transistor type, tightest metal pitch, node name and critical-layer tool against the year." loading="lazy" decoding="async" width="960" height="400"></picture>
+
+<figcaption><strong>You are here: <span class="huv-nb">2011–2019.</span></strong> This chapter’s years on the node ruler of the section index. <em>Reported values, not simulated.</em></figcaption>
+</figure>
+<h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Process</th>
+<th role="columnheader">Volume production</th>
+<th role="columnheader">Transistor</th>
+<th role="columnheader"><abbr title="Contacted poly pitch: the gate-to-gate pitch">CPP</abbr></th>
+<th role="columnheader"><abbr title="Minimum metal pitch">MMP</abbr></th>
+<th role="columnheader">Critical-layer patterning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">Intel&nbsp;22&nbsp;nm</td>
+<td data-label="Volume production" role="cell"><span class="huv-nb">2011–2012</span></td>
+<td data-label="Transistor" role="cell"><abbr title="Fin field-effect transistor">FinFET</abbr> (<span class="huv-nb">tri-gate</span>)</td>
+<td data-label="CPP" role="cell">90&nbsp;nm</td>
+<td data-label="MMP" role="cell">80&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell"><abbr title="Argon fluoride excimer laser, 193 nm">ArF</abbr> immersion, single patterning</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">Intel&nbsp;14&nbsp;nm</td>
+<td data-label="Volume production" role="cell">2014</td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">70&nbsp;nm</td>
+<td data-label="MMP" role="cell">52&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell"><abbr title="Self-aligned double patterning">SADP</abbr> (also for fins and gates)</td>
+</tr>
+<tr role="row">
+<td data-label="Process" role="cell">TSMC 16FF / 16FF+</td>
+<td data-label="Volume production" role="cell"><span class="huv-nb">2014–2015</span></td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">90&nbsp;nm</td>
+<td data-label="MMP" role="cell">64&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell">An “advanced patterning scheme” (reported, presumably SADP)</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">Samsung 14LPE</td>
+<td data-label="Volume production" role="cell">2015</td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">78&nbsp;nm</td>
+<td data-label="MMP" role="cell">≈&nbsp;<span class="huv-nb">64–67</span>&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell">Double patterning</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">Samsung 10LPE</td>
+<td data-label="Volume production" role="cell">2016</td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">≈&nbsp;<span class="huv-nb">64–68</span>&nbsp;nm</td>
+<td data-label="MMP" role="cell">≈&nbsp;<span class="huv-nb">48–51</span>&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell">Triple patterning (Samsung); a teardown reports <abbr title="Litho-etch-litho-etch double patterning">LELE</abbr> metal</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">TSMC 10FF</td>
+<td data-label="Volume production" role="cell"><span class="huv-nb">2016–2017</span></td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">≈&nbsp;<span class="huv-nb">64–66</span>&nbsp;nm</td>
+<td data-label="MMP" role="cell">≈&nbsp;<span class="huv-nb">42–44</span>&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell">Multipatterning (details not disclosed)</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Process" role="cell">Intel&nbsp;10&nbsp;nm</td>
+<td data-label="Volume production" role="cell"><span class="huv-nb">2018–2019</span></td>
+<td data-label="Transistor" role="cell">FinFET</td>
+<td data-label="CPP" role="cell">54&nbsp;nm</td>
+<td data-label="MMP" role="cell">36&nbsp;nm</td>
+<td data-label="Critical-layer patterning" role="cell"><abbr title="Self-aligned quadruple patterning">SAQP</abbr> for fins, M0 and M1; SADP for M2–M5</td>
+</tr>
+</tbody>
+</table></div></div>
+<p class="huv-table-note"><em>Intel values are from its papers and fact sheets&nbsp;<span class="huv-cite">[<a href="#ref-1" title="C.&nbsp;Auth et&nbsp;al., “A 22nm high performance and low-power CMOS technology featuring fully-depleted tri-gate transistors, self-aligned contacts and high density MIM capacitors,” Symp. VLSI Technology&nbsp;…">1</a>–<a href="#ref-4" title="Intel, 10&nbsp;nm and 14&nbsp;nm technology fact sheets, and K.&nbsp;Mistry’s presentation at Intel’s Technology and Manufacturing Day, March 2017 (pitches, “world’s first Self-Aligned Quad Patterning”).">4</a>]</span>. Foundry values are ranges across company
+disclosures (TSMC’s IEDM papers&nbsp;<a class="huv-cite" href="#ref-5" title="S.-Y.&nbsp;Wu et&nbsp;al., “A 16nm FinFET CMOS technology for mobile SoC and computing applications,” IEDM&nbsp;2013">[5]</a>, Samsung’s VLSI papers) and teardown analyses (Chipworks,
+Siliconics&nbsp;<a class="huv-cite" href="#ref-6" title="D.&nbsp;James (Siliconics), “A Quick Look at 14-nm and 10-nm Devices”, presentation at an AVS NCCAVS user-group meeting, 2018 (Samsung 10LPE: CGP/MxP/FP 68/48/42&nbsp;nm, “LELE metal”).">[6]</a>, IC Knowledge); they differ by a few nanometres between sources. Fin pitches:
+Intel&nbsp;60, 42 and 34&nbsp;nm; TSMC 48 and&nbsp;≈&nbsp;<span class="huv-nb">33–36</span>&nbsp;nm; Samsung&nbsp;≈&nbsp;49 and&nbsp;≈&nbsp;42&nbsp;nm (teardowns). For
+Samsung 14LPE, TechInsights’ teardown of the Exynos 7420 measured a 49&nbsp;nm fin pitch and a
+67&nbsp;nm minimum metal pitch&nbsp;<a class="huv-cite" href="#ref-7" title="K.&nbsp;Gibb (TechInsights), “Samsung’s 14&nbsp;nm LPE FinFET transistors”, eeNews Europe, 19&nbsp;January 2016.">[7]</a>; other summaries quote 64&nbsp;nm for the metal pitch.</em></p>
+<p>In k₁ terms (see <a href="../litho-math/">lithography arithmetic</a>): 64&nbsp;nm pitch on a <span class="huv-nb">1.35-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span>
+immersion scanner would need k₁&nbsp;=&nbsp;0.22, 52&nbsp;nm would need 0.18 and 36&nbsp;nm would need 0.13, all
+below the 0.25 floor. Intel’s 22&nbsp;nm, with 80&nbsp;nm metal at k₁&nbsp;=&nbsp;0.28, still printed its tightest
+metal in a single exposure. Every leading-edge process after it needed multipatterning (or,
+later, <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>) for that layer.</p>
+<h2 id="the-finfet-arrives">The <abbr title="Fin field-effect transistor">FinFET</abbr> arrives<a class="headerlink" href="#the-finfet-arrives" title="Link to this section">¶</a></h2>
+<p>Intel announced its 22&nbsp;nm “<span class="huv-nb">3-D</span> Tri-Gate” transistors on 4&nbsp;May 2011, with production readiness
+promised for the end of that year&nbsp;<a class="huv-cite" href="#ref-8" title="Intel, “Intel Reinvents Transistors Using New 3-D Structure”, 4&nbsp;May 2011.">[8]</a>, and the first Ivy Bridge processors went on sale in April
+2012. Intel claimed 37&nbsp;% more performance at low voltage than its 32&nbsp;nm planar transistors, or
+less than half the power at the same performance&nbsp;<a class="huv-cite" href="#ref-8" title="Intel, “Intel Reinvents Transistors Using New 3-D Structure”, 4&nbsp;May 2011.">[8]</a>. Its VLSI 2012 paper describes “fully-depleted
+<span class="huv-nb">tri-gate</span> transistors, self-aligned contacts and high density MIM capacitors” at a 60&nbsp;nm fin
+pitch, 90&nbsp;nm contacted gate pitch and 80&nbsp;nm minimum metal pitch, and notes that “193nm
+immersion lithography is used extensively”, including “two layers with 80nm minimum pitch using
+cost-effective single patterning”&nbsp;<a class="huv-cite" href="#ref-1" title="C.&nbsp;Auth et&nbsp;al., “A 22nm high performance and low-power CMOS technology featuring fully-depleted tri-gate transistors, self-aligned contacts and high density MIM capacitors,” Symp. VLSI Technology&nbsp;…">[1]</a>.</p>
+<p>The foundries followed one generation later. TSMC started 16&nbsp;nm <abbr title="Fin field-effect transistor">FinFET</abbr> risk production in
+November 2013, and its 16FF+ entered volume production in <span class="huv-nb">mid-2015</span>&nbsp;<a class="huv-cite" href="#ref-30" title="TSMC annual reports: 2013, letter to shareholders (risk production) and 2015, section&nbsp;2.2 (volume production).">[30]</a>; Samsung began mass
+production of its first FinFET application processor in January 2015&nbsp;<a class="huv-cite" href="#ref-9" title="Samsung, “Samsung Starts Industry’s First Mass Production of System-on-Chip with 10-Nanometer FinFET Technology”, 17&nbsp;October 2016.">[9]</a>. Wrapping the gate over
+three sides of a thin fin restored the electrostatic control that planar transistors had lost
+(see the <a href="../#from-planar-to-cfet">transistor figure</a>); it also put the transistor on a
+fixed grid of fins, so a device’s width now came in whole fins.</p>
+<h2 id="pitch-splitting-lele">Pitch splitting: <abbr title="Litho-etch-litho-etch double patterning">LELE</abbr><a class="headerlink" href="#pitch-splitting-lele" title="Link to this section">¶</a></h2>
+<p>The most direct fix is to deal a dense pattern out to two masks, alternately, like cards.
+Each mask carries every other line, so it only has to print twice the final pitch; “two
+separate lithography and etch steps are performed to define a single layer”&nbsp;<a class="huv-cite" href="#ref-10" title="M.&nbsp;LaPedus, “The Bumpy Road To 10nm FinFETs,” Semiconductor Engineering, 21&nbsp;May 2015 (link).">[10]</a>, litho, etch,
+litho, etch (<abbr title="Litho-etch-litho-etch double patterning">LELE</abbr>), and the two etched patterns interleave.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/lele-overlay-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Two rows of interleaved lines labelled A and B. With perfect overlay the spaces between A and B lines are equal; with an overlay error delta on mask B the spaces alternate between s minus delta and s plus delta." src="../../assets/images/nodes/lele-overlay-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="308"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/lele-overlay-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Two rows of interleaved lines labelled A and B. With perfect overlay the spaces between A and B lines are equal; with an overlay error delta on mask B the spaces alternate between s minus delta and s plus delta." src="../../assets/images/nodes/lele-overlay-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="308"></a>
+
+<figcaption><strong>LELE double patterning.</strong> Each exposure prints twice the final pitch, but the second mask’s overlay error goes straight into the spaces. <em>Model: multiple patterning <span class="huv-nb">(LELE)&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(two</span> exposures, <span class="huv-nb">sub-pixel</span> overlay).</em></figcaption>
+</figure>
+<p>LELE doubles the k₁ of each exposure (64&nbsp;nm final pitch means 128&nbsp;nm per mask, k₁&nbsp;=&nbsp;0.45 on
+immersion) at three costs:</p>
+<ul>
+<li><strong>Overlay becomes CD.</strong> Any misplacement of mask B relative to mask A turns one space into
+  <span class="arithmatex">\(s - \delta\)</span> and its neighbour into <span class="huv-nb"><span class="arithmatex">\(s + \delta\)</span>.</span> As Chris Mack summed it up, “LELE has very
+  tight restrictions on overlay. Self-aligned processes are not nearly as critical from an
+  overlay perspective”&nbsp;<a class="huv-cite" href="#ref-10" title="M.&nbsp;LaPedus, “The Bumpy Road To 10nm FinFETs,” Semiconductor Engineering, 21&nbsp;May 2015 (link).">[10]</a>.</li>
+<li><strong>Layouts must be “colourable”.</strong> The drawn layout is decomposed into two colours, one per
+  mask, and every pair of features closer than the single-exposure limit has to land on
+  different masks. Three features that are all too close to each other (an odd cycle) cannot be
+  split in two; design rules have to forbid them, or a third colour is added, since “having the
+  third color in TP helps overcome the odd cycle problem”&nbsp;<a class="huv-cite" href="#ref-11" title="D.&nbsp;Abercrombie, “Are Three Eyes Better Than Two?”, Semiconductor Engineering, 16&nbsp;April 2015 (link).">[11]</a>. Samsung said its 10&nbsp;nm process used
+  triple patterning “to allow <span class="huv-nb">bi-directional</span> routing”&nbsp;<a class="huv-cite" href="#ref-9" title="Samsung, “Samsung Starts Industry’s First Mass Production of System-on-Chip with 10-Nanometer FinFET Technology”, 17&nbsp;October 2016.">[9]</a>, although a Siliconics teardown of a
+  Snapdragon 835 describes its tightest metal as LELE&nbsp;<a class="huv-cite" href="#ref-6" title="D.&nbsp;James (Siliconics), “A Quick Look at 14-nm and 10-nm Devices”, presentation at an AVS NCCAVS user-group meeting, 2018 (Samsung 10LPE: CGP/MxP/FP 68/48/42&nbsp;nm, “LELE metal”).">[6]</a>; its 8/7&nbsp;nm generation is reported to
+  have quadruple-patterned its 44&nbsp;nm-pitch metal&nbsp;<a class="huv-cite" href="#ref-12" title="Wikipedia, “Multiple patterning” (history and company practices).">[12]</a>.</li>
+<li><strong>Every pass is a full litho and etch sequence,</strong> with its own <abbr title="Critical dimension: the printed width of a feature">CD</abbr> variation and yield loss.</li>
+</ul>
+<h3 id="try-it-in-highuvlith">Try it in highuvlith<a class="headerlink" href="#try-it-in-highuvlith" title="Link to this section">¶</a></h3>
+<p>Why one immersion exposure cannot print 64&nbsp;nm pitch, and one LELE mask can: image a 64&nbsp;nm
+pitch grating in one exposure on a <span class="huv-nb">1.35-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span> water-immersion system, then one LELE mask (every
+other line, so 128&nbsp;nm pitch). With σ&nbsp;=&nbsp;0.9 the single exposure cannot capture a first
+diffraction order at 64&nbsp;nm pitch: <span class="arithmatex">\(\lambda/p = 193/64 \approx 3.0\)</span> exceeds
+<span class="huv-nb"><span class="arithmatex">\(\mathrm{NA} (1+\sigma) = 1.35 \times 1.9 \approx 2.6\)</span>,</span> so its contrast is zero.</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">huv</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">src</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SourceConfig</span><span class="o">.</span><span class="n">arf_laser</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>                           <span class="c1"># ArF excimer, 193.4 nm</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">opt</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">OpticsConfig</span><span class="o">.</span><span class="n">immersion_193i</span><span class="p">()</span>                         <span class="c1"># NA 1.35, water</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">pitch</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"single exposure, 64 nm pitch"</span><span class="p">,</span> <span class="mf">64.0</span><span class="p">),</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                     <span class="p">(</span><span class="s2">"one LELE mask, 128 nm pitch"</span><span class="p">,</span> <span class="mf">128.0</span><span class="p">)):</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">mask</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">MaskConfig</span><span class="o">.</span><span class="n">line_space</span><span class="p">(</span><span class="mf">32.0</span><span class="p">,</span> <span class="n">pitch</span><span class="p">)</span>               <span class="c1"># 32 nm lines</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">eng</span> <span class="o">=</span> <span class="n">huv</span><span class="o">.</span><span class="n">SimulationEngine</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">opt</span><span class="p">,</span> <span class="n">mask</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="n">huv</span><span class="o">.</span><span class="n">GridConfig</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">pitch</span> <span class="o">/</span> <span class="mi">16</span><span class="p">))</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">image</span> <span class="o">=</span> <span class="n">eng</span><span class="o">.</span><span class="n">compute_aerial_image</span><span class="p">(</span><span class="n">focus_nm</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: contrast </span><span class="si">{</span><span class="n">image</span><span class="o">.</span><span class="n">image_contrast</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>single exposure, 64 nm pitch: contrast 0.00
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>one LELE mask, 128 nm pitch: contrast 0.36
+</span></code></pre></div>
+</details>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-193i-cross-sections-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Aerial-image cross-sections of 32 nm lines on 193 nm immersion at NA 1.35: one exposure of a 64 nm pitch is flat, one LELE mask at 128 nm pitch is well modulated and a 1:1 80 nm pitch keeps little contrast; beside them contrast versus pitch for 1:1 lines falls to zero at the 75 nm cut-off." src="../../assets/images/sim/site/site-193i-cross-sections-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="414"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-193i-cross-sections-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Aerial-image cross-sections of 32 nm lines on 193 nm immersion at NA 1.35: one exposure of a 64 nm pitch is flat, one LELE mask at 128 nm pitch is well modulated and a 1:1 80 nm pitch keeps little contrast; beside them contrast versus pitch for 1:1 lines falls to zero at the 75 nm cut-off." src="../../assets/images/sim/site/site-193i-cross-sections-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="414"></a>
+
+<figcaption><strong>Where single-exposure 193i stops.</strong> (a) Cross-sections of 32&nbsp;nm lines at 193i, NA&nbsp;1.35, σ&nbsp;0.9: a 64&nbsp;nm pitch has no modulation, one LELE mask at 128&nbsp;nm is well modulated, and 80&nbsp;nm, just above the <span class="huv-nb">λ/(NA(1+σ))</span> cut-off, keeps little; (b) contrast against pitch with that cut-off. Thin mask, scalar, no resist, perfect overlay. <em>Model: Hopkins <span class="huv-nb">imaging&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;·</span> immersion <span class="huv-nb">lithography&nbsp;<span class="huv-badge huv-badge--implemented" title="Implemented" role="img" aria-label="Implemented">✅</span>&nbsp;·</span> multiple <span class="huv-nb">patterning&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(one</span> LELE mask; no overlay cost shown).</em></figcaption>
+</figure>
+<h2 id="spacers-sadp-and-saqp">Spacers: <abbr title="Self-aligned double patterning">SADP</abbr> and <abbr title="Self-aligned quadruple patterning">SAQP</abbr><a class="headerlink" href="#spacers-sadp-and-saqp" title="Link to this section">¶</a></h2>
+<p>The alternative is to let deposition, not lithography, define the final lines. In
+self-aligned double patterning (<abbr title="Self-aligned double patterning">SADP</abbr>), one exposure (the mandrel mask) prints sacrificial mandrels at pitch <span class="huv-nb"><span class="arithmatex">\(P\)</span>.</span> A conformal film of
+thickness <span class="arithmatex">\(t\)</span> is deposited over them, an anisotropic etch removes it from horizontal surfaces,
+and the mandrels are stripped. What remains are two spacer lines per mandrel, at pitch <span class="huv-nb"><span class="arithmatex">\(P/2\)</span>,</span>
+with a width set by the deposited thickness rather than by lithography.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/sadp-flow-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Five cross-section steps of self-aligned double patterning: mandrels at pitch P; conformal spacer film; etch-back leaves spacers on the mandrel sidewalls; mandrel pull leaves two spacer lines per mandrel at pitch P/2; transfer into the hard mask." src="../../assets/images/nodes/sadp-flow-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="674"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/sadp-flow-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Five cross-section steps of self-aligned double patterning: mandrels at pitch P; conformal spacer film; etch-back leaves spacers on the mandrel sidewalls; mandrel pull leaves two spacer lines per mandrel at pitch P/2; transfer into the hard mask." src="../../assets/images/nodes/sadp-flow-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="674"></a>
+
+<figcaption><strong>Self-aligned double patterning.</strong> One lithography step prints mandrels at pitch P; a conformal spacer, an etch-back and a mandrel pull leave lines at P/2. <em>Model: multiple patterning <span class="huv-nb">(SADP/SAQP)&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(geometric).</span></em></figcaption>
+</figure>
+<p>Because both lines of a pair grow on the two sidewalls of the same mandrel, “the pitch split is
+achieved using the spacers, instead of aligning one mask to another”: the pattern is
+<em>self-aligned</em>, and the hardest process problem moves to “controlling the etch bias on the
+spacers”&nbsp;<a class="huv-cite" href="#ref-13" title="D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part One,” Semiconductor Engineering, 15&nbsp;May 2014 (link).">[13]</a>. Intel’s 14&nbsp;nm process paper lists “self-aligned double patterning” among its headline
+features, used for the fins, the gates and the minimum-pitch metal&nbsp;<a class="huv-cite" href="#ref-2" title="S.&nbsp;Natarajan et&nbsp;al., “A 14nm logic technology featuring 2nd-generation FinFET, air-gapped interconnects, self-aligned double patterning and a 0.0588&nbsp;µm² SRAM cell size,” IEDM&nbsp;2014">[2]</a>; Intel’s own fact sheet
+claimed “a significant density and yield advantage versus the industry litho-etch-litho-etch
+(<abbr title="Litho-etch-litho-etch double patterning">LELE</abbr>) approach”&nbsp;<a class="huv-cite" href="#ref-4" title="Intel, 10&nbsp;nm and 14&nbsp;nm technology fact sheets, and K.&nbsp;Mistry’s presentation at Intel’s Technology and Manufacturing Day, March 2017 (pitches, “world’s first Self-Aligned Quad Patterning”).">[4]</a>.</p>
+<p>Self-aligned quadruple patterning (<abbr title="Self-aligned quadruple patterning">SAQP</abbr>) repeats the trick: the first spacers become the mandrels for a second spacer, and
+the final pitch is&nbsp;<span class="huv-nb"><span class="arithmatex">\(P/4\)</span>.</span></p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/saqp-flow-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Four cross-section steps of self-aligned quadruple patterning: mandrels at pitch P; first spacers at P/2 after the mandrel pull; second spacers formed on the first spacers; first spacers removed, leaving lines at P/4." src="../../assets/images/nodes/saqp-flow-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="582"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/saqp-flow-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Four cross-section steps of self-aligned quadruple patterning: mandrels at pitch P; first spacers at P/2 after the mandrel pull; second spacers formed on the first spacers; first spacers removed, leaving lines at P/4." src="../../assets/images/nodes/saqp-flow-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="582"></a>
+
+<figcaption><strong>Self-aligned quadruple patterning.</strong> The spacer step repeated on the first spacers divides the lithographic pitch by four. <em>Model: multiple patterning <span class="huv-nb">(SADP/SAQP)&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(geometric).</span></em></figcaption>
+</figure>
+<p>With about 76&nbsp;nm as the single-exposure immersion limit, SAQP can in principle reach about
+19&nbsp;nm pitch. Intel introduced what it called the “world’s first Self-Aligned Quad Patterning”
+with its 10&nbsp;nm process&nbsp;<a class="huv-cite" href="#ref-4" title="Intel, 10&nbsp;nm and 14&nbsp;nm technology fact sheets, and K.&nbsp;Mistry’s presentation at Intel’s Technology and Manufacturing Day, March 2017 (pitches, “world’s first Self-Aligned Quad Patterning”).">[4]</a>: a teardown analysis of Intel’s IEDM 2017 paper summarized the rule as
+“any pitch 40&nbsp;nm or below needs quad-patterning (or LELELE), so the fins, M0 and M1 use SAQP”,
+with SADP for the next four metal levels&nbsp;<a class="huv-cite" href="#ref-14" title="D.&nbsp;James, “IEDM 2017: Intel’s 10nm Platform Process,” Chipworks blog, 18&nbsp;December 2017 (link).">[14]</a>. Relative to SADP, SAQP adds four process steps (one
+deposition and three etches) but no extra lithography&nbsp;<a class="huv-cite" href="#ref-14" title="D.&nbsp;James, “IEDM 2017: Intel’s 10nm Platform Process,” Chipworks blog, 18&nbsp;December 2017 (link).">[14]</a>. SAQP also became the standard way to
+pattern fins at 7&nbsp;nm and 5&nbsp;nm, long after <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> arrived for other layers.</p>
+<p>Two variants matter for layout. In the <em>spacer-is-line</em> tone the spacers become the metal
+lines; in the <em>spacer-is-dielectric</em> tone they become the gaps between lines, and metal
+fills everything else&nbsp;<span class="huv-cite">[<a href="#ref-13" title="D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part One,” Semiconductor Engineering, 15&nbsp;May 2014 (link).">13</a>, <a href="#ref-15" title="D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part Deux,” Mentor Graphics Calibre blog, 24&nbsp;March 2015 (link).">15</a>]</span>. The second tone lets the mandrel mask shape some line ends directly and
+needs fewer cuts.</p>
+<h2 id="cut-and-block-masks">Cut and block masks<a class="headerlink" href="#cut-and-block-masks" title="Link to this section">¶</a></h2>
+<p>Spacer schemes print only regular gratings. The circuit is carved out of them afterwards: a
+<em>cut</em> (or <em>block</em>) mask removes line segments where the layout needs line ends, and a via
+mask connects the survivors to the level above.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/cut-mask-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Three top views: a regular spacer grating; cut masks removing line segments and via masks connecting lines to the level above; a cut shifted by a few nanometres that clips the neighbouring line and leaves a sliver, with the edge-placement error dimensioned." src="../../assets/images/nodes/cut-mask-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="420"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/cut-mask-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Three top views: a regular spacer grating; cut masks removing line segments and via masks connecting lines to the level above; a cut shifted by a few nanometres that clips the neighbouring line and leaves a sliver, with the edge-placement error dimensioned." src="../../assets/images/nodes/cut-mask-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="420"></a>
+
+<figcaption><strong>Cut, block and via masks carve the circuit out of a spacer grating.</strong> A cut that lands a few nanometres off clips the neighbouring line or leaves a sliver: cut overlay is part of the edge-placement budget. <em>Schematic, not to scale.</em></figcaption>
+</figure>
+<p>Intel first used a separate line-cut mask at 45&nbsp;nm, for its 160&nbsp;nm gate pitch. By 10&nbsp;nm the
+cuts and vias were among the hardest exposures on the chip: small, two-dimensional, and placed
+relative to lines that were themselves only 18&nbsp;nm wide. A cut that lands a few nanometres off
+can clip a neighbouring line or leave a sliver behind, so cut overlay became part of the
+edge-placement budget. The block mask pushes a layer “potentially to the point of only allowing
+unidirectional routing”&nbsp;<a class="huv-cite" href="#ref-15" title="D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part Deux,” Mentor Graphics Calibre blog, 24&nbsp;March 2015 (link).">[15]</a>, and the tightest levels moved increasingly to one-directional
+(“<span class="huv-nb">1-D</span> gridded”) layouts, which spacer patterning and cutting handle well.</p>
+<h2 id="pitch-walk">Pitch walk<a class="headerlink" href="#pitch-walk" title="Link to this section">¶</a></h2>
+<p>Self-alignment removes overlay from line <em>pairs</em>, but not every error. Any mask misalignment,
+or any error in the <abbr title="Critical dimension: the printed width of a feature">CD</abbr> of the <span class="huv-nb">pre-patterned</span> mandrels, makes the pitch between neighbouring
+features alternate; this is called pitch walking&nbsp;<a class="huv-cite" href="#ref-16" title="R.&nbsp;Chao et&nbsp;al., “Multitechnique metrology methods for evaluating pitch walking in 14&nbsp;nm and beyond FinFETs,” J.&nbsp;Micro/Nanolith. MEMS MOEMS 13(4), 041411 (2014)">[16]</a>.</p>
+<p>In <abbr title="Self-aligned double patterning">SADP</abbr> the two kinds of space in the final grating are made differently: the <em>core</em> space is
+where a mandrel used to be (width <span class="huv-nb"><span class="arithmatex">\(W\)</span>,</span> set by lithography and trim), and the <em>gap</em> space is
+what is left between spacers of neighbouring mandrels <span class="huv-nb">(<span class="arithmatex">\(P - W - 2t\)</span>).</span> Step&nbsp;4 of the
+<a href="#spacers-sadp-and-saqp">SADP flow</a> shows both. They are equal only when <span class="huv-nb"><span class="arithmatex">\(W = P/2 - t\)</span>,</span> and two
+errors pull them apart: a mandrel of the wrong width and a film of the wrong thickness.</p>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/pitch-walk-light.svg#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Three rows of SADP spacer lines. Nominal: core and gap spaces equal. Mandrel CD larger by delta: core spaces widen by delta and gap spaces shrink by delta. Spacer thicker by delta: lines widen and gap spaces shrink by two delta while core spaces stay the same." src="../../assets/images/nodes/pitch-walk-light.svg#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="404"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/nodes/pitch-walk-dark.svg#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Three rows of SADP spacer lines. Nominal: core and gap spaces equal. Mandrel CD larger by delta: core spaces widen by delta and gap spaces shrink by delta. Spacer thicker by delta: lines widen and gap spaces shrink by two delta while core spaces stay the same." src="../../assets/images/nodes/pitch-walk-dark.svg#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="404"></a>
+
+<figcaption><strong>Pitch walk.</strong> A mandrel CD error widens the core spaces and narrows the gaps by the same amount; a spacer-thickness error narrows only the gaps, by twice the error. <em>Model: multiple patterning <span class="huv-nb">(SADP/SAQP)&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(geometric).</span></em></figcaption>
+</figure>
+<p>A mandrel CD error <span class="arithmatex">\(\Delta\)</span> widens every core space by <span class="arithmatex">\(\Delta\)</span> and narrows every gap space by
+<span class="huv-nb"><span class="arithmatex">\(\Delta\)</span>,</span> so the line-to-line pitch alternates between <span class="arithmatex">\(P/2 + \Delta\)</span> and <span class="huv-nb"><span class="arithmatex">\(P/2 - \Delta\)</span>.</span> The
+difference between neighbouring pitches, the pitch walk,&nbsp;is</p>
+<div class="arithmatex" style="--huv-formula:1.55em">\[
+\text{walk}_\text{SADP} = \left| 2W + 2t - P \right| .
+\]</div>
+<p>A spacer that is too thick leaves the core spaces alone and eats into the gaps twice. <abbr title="Self-aligned quadruple patterning">SAQP</abbr> has
+more ways to walk: its final spaces are set by different combinations of the mandrel CD and
+two spacer thicknesses, and if these “don’t match, there are unwanted pitch walking and
+variability issues”&nbsp;<a class="huv-cite" href="#ref-17" title="E.&nbsp;Sperling, “Multi-Patterning Issues At 7nm, 5nm,” Semiconductor Engineering, 28&nbsp;November 2016 (link).">[17]</a>. Pitch walk feeds straight into CD and edge-placement errors of the lines
+that the cut masks later carve&nbsp;up.</p>
+<h3 id="try-it-in-highuvlith_1">Try it in highuvlith<a class="headerlink" href="#try-it-in-highuvlith_1" title="Link to this section">¶</a></h3>
+<p><code class="huv-nb">api.sadp(P, W, t)</code> and <code class="huv-nb">api.saqp(P, W, t1, t2)</code> build the spacer geometry over one
+mandrel period. With a 128&nbsp;nm mandrel pitch and 32&nbsp;nm spacers, SADP gives a uniform 64&nbsp;nm
+pitch at W&nbsp;=&nbsp;32&nbsp;nm; SAQP gives a uniform 32&nbsp;nm pitch at W&nbsp;=&nbsp;48&nbsp;nm, t₁&nbsp;=&nbsp;t₂&nbsp;=&nbsp;16&nbsp;nm. Grow
+the mandrel and watch the spaces split: for SADP the walk is <span class="huv-nb"><span class="arithmatex">\(2W + 2t - P\)</span>,</span> so 4&nbsp;nm at
+W&nbsp;=&nbsp;34&nbsp;nm.</p>
+<!-- verify-example -->
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">highuvlith</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">32.0</span><span class="p">,</span> <span class="mf">34.0</span><span class="p">,</span> <span class="mf">36.0</span><span class="p">):</span>                                <span class="c1"># mandrel CD (nm)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">sadp</span><span class="p">(</span><span class="mf">128.0</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">spaces</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">spaces_nm</span><span class="p">]</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SADP  W=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">: spaces </span><span class="si">{</span><span class="n">spaces</span><span class="si">}</span><span class="s2">  walk </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">pitch_walk_nm</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> nm"</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">48.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">):</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">saqp</span><span class="p">(</span><span class="mf">128.0</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">spaces</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">spaces_nm</span><span class="p">]</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SAQP  W=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">: spaces </span><span class="si">{</span><span class="n">spaces</span><span class="si">}</span><span class="s2">  walk </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">pitch_walk_nm</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> nm"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success" open="open">
+<summary>Output</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>SADP  W=32: spaces [32.0, 32.0]  walk 0.0 nm
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>SADP  W=34: spaces [34.0, 30.0]  walk 4.0 nm
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>SADP  W=36: spaces [36.0, 28.0]  walk 8.0 nm
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>SAQP  W=48: spaces [16.0, 16.0, 16.0, 16.0]  walk 0.0 nm
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>SAQP  W=50: spaces [16.0, 18.0, 16.0, 14.0]  walk 4.0 nm
+</span></code></pre></div>
+</details>
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-sadp-saqp-pitch-walk-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="Self-aligned double and quadruple patterning geometry: SADP pitch walk grows linearly with mandrel-width error, SAQP spaces split into different values when the mandrel width departs from 48 nm, and cartoons of the resulting lines." src="../../assets/images/sim/site/site-sadp-saqp-pitch-walk-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="434"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/images/sim/site/site-sadp-saqp-pitch-walk-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="Self-aligned double and quadruple patterning geometry: SADP pitch walk grows linearly with mandrel-width error, SAQP spaces split into different values when the mandrel width departs from 48 nm, and cartoons of the resulting lines." src="../../assets/images/sim/site/site-sadp-saqp-pitch-walk-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="434"></a>
+
+<figcaption><strong>A mandrel off its width makes the pitch walk.</strong> <code class="huv-nb">api.sadp(128, W, 32)</code> gives walk&nbsp;=&nbsp;|2W + 2t − P| (zero at W&nbsp;=&nbsp;32&nbsp;nm) and <code class="huv-nb">api.saqp(128, W, 16, 16)</code> the SAQP spaces, uniform 16&nbsp;nm at W&nbsp;=&nbsp;48&nbsp;nm; below each chart, the lines over one mandrel period at the two marked widths. <em>Model: multiple <span class="huv-nb">patterning&nbsp;<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>&nbsp;(SADP/SAQP</span> purely geometric: ideal conformal spacers, no deposition or etch physics).</em></figcaption>
+</figure>
+<h2 id="overlay-budgets">Overlay budgets<a class="headerlink" href="#overlay-budgets" title="Link to this section">¶</a></h2>
+<p>Every multipatterning scheme spends overlay somewhere: <abbr title="Litho-etch-litho-etch double patterning">LELE</abbr> on the line spaces themselves,
+<abbr title="Self-aligned double patterning">SADP</abbr>/<abbr title="Self-aligned quadruple patterning">SAQP</abbr> on the cut, block and via masks that must land on the spacer-defined grid. Scanner
+overlay improved release after release for exactly this reason (ASML specifications for its
+<span class="huv-nb">1.35-<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr></span> immersion platform):</p>
+<table>
+<thead>
+<tr>
+<th>Scanner</th>
+<th>First shipped</th>
+<th>Dedicated-chuck overlay</th>
+<th>Matched-machine overlay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NXT:1950i</td>
+<td>2009 (launched in December 2008)&nbsp;<a class="huv-cite" href="#ref-18" title="ASML on the TWINSCAN NXT:1950i: launch (3&nbsp;December 2008), first shipment (third-quarter results 2009) and overlay of 2.5&nbsp;nm (TWINSCAN: 20&nbsp;years of lithography innovation, 2021).">[18]</a></td>
+<td>≤&nbsp;2.5&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-18" title="ASML on the TWINSCAN NXT:1950i: launch (3&nbsp;December 2008), first shipment (third-quarter results 2009) and overlay of 2.5&nbsp;nm (TWINSCAN: 20&nbsp;years of lithography innovation, 2021).">[18]</a></td>
+<td>≤&nbsp;5.5&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-31" title="ASML, US patent 9,134,625 B2, whose text gives the NXT platform 5.5&nbsp;nm matched-machine and 2.5&nbsp;nm dedicated-chuck overlay.">[31]</a></td>
+</tr>
+<tr>
+<td>NXT:1970Ci</td>
+<td>c. 2013 (in the field by early 2014)</td>
+<td>≤&nbsp;2.0&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-19" title="F.&nbsp;Bornebroek (ASML), “Extending ArFi immersion scanner capability in support of 1xnm production nodes,” SPIE Advanced Lithography, San Jose, 27&nbsp;February 2014 (archived pdf).">[19]</a></td>
+<td>≤&nbsp;3.5&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-19" title="F.&nbsp;Bornebroek (ASML), “Extending ArFi immersion scanner capability in support of 1xnm production nodes,” SPIE Advanced Lithography, San Jose, 27&nbsp;February 2014 (archived pdf).">[19]</a></td>
+</tr>
+<tr>
+<td>NXT:1980Di</td>
+<td>2015</td>
+<td>≤&nbsp;1.6&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-20" title="ASML product pages for NXT:1980Di and NXT:2000i.">[20]</a></td>
+<td>≤&nbsp;2.5&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-20" title="ASML product pages for NXT:1980Di and NXT:2000i.">[20]</a></td>
+</tr>
+<tr>
+<td>NXT:2000i</td>
+<td>c. 2018</td>
+<td>≤&nbsp;1.4&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-21" title="R.&nbsp;Raaijmakers, “ASML reduces DUV overlay error to 1 nanometer,” Bits&amp;Chips, 7&nbsp;April 2021 (link).">[21]</a></td>
+<td>≤&nbsp;2.0&nbsp;nm&nbsp;<a class="huv-cite" href="#ref-32" title="H.&nbsp;Boom (ASML), “DUV products and business opportunity,” ASML Investor Day, 14&nbsp;November 2024 (matched-machine overlay by scanner).">[32]</a></td>
+</tr>
+</tbody>
+</table>
+<p><span class="huv-nb">On-product</span> requirements tightened in step: an ASML roadmap presented at SPIE in 2014 listed
+<span class="huv-nb">on-product</span> overlay needs of 6.5&nbsp;nm for <span class="huv-nb">2013–14,</span> 5 to 3.5&nbsp;nm for <span class="huv-nb">2014–15</span> and 3.5 to 2.5&nbsp;nm for
+<span class="huv-nb">2016–18</span>&nbsp;<a class="huv-cite" href="#ref-19" title="F.&nbsp;Bornebroek (ASML), “Extending ArFi immersion scanner capability in support of 1xnm production nodes,” SPIE Advanced Lithography, San Jose, 27&nbsp;February 2014 (archived pdf).">[19]</a>. Later roadmaps budget overlay at about 20&nbsp;% of the minimum <span class="huv-nb">half-pitch</span> (2.4&nbsp;nm at a
+12&nbsp;nm <span class="huv-nb">half-pitch</span> in the <abbr title="International Roadmap for Devices and Systems">IRDS</abbr> 2022 tables&nbsp;<a class="huv-cite" href="#ref-22" title="IEEE IRDS, 2022 Edition: Lithography tables (xlsx).">[22]</a>). Hence the industry-wide push toward self-aligned
+vias and self-aligned blocks.</p>
+<h2 id="what-it-cost">What it cost<a class="headerlink" href="#what-it-cost" title="Link to this section">¶</a></h2>
+<p>Multipatterning worked, but it multiplied steps. A layer that once needed one exposure and
+one etch now needed two to four exposures, several depositions and etches, and extra cut
+masks, each adding cycle time, cost and a chance for defects. The <abbr title="International Roadmap for Devices and Systems">IRDS</abbr> summarizes the
+outcome: “due to the rising costs and process complexity of multiple patterning, <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> is used
+as a remedy to pattern tight ground rules in fewer process steps”&nbsp;<a class="huv-cite" href="#ref-23" title="IEEE IRDS, 2024 Edition: More Moore (pdf).">[23]</a>. That is the story of the
+<a href="../7-and-5nm/">next page</a>.</p>
+<details>
+<summary>What the companies said about the cost</summary>
+<p>Intel noted in 2014 that “wafer cost is increasing due to added masking steps” (while cost per
+transistor still fell)&nbsp;<a class="huv-cite" href="#ref-24" title="M.&nbsp;Bohr, Intel Developer Forum 2014 presentation (pdf).">[24]</a>, and in 2017 that “multi-pass patterning adds to the cost of
+lithography”&nbsp;<a class="huv-cite" href="#ref-4" title="Intel, 10&nbsp;nm and 14&nbsp;nm technology fact sheets, and K.&nbsp;Mistry’s presentation at Intel’s Technology and Manufacturing Day, March 2017 (pitches, “world’s first Self-Aligned Quad Patterning”).">[4]</a>; a GlobalFoundries engineer put it more bluntly: “The mask count is going through
+the roof”&nbsp;<a class="huv-cite" href="#ref-25" title="D.&nbsp;Abercrombie, “Will EUV Kill Multi-Patterning?”, Semiconductor Engineering, 19&nbsp;January 2017 (link).">[25]</a>.</p>
+</details>
+<details>
+<summary>Case study: Intel’s 10&nbsp;nm, the most aggressive pitches of the era and the slip that followed</summary>
+<p>Intel’s 10&nbsp;nm combined the most aggressive pitches of the era (54&nbsp;nm gate, 36&nbsp;nm metal)
+with <abbr title="Self-aligned quadruple patterning">SAQP</abbr>, contact-over-active-gate and cobalt interconnects in its lowest layers&nbsp;<a class="huv-cite" href="#ref-3" title="C.&nbsp;Auth et&nbsp;al., “A 10nm high performance and low-power CMOS technology featuring 3rd generation FinFET transistors, Self-Aligned Quad Patterning, contact over active gate and cobalt local&nbsp;…">[3]</a>. It
+slipped badly: in April 2018 Intel said it was shipping only “low-volume 10&nbsp;nm product”
+and expected volume production in 2019&nbsp;<a class="huv-cite" href="#ref-26" title="Intel, “Intel Reports First-Quarter 2018 Financial Results” (April 2018).">[26]</a>, and the first high-volume 10&nbsp;nm processors (Ice
+Lake) launched in August 2019. Intel’s then-CEO said “we think we bit off a little too
+much in this case”&nbsp;<a class="huv-cite" href="#ref-27" title="J.&nbsp;Morra, “Intel Resets the Clock on 10-Nanometer Technology,” Electronic Design, 3&nbsp;May 2018 (link).">[27]</a>; his successor later called the goals “more and more aggressive” at a
+time “when it was getting harder and harder”&nbsp;<a class="huv-cite" href="#ref-28" title="A.&nbsp;Pressman, “Intel’s New CEO Blames Years-Long Chip Delay on Being Too ‘Aggressive’,” Fortune, 16&nbsp;July 2019 (link).">[28]</a>. In 2021 Intel renamed the improved
+“10nm Enhanced SuperFin” process “Intel&nbsp;7”&nbsp;<span class="huv-cite">[<a href="#ref-29" title="Intel, “Intel Accelerates Process and Packaging Innovations”, 26&nbsp;July 2021.">29</a>, <a href="#ref-33" title="Semiconductor Digest on Intel’s VLSI 2022 papers (link), which gives the former names of Intel&nbsp;7 and Intel&nbsp;4.">33</a>]</span>.</p>
+</details>
+<p class="huv-labelled huv-labelled--scope"><strong>What highuvlith models here<span class="huv-sr-only">.</span></strong> The multiple-patterning module covers <abbr title="Litho-etch-litho-etch double patterning">LELE</abbr> as two engine exposures and <abbr title="Self-aligned double patterning">SADP</abbr>/SAQP as geometry only, with no deposition, etch or resist chemistry.</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Issue</th>
+<th role="columnheader">In highuvlith</th>
+<th role="columnheader">Grade</th>
+<th role="columnheader">Matrix row</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Issue" role="cell">One immersion exposure at 64&nbsp;nm pitch versus one LELE&nbsp;mask</td>
+<td data-label="In highuvlith" role="cell">Hopkins/<abbr title="Sum of coherent systems: eigen-decomposition of the TCC">SOCS</abbr> aerial image through <span class="huv-name"><code>OpticsConfig.<wbr>immersion_<wbr>193i()</code></span></td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+<td data-label="Matrix row" role="cell"><a href="../../capability-matrix/#cm-immersion-lithography-193i" title="Implemented. Defocus phase in the medium.">Immersion lithography (193i)</a></td>
+</tr>
+<tr role="row">
+<td data-label="Issue" role="cell">LELE pitch splitting</td>
+<td data-label="In highuvlith" role="cell">Two engine exposures, per-exposure threshold, printed union, <span class="huv-nb">sub-pixel</span> overlay (Rust&nbsp;<abbr title="Application programming interface">API</abbr>)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Matrix row" role="cell"><a href="../../capability-matrix/#cm-multiple-patterning-lele-sadp-saqp" title="Simplified. Two exposures; geometric spacers.">Multiple patterning (LELE, SADP, SAQP)</a></td>
+</tr>
+<tr role="row">
+<td data-label="Issue" role="cell">SADP and SAQP, pitch walk</td>
+<td data-label="In highuvlith" role="cell">Mandrel <abbr title="Critical dimension: the printed width of a feature">CD</abbr>, spacer thicknesses, both tones, pitch walk (<code>api.sadp</code>,&nbsp;<code>api.saqp</code>)</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+<td data-label="Matrix row" role="cell"><a href="../../capability-matrix/#cm-multiple-patterning-lele-sadp-saqp" title="Simplified. Two exposures; geometric spacers.">Multiple patterning (LELE, SADP, SAQP)</a></td>
+</tr>
+<tr role="row">
+<td data-label="Issue" role="cell">Deposition, etch, cut-mask overlay, colouring</td>
+<td data-label="In highuvlith" role="cell">Not modelled</td>
+<td data-label="Grade" role="cell">—</td>
+<td data-label="Matrix row" role="cell"><a href="../../research-modules/">Optimization &amp; research</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="key-takeaways">Key takeaways<a class="headerlink" href="#key-takeaways" title="Link to this section">¶</a></h2>
+<ul>
+<li>FinFETs arrived at Intel’s 22&nbsp;nm <span class="huv-nb">(2011–2012</span>) and at the foundries’ 16/14&nbsp;nm <span class="huv-nb">(2014–2015</span>).</li>
+<li>Intel’s 22&nbsp;nm (80&nbsp;nm metal) still printed its tightest metal in one immersion exposure;
+  below about <span class="huv-nb">76–80</span>&nbsp;nm pitch, <abbr title="Litho-etch-litho-etch double patterning">LELE</abbr>, triple patterning, <abbr title="Self-aligned double patterning">SADP</abbr> and <abbr title="Self-aligned quadruple patterning">SAQP</abbr> filled the gap until&nbsp;<abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr>.</li>
+<li>Spacer patterning makes lines self-aligned but prints only gratings; cut, block and via
+  masks then carry the hardest lithography and the overlay budget.</li>
+<li>LELE turns overlay error into space-<abbr title="Critical dimension: the printed width of a feature">CD</abbr> error one-for-one; SADP/SAQP turn mandrel CD and
+  spacer thickness errors into pitch walk.</li>
+<li>The cost in masks, steps and cycle time is what made EUV worth its development cost.</li>
+</ul>
+<p class="huv-next"><strong>Related<span class="huv-sr-only">:</span></strong> <span><a href="../../history/immersion-multipatterning/">Immersion &amp; multipatterning</a>&nbsp;· <a href="../../research-modules/">Optimization &amp; research</a>&nbsp;· <a href="../../capability-matrix/#optimization-and-patterning">Capability matrix</a></span></p>
+<h2 id="references-and-further-reading">References and further reading<a class="headerlink" href="#references-and-further-reading" title="Link to this section">¶</a></h2>
+<ol class="huv-refs">
+<li id="ref-1">C.&nbsp;Auth et&nbsp;al., “A 22nm high performance and low-power CMOS technology featuring
+   fully-depleted <span class="huv-nb">tri-gate</span> transistors, self-aligned contacts and high density MIM capacitors,”
+   <em>Symp. VLSI Technology</em> 2012, <span class="huv-nb">131–132,</span>
+   <a href="https://doi.org/10.1109/VLSIT.2012.6242496">doi:10.1109/VLSIT.2012.6242496</a>.</li>
+<li id="ref-2">S.&nbsp;Natarajan et&nbsp;al., “A 14nm logic technology featuring 2nd-generation FinFET, air-gapped
+   interconnects, self-aligned double patterning and a 0.0588&nbsp;µm² SRAM cell size,” <em>IEDM</em> 2014,
+   <a href="https://doi.org/10.1109/IEDM.2014.7046976">doi:10.1109/IEDM.2014.7046976</a>.</li>
+<li id="ref-3">C.&nbsp;Auth et&nbsp;al., “A 10nm high performance and low-power CMOS technology featuring 3rd
+   generation FinFET transistors, Self-Aligned Quad Patterning, contact over active gate and
+   cobalt local interconnects,” <em>IEDM</em> 2017,
+   <a href="https://doi.org/10.1109/IEDM.2017.8268472">doi:10.1109/IEDM.2017.8268472</a>.</li>
+<li id="ref-4">Intel, 10&nbsp;nm and 14&nbsp;nm technology fact sheets, and K.&nbsp;Mistry’s presentation at Intel’s
+   Technology and Manufacturing Day, March 2017 (pitches, “world’s first Self-Aligned Quad
+   Patterning”).</li>
+<li id="ref-5">S.-Y.&nbsp;Wu et&nbsp;al., “A 16nm FinFET CMOS technology for mobile SoC and computing applications,”
+   <em>IEDM</em> 2013, <a href="https://doi.org/10.1109/IEDM.2013.6724591">doi:10.1109/IEDM.2013.6724591</a>.</li>
+<li id="ref-6">D.&nbsp;James (Siliconics), “<a class="huv-external" href="https://nccavs-usergroups.avs.org/wp-content/uploads/JTG2018/JTG718-4-James-Siliconics.pdf">A Quick Look at <span class="huv-nb">14-nm</span> and <span class="huv-nb">10-nm</span>
+   Devices</a>”,
+   presentation at an AVS NCCAVS user-group meeting, 2018 (Samsung 10LPE: CGP/MxP/FP 68/48/42&nbsp;nm, “LELE metal”).</li>
+<li id="ref-7">K.&nbsp;Gibb (TechInsights), “<a class="huv-external" href="https://www.eenewseurope.com/en/samsungs-14-nm-lpe-finfet-transistors/">Samsung’s 14&nbsp;nm LPE FinFET transistors</a>”,
+   <em>eeNews Europe</em>, 19&nbsp;January 2016.</li>
+<li id="ref-8">Intel, “<a class="huv-external" href="https://www.intc.com/news-events/press-releases/detail/655/intel-reinvents-transistors-using-new-3-d-structure">Intel Reinvents Transistors Using New <span class="huv-nb">3-D</span> Structure</a>”,
+   4&nbsp;May 2011.</li>
+<li id="ref-9">Samsung, “<a class="huv-external" href="https://news.samsung.com/global/samsung-starts-industrys-first-mass-production-of-system-on-chip-with-10-nanometer-finfet-technology">Samsung Starts Industry’s First Mass Production of System-on-Chip with 10-Nanometer FinFET Technology</a>”,
+   17&nbsp;October 2016.</li>
+<li id="ref-10">M.&nbsp;LaPedus, “The Bumpy Road To 10nm FinFETs,” <em>Semiconductor Engineering</em>, 21&nbsp;May 2015
+    (<a class="huv-external" href="https://semiengineering.com/the-bumpy-road-to-10nm-finfets/">link</a>).</li>
+<li id="ref-11">D.&nbsp;Abercrombie, “Are Three Eyes Better Than Two?”, <em>Semiconductor Engineering</em>, 16&nbsp;April 2015
+    (<a class="huv-external" href="https://semiengineering.com/are-three-eyes-better-than-two/">link</a>).</li>
+<li id="ref-12">Wikipedia, “<a class="huv-external" href="https://en.wikipedia.org/wiki/Multiple_patterning">Multiple patterning</a>”
+    (history and company practices).</li>
+<li id="ref-13">D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part One,” <em>Semiconductor Engineering</em>,
+    15&nbsp;May 2014 (<a class="huv-external" href="https://semiengineering.com/self-aligned-double-patterning-part-one/">link</a>).</li>
+<li id="ref-14">D.&nbsp;James, “IEDM 2017: Intel’s 10nm Platform Process,” Chipworks blog, 18&nbsp;December 2017
+    (<a class="huv-external" href="https://sst.semiconductor-digest.com/chipworks_real_chips_blog/2017/12/18/iedm-2017-intels-10nm-platform-process/">link</a>).</li>
+<li id="ref-15">D.&nbsp;Abercrombie, “Self-Aligned Double Patterning, Part Deux,” Mentor Graphics Calibre blog,
+    24&nbsp;March 2015 (<a class="huv-external" href="https://blogs.sw.siemens.com/calibre/2015/03/24/self-aligned-double-patterning-part-deux/">link</a>).</li>
+<li id="ref-16">R.&nbsp;Chao et&nbsp;al., “Multitechnique metrology methods for evaluating pitch walking in 14&nbsp;nm and
+    beyond FinFETs,” <em>J.&nbsp;Micro/Nanolith. MEMS MOEMS</em> <strong>13</strong>(4), 041411 (2014),
+    <a href="https://doi.org/10.1117/1.JMM.13.4.041411">doi:10.1117/1.JMM.13.4.041411</a>.</li>
+<li id="ref-17">E.&nbsp;Sperling, “Multi-Patterning Issues At 7nm, 5nm,” <em>Semiconductor Engineering</em>,
+    28&nbsp;November 2016 (<a class="huv-external" href="https://semiengineering.com/multi-patterning-problems-grow/">link</a>).</li>
+<li id="ref-18">ASML on the TWINSCAN NXT:1950i: launch
+    (<a class="huv-external" href="https://www.asml.com/news/press-releases/2008/asml-launches-the-twinscan-nxt1950i-immersion-lithography-system">3&nbsp;December 2008</a>),
+    first shipment
+    (<a class="huv-external" href="https://www.asml.com/news/press-releases/2009/asml-announces-2009-third-quarter-results">third-quarter results 2009</a>)
+    and overlay of 2.5&nbsp;nm
+    (<a class="huv-external" href="https://www.asml.com/en/company/stories/2021/twinscan-20-years-innovation">TWINSCAN: 20&nbsp;years of lithography innovation</a>, 2021).</li>
+<li id="ref-19">F.&nbsp;Bornebroek (ASML), “Extending ArFi immersion scanner capability in support of 1xnm
+    production nodes,” SPIE Advanced Lithography, San Jose, 27&nbsp;February 2014
+    (<a class="huv-external" href="https://web.archive.org/web/20160118080114/https://staticwww.asml.com/doclib/misc/asml_20140306_Extending_ArFi_immersion_scanner_capability_in_support_of_1xnm_production_nodes.pdf">archived pdf</a>).</li>
+<li id="ref-20">ASML product pages for <a class="huv-external" href="https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt1980di">NXT:1980Di</a> and
+    <a class="huv-external" href="https://www.asml.com/en/products/duv-lithography-systems/twinscan-nxt2000i">NXT:2000i</a>.</li>
+<li id="ref-21">R.&nbsp;Raaijmakers, “ASML reduces DUV overlay error to 1 nanometer,” <em>Bits&amp;Chips</em>, 7&nbsp;April 2021
+    (<a class="huv-external" href="https://bits-chips.com/artikel/asml-reduces-duv-overlay-error-to-1-nanometer/">link</a>).</li>
+<li id="ref-22">IEEE IRDS, <em>2022 Edition: Lithography</em> tables
+    (<a class="huv-external" href="https://irds.ieee.org/images/files/pdf/2022/2022IRDS_Litho_Tables.xlsx">xlsx</a>).</li>
+<li id="ref-23">IEEE IRDS, <em>2024 Edition: More Moore</em>
+    (<a class="huv-external" href="https://irds.ieee.org/images/files/pdf/2024/2024IRDS_MM.pdf">pdf</a>).</li>
+<li id="ref-24">M.&nbsp;Bohr, Intel Developer Forum 2014 presentation
+    (<a class="huv-external" href="https://www.intel.com/content/dam/www/public/us/en/documents/pdf/foundry/mark-bohr-2014-idf-presentation.pdf">pdf</a>).</li>
+<li id="ref-25">D.&nbsp;Abercrombie, “Will EUV Kill Multi-Patterning?”, <em>Semiconductor Engineering</em>, 19&nbsp;January
+    2017 (<a class="huv-external" href="https://semiengineering.com/will-euv-kill-multi-patterning/">link</a>).</li>
+<li id="ref-26">Intel, “Intel Reports First-Quarter 2018 Financial Results” (April 2018).</li>
+<li id="ref-27">J.&nbsp;Morra, “Intel Resets the Clock on 10-Nanometer Technology,” <em>Electronic Design</em>, 3&nbsp;May 2018
+    (<a class="huv-external" href="https://www.electronicdesign.com/technologies/embedded/article/21806464/intel-resets-clock-on-10-nanometer-manufacturing-process">link</a>).</li>
+<li id="ref-28">A.&nbsp;Pressman, “Intel’s New CEO Blames Years-Long Chip Delay on Being Too ‘Aggressive’,” <em>Fortune</em>,
+    16&nbsp;July 2019 (<a class="huv-external" href="https://fortune.com/2019/07/16/intel-ceo-bob-swan/">link</a>).</li>
+<li id="ref-29">Intel, “<a class="huv-external" href="https://www.intc.com/news-events/press-releases/detail/1486/intel-accelerates-process-and-packaging-innovations">Intel Accelerates Process and Packaging Innovations</a>”,
+    26&nbsp;July 2021.</li>
+<li id="ref-30">TSMC annual reports: <a class="huv-external" href="https://investor.tsmc.com/static/annualReports/2013/english/c_1_1.html">2013, letter to shareholders</a>
+    (risk production) and <a class="huv-external" href="https://investor.tsmc.com/static/annualReports/2015/english/e_2_2.html">2015, section&nbsp;2.2</a>
+    (volume production).</li>
+<li id="ref-31">ASML, <a class="huv-external" href="https://patents.google.com/patent/US9134625B2/en">US patent 9,134,625 B2</a>, whose text gives the NXT platform
+    5.5&nbsp;nm matched-machine and 2.5&nbsp;nm dedicated-chuck overlay.</li>
+<li id="ref-32">H.&nbsp;Boom (ASML), “<a class="huv-external" href="https://investor.asml.com/static-files/e4d98634-1d67-4c75-889a-e56b8ebf35d5">DUV products and business opportunity</a>,”
+    ASML Investor Day, 14&nbsp;November 2024 (matched-machine overlay by scanner).</li>
+<li id="ref-33"><em>Semiconductor Digest</em> on Intel’s VLSI 2022 papers
+    (<a class="huv-external" href="https://www.semiconductor-digest.com/intel-has-13-talks-at-the-vlsi-symposia-in-june-including-intel-4/">link</a>),
+    which gives the former names of Intel&nbsp;7 and Intel&nbsp;4.</li>
+</ol>
+<p class="huv-refs__group"><strong>Further reading</strong></p>
+<ul class="huv-refs">
+<li>M.&nbsp;Rogoway on Intel’s 10&nbsp;nm process, <em>The Oregonian</em>, 3&nbsp;May 2018
+  (<a class="huv-external" href="https://www.oregonlive.com/silicon-forest/2018/05/intel_hits_a_wall_on_moores_la.html">link</a>).</li>
+<li>Wikipedia, the node articles for <a class="huv-external" href="https://en.wikipedia.org/wiki/14_nm_process">14&nbsp;nm</a> and
+  <a class="huv-external" href="https://en.wikipedia.org/wiki/10_nm_process">10&nbsp;nm</a>.</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../90-to-28nm/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 90 nm to 28 nm">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                90 nm to 28 nm
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../7-and-5nm/" class="md-footer__link md-footer__link--next" aria-label="Next: 7 nm and 5 nm">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                7 nm and 5 nm
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <nav class="huv-footer-links" aria-label="Site links">
+    <ul>
+      <li><a href="../../reference/glossary/">Glossary</a></li>
+      <li><a href="../../reference/accessibility/">Accessibility</a></li>
+      <li><a href="../../capability-matrix/">Capability matrix</a></li>
+      <li><a href="../../playground/">Playground</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith">GitHub</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/edit/main/docs/nodes/22-to-10nm.md" rel="edit">Edit this page</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/raw/main/docs/nodes/22-to-10nm.md">Page source</a></li>
+    </ul>
+  </nav>
+  <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    Copyright © 2026 the highuvlith authors · MIT License · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.footnote.tooltips", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/diagrams.js"></script>
+      
+        <script src="../../javascripts/layout.js"></script>
+      
+        <script src="../../javascripts/matrix-filter.js"></script>
+      
+        <script src="../../javascripts/glossary.js"></script>
+      
+        <script src="../../javascripts/explore-loader.js"></script>
+      
+        <script src="../../javascripts/bench.js"></script>
+      
+    
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        var fade = document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
+      }, true);
+    })();
+  </script>
+
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": false, "loop": false, "zoomable": true, "draggable": false, "openEffect": "fade", "closeEffect": "fade", "slideEffect": "fade"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

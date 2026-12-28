@@ -24,7 +24,7 @@ is the status ledger, and [docs/roadmap.md](docs/roadmap.md) lists what is plann
 
 The five-line build is in the README's [Quick start](README.md#quick-start) and is the same
 on the [getting-started page](docs/getting-started.md) and in [examples/](examples/README.md):
-a stable Rust toolchain ([rustup](https://rustup.rs)), Python 3.10 or newer (CI tests 3.12
+a stable Rust toolchain ([rustup](https://rustup.rs)), Python 3.10 to 3.14 (CI tests 3.12
 and 3.13), `pip install maturin numpy`, then `maturin develop --release` inside an active
 virtualenv. highuvlith is **not published on PyPI yet**. Notes for development:
 
@@ -51,8 +51,9 @@ cargo clippy -- -D warnings                          # library targets of every 
 cargo test --workspace --exclude highuvlith-gui
 cargo test -p highuvlith-core --no-default-features  # also: --features parallel / image-export
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --exclude highuvlith-gui
+cargo audit                                          # accepted advisories, with reasons: .cargo/audit.toml
 
-maturin develop && pytest tests/python/ -v --timeout=120
+maturin develop --extras dev,viz && pytest tests/python/ -v --timeout=120
 ruff check python/
 mypy python/highuvlith/ --ignore-missing-imports
 ```
@@ -95,7 +96,8 @@ House rules for tests:
 
 `.pre-commit-config.yaml` wires rustfmt, clippy, `ruff` and `ruff format` into
 `pre-commit` (`pip install pre-commit && pre-commit install`). CI does not enforce
-`ruff format` yet.
+`ruff format` yet. The lint rules for the package are listed in `python/ruff.toml`, because
+ruff's default set changes from version to version.
 
 ## What CI checks and how to run it locally
 
@@ -106,22 +108,29 @@ the figure checks import the figure modules, so they run with the project venv a
 `pip install -r docs/figures/requirements-figures.txt`. `scripts/docs_gates.sh <checkout>
 [--examples] [--qa]` runs the whole list and ends with `N failed gate(s)`.
 
+Two jobs can turn red without a change in the repository: the Rust jobs use the stable
+toolchain, which gains lints with each release, and Security Audit reads the current advisory
+list. Both then tell you something true. `ruff`, `mypy`, lychee and the docs tools are pinned;
+raise those versions on purpose.
+
 | CI job · step | Command | What it enforces |
 |---|---|---|
 | docs-content · Status lines | `for f in $(find docs -name '*.md' ...); do grep -q '^\*\*Status:\*\*' "$f"; done` (the loop is in `ci.yml`) | every technical page outside the index, narrative, playground and infrastructure trees opens with a `**Status:**` line |
 | docs-content · GitHub-safe math | `python scripts/check_docs_math.py docs/ README.md CONTRIBUTING.md` | display math in ```` ```math ```` fences, no backslash-punctuation inside `$…$`, no bare dollar signs |
 | docs-content · badges and forms | `python scripts/check_docs_badges.py docs/ README.md` (`--strict --pages <your pages>` while you work) | grade glyphs only where the matrix says, Status-line form and matrix link, no `=== "tab"` syntax, mermaid fences only on allow-listed pages (`scripts/mermaid_allowlist.txt`), `<details markdown="1">` form under `docs/`, no silently unchecked example output |
-| docs-content · linter tests | `python -m pytest scripts -q` | the math and badge linters' own fixtures |
-| docs-content · links | `lychee --offline --include-fragments README.md CONTRIBUTING.md docs/` | every relative link and `#fragment` resolves (lychee 0.24) |
+| docs-content · script tests | `python -m pytest scripts -q` | the math and badge linters' own fixtures, and `scripts/publish.sh` in temporary repositories (needs git and rsync) |
+| docs-content · links | `lychee --offline --include-fragments --extensions md README.md CONTRIBUTING.md docs/` | every relative link and `#fragment` in Markdown resolves (lychee 0.24) |
 | docs-site · hooks | `python -m pytest docs/hooks -q` | the MkDocs hooks (status badges, page kit, repo links, pending nav) and `test_tokens.py` (the CSS token block equals `docs/figures/tokens.py --css`) |
 | docs-site · JavaScript | `node --test docs/javascripts/tests/*.test.mjs` | the playground physics and the layout helpers |
-| docs-site · strict build | `HUV_DOCS_STRICT_NAV=1 NO_MKDOCS_2_WARNING=true mkdocs build --strict` | any warning fails: a nav entry without a page, a missing image, an unresolved anchor |
-| docs-site · visual QA | `python3 scripts/serve_site.py 8793 --bind 127.0.0.1 --directory site &` then `node scripts/qa_site.mjs --site http://127.0.0.1:8793 --modes light,dark,print,phone --sample` | no horizontal scroll, no MathJax error, no broken image, one visible variant per light/dark pair, every clipped block has its overflow cue, every python fence has its marker (page-form findings warn until `HUV_QA_STRICT=1`) |
+| docs-site · strict build | `HUV_DOCS_STRICT_NAV=1 NO_MKDOCS_2_WARNING=true mkdocs build --strict --site-dir site/highuvlith` | any warning fails: a nav entry without a page, a missing image, an unresolved anchor |
+| docs-site · built links | `python scripts/check_site_links.py site/highuvlith` | every link, image, script and `#place` inside the built pages exists, whatever a hook, a template or raw HTML wrote |
+| docs-site · visual QA | `python3 scripts/serve_site.py 8793 --bind 127.0.0.1 --directory site &` then `node scripts/qa_site.mjs --site http://127.0.0.1:8793/highuvlith --modes light,dark,print,phone,phone-dark --sample --a11y` | no serious axe finding, no horizontal scroll, no MathJax error, no broken image, one visible variant per light/dark pair, every clipped block has its overflow cue, every python fence has its marker (page-form findings warn until `HUV_QA_STRICT=1`) |
 | docs-examples · verified examples | `maturin develop --release && cargo build --release -p highuvlith-cli && pytest tests/docs/test_site_examples.py -q` | every `<!-- verify-example -->` block in `docs/` and `README.md` runs and prints its recorded output |
 | docs-examples · figure registry | `python docs/figures/sim/make_all.py --check` | both variants of every simulator figure exist within their size caps, every listed page embeds the canonical block, every caption's `Model:` label resolves to a matrix row with the matrix's glyph, the legend blocks and the matrix tile map match the matrix, the readiness CSV matches the matrix |
 | docs-examples · assets | `python docs/figures/check_figures.py --check` | the same for the narrative, schematic and animated assets (`AssetSpec`): light/dark pairs, animated files with a still, pinned hashes of the GUI captures |
 | docs-examples · legend, map, readiness | `python docs/figures/reference/make_legend.py --check && python docs/figures/reference/make_matrix_map.py --check && python docs/figures/future/check_readiness.py` | the generated legend counts, the tile map and the readiness ladder are regenerated from the matrix and compared |
-| docs-examples · consistency | `pytest tests/docs/test_rosetta.py tests/docs/test_toml_keys.py tests/docs/test_caption_badges.py tests/docs/test_matrix_parse.py -q` | the canonical run across front ends, TOML keys, caption grades, the matrix grammar |
+| docs-examples · consistency | `pytest tests/docs --ignore=tests/docs/test_site_examples.py -q` | the canonical run across front ends, TOML keys, caption grades, the matrix grammar, embed paths, plot colours |
+| pages.yml (pushes to `main`) | `scripts/publish.sh --check` | the hooks, the JavaScript tests and the strict build again; the site staged in `docs/` is complete and built from the sources next to it (see [Maintainers](#maintainers-releasing-and-github-pages)) |
 | docs-figures (nightly, non-blocking) | `python docs/figures/sim/make_all.py --verify --require cli`, then `python docs/figures/check_figures.py --platform-independent --regenerate && git diff --exit-code -- $(python docs/figures/check_figures.py --platform-independent)` | every figure's `compute()` and its physical asserts run (nothing drawn); the platform-independent SVGs, `presets.json` and the marker tables regenerate byte-identically |
 | local only | `scripts/docs_gates.sh <checkout> --figures` | regenerates every figure on the figure machine and diffs `docs/assets/images` (PNG, APNG and GIF depend on font and library versions, so CI never renders them) |
 
@@ -166,10 +175,11 @@ flowchart LR
     roadmap -. "one pull request" .-> code
 ```
 
-The same diagram sits on the [reference index](docs/reference/index.md) and on
-[docs/extending.md](docs/extending.md). Figure captions carry the grade too: every `Model:`
-clause names a matrix row, and `make_all.py --check` fails when its glyph differs from the
-row's, so a regrade that forgets a caption does not build.
+The same diagram is on [docs/extending.md](docs/extending.md#how-a-capability-changes-grade); the
+[reference index](docs/reference/index.md#how-a-capability-changes-grade) gives the steps in
+words. Figure captions carry the grade too: every `Model:` clause names a matrix row, and
+`make_all.py --check` fails when its glyph differs from the row's, so a regrade that forgets a
+caption does not build.
 
 ## Scientific rigor
 
@@ -226,12 +236,13 @@ The one-screen version; the anatomy below is the long form, and `scripts/check_d
 - [ ] **Grades are copied, never typed.** Only the four names Implemented, Simplified, Theoretical and Planned, each with the glyph and words of its matrix row; no claim exceeds its row. "Roadmap" is a page, never a grade.
 - [ ] **Every number has a source:** a recorded output, a figure's `compute()`, a matrix row or a cited reference. Recorded outputs and CLI transcripts come from the runner (`--update-outputs`, diff reviewed), never from the keyboard.
 - [ ] **Status line** on every technical page: `**Status:** <glyph> <Grade> — <one clause of at most 40 words> · [matrix](capability-matrix.md#<domain>)`. A split grade is `<headline> (<glyph> <qualifier of at most five words>)`.
-- [ ] **Lead** of at most 60 words that ends in a verdict ("use it for …, not for …"); symbols and acronyms defined in words at first use.
+- [ ] **Lead** of at most 60 words that ends in a verdict ("use it for …, not for …"); its first sentence is short, holds no code and says what the page is about, because the site sets it large under the title. Symbols and acronyms are defined in words at first use.
 - [ ] **Verified examples:** the marker directly above every `python` fence, the output as the next block; marker, fence and output move as one block.
 - [ ] **Math:** display math in `math` fences; no `\,` `\;` `\%` inline; no math in table cells.
 - [ ] **Headings and links:** the H1 equals the nav title, one H1, no skipped level, no glyph in a heading. Before renaming a heading, grep `<page>.md#<slug>` and keep the slug or add `<a id="old-slug"></a>`. Source TOML keys stay under the H2 `## TOML keys`.
-- [ ] **Tables:** at most 6 columns, cells of at most 25 words, one table per H2, the `<!-- huv-table: … -->` hint on the line above.
-- [ ] **Two surfaces:** a bold one-sentence version before every admonition caveat; no content tabs, no attr_list, no Markdown inside a figure caption; README and this file use only GitHub Markdown.
+- [ ] **Tables:** at most 6 columns, cells of at most 25 words, one table per H2, units in the header row. A wide table or one with sentences in it takes the `<!-- huv-table: … -->` hint on the line above; a small table of figures needs none. A paragraph in italics directly below is the table's note.
+- [ ] **Two surfaces:** the page reads well as plain Markdown on github.com: notes are quotes (rule 8 below), no content tabs, no attr_list, no Markdown inside a figure caption; README and this file use only GitHub Markdown.
+- [ ] **Plain characters:** straight quotes, ordinary spaces and `[4]` for a citation. The site sets the typographic quotes, keeps a number beside its unit and links the citation to its entry.
 - [ ] **Captions and alt text live in the figure spec;** generated blocks (`huv-legend`, `rosetta`, `dose-table`, `readiness-table`, `tool-table`, `huv-tokens`) are rewritten by their writers. Neither is edited on the page.
 - [ ] **Voice:** one name per thing (the matrix's Capability text), no self-praise, at most one `as of <Month Year>` per page.
 - [ ] `scripts/docs_gates.sh . --examples` passes.
@@ -242,19 +253,19 @@ Every page family has a fixed skeleton, identical on the site and on github.com:
 
 1. `description:` front matter; the H1 is the nav title; no badge or parenthetical in any heading.
 2. Technical pages open with `**Status:** <badge> <Name> — <justification> · [matrix](capability-matrix.md#<domain>)` (plain Markdown; the site hook styles it).
-3. A short lead, then the hero figure or the Physics Strip (mechanism drawing · engine figure · "What is modeled" table · one "Same thing elsewhere" line).
+3. A short lead, then the figure that shows the subject. On a source or process page the block `<div class="huv-physics" markdown>` holds the mechanism drawing, the engine figure, the table "What is modelled" and the line "Same thing elsewhere".
 4. Each claim paragraph is followed directly by the one figure that supports it; figures are `<figure markdown="span">` blocks pasted from `make_all.py --catalog`, with a light/dark pair (`#gh-light-mode-only` / `#gh-dark-mode-only`) and an HTML `<figcaption>` ending in `<em>Model: <matrix row> <glyph>; <approximations>.</em>`.
 5. Display math in ```` ```math ```` fences, one idea per fence; at most one table per H2, no math in table cells.
-6. One "Model coverage" table (Field · Unit · Consumed by · Status) on technical pages; a "Usage" section with sequential H3s (Python · CLI and TOML · Rust), never content tabs.
+6. One coverage table (Field · Unit · Consumed by · Status) per model on technical pages. The front ends follow each other under their own headings (Use it in Python, then CLI and TOML; `## TOML keys` on a source page), Rust in a folded block, never in content tabs.
 7. Long-but-necessary content (validation, full formulas, flowchart fallbacks, behaviour changes) goes in `<details markdown="1">`, `<summary>` on the next line, a blank line, the content at column 0, a blank line, `</details>` — the one collapsed-block device; `???+ success "Output"` / `??? success "Output"` is reserved for recorded outputs.
-8. Every caveat that lives in an admonition is preceded by a bold one-sentence version, so github.com keeps it.
+8. A caveat or an aside that stands apart from the argument is a note: a quote that opens with its title in bold, `> **Why 157 nm did not happen.** The F₂ laser …`, or with `**Myth: …**` for a misconception. Never two notes in a row; `success "Output"` is the only admonition.
 9. Grade glyphs appear at most once per sentence; glyph + word ("✅ Implemented") only in Status lines, at-a-glance tables, caption trailers and the legend.
 10. Mermaid only for process loops, decision trees and `<details>` fallbacks, and only on the pages `scripts/mermaid_allowlist.txt` lists; everything else is a generated SVG or a table.
-11. Section hue is a hairline, never a background: a colour is never readable as a grade.
-12. Pages end with Key takeaways (narrative) and a plain-Markdown **Where next** line, then References.
+11. Colour means something. Amber is the voice of the site and marks the reader's place, blue is a link, the four grade colours are only ever a grade, and the violet-to-cyan spectrum is only ever wavelength. A box is something to click or a passage that stands apart; hairline rules and space hold everything else.
+12. Pages end with Key takeaways (narrative) and a plain-Markdown **Where next** line, then References. The site shows that line as "Related", without the pages that its Previous and Next cards name.
 13. README.md and this file are GitHub-only: `<picture>` for light/dark, bare `<details>`, GFM tables, no admonitions, no attr_list.
 14. Animations rest on a designed still, respect `prefers-reduced-motion` and never autoplay sound or video.
-15. The page kit (`docs/_kit.md`) shows every component; `scripts/qa_site.mjs` screenshots and asserts the rendered site.
+15. The docstring of `docs/hooks/page_kit.py` lists every form the site gives to plain Markdown: notes, tables, labelled paragraphs (`**What highuvlith models here.** …`), indexes, closing links. `docs/hooks/typography.py` does the same for quotes, spaces and citations. `scripts/qa_site.mjs` screenshots and asserts the rendered site.
 
 ### Verified examples
 
@@ -264,9 +275,9 @@ runs the verified ones in a fresh interpreter and compares their printed output 
 recorded one:
 
 ```bash
-maturin develop --release                            # release build required, see below
+maturin develop --release  # release build required, see below
 pytest tests/docs/test_site_examples.py -q
-python tests/docs/test_site_examples.py --update-outputs   # after an intended numeric change
+python tests/docs/test_site_examples.py --update-outputs  # after an intended numeric change
 ```
 
 - The recorded output is the next non-blank block after the fence. On docs pages it is a
@@ -317,12 +328,13 @@ embeds) is under "Changing a figure" in [docs/extending.md](docs/extending.md#ch
 
 The site opens in dark mode, so most readers see the dark variant of every figure first.
 
-- **Check both variants at display width, dark first.** A page figure is read in a column
-  about 688 px wide on a 1440 px window and about 390 px wide on a phone. At that width aim
-  for body labels of at least 11 px and nothing under 9 px; look at the dark variant at both
+- **Check both variants at display width, dark first.** A page figure is read about 782 px
+  wide, the inside of its card on a 1400 px window, and about 340 px wide on a phone. On the
+  desktop aim for labels of 13 px and nothing under 11 px; look at the dark variant at both
   widths, then the light one.
-- **Colours come only from `docs/figures/tokens.py`.** The dark page surface `#201e29` is
-  also the figure surface, baked into halos and marker outlines; never hard-code a colour.
+- **Colours come only from `docs/figures/tokens.py`.** The card surface (`#1a1a19` in the dark
+  scheme, white in the light one) is also the figure surface, baked into halos and marker
+  outlines; never hard-code a colour.
 - **Loop policy.** An animation plays at most three times and then rests on its designed
   still; at most one raster animation autoplays per page, and GIFs are for the README only.
   The site shows the still under reduced motion, the footer motion toggle and print. The
@@ -351,6 +363,22 @@ every screen mode:
 node scripts/qa_site.mjs --site http://127.0.0.1:8000/highuvlith --sample --a11y        # against mkdocs serve
 node scripts/qa_site.mjs --site <url> --all --a11y-only --modes dark,light,phone-dark,phone --out <dir>   # every page
 node scripts/qa_site.mjs --self-test                                                    # the asserts fire on fixtures
+```
+
+What a rule engine cannot judge has a script of its own, with real key presses; run it after a change to the header,
+the menu, the figure viewer or an explorer:
+
+```bash
+node scripts/keyboard_walk.mjs --site <url>            # thirteen pages at 1280 px: focus, search, viewer, switches, explorers
+node scripts/keyboard_walk.mjs --site <url> --phone    # the same at 390 px, with the menu
+```
+
+Both load the pages they test. A reader loads only the first one: after that the theme fetches the page behind a link and
+swaps it in. A script that runs once, or that looks for a file beside the page, works in every other test and fails
+there, so run this after a change to a script or a template:
+
+```bash
+node scripts/swap_check.mjs --site <url> [--phone]     # thirteen pages (--all: every page), loaded and reached by a link: what differs
 ```
 
 Critical and serious findings fail the build. Moderate and minor findings are warnings, even under
@@ -384,6 +412,8 @@ not affected, so these breakages only show on github.com. Therefore:
   (for example `$0.6$ %`). Letter macros such as `\lambda`, `\frac`, `\sqrt` and
   `\mathrm` are fine.
 - A literal dollar sign in prose is written `\$`, so it is not read as math.
+- Two equations on one line stand `\qquad` apart. On a phone the site sets them below each other, and it breaks a line
+  that is still too wide before a relation, a plus or a factor (`docs/hooks/formulas.py`).
 
 The linter enforces this (CI runs it on `docs/`, `README.md` and this file and fails on any finding):
 
@@ -425,127 +455,89 @@ Open documentation work lives here, not on the public [roadmap](docs/roadmap.md)
 simulator capabilities only. None of these items changes a capability claim; pick one up and
 delete it in the pull request that fixes it.
 
-**Left open by the accessibility pass (December 2026)**
+**Reading by other means**
 
-- No screen reader has been tried (NVDA, JAWS, VoiceOver, TalkBack), and neither have Firefox, Safari or
-  real Windows High Contrast. The pass used axe-core and emulation in headless Chrome only.
-- Material defects: the nested sidebar navs are named by icon-only labels (`landmark-unique`,
-  allow-listed in `A11Y_ALLOW`); `Esc` in search sends focus to the top of the page.
-- Under reduced motion (no crossfade), switching from dark to light moves the reading position: 208 px on
-  history/euv at 1280 px, the same with `Enter` or a click. It does not happen with the crossfade, or from
-  light to dark.
-- Abbreviation tooltips open on hover or tap, never from the keyboard.
-- Re-render the figures with a light palette whose eight series all reach 3:1 on white (`docs/figures/tokens.py`
-  `SERIES`; slots 3–5 are 2.82, 2.17 and 2.69:1 today). The explorers already use darker values in
-  `explore.css`, and the two should converge on one palette.
-- Under the 1.4.12 text-spacing override at 320 px, an inline equation in a list item on
-  processes/volumetric-exposure makes the page scroll sideways.
+- No screen reader has been tried (NVDA, JAWS, VoiceOver, TalkBack), nor the keyboard in Safari, nor Windows High
+  Contrast itself, nor a touch device. The scan and the keyboard walk run in headless Chrome.
+- Abbreviations explain themselves on hover or tap, never from the keyboard.
 
-**Left open by the dark-mode pass (December 2026)**
+**Width**
 
-- Size warning, accepted for now: photon-to-pattern-anim is 99 KB (warn line 96 KB, cap 120 KB; down
-  from 117 KB).
-- GUI capture pairs set `single = False` after the `AssetSpec` is built (`make_gui_media.py`); give the
-  registry an explicit pair flag for captures.
-- Figure text: 37 figures render their smallest labels at 9–11 px at the 688 px column (the 960-unit
-  diagrams land at 10.0 px; 16 legacy-width PNGs at 9.0–9.9 px). Reach 11 px with svg_small ≥ 15.5 or
-  a 720 viewBox, and re-author the PNGs with `page_figsize`.
-- Leads of six to eight lines remain on the history index, quantum-and-exotic, gui, architecture and
-  resist-models.
-- Figure polish from the dark-mode visuals audit: the ghost-counted-buildup legend's "closed forms"
-  swatch is grey while the lines are tinted, and its yellow edge contour is faint in light mode; the
-  Talbot carpet draws 128 x-rows nearest-neighbour (stair-steps at 1:1); thinfilm-layer-stack and the
-  playground-aerial fallback clip text at the right edge; sources-cluster-quantum shows caret
-  notation (I^N, e^(iNφ)); the svgkit label halo is painted in the page colour, which shows on
-  GitHub's dark theme; 26 captions run over 90 words.
+- Two in three SVG drawings (68 of 104) set their labels at about 5 px on a phone and can be read there only after a
+  tap. The section pages have narrow twins; draw more, first for the pages with the most drawings (`nodes/22-to-10nm`,
+  `future/beyond-euv`, `nodes/litho-math`, `history/excimer-duv`, `future/accelerator-light-sources`).
+
+**Figures and examples**
+
 - No ghost figure in the notebooks and no ghost panel in the CLI output gallery.
-- The README is 518 lines against a planned 380 (it was 539), and it embeds two looping GIFs
-  (photon-to-pattern and level-set development).
-
-<details>
-<summary>Left open by the October 2026 redesign</summary>
-
-The documentation redesign of October 2026 (new page anatomy, the scripted figure and animation set, the
-component kit) went through four rounds of automated review — whole-site QA at phone and desktop widths in
-light and dark, visual judges, an adversarial honesty check, a physics review of every new figure, a
-GitHub-rendered README review and an accessibility pass. Every build gate passes. The items below are what
-the last round left open, ordered by how much a reader notices them. None of them changes a capability claim.
-
-**Check first (fixed in the last round, not yet re-reviewed)**
-
-- Re-run the phone review on the pages whose display math was split into aligned rows (pipeline,
-  metrics-and-process-window, sources/lpp, processes/thin-film, future/index, playground) and on
-  nodes/litho-math, whose lead was shortened and calculator moved up.
-- Confirm the "scrolls" cue on wide code blocks now sits below the last line instead of over it.
-- Confirm the redrawn pupil-orders contrast strip and the synchrotron power-chain labels no longer collide.
-
-**Phone layout**
-
-- The playground and litho-math calculator preset tables still overflow their 646 px column.
-- Draw narrow twins for the figures that are unreadable at 358 px: the home "five generations" strip, the
-  nodes-section hero strip and the capability-matrix tile map.
-- The pipeline flowchart inside its collapsed block and the nodes decision tree still need sideways
-  scrolling on a phone; redraw them top-down.
-- Display equations still wider than the 688 px desktop column: one on pipeline (the resist rate) and one
-  on masks (the grating coefficient).
-
-**Figures**
-
-- Image weight: docs/assets/images is 41 MB against the design budget of 28 MB, and six figures sit above
-  the per-figure warning line; recompress or simplify the largest (SOCS anatomy, Talbot carpet, the source
-  landscapes, the GUI process-window capture) and make the size budget a gate.
-- Caption fixes: the HHG comb alt text (the engine keeps harmonics up to q = 63 for neon); the TE/TM
-  animation caption should name the source-sampling setting it depends on; the history illumination
-  schematic's caption promises a Gaussian fill it does not draw.
-
-**Page consistency**
-
-- The capability matrix should log the LIGA headline grade change and the one readiness-ladder row that
-  moved against the documented mapping (Hyper-NA on nodes/angstrom-era).
-
-</details>
+- GUI capture pairs set `single = False` after the `AssetSpec` is built (`make_gui_media.py`); give the registry an
+  explicit pair flag for captures.
 
 ## Maintainers: releasing and GitHub Pages
 
 <details>
 <summary>Releasing</summary>
 
-1. Bump `version` in `pyproject.toml` and in the four `crates/*/Cargo.toml` manifests
-   together.
-2. Tag the release commit `vX.Y.Z` and push the tag. `.github/workflows/release.yml` then
-   builds optimized wheels with `PyO3/maturin-action` (x86_64 and aarch64 Linux manylinux,
-   aarch64 and x86_64 macOS, x86_64 Windows; `--find-interpreter`, no sdist) and publishes
-   them to PyPI with trusted publishing (`id-token: write`, no API token).
-3. Before the first release, configure a trusted publisher for the `highuvlith` project on
+1. Before the first release, configure a trusted publisher for the `highuvlith` project on
    PyPI (repository `sonoransun/highuvlith`, workflow `release.yml`). The package has not
-   been published yet.
-4. Before tagging, check that the runner labels in `release.yml` are still offered by
-   GitHub — notably `macos-13`, used for the x86_64 macOS wheel; GitHub retires older
-   macOS runner images periodically.
-
-5. In the release notes, mention separately the one physics fix that landed alongside the
-   documentation redesign of October 2026: the Gaussian spectral-line sampler used a width
-   √2 too large (σ = FWHM/(2√ln 2) instead of FWHM/(2√(2 ln 2))). It is corrected, pinned by
-   `test_gaussian_line_sampler_fwhm`, and recorded in the capability matrix's audit log.
+   been published yet, and without this the last job fails.
+2. Check that the runner labels in `release.yml` are still offered by GitHub, notably
+   `macos-26-intel`, used for the x86_64 macOS wheel. GitHub retires older macOS images
+   periodically (`actionlint .github/workflows/*.yml` knows the current labels).
+3. Bump `version` in `pyproject.toml` and in the four `crates/*/Cargo.toml` manifests
+   together.
+4. Tag the release commit `vX.Y.Z` and push the tag. `.github/workflows/release.yml` then
+   builds optimized wheels with `PyO3/maturin-action` (x86_64 and aarch64 Linux manylinux,
+   aarch64 and x86_64 macOS, x86_64 Windows; `--find-interpreter` within `requires-python`,
+   no sdist) and publishes them to PyPI with trusted publishing (`id-token: write`, no API token).
+5. In the notes of the first release, name the physics fix of 10 October 2026: the Gaussian
+   spectral-line sampler used a width √2 too large (σ = FWHM/(2√ln 2) instead of
+   FWHM/(2√(2 ln 2))). It is pinned by `test_gaussian_line_sampler_fwhm` and recorded in the
+   capability matrix's audit log.
 
 The Rust crates are not published to crates.io.
 
 </details>
 
 <details>
-<summary>GitHub Pages</summary>
+<summary>Publishing the repository and the site</summary>
 
-The documentation site (history of lithography, process nodes, the future of the field,
-playground, and the simulator docs) is published at
-<https://sonoransun.github.io/highuvlith/> from the repository
-<https://github.com/sonoransun/highuvlith>.
+The repository <https://github.com/sonoransun/highuvlith> is a published copy of the development tree, and
+<https://sonoransun.github.io/highuvlith/> is served from it. `scripts/publish.sh` prepares both in a local
+clone of the repository; committing and pushing stay manual:
 
-- `.github/workflows/pages.yml` runs on every push to `main` and on manual dispatch
-  ("Run workflow"): it tests the MkDocs hooks and the playground physics, builds the site
-  with `mkdocs build --strict` (missing nav pages are errors), and deploys it with
-  `actions/deploy-pages`. Pull requests are checked by the `docs-site` job in
-  `.github/workflows/ci.yml`.
-- One-time setup: **Settings → Pages → Build and deployment → Source = GitHub Actions**.
+```bash
+git -C ../highuvlith-public pull --ff-only            # start from what GitHub has
+scripts/publish.sh ../highuvlith-public --dry-run     # list what would change
+scripts/publish.sh ../highuvlith-public               # copy the tree, build the site, stage it
+cd ../highuvlith-public && git add -A && git commit -m "Update" && git push
+```
+
+- It publishes every file git would track, dotfiles included, so `.gitignore` decides. Files that the project
+  no longer has are removed from the clone and listed.
+- It builds the site with `mkdocs build --strict` from exactly these files and puts the result into the clone's
+  `docs/`, next to the sources. Images, styles and scripts are already there and are not copied twice. The first
+  real run installs the docs toolchain into `.venv-docs`; until then a dry run uses a temporary copy.
+- If the build fails, or if the clone has uncommitted changes, it stops before it writes anything.
+- `docs/` of the development tree never holds built files. In the clone nobody edits them; `docs/site-build.json`
+  lists them.
+- Pushing with SSH needs nothing special. Over HTTPS the token needs the `workflow` scope, or GitHub refuses the push
+  because it contains files of `.github/workflows/`.
+
+The site is live after the push with either setting of **Settings → Pages → Build and deployment → Source**. Changing
+the setting publishes nothing by itself: after a switch to GitHub Actions, run the workflow once (Actions → Docs site →
+Run workflow).
+
+- **Deploy from a branch** (`main`, `/docs`): GitHub publishes `docs/` as it is (`docs/.nojekyll` switches its own
+  Markdown rendering off). Its run is called "pages build and deployment". `.github/workflows/pages.yml` deploys
+  nothing then. It fails if the built site is missing or incomplete, and warns if the sources have changed since
+  the build.
+- **GitHub Actions**: `pages.yml` builds the site from the sources and deploys it. The staged files are not used.
+
+A change made on GitHub, such as a merged pull request, has to reach the development tree before the next publish,
+which would overwrite it. With the branch setting the site shows a change to a page only after the next publish; a
+style, script or image changes at once, because the pages use the file in `docs/` itself.
+
 - GitHub Pages on a **private** repository needs a paid GitHub plan (Pro, Team or
   Enterprise); on GitHub Free, Pages is available for public repositories only. While the
   repository is private, the site's "view/edit on GitHub" links and source links do not

@@ -1,0 +1,5240 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The egui GUI: theme-matched captures of all six views beside the text that explains them, the source panel with its fidelity badges, optics and imaging settings, and what the GUI does not show.">
+      
+      
+        <meta name="author" content="highuvlith contributors">
+      
+      
+        <link rel="canonical" href="https://sonoransun.github.io/highuvlith/gui/">
+      
+      
+        <link rel="prev" href="../cli/">
+      
+      
+        <link rel="next" href="../python-api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>GUI - highuvlith</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../stylesheets/chrome.css">
+    
+      <link rel="stylesheet" href="../stylesheets/explore.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="preload" href="../assets/fonts/huv-serif.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="../assets/fonts/huv-sans.woff2" as="font" type="font/woff2" crossorigin="">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="highuvlith">
+  <meta property="og:title" content="GUI - highuvlith">
+  <meta property="og:description" content="The egui GUI: theme-matched captures of all six views beside the text that explains them, the source panel with its fidelity badges, optics and imaging settings, and what the GUI does not show.">
+  <meta property="og:url" content="https://sonoransun.github.io/highuvlith/gui/">
+  <meta property="og:image" content="https://sonoransun.github.io/highuvlith/assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: none; }
+            .glightbox-clean .gslide-media { -webkit-box-shadow: none; box-shadow: none; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#gui" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      <header class="md-header" data-md-component="header">
+  <div class="md-header__inner md-grid">
+    <a href=".." title="highuvlith" class="md-header__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__drawer" aria-label="Menu" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+    <label class="md-header__button md-icon" for="__drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">highuvlith</span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">GUI</span>
+        </div>
+      </div>
+    </div>
+    
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../history/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  History
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../nodes/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Process Nodes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../future/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  The Future
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simulator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Simulator
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../extending/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Develop
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../playground/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Playground
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+    <button type="button" class="md-header__button md-icon" data-huv-opens="__search" aria-label="Search" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></button>
+    <label class="md-header__button md-icon" for="__search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg></label>
+    <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <form class="md-header__option huv-scheme" data-md-component="palette">
+  <span hidden="" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <span hidden="" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"></span>
+  <fieldset class="huv-scheme__set">
+    <legend class="huv-sr-only">Colour scheme</legend>
+    <label class="huv-scheme__choice" title="Dark">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg></span>
+      <span class="huv-scheme__name">Dark</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_0" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Light">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3.55 19.09 1.41 1.41 1.8-1.79-1.42-1.42M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-3.32-2.69-6-6-6m8 7h3v-2h-3m-2.76 7.71 1.8 1.79 1.41-1.41-1.79-1.8M20.45 5l-1.41-1.4-1.8 1.79 1.42 1.42M13 1h-2v3h2M6.76 5.39 4.96 3.6 3.55 5l1.79 1.81zM1 13h3v-2H1m12 9h-2v3h2"></path></svg></span>
+      <span class="huv-scheme__name">Light</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_1" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+    <label class="huv-scheme__choice" title="Follow the system setting">
+      <span class="huv-scheme__icon md-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"></path></svg></span>
+      <span class="huv-scheme__name">Auto</span>
+      <input class="huv-scheme__input" type="radio" name="__palette" id="__palette_2" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+    </label>
+  </fieldset>
+  <script>(function () { var saved = __md_get("__palette"), i = saved && saved.index || 0; (document.getElementById("__palette_" + i) || document.getElementById("__palette_0")).checked = true; })();</script>
+</form>
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+      <a href="https://github.com/sonoransun/highuvlith" class="md-header__button md-icon huv-repo" title="Go to repository" aria-label="highuvlith on GitHub">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+      </a>
+    
+  </div>
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="highuvlith" class="md-nav__button md-logo" aria-label="highuvlith" data-md-component="logo">
+      <svg class="huv-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h5v18H1zM10 3h3v18h-3zM16 3h2v18h-2zM20 3h1v18h-1zM22 3h1v18h-1z"></path></svg>
+    </a>
+    highuvlith
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sonoransun/highuvlith" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">sonoransun/highuvlith</div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../history/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0"><span class="huv-sr-only">History</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    History
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/origins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From stone to silicon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/projection-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The projection era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/excimer-duv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer lasers &amp; deep UV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/157nm-detour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The 157 nm detour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/immersion-multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Immersion &amp; multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The road to EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/parallel-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../history/tool-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tool data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../nodes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process Nodes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0"><span class="huv-sr-only">Process Nodes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process Nodes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/90-to-28nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90 nm to 28 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/22-to-10nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22 nm to 10 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/7-and-5nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7 nm and 5 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/3nm-and-2nm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 nm and 2 nm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/angstrom-era/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Ångström era
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/litho-math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithography arithmetic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../future/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Future
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0"><span class="huv-sr-only">The Future</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Future
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/high-na-and-hyper-na/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-NA and Hyper-NA EUV
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/beyond-euv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Beyond EUV (6.x nm and X-rays)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/accelerator-light-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator light sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/stochastic-frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The stochastic frontier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/alternative-patterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alternatives to projection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../future/quantum-and-exotic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum and exotic lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../simulator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulator
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0"><span class="huv-sr-only">Simulator</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Simulator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simulation pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../optics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optical systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vector-imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector imaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metrics-and-process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics &amp; process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../materials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../sources/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex="0"><span class="huv-sr-only">Sources</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_2" id="__nav_5_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Excimer &amp; lamp lines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Excimer &amp; lamp lines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/duv-heritage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DUV/UV heritage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/vuv-excimer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VUV excimer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_3">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_3" id="__nav_5_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plasma EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plasma EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/lpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laser-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/dpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discharge-produced plasma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_4" id="__nav_5_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accelerator EUV concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accelerator EUV concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/synchrotron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Synchrotron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/xfel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XFEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/lpa-fel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LPA-FEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/ssmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSMB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/inverse-compton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inverse Compton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/smith-purcell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smith–Purcell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_5" id="__nav_5_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table-top coherent EUV
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Table-top coherent EUV
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/hhg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-harmonic generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/soft-xray-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Soft X-ray laser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_6">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_6" id="__nav_5_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab white-beam (LIGA)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab white-beam (LIGA)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/xray-tube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X-ray tube
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/betatron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Betatron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9_7">
+        
+          
+          <label class="md-nav__link" for="__nav_5_9_7" id="__nav_5_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantum
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Quantum
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/entangled-photon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Entangled photons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../processes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_10" id="__nav_5_10_label" tabindex="0"><span class="huv-sr-only">Processes</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Thin film
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/resist-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/volumetric-exposure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Volumetric exposure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/liga-deep-xray/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LIGA deep X-ray
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/grayscale/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grayscale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/interference-volumetric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interference &amp; two-photon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/talbot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processes/ghost-lithography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heralded ghost lithography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization &amp; research
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex=""><span class="huv-sr-only">Reference</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../capability-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TOML configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GUI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#find-by-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find by task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-panel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source panel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imaging-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imaging settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mask-grid-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mask, grid, focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Views, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#aerial-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aerial image
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cross-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#process-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#volume-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Volume viewer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liga-depth-dose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LIGA depth dose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#source-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source view
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-gui-does-not-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the GUI does not show
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/accessibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Develop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Develop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending highuvlith
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../playground/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0"><span class="huv-sr-only">Playground</span>
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Playground
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2">
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imaging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Imaging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resolution and depth of focus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/aerial-image/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aerial image (1D)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/phase-shift-masks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-shift masks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/process-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process window
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/talbot-carpet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Talbot carpet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3">
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light and dose
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Light and dose
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/shot-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photon shot noise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/stochastic-failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stochastic failures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/throughput/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dose and throughput
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/euv-mirrors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EUV mirrors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4">
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Films and resist
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Films and resist
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/thin-film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standing waves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/resist-blur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resist blur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_5">
+        
+          
+          <label class="md-nav__link" for="__nav_8_5" id="__nav_8_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patterning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Patterning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../playground/multipatterning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multipatterning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#find-by-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find by task
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-panel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source panel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imaging-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imaging settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mask-grid-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mask, grid, focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Views, on this page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#aerial-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aerial image
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cross-section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#process-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process window
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#volume-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Volume viewer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#liga-depth-dose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LIGA depth dose
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#source-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source view
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-gui-does-not-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the GUI does not show
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../reference/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <span class="huv-section" data-huv-section="reference" hidden=""></span>
+  
+                  
+
+
+
+<h1 id="gui"><abbr title="Graphical user interface">GUI</abbr><a class="headerlink" href="#gui" title="Link to this section">¶</a></h1>
+<p class="huv-lead">The desktop app is an interactive front end for the whole pipeline: pick a light source, choose optics and imaging settings, and watch the image change.</p>
+<p class="huv-lead__rest">It is for exploring; batch runs belong to the CLI and arrays to Python. All fourteen source families and their presets are there, with the physics derived from the machine parameters. Six views show the aerial image, its cross-section, the dose-aware process window, the resist, LIGA and Talbot volumes, the LIGA depth dose and the source itself.</p>
+<p class="huv-status huv-status--implemented" data-huv-grade="implemented"><strong>Status<span class="huv-sr-only">:</span></strong> <span class="huv-status__grade"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></span><span class="huv-sr-only">&nbsp;— </span> <span class="huv-status__text">The <a class="huv-external" href="https://github.com/emilk/egui">egui</a> app in <a href="https://github.com/sonoransun/highuvlith/tree/main/crates/highuvlith-gui/src"><code class="huv-nb">crates/highuvlith-gui</code></a> drives the same core models as the <abbr title="Command-line interface">CLI</abbr> and Python <abbr title="Application programming interface">API</abbr> on background threads and adds no physics of its own; every number it shows carries the grade of the core model behind it</span> <span class="huv-status__links"><a href="../capability-matrix/#frontends-and-infrastructure">matrix</a></span></p>
+
+<div class="huv-elsewhere"><p class="huv-kicker">Same thing elsewhere</p><dl><div><dt>Python</dt><dd><a href="../python-api/#quick-start"><code>simulate_line_space</code></a></dd></div><div><dt>CLI</dt><dd><a href="../cli/#simulate"><code>simulate</code></a></dd></div><div><dt>TOML</dt><dd><a href="https://github.com/sonoransun/highuvlith/blob/main/examples/sim.toml"><code class="huv-nb">examples/sim.toml</code></a></dd></div><div><dt>Physics</dt><dd><a href="../pipeline/">Simulation pipeline</a></dd></div></dl></div>
+<!-- gui-layout-annotated -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-layout-annotated-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light" data-huv-larger=""><img alt="The app's window with three numbered regions: 1 the source, optics and imaging controls, 2 the tab bar and the aerial image of the canonical run with its metrics, 3 the status bar with wavelength, NA, grid, kernels, the captured TCC fraction and the contrast 0.4540." src="../assets/images/gui/gui-layout-annotated-light.png#gh-light-mode-only" width="1124" height="818"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-layout-annotated-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark" data-huv-larger=""><img alt="The app's window with three numbered regions: 1 the source, optics and imaging controls, 2 the tab bar and the aerial image of the canonical run with its metrics, 3 the status bar with wavelength, NA, grid, kernels, the captured TCC fraction and the contrast 0.4540." src="../assets/images/gui/gui-layout-annotated-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="1124" height="818"></a>
+
+<figcaption><strong>Controls on the left, six views on the right, the run’s numbers along the bottom.</strong> 1 controls, 2 the tab bar and the active view, 3 the status bar with kernels, captured TCC fraction and contrast; the capture’s theme follows the page’s. <em>Annotated real capture; nothing is mocked.</em></figcaption>
+</figure>
+<p>Every image on this page is cut from the <abbr title="Graphical user interface">GUI</abbr>’s own frame, captured in the app’s light and dark theme, so it follows the colour scheme of the page. The numbers quoted from a capture are recomputed through the Python API. <a href="#running">Running</a> says how the captures are made.</p>
+<h2 id="find-by-task">Find by task<a class="headerlink" href="#find-by-task" title="Link to this section">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>I want to …</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start the app with a preset, optics and a mask</td>
+<td><a href="#running">Running</a></td>
+</tr>
+<tr>
+<td>know what each region of the window does</td>
+<td><a href="#layout">Layout</a></td>
+</tr>
+<tr>
+<td>pick a source family and read its fidelity badge</td>
+<td><a href="#source-panel">Source panel</a></td>
+</tr>
+<tr>
+<td>choose a lens, mirror optics or the multilayer pupil</td>
+<td><a href="#optics">Optics</a></td>
+</tr>
+<tr>
+<td>switch defocus, vector or polychromatic imaging</td>
+<td><a href="#imaging-settings">Imaging settings</a></td>
+</tr>
+<tr>
+<td>set the mask, grid and threshold</td>
+<td><a href="#mask-grid-focus">Mask, grid, focus</a></td>
+</tr>
+<tr>
+<td>read a view (aerial, cross-section, process window, volumes, <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr>, source)</td>
+<td><a href="#views">Views</a></td>
+</tr>
+<tr>
+<td class="huv-nb">save an image</td>
+<td><a href="#export">Export</a></td>
+</tr>
+<tr>
+<td>check what is not in the <abbr title="Graphical user interface">GUI</abbr></td>
+<td><a href="#what-the-gui-does-not-show">What the GUI does not show</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">View (tab)</th>
+<th role="columnheader">Shows</th>
+<th role="columnheader">Core model</th>
+<th role="columnheader">Grade</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#aerial-image">Aerial image</a></td>
+<td data-label="Shows" role="cell">heatmap, contrast, printed <abbr title="Critical dimension: the printed width of a feature">CD</abbr>, <abbr title="Normalized image log-slope">NILS</abbr>, k₁</td>
+<td data-label="Core model" role="cell">Hopkins/<abbr title="Sum of coherent systems: eigen-decomposition of the TCC">SOCS</abbr> imaging</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#cross-section">Cross-section</a></td>
+<td data-label="Shows" role="cell">the y&nbsp;=&nbsp;0 intensity row with the threshold and printed edges</td>
+<td data-label="Core model" role="cell">the same image</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#process-window">Process window</a></td>
+<td data-label="Shows" role="cell">Bossung curves, ED window, EL against <abbr title="Depth of focus">DOF</abbr></td>
+<td data-label="Core model" role="cell">dose-aware process window, constant-threshold resist</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#volume-viewer">Volume viewer</a></td>
+<td data-label="Shows" role="cell">latent image and developed resist</td>
+<td data-label="Core model" role="cell">volumetric chain</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#volume-viewer">Volume viewer</a></td>
+<td data-label="Shows" role="cell"><abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr> absorbed dose</td>
+<td data-label="Core model" role="cell">LIGA depth dose</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#volume-viewer">Volume viewer</a></td>
+<td data-label="Shows" role="cell">Talbot carpet</td>
+<td data-label="Core model" role="cell">Talbot self-imaging</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="View (tab)" role="cell"><a href="#liga-depth-dose">LIGA depth dose</a></td>
+<td data-label="Shows" role="cell">absorbed dose vs depth, exposure time</td>
+<td data-label="Core model" role="cell">LIGA depth dose</td>
+<td data-label="Grade" role="cell"><span class="huv-chip huv-chip--implemented"><span class="huv-chip__glyph" aria-hidden="true">✅</span>Implemented</span></td>
+</tr>
+<tr role="row">
+<td data-label="View (tab)" role="cell"><a href="#source-view">Source</a></td>
+<td data-label="Shows" role="cell">badge, derived quantities, spectrum, pupil fill</td>
+<td data-label="Core model" role="cell">the source factories</td>
+<td data-label="Grade" role="cell">grade per family</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="running">Running<a class="headerlink" href="#running" title="Link to this section">¶</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cargo<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span>highuvlith-gui<span class="w"> </span>--release
+</span></code></pre></div>
+<p>A debug build works but is noticeably slower on the process-window and volume views. Every option can be left&nbsp;out:</p>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-fields" role="table"><colgroup><col style="width:30%"><col></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Option</th>
+<th role="columnheader">Meaning</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--preset</span> NAME</code></td>
+<td data-label="Meaning" role="cell">source preset, for example <code>arf</code>, <code>f2</code>, <code class="huv-nb">lpp-sn</code>, <code class="huv-nb">lpp-sn-500w</code>, <code class="huv-nb">xfel-flash</code>, <code class="huv-nb">hhg-ne</code>, <code class="huv-nb">tube-w</code> or <code>betatron</code>; the full list is the <code>cli_name</code> table in <a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-gui/src/sources.rs">sources.rs</a></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--optics</span> NAME</code></td>
+<td data-label="Meaning" role="cell">optics preset: <code>193i</code> (<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr>&nbsp;1.35 water immersion), <code>nxe</code> (<abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> NA&nbsp;0.33), <code class="huv-nb">high-na</code> (EUV NA&nbsp;0.55)</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--tab</span> NAME</code></td>
+<td data-label="Meaning" role="cell"><code>aerial</code>, <code class="huv-nb">cross-section</code>, <code class="huv-nb">process-window</code>, <code>volume</code>, <code>liga</code>, <code>source</code></td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--dataset</span> NAME</code></td>
+<td data-label="Meaning" role="cell">volume dataset: <code>latent</code>, <code>developed</code>, <code>liga</code>, <code>talbot</code></td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell"><code><span class="huv-nb">--cd</span> NM</code>, <code><span class="huv-nb">--pitch</span> NM</code></td>
+<td data-label="Meaning" role="cell">mask line <abbr title="Critical dimension: the printed width of a feature">CD</abbr> and pitch</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--size</span> WxH</code></td>
+<td data-label="Meaning" role="cell">window size in points (default 1500x950; 1500x835 for&nbsp;<code class="huv-nb">--offscreen</code>)</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell"><code><span class="huv-nb">--theme</span> <span class="huv-nb">light|dark</span></code></td>
+<td data-label="Meaning" role="cell">egui’s light or dark visuals (default: follow the system)</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell"><code><span class="huv-nb">--screenshot</span> FILE.png</code></td>
+<td data-label="Meaning" role="cell">open the window, save a PNG of it once the view has been computed, then&nbsp;exit</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell"><code><span class="huv-nb">--offscreen</span> FILE.png</code></td>
+<td data-label="Meaning" role="cell">render the UI to a PNG <strong>without opening a window</strong>, once the view has been computed, then&nbsp;exit</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Option" role="cell"><code><span class="huv-nb">--scale</span> F</code></td>
+<td data-label="Meaning" role="cell">pixels per point for <code class="huv-nb">--offscreen</code> (default 2)</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The canonical run of the <a href="../cli/#simulate">CLI</a> and the <a href="../python-api/#quick-start">Python quick start</a>, with the default refractive optics at NA&nbsp;0.75:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cargo<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span>highuvlith-gui<span class="w"> </span>--release<span class="w"> </span>--<span class="w"> </span>--preset<span class="w"> </span>f2<span class="w"> </span>--cd<span class="w"> </span><span class="m">65</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">180</span>
+</span></code></pre></div>
+<details>
+<summary>Screenshots<span class="huv-sr-only">&nbsp;— </span> <span class="huv-summary__more">how the captures on this page are made</span></summary>
+<p><code class="huv-nb">--offscreen</code> runs the same UI code as the window but opens none. It drives an <code>egui::Context</code> with synthetic frames and rasterizes egui’s own triangle meshes on the CPU (<a href="https://github.com/sonoransun/highuvlith/blob/main/crates/highuvlith-gui/src/offscreen.rs">offscreen.rs</a>), so no window, event loop or <abbr title="Graphics processing unit">GPU</abbr> surface is created. Pixels can differ slightly from the window’s GPU rendering (no dithering); layout, text and numbers are the app’s own. The status bar’s millisecond timings vary from run to&nbsp;run.</p>
+<p>The app lays itself out for the size of its window. Each capture is therefore taken at the size at which its part of the window can be read in this column, then cut to that part at two pixels per point: the views lose the left panel and the status bar, and the panel is set in two columns. The media script quantizes the result to 256 colours and pins its sha256.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cargo<span class="w"> </span>build<span class="w"> </span>-p<span class="w"> </span>highuvlith-gui<span class="w"> </span>--release
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">B</span><span class="o">=</span>target/release/highuvlith-gui
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>capture<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w">  </span><span class="c1"># name, then the options of the app</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nv">name</span><span class="o">=</span><span class="nv">$1</span><span class="p">;</span><span class="w"> </span><span class="nb">shift</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span>t<span class="w"> </span><span class="k">in</span><span class="w"> </span>light<span class="w"> </span>dark<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nv">$B</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>--theme<span class="w"> </span><span class="nv">$t</span><span class="w"> </span>--offscreen<span class="w"> </span>gui-<span class="nv">$name</span>-<span class="nv">$t</span>.png
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="k">done</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="o">}</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>capture<span class="w"> </span>window<span class="w">             </span>--preset<span class="w"> </span>f2<span class="w"> </span>--cd<span class="w"> </span><span class="m">65</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">180</span><span class="w"> </span>--size<span class="w"> </span>1122x720
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>capture<span class="w"> </span>panel<span class="w">              </span>--preset<span class="w"> </span>ssmb<span class="w"> </span>--optics<span class="w"> </span>nxe<span class="w"> </span>--tab<span class="w"> </span><span class="nb">source</span><span class="w"> </span>--size<span class="w"> </span>1122x1500
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>capture<span class="w"> </span>tab-aerial<span class="w">         </span>--preset<span class="w"> </span>lpp-sn<span class="w"> </span>--optics<span class="w"> </span>nxe<span class="w"> </span>--cd<span class="w"> </span><span class="m">16</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">                           </span>--tab<span class="w"> </span>aerial<span class="w"> </span>--size<span class="w"> </span>1210x835
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>capture<span class="w"> </span>tab-cross-section<span class="w">  </span>--preset<span class="w"> </span>arf<span class="w"> </span>--optics<span class="w"> </span>193i<span class="w"> </span>--cd<span class="w"> </span><span class="m">60</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">130</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">                           </span>--tab<span class="w"> </span>cross-section<span class="w"> </span>--size<span class="w"> </span>1122x600
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>capture<span class="w"> </span>tab-process-window<span class="w"> </span>--preset<span class="w"> </span>arf<span class="w"> </span>--optics<span class="w"> </span>193i<span class="w"> </span>--cd<span class="w"> </span><span class="m">60</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">130</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">                           </span>--tab<span class="w"> </span>process-window<span class="w"> </span>--size<span class="w"> </span>1300x960
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>capture<span class="w"> </span>tab-volume<span class="w">         </span>--preset<span class="w"> </span>lpp-sn<span class="w"> </span>--optics<span class="w"> </span>nxe<span class="w"> </span>--cd<span class="w"> </span><span class="m">75</span><span class="w"> </span>--pitch<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">                           </span>--tab<span class="w"> </span>volume<span class="w"> </span>--dataset<span class="w"> </span>talbot<span class="w"> </span>--size<span class="w"> </span>1500x1000
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>capture<span class="w"> </span>tab-liga<span class="w">           </span>--preset<span class="w"> </span>tube-w<span class="w"> </span>--tab<span class="w"> </span>liga<span class="w"> </span>--size<span class="w"> </span>1134x700
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>capture<span class="w"> </span>tab-source<span class="w">         </span>--preset<span class="w"> </span>ssmb<span class="w"> </span>--optics<span class="w"> </span>nxe<span class="w"> </span>--tab<span class="w"> </span><span class="nb">source</span><span class="w"> </span>--size<span class="w"> </span>1122x850
+</span></code></pre></div>
+<p><code>python <span class="huv-name">docs/<wbr>figures/<wbr>gui/<wbr>make_gui_media.py</span> <span class="huv-nb">--capture</span> [NAME …]</code> runs the same captures (all of them, or the named ones), cuts them and prints the new pins. <code class="huv-nb">--check</code> verifies the pins and recomputes every quoted number through the Python&nbsp;<abbr title="Application programming interface">API</abbr>.</p>
+</details>
+<h2 id="layout">Layout<a class="headerlink" href="#layout" title="Link to this section">¶</a></h2>
+<ol>
+<li><strong>Left panel.</strong> Collapsible sections for Source, Optics, Imaging settings, Mask, Grid, and Focus &amp; threshold. <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr> exposure appears when an <span class="huv-nb">X-ray</span> source is selected.</li>
+<li><strong>Central panel.</strong> Six tabs, one per view. Tabs that make no sense for the selected source are disabled: projection views for LIGA sources, and the reverse.</li>
+<li><strong>Bottom bar.</strong> Wavelength, <abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr>, grid, number of <abbr title="Sum of coherent systems: eigen-decomposition of the TCC">SOCS</abbr> kernels and the fraction of the <abbr title="Transmission cross-coefficient (Hopkins partially coherent imaging)">TCC</abbr> they capture, engine and image times, and the contrast. A spinner shows while a computation runs.</li>
+</ol>
+<p>All physics runs on worker threads, and the latest input wins: dragging a slider never queues a backlog, and the UI never blocks. Engines are cached by everything that defines them (source, optics, imaging settings, grid), so moving focus, <abbr title="Critical dimension: the printed width of a feature">CD</abbr> or threshold reuses the engine.</p>
+<p>Errors from the core are shown in place of the result and clear when the inputs become valid: an <abbr title="High-harmonic generation">HHG</abbr> harmonic beyond the cutoff, an unreachable <abbr title="Free-electron laser">FEL</abbr> set-point, an NA above the immersion limit.</p>
+<h2 id="source-panel">Source panel<a class="headerlink" href="#source-panel" title="Link to this section">¶</a></h2>
+<p>A dropdown selects the family; buttons below it load the family’s presets. Every preset is built from the corresponding core factory, so its numbers are the core’s, and every family shows the grade of its <a href="../capability-matrix/#light-sources">matrix row</a> in the app itself:</p>
+<!-- gui-panel -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-panel-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The left panel in two columns: the SSMB storage ring with its Theoretical badge, the reason and the preset, λ = 13.500 nm derived from the machine, eight sliders and the EUV optics; then imaging settings, a mask of 65 nm lines on a 180 nm pitch, the 128² grid, focus and print threshold." src="../assets/images/gui/gui-panel-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="692" height="697"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-panel-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The left panel in two columns: the SSMB storage ring with its Theoretical badge, the reason and the preset, λ = 13.500 nm derived from the machine, eight sliders and the EUV optics; then imaging settings, a mask of 65 nm lines on a 180 nm pitch, the 128² grid, focus and print threshold." src="../assets/images/gui/gui-panel-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="692" height="697"></a>
+
+<figcaption><strong>Every source family shows its matrix grade inside the app.</strong> The left panel from top to bottom, in two columns: SSMB with its Theoretical badge and the one-sentence reason, the wavelength derived from the machine and the sliders that move it, then optics, imaging settings, mask, grid, focus and threshold. <em>Real capture, cropped to the panel; nothing is mocked.</em></figcaption>
+</figure>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-stack" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Family (type tag)</th>
+<th role="columnheader">Presets</th>
+<th role="columnheader">Wavelength</th>
+<th role="columnheader">Route</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/vuv-excimer/">VUV / DUV / UV</a> (<code>vuv</code>)</td>
+<td data-label="Presets" role="cell">F₂ 157.63, <abbr title="Argon fluoride excimer laser, 193 nm">ArF</abbr> 193.368, <abbr title="Krypton fluoride excimer laser, 248 nm">KrF</abbr> 248.3, Hg i/h/g lines (<a href="../sources/duv-heritage/">heritage</a>), Ar₂ 126 <span class="huv-nb">(<span class="huv-badge huv-badge--theoretical" title="Theoretical" role="img" aria-label="Theoretical">🧪</span>&nbsp;hypothetical)</span></td>
+<td data-label="Wavelength" role="cell">fixed line</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/lpa-fel/"><span class="huv-nb">LPA-FEL</span></a> (<code>lpa_fel</code>)</td>
+<td data-label="Presets" role="cell">25&nbsp;nm / 500&nbsp;MeV (projection), 420&nbsp;nm / 100&nbsp;MeV (BELLA, demonstrated)</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: undulator resonance</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Family (type tag)" role="cell"><a href="../sources/lpp/">LPP</a> (<code>lpp</code>)</td>
+<td data-label="Presets" role="cell">Sn CO₂ (NXE:3400B, 250&nbsp;W at <abbr title="Intermediate focus: where a plasma source hands its light to the scanner">IF</abbr>), Sn 1&nbsp;µm, Sn 2&nbsp;µm (projection), Sn 500&nbsp;W at IF (NXE:3800E class; drive power assumed), Gd 6.7, Tb 6.5 (power projections)</td>
+<td data-label="Wavelength" role="cell">fixed line</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/synchrotron/">Synchrotron</a> (<code>synchrotron</code>)</td>
+<td data-label="Presets" role="cell">compact <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> undulator, <abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr> bending magnet</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: undulator resonance (bending magnet: white beam)</td>
+<td data-label="Route" role="cell">projection / LIGA</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Family (type tag)" role="cell"><a href="../sources/hhg/">HHG</a> (<code>hhg</code>)</td>
+<td data-label="Presets" role="cell">Ne q&nbsp;=&nbsp;59 (13.56&nbsp;nm), Ar q&nbsp;=&nbsp;27 (29.6&nbsp;nm)</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: driver / q</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/xfel/">XFEL / FEL</a> (<code>xfel</code>)</td>
+<td data-label="Presets" role="cell">FLASH-like <abbr title="Self-amplified spontaneous emission: an FEL started from shot noise">SASE</abbr>, FERMI-like seeded, <span class="huv-nb">CW-SC</span> <span class="huv-nb">(<span class="huv-badge huv-badge--theoretical" title="Theoretical" role="img" aria-label="Theoretical">🧪</span>),</span> <abbr title="Energy-recovery linac">ERL</abbr>&nbsp;<span class="huv-nb">(<span class="huv-badge huv-badge--theoretical" title="Theoretical" role="img" aria-label="Theoretical">🧪</span>)</span></td>
+<td data-label="Wavelength" role="cell">set-point (K gap-tuned)</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/inverse-compton/">Inverse Compton</a> (<code>ics</code>)</td>
+<td data-label="Presets" role="cell">compact EUV design point</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: Compton upshift</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Family (type tag)" role="cell"><a href="../sources/ssmb/">SSMB</a> (<code>ssmb</code>)</td>
+<td data-label="Presets" role="cell">1&nbsp;kW EUV design point</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: modulation λ / harmonic</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/entangled-photon/">Entangled photons</a> (<code>entangled</code>)</td>
+<td data-label="Presets" role="cell"><abbr title="NOON state: N photons all in one interferometer arm or all in the other">NOON</abbr> N&nbsp;=&nbsp;2 at 157.63&nbsp;nm</td>
+<td data-label="Wavelength" role="cell">set-point</td>
+<td data-label="Route" role="cell">projection (classical imaging)</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/xray-tube/">Hard <span class="huv-nb">X-ray</span> tube</a> (<code>xray_tube</code>)</td>
+<td data-label="Presets" role="cell">W 60&nbsp;kV, Mo 50&nbsp;kV, Cu 40&nbsp;kV, Rh 50&nbsp;kV</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: mean photon energy of the filtered spectrum</td>
+<td data-label="Route" role="cell">LIGA</td>
+</tr>
+<tr role="row">
+<td class="huv-nb" data-label="Family (type tag)" role="cell"><a href="../sources/dpp/">DPP / LDP</a> (<code>dpp</code>)</td>
+<td data-label="Presets" role="cell">Sn <abbr title="Laser-assisted discharge plasma light source">LDP</abbr> (360&nbsp;W into 2π, ≈&nbsp;34&nbsp;W at IF), Xe <abbr title="Discharge-produced plasma light source">DPP</abbr> (metrology class)</td>
+<td data-label="Wavelength" role="cell">fixed line</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/soft-xray-laser/">Soft-X-ray laser</a> (<code>sxrl</code>)</td>
+<td data-label="Presets" role="cell"><span class="huv-nb">Ni-like</span> Ag 13.9, Cd 13.2, Mo 18.9, <span class="huv-nb">Ne-like</span> Ar 46.9&nbsp;nm</td>
+<td data-label="Wavelength" role="cell">fixed atomic line</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/betatron/">Betatron</a> (<code>betatron</code>)</td>
+<td data-label="Presets" role="cell">100 TW-class LWFA</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: hc / mean photon energy</td>
+<td data-label="Route" role="cell">LIGA</td>
+</tr>
+<tr role="row">
+<td data-label="Family (type tag)" role="cell"><a href="../sources/smith-purcell/">Smith–Purcell</a> (<code>smith_purcell</code>)</td>
+<td data-label="Presets" role="cell">30&nbsp;keV, first order at 90° (13.5&nbsp;nm)</td>
+<td data-label="Wavelength" role="cell"><strong>derived</strong>: dispersion relation</td>
+<td data-label="Route" role="cell">projection</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>For each family the panel shows:</p>
+<ul>
+<li><strong>The status badge</strong> and a one-line justification mirroring the family’s docs page. Where a preset differs, it has its own badge and provenance note: the hypothetical Ar₂ preset, the <abbr title="Laser-produced plasma light source">LPP</abbr> Gd/Tb power projections, the <abbr title="X-ray free-electron laser">XFEL</abbr> <span class="huv-nb">CW-SC</span> and ERL presets.</li>
+<li><strong>The wavelength</strong> and how it arises: “fixed by the emitting line”, a set-point, or “DERIVED from the machine” with the formula. For derived families the wavelength moves when the machine sliders move.</li>
+<li><strong>The main machine parameters</strong> as sliders (below).</li>
+<li><strong>Derived quantities</strong>, a collapsible table (<a href="#source-view">Source view</a> shows it open): every entry of the core’s <code>derived_quantities()</code> with value, unit and note, such as gain lengths, flux, photon budgets, power ratios to a 250&nbsp;W <abbr title="High-volume manufacturing">HVM</abbr> source and exposure-time bounds.</li>
+<li><strong>Pupil fill</strong>, a collapsible section: the family default (a conventional disc of σ for incoherent sources, a coherence-derived Gaussian for beams) or an explicit conventional, annular, dipole (two poles) or quadrupole fill.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Sliders, for example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LPP</td>
+<td>drive power, <abbr title="Conversion efficiency: the share of a plasma source's input power emitted in band">CE</abbr>, 2π-to-IF efficiency, rep rate</td>
+</tr>
+<tr>
+<td>Undulator</td>
+<td>energy, period,&nbsp;K</td>
+</tr>
+<tr>
+<td><abbr title="High-harmonic generation">HHG</abbr></td>
+<td>gas, intensity, harmonic with the live cutoff limit; either the driver average power, from which the harmonic power is derived as P<sub>driver</sub>&nbsp;×&nbsp;η<sub>q</sub>, or a stored pulse energy</td>
+</tr>
+<tr>
+<td class="huv-nb"><span class="huv-nb">X-ray</span> tube</td>
+<td>anode, kV, mA, Be window</td>
+</tr>
+</tbody>
+</table>
+<p><span class="huv-nb">X-ray</span> tube, betatron and bending-magnet sources are broadband and incoherent. The panel says so and routes them to the LIGA view (deep <span class="huv-nb">X-ray</span> proximity printing) instead of projection imaging.</p>
+<h2 id="optics">Optics<a class="headerlink" href="#optics" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-key">
+<thead>
+<tr>
+<th>Control</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Control">Kind</td>
+<td data-label="Choices">Auto, dry refractive lens, refractive lens with water immersion (<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr> up to 0.95·n; n&nbsp;=&nbsp;1.437 at 193&nbsp;nm), <abbr title="Extreme ultraviolet: 13.5 nm in production lithography">EUV</abbr> projection optics, Schwarzschild objective, Fresnel zone plate</td>
+</tr>
+<tr>
+<td data-label="Control">Presets</td>
+<td data-label="Choices">193i (NA&nbsp;1.35, water), EUV NXE (NA&nbsp;0.33, unobscured), <span class="huv-nb">High-NA</span> (NA&nbsp;0.55 with a central obscuration of 0.2·NA, an assumed value)</td>
+</tr>
+<tr>
+<td data-label="Control">Numbers</td>
+<td data-label="Choices">NA, central obscuration (reflective optics), flare fraction</td>
+</tr>
+<tr>
+<td class="huv-nb" data-label="Control">Multilayer pupil</td>
+<td data-label="Choices">opt-in, for the EUV projection optics and the Schwarzschild objective: a Mo/Si, La/B₄C or La/B coating, its period, the number of coated mirrors and an incidence-angle&nbsp;map</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><strong>Auto</strong> picks refractive optics above 110&nbsp;nm and the reflective EUV projection optics below, because no transparent lens material exists below ~110&nbsp;nm. Forcing a refractive lens there is allowed but flagged as unphysical (<a href="../optics/">Optical systems</a>). The EUV pupil is isotropic on the wafer side: anamorphic 4×/8× magnification and <span class="huv-nb">mask-3D</span> effects are not modelled.</p>
+<p><strong>The multilayer pupil</strong> is <span class="huv-nb"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span>.</span> Its angle map (angle at the pupil centre, radial change at the rim, linear tilt and its azimuth) applies to every mirror. It is a user assumption, not a ray trace of a real design. With the clear-field normalization it changes the image shape (apodization and phase), not the dose. The panel shows the single-mirror reflectance at the source wavelength, so a mistuned coating is visible (<a href="../materials/">Materials</a>).</p>
+<h2 id="imaging-settings">Imaging settings<a class="headerlink" href="#imaging-settings" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-key">
+<thead>
+<tr>
+<th>Control</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="huv-nb" data-label="Control">Defocus model</td>
+<td data-label="Choices">Exact (defocus inside the pupil at every source point, the default) or the legacy kernel-phase approximation, kept for comparison</td>
+</tr>
+<tr>
+<td class="huv-nb" data-label="Control">Imaging model</td>
+<td data-label="Choices">scalar, or vector with illumination polarization X, Y, <abbr title="Transverse-electric (s) polarization: field perpendicular to the plane of incidence">TE</abbr> (azimuthal), <abbr title="Transverse-magnetic (p) polarization: field in the plane of incidence">TM</abbr> (radial) or unpolarized (<a href="../vector-imaging/">Vector imaging</a>)</td>
+</tr>
+<tr>
+<td class="huv-nb" data-label="Control">Intensity scale</td>
+<td data-label="Choices">relative (clear field&nbsp;=&nbsp;1, the default) or absolute</td>
+</tr>
+<tr>
+<td data-label="Control">Spectrum</td>
+<td data-label="Choices">monochromatic, narrow-band or per-wavelength (below); the number of spectral samples can be overridden</td>
+</tr>
+<tr>
+<td class="huv-nb" data-label="Control">Max <abbr title="Sum of coherent systems: eigen-decomposition of the TCC">SOCS</abbr> kernels</td>
+<td data-label="Choices">where the kernel sum is cut</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The three spectra differ in what they recompute:</p>
+<ul>
+<li><strong>Monochromatic</strong> uses the centre wavelength only.</li>
+<li><strong>Narrow-band</strong> keeps the centre-wavelength kernels and adds a chromatic focus shift per spectral sample; it is valid for <span class="huv-nb">Δλ/λ</span>&nbsp;≪&nbsp;1.</li>
+<li><strong>Per-wavelength</strong> rebuilds the <abbr title="Transmission cross-coefficient (Hopkins partially coherent imaging)">TCC</abbr> at every spectral sample, the honest mode for an <abbr title="High-harmonic generation">HHG</abbr> comb or other broad spectra.</li>
+</ul>
+<h2 id="mask-grid-focus">Mask, grid, focus<a class="headerlink" href="#mask-grid-focus" title="Link to this section">¶</a></h2>
+<div class="md-typeset__scrollwrap"><div class="md-typeset__table"><table class="huv-key">
+<thead>
+<tr>
+<th>Control</th>
+<th>Choices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Control">Mask</td>
+<td data-label="Choices">lines and spaces or a contact array; pitch and <abbr title="Critical dimension: the printed width of a feature">CD</abbr> (or hole size); reverse field tone; 6&nbsp;% / 180° attenuated&nbsp;<abbr title="Phase-shift mask">PSM</abbr></td>
+</tr>
+<tr>
+<td data-label="Control">Grid</td>
+<td data-label="Choices">grid size (power of two); a manual target pixel is available</td>
+</tr>
+<tr>
+<td data-label="Control">Focus</td>
+<td data-label="Choices">a slider scaled to the Rayleigh <abbr title="Depth of focus">DOF</abbr> <span class="huv-nb">nλ/(2NA²)</span>, a&nbsp;±&nbsp;<span class="huv-nb">half-range</span></td>
+</tr>
+<tr>
+<td data-label="Control">Threshold</td>
+<td data-label="Choices">the constant-threshold print level used for printed CD and&nbsp;<abbr title="Normalized image log-slope">NILS</abbr></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The mask is thin (Kirchhoff) with the exact Fourier-series spectrum; there is no <span class="huv-nb">mask-3D</span> (<a href="../masks/">Masks</a>). The grid is commensurate by itself: the field holds a whole number of pitches, and the pixel is small enough to represent the full band <span class="huv-nb">(1+σ)·<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr>/λ</span> that reaches the pupil. The panel shows the chosen field, the pixel and the Nyquist-safe pixel.</p>
+<h2 id="views">Views<a class="headerlink" href="#views" title="Link to this section">¶</a></h2>
+<h3 id="aerial-image">Aerial image<a class="headerlink" href="#aerial-image" title="Link to this section">¶</a></h3>
+<p>A heatmap (Inferno, Blues or grayscale) with a colour bar and a value readout on hover. Below it stand the contrast, I<sub>min</sub>/I<sub>max</sub>, the printed <abbr title="Critical dimension: the printed width of a feature">CD</abbr> and <abbr title="Normalized image log-slope">NILS</abbr> at the threshold, and k₁ with the pitch cutoff <span class="huv-nb">λ/(<abbr title="Numerical aperture: n·sin θ of the imaging lens">NA</abbr>(1+σ))</span> (<a href="../pipeline/">Simulation pipeline</a>).</p>
+<!-- gui-tab-aerial -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-aerial-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The Aerial image view: the 13.5 nm image of 16 nm lines on a 32 nm pitch with its colour scale from 0.1595 to 0.4252, and below it the metrics rows with contrast 0.4544, printed CD 16.587 nm and NILS 1.442." src="../assets/images/gui/gui-tab-aerial-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="870" height="816"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-aerial-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The Aerial image view: the 13.5 nm image of 16 nm lines on a 32 nm pitch with its colour scale from 0.1595 to 0.4252, and below it the metrics rows with contrast 0.4544, printed CD 16.587 nm and NILS 1.442." src="../assets/images/gui/gui-tab-aerial-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="870" height="816"></a>
+
+<figcaption><strong>EUV 16&nbsp;nm lines on a 32&nbsp;nm pitch print at 16.587&nbsp;nm, NILS&nbsp;1.442.</strong> The Sn LPP preset through the NXE optics (NA&nbsp;0.33): image, colour scale and metrics rows. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> <span class="huv-nb">lpp-sn</span> <span class="huv-nb">--optics</span> nxe <span class="huv-nb">--cd</span> 16 <span class="huv-nb">--pitch</span> 32 <span class="huv-nb">--tab</span> aerial</code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h3 id="cross-section">Cross-section<a class="headerlink" href="#cross-section" title="Link to this section">¶</a></h3>
+<p>The intensity along the y&nbsp;=&nbsp;0 row, with the threshold line, the printed edges and a data table. It is the row the aerial view’s printed CD is measured on: where the curve crosses the threshold, the line edge prints.</p>
+<!-- gui-tab-cross-section -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-cross-section-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The Cross-section view for ArF 193 nm with water immersion (NA 1.35), 60 nm lines on a 130 nm pitch: the y = 0 intensity row, the dashed 0.3 threshold, the marked printed edges and the readout printed CD 54.333 nm, NILS 1.914." src="../assets/images/gui/gui-tab-cross-section-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="452"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-cross-section-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The Cross-section view for ArF 193 nm with water immersion (NA 1.35), 60 nm lines on a 130 nm pitch: the y = 0 intensity row, the dashed 0.3 threshold, the marked printed edges and the readout printed CD 54.333 nm, NILS 1.914." src="../assets/images/gui/gui-tab-cross-section-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="452"></a>
+
+<figcaption><strong>Where the row crosses the threshold, the line prints: 54.333&nbsp;nm for a 60&nbsp;nm mask line.</strong> ArF 193&nbsp;nm in water, NA&nbsp;1.35, 130&nbsp;nm pitch: the y&nbsp;=&nbsp;0 intensity row with the 0.3 threshold and the printed edges marked, NILS&nbsp;1.914. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> arf <span class="huv-nb">--optics</span> 193i <span class="huv-nb">--cd</span> 60 <span class="huv-nb">--pitch</span> 130 <span class="huv-nb">--tab</span> <span class="huv-nb">cross-section</span></code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h3 id="process-window">Process window<a class="headerlink" href="#process-window" title="Link to this section">¶</a></h3>
+<p class="huv-graded"><span class="huv-chip huv-chip--simplified"><span class="huv-chip__glyph" aria-hidden="true">🔶</span>Simplified</span><span class="huv-sr-only">&nbsp;— </span> A dose&nbsp;×&nbsp;focus sweep through the dose-aware <code>ProcessWindow::compute</code>, with a constant-threshold resist.</p>
+<ul class="huv-terms huv-terms--wide">
+<li><strong>Bossung curves<span class="huv-sr-only">:</span></strong> <span>The printed CD against focus for each dose, with the CD spec band.</span></li>
+<li><strong>ED window<span class="huv-sr-only">:</span></strong> <span>The <span class="huv-nb">in-spec</span> region of exposure and defocus, its largest <abbr title="Depth of focus">DOF</abbr>&nbsp;×&nbsp;EL rectangle and the DOF at 5&nbsp;%&nbsp;EL.</span></li>
+<li><strong>EL against DOF<span class="huv-sr-only">:</span></strong> <span>The exposure latitude that is left at each depth of focus.</span></li>
+</ul>
+<p>Best focus, dose-to-size, DOF and EL are tabulated (<a href="../metrics-and-process-window/">Metrics and process window</a>).</p>
+<!-- gui-tab-process-window -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-process-window-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The Process window view for ArF 193 nm in water (NA 1.35), 60 nm lines on a 130 nm pitch: sweep controls, summary rows (DOF at dose-to-size 167.8 nm, exposure latitude 19.618 %, dose-to-size 27.241 mJ/cm²), Bossung curves per dose and the exposure–defocus window with its largest DOF × EL rectangle." src="../assets/images/gui/gui-tab-process-window-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="960" height="912"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-process-window-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The Process window view for ArF 193 nm in water (NA 1.35), 60 nm lines on a 130 nm pitch: sweep controls, summary rows (DOF at dose-to-size 167.8 nm, exposure latitude 19.618 %, dose-to-size 27.241 mJ/cm²), Bossung curves per dose and the exposure–defocus window with its largest DOF × EL rectangle." src="../assets/images/gui/gui-tab-process-window-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="960" height="912"></a>
+
+<figcaption><strong>At dose-to-size the 60&nbsp;nm lines keep 167.8&nbsp;nm of depth of focus.</strong> ArF 193i, 130&nbsp;nm pitch: Bossung curves per dose, the exposure–defocus window with its largest DOF&nbsp;×&nbsp;EL rectangle (137.2&nbsp;nm&nbsp;×&nbsp;11.841&nbsp;%) and exposure latitude against DOF. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> arf <span class="huv-nb">--optics</span> 193i <span class="huv-nb">--cd</span> 60 <span class="huv-nb">--pitch</span> 130 <span class="huv-nb">--tab</span> <span class="huv-nb">process-window</span></code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h3 id="volume-viewer">Volume viewer<a class="headerlink" href="#volume-viewer" title="Link to this section">¶</a></h3>
+<p>A <span class="huv-nb">z-slice</span> scrubber with an <span class="huv-nb">x–y</span> slice and an <span class="huv-nb">x–z</span> cross-section at a chosen y. The colormap has a global or per-view range, a colour bar and a value readout on hover; either view exports as PNG. There are four datasets:</p>
+<ul>
+<li><strong>Latent image</strong> (<abbr title="Photoactive compound">PAC</abbr>) of the volumetric exposure through focus, after an optional Gaussian or <abbr title="Chemically amplified resist">CAR</abbr> reaction–diffusion bake (<a href="../processes/volumetric-exposure/">Volumetric exposure</a>).</li>
+<li><strong>Developed resist</strong> from fast-marching or level-set development (1 is dissolved). The bake is on by default, because on bare Si the&nbsp;≈&nbsp;48&nbsp;nm standing waves otherwise stall the dissolution front at the first node. The core’s default resist is illustrative and low contrast, so the window is narrow. <a href="../reference/#defaults-by-front-end">Defaults by front end</a> states the resist thickness, dose, bake and development time once, beside the <abbr title="Command-line interface">CLI</abbr>’s and Python’s.</li>
+<li><strong>LIGA absorbed dose</strong> (kJ/cm³), for <span class="huv-nb">X-ray</span> sources only (<a href="../processes/liga-deep-xray/">LIGA</a>).</li>
+<li><strong>Talbot carpet</strong> I(x,&nbsp;z) behind an amplitude or π-phase grating, an <span class="huv-nb">x–z</span> plane (<a href="../processes/talbot/">Talbot</a>). The grating’s period and line width come from the Mask section, so choose a period of several wavelengths. A period below the wavelength (180&nbsp;nm at 193&nbsp;nm, say) leaves only the zeroth order propagating, and the carpet shows a field that decays instead of <span class="huv-nb">re-imaging</span>.</li>
+</ul>
+<!-- gui-tab-volume -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-volume-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light" data-huv-larger=""><img alt="The Volume viewer on the Talbot carpet at 13.5 nm: a 100 nm grating 25 % open with ±10 orders, its profile just behind the grating, the x–z section over two Talbot lengths with self-images near 1475 and 2950 nm and shifted copies between, and the rows Talbot length 1481.5 nm, exact 1474.7 nm." src="../assets/images/gui/gui-tab-volume-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="1160" height="865"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-volume-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark" data-huv-larger=""><img alt="The Volume viewer on the Talbot carpet at 13.5 nm: a 100 nm grating 25 % open with ±10 orders, its profile just behind the grating, the x–z section over two Talbot lengths with self-images near 1475 and 2950 nm and shifted copies between, and the rows Talbot length 1481.5 nm, exact 1474.7 nm." src="../assets/images/gui/gui-tab-volume-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="1160" height="865"></a>
+
+<figcaption><strong>A 100&nbsp;nm grating at 13.5&nbsp;nm <span class="huv-nb">re-images</span> itself near 1475&nbsp;nm.</strong> A binary amplitude grating 25&nbsp;% open, ±10 orders over two Talbot lengths: the <span class="huv-nb">x–z</span> section shows the self-images and the half-period-shifted copies between them, with the paraxial (1481.5&nbsp;nm) and exact (1474.7&nbsp;nm) Talbot lengths below. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> <span class="huv-nb">lpp-sn</span> <span class="huv-nb">--optics</span> nxe <span class="huv-nb">--cd</span> 75 <span class="huv-nb">--pitch</span> 100 <span class="huv-nb">--tab</span> volume <span class="huv-nb">--dataset</span> talbot</code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h3 id="liga-depth-dose"><abbr title="Lithographie, Galvanoformung, Abformung: X-ray lithography, electroplating, moulding">LIGA</abbr> depth dose<a class="headerlink" href="#liga-depth-dose" title="Link to this section">¶</a></h3>
+<p>For <span class="huv-nb">X-ray</span> tube, betatron and bending-magnet sources:</p>
+<ul>
+<li><strong>Dose:</strong> absorbed dose vs depth in <abbr title="Poly(methyl methacrylate)">PMMA</abbr>, with the bottom (clearing) dose and the damage ceiling.</li>
+<li><strong>Exposure time,</strong> from the absolute flux when enabled. Tube and betatron are point sources at a given distance; the bending magnet follows from ring current, acceptance and scan.</li>
+<li><strong>Stack:</strong> Be, Al or Kapton filters, Au absorber and Ti membrane.</li>
+<li><strong>Proximity model:</strong> Fresnel or legacy Gaussian, with a warning when the grid under-resolves the Fresnel scale √(λd).</li>
+</ul>
+<p>“Open the 3D dose in the volume viewer” hands the dose volume to the volume viewer. The same curves, computed by the same core function, are on the <a href="../processes/liga-deep-xray/">LIGA page</a>. The capture is a W tube at 100&nbsp;mm with the default 500&nbsp;µm stack.</p>
+<!-- gui-tab-liga -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-liga-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The LIGA depth dose view for the W-anode X-ray tube at 60 kV / 30 mA: absorbed dose against depth in 500 µm of PMMA with the clearing-dose and damage-ceiling lines, the summary (top / bottom dose 4.99 / 3.00 kJ/cm³, exposure time 393882.2 s, 109.41 h) and the grid under-resolution warning." src="../assets/images/gui/gui-tab-liga-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="640"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-liga-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The LIGA depth dose view for the W-anode X-ray tube at 60 kV / 30 mA: absorbed dose against depth in 500 µm of PMMA with the clearing-dose and damage-ceiling lines, the summary (top / bottom dose 4.99 / 3.00 kJ/cm³, exposure time 393882.2 s, 109.41 h) and the grid under-resolution warning." src="../assets/images/gui/gui-tab-liga-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="640"></a>
+
+<figcaption><strong>In this model a W tube 100&nbsp;mm away needs 109.41&nbsp;h to clear 500&nbsp;µm of PMMA.</strong> Dose in the open areas falls from 4.99 to 3.00&nbsp;kJ/cm³ with depth (ratio 1.66), below the 20&nbsp;kJ/cm³ damage ceiling. The tube’s flux is simplified <span class="huv-nb">(<span class="huv-badge huv-badge--simplified" title="Simplified" role="img" aria-label="Simplified">🔶</span>),</span> so the time is likely optimistic. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> <span class="huv-nb">tube-w</span> <span class="huv-nb">--tab</span> liga</code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h3 id="source-view">Source view<a class="headerlink" href="#source-view" title="Link to this section">¶</a></h3>
+<p>The badges and derived quantities at full width, with the spectral samples and the sampled pupil fill; for <span class="huv-nb">X-ray</span> sources, the photon spectrum.</p>
+<!-- gui-tab-source -> gui.md -->
+<figure>
+
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-source-light.png#gh-light-mode-only" data-desc-position="bottom" data-gallery="light"><img alt="The Source view for the SSMB storage ring 1 kW design point: the Theoretical fidelity badge with its justification, the derived-quantities table (harmonic number 78, bunching factor 0.1458, coherent power 1000.0 W, photon rate 6.796e19 photons/s), the spectral samples and the sampled pupil fill." src="../assets/images/gui/gui-tab-source-light.png#gh-light-mode-only" loading="lazy" decoding="async" width="782" height="799"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/images/gui/gui-tab-source-dark.png#gh-dark-mode-only" data-desc-position="bottom" data-gallery="dark"><img alt="The Source view for the SSMB storage ring 1 kW design point: the Theoretical fidelity badge with its justification, the derived-quantities table (harmonic number 78, bunching factor 0.1458, coherent power 1000.0 W, photon rate 6.796e19 photons/s), the spectral samples and the sampled pupil fill." src="../assets/images/gui/gui-tab-source-dark.png#gh-dark-mode-only" loading="lazy" decoding="async" width="782" height="799"></a>
+
+<figcaption><strong>SSMB’s 1&nbsp;kW point needs a bunching factor of 0.1458, never demonstrated.</strong> The Theoretical badge and its reason, every derived quantity with its formula or origin (imaging reads none of them), the spectral samples and the sampled pupil fill. To open this view: <code><span class="huv-nb">highuvlith-gui</span> <span class="huv-nb">--preset</span> ssmb <span class="huv-nb">--optics</span> nxe <span class="huv-nb">--tab</span> source</code>. <em>Real capture, cropped to the view; nothing is mocked.</em></figcaption>
+</figure>
+<h2 id="export">Export<a class="headerlink" href="#export" title="Link to this section">¶</a></h2>
+<ul>
+<li><strong>Save PNG</strong> (aerial image and each volume view) writes the image at its native resolution with the colours shown.</li>
+<li><strong>Screenshot</strong> (top right) saves the whole window; <code class="huv-nb">--screenshot FILE.png</code> does the same from the command line and exits.</li>
+<li><strong><code class="huv-nb">--offscreen FILE.png</code></strong> renders the same frame without a window, for scripts, CI and documentation (<a href="#running">Running</a>).</li>
+</ul>
+<p>Files are compressed RGBA PNGs in the working directory (adaptive row filters plus DEFLATE via the <code>png</code> crate). A full-window capture at 2×&nbsp;scale (3000&nbsp;×&nbsp;1670&nbsp;px, 20&nbsp;MB of raw pixels) is about 0.4&nbsp;MB.</p>
+<h2 id="what-the-gui-does-not-show">What the <abbr title="Graphical user interface">GUI</abbr> does not show<a class="headerlink" href="#what-the-gui-does-not-show" title="Link to this section">¶</a></h2>
+<ul>
+<li><strong>Processes:</strong> grayscale, interference and heralded ghost lithography.</li>
+<li><strong>Optimization and research:</strong> <abbr title="Inverse lithography technology">ILT</abbr>, <abbr title="Optical proximity correction">OPC</abbr>, <abbr title="Sub-resolution assist feature">SRAF</abbr>, double patterning, <abbr title="Directed self-assembly of block copolymers">DSA</abbr>, ptychography, <abbr title="Moiré nanosphere lithographic reflection (research module)">MNSL</abbr>, stochastic and shot-noise analysis, and the quantum <span class="huv-nb">N-photon</span> imaging module.</li>
+<li><strong>Separate views</strong> of thin-film stack reflectivity (swing curves) and of resist chemistry beyond the volumetric exposure, bake and development chain.</li>
+</ul>
+<p>For these, use the <a href="../python-api/">Python API</a> or, where a mode exists, the <a href="../cli/">CLI</a>. Entangled-photon sources are imaged classically, like the rest of the pipeline; the <span class="huv-nb">λ/N</span> figure appears only as a derived quantity.</p>
+<p class="huv-next"><strong>Related<span class="huv-sr-only">:</span></strong> <span><a href="../sources/">Sources</a>&nbsp;· <a href="../reference/">Reference</a></span></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../cli/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CLI">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                CLI
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../python-api/" class="md-footer__link md-footer__link--next" aria-label="Next: Python API">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Python API
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <nav class="huv-footer-links" aria-label="Site links">
+    <ul>
+      <li><a href="../reference/glossary/">Glossary</a></li>
+      <li><a href="../reference/accessibility/">Accessibility</a></li>
+      <li><a href="../capability-matrix/">Capability matrix</a></li>
+      <li><a href="../playground/">Playground</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith">GitHub</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/edit/main/docs/gui.md" rel="edit">Edit this page</a></li>
+      <li><a href="https://github.com/sonoransun/highuvlith/raw/main/docs/gui.md">Page source</a></li>
+    </ul>
+  </nav>
+  <button class="huv-motion" type="button" aria-pressed="false">Pause animations</button>
+  <p class="md-copyright__highlight">
+    Copyright © 2026 the highuvlith authors · MIT License · Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+  </p>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar" aria-label="Loading the page" aria-hidden="true"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.footnote.tooltips", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="../javascripts/diagrams.js"></script>
+      
+        <script src="../javascripts/layout.js"></script>
+      
+        <script src="../javascripts/matrix-filter.js"></script>
+      
+        <script src="../javascripts/glossary.js"></script>
+      
+        <script src="../javascripts/explore-loader.js"></script>
+      
+        <script src="../javascripts/bench.js"></script>
+      
+    
+  <script>
+    (function () {
+      var replaying = false;
+      document.addEventListener("change", function (e) {
+        var input = e.target;
+        if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
+        e.stopImmediatePropagation();
+        var fade = document.startViewTransition(function () {
+          replaying = true;
+          try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
+        });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
+      }, true);
+    })();
+  </script>
+
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": false, "loop": false, "zoomable": true, "draggable": false, "openEffect": "fade", "closeEffect": "fade", "slideEffect": "fade"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

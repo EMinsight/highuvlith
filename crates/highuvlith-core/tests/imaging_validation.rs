@@ -652,7 +652,7 @@ fn pattern_2d_scaled(s: f64) -> Mask {
 }
 
 // ---------------------------------------------------------------------------
-// Contract C1: kernels(z) reproduce compute(z)
+// The `KernelSet` invariant: kernels(z) reproduce compute(z)
 // ---------------------------------------------------------------------------
 
 #[test]

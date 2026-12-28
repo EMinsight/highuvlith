@@ -10,7 +10,7 @@ Nodes / Future pages, ``anim/`` for animations).
 The canonical alt text and caption of every figure live here, next to the code that
 makes it, so the page embeds can be regenerated (``make_all.py --catalog``) and
 checked (``make_all.py --check``). The embed forms and the file naming are shared with
-the narrative/schematic registry in ``docs/figures/registry.py`` (DESIGN §5.0):
+the narrative/schematic registry in ``docs/figures/registry.py``:
 ``kind`` picks the size cap, ``fmt="apng"`` makes ``draw`` return a frame list,
 ``extra["crops"]`` expands into derived ``<name>-<crop>`` specs, ``extra["model_rows"]``
 resolves abbreviated caption labels to matrix rows, ``extra["table"]`` declares a
@@ -41,6 +41,11 @@ if str(HERE.parent) not in sys.path:  # docs/figures: tokens, svgkit, registry
     sys.path.insert(0, str(HERE.parent))
 
 import registry  # noqa: E402
+
+#: For curves of contrast against pitch or σ. The default source (about 1200 points) is up to 0.01 off, and the error
+#: changes sign from one pitch to the next; the default limit of 30 kernels adds steps of up to 0.007. A curve shows both
+#: as ripples and kinks. With these settings it is within 0.0015 (tests/python/test_source_sampling.py).
+FINE = {"source_points_per_axis": 151, "max_kernels": 400}
 
 #: Set by ``make_all.py --frames N``: animation specs may cap their frame lists at this (None = full).
 FRAME_LIMIT: int | None = None
@@ -82,7 +87,7 @@ class FigureSpec:
     enabled: bool = True
     disabled_reason: str = ""
     extra: dict[str, Any] = field(default_factory=dict)
-    #: Registry contract (DESIGN §5.0): the size-cap kind; defaults to "figure".
+    #: Registry contract: the size-cap kind; defaults to "figure".
     kind: str = "figure"
     #: None, "svg" (two-layer CSS animation; draw returns the animated SVG string) or "apng".
     animated: str | None = None
@@ -184,12 +189,30 @@ def contrast(profile) -> float:
     return (hi - lo) / (hi + lo) if hi + lo > 0 else 0.0
 
 
-def centre_row(image):
-    """The y = 0 cross-section of an (ny, nx) image (row ny // 2)."""
+def stated(value: float, text: str) -> None:
+    """Assert that a number a caption spells out is still the engine's, to the digits given (``stated(p, "19.8")``)."""
+    import math  # noqa: PLC0415
+
+    number = float(text)
+    digits = len(text.lower().split("e")[0].replace(".", "").lstrip("0"))
+    assert abs(value - number) <= 0.51 * 10.0 ** (math.floor(math.log10(abs(number))) - digits + 1), (value, text)
+
+
+def between_samples(x, profile, lo: float, hi: float, n: int = 481):
+    """``(x, profile)`` of a periodic image on a fine grid from ``lo`` to ``hi``.
+
+    ``x`` holds one period of the field, evenly spaced. An optical image has no harmonics above the cut-off of
+    its lens, so the Fourier series through the samples is the image between them; a profile that still carries
+    weight at the end of its spectrum is refused.
+    """
     import numpy as np  # noqa: PLC0415
 
-    img = np.asarray(image)
-    return img[img.shape[0] // 2]
+    x, profile = np.asarray(x, dtype=float), np.asarray(profile, dtype=float)
+    c = np.fft.rfft(profile) / profile.size
+    assert np.abs(c[-c.size // 4:]).max() < 1e-4 * np.abs(c[0]), "the profile is not band-limited on its grid"
+    fine = np.linspace(lo, hi, n)
+    turns = (fine - x[0])[:, None] / ((x[1] - x[0]) * x.size) * np.arange(1, c.size)
+    return fine, c[0].real + 2.0 * (np.exp(2j * np.pi * turns) * c[1:]).real.sum(axis=1)
 
 
 def fmt_si(value: float, unit: str) -> str:

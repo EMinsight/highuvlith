@@ -17,12 +17,19 @@ the build instead of turning into a GitHub 404. Code spans and fenced code block
 left untouched. The branch is read from ``edit_uri`` (``edit/<branch>/docs/``) and
 defaults to ``main``.
 
+A link to a folder that has an index page (``../docs``, ``../processes/``) becomes a link to that page.
+MkDocs resolves and checks only the links written in Markdown, so after rendering, a raw
+``<a href="pipeline.md">`` (a lead paragraph is HTML) becomes the address of that page as well; one that names no page
+is a warning, which fails the strict build. ``scripts/check_site_links.py`` checks the result.
+
 After rendering, links that point off-site (another host than ``site_url``) get the
-class ``huv-external``; the print stylesheet prints their URL after the link text.
+class ``huv-external`` unless their text already names the address (a file of the repository,
+a DOI); the print stylesheet prints the address after the link text.
 """
 
 from __future__ import annotations
 
+import html as html_lib
 import logging
 import os
 import posixpath
@@ -63,8 +70,10 @@ _REF_DEF = re.compile(
 # href="..." / src="..." inside raw HTML written in the Markdown.
 _HTML_ATTR = re.compile(r"(?P<lead>\b(?:href|src)\s*=\s*)(?P<q>[\"'])(?P<url>.*?)(?P=q)")
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
-_ANCHOR_TAG = re.compile(r"<a\s[^>]*>", re.I)
+_ANCHOR = re.compile(r"(?P<tag><a\s[^>]*>)(?P<text>.*?)(?=</a>)", re.I | re.S)
+_NAME_IN_CODE = re.compile(r"\s*<code\b.*</code>\s*", re.S)
 _HREF_ATTR = re.compile(r"""\bhref\s*=\s*(["'])(https?://[^"']*)\1""", re.I)
+_PAGE_HREF = re.compile(r"""(<a\s[^>]*?\bhref\s*=\s*)(["'])([^"'#?:]+\.md)(#[^"']*)?\2""", re.I)
 _CLASS_ATTR = re.compile(r"""\bclass\s*=\s*(["'])(.*?)\1""", re.I | re.S)
 _PLACEHOLDER = "\x00huvcode{}\x00"
 
@@ -215,23 +224,63 @@ def rewrite_markdown_links(markdown: str, resolve: Callable[[str], str | None]) 
     return "".join(out)
 
 
+def names_its_address(text: str, url: str) -> bool:
+    """Whether the text of a link says on paper where it goes: a name in code, or the file name or the number that the
+    address ends with (``doi:10.1116/1.584507``)."""
+    if _NAME_IN_CODE.fullmatch(text):
+        return True
+    end = unquote(urlsplit(html_lib.unescape(url)).path).rstrip("/").rpartition("/")[2]
+    return bool(re.search(r"[\d.]", end)) and end.lower() in html_lib.unescape(re.sub(r"<[^>]*>", "", text)).lower()
+
+
 def mark_external_links(html: str, site_host: str | None, css_class: str = "huv-external") -> str:
-    """Add ``css_class`` to every ``<a href="http(s)://…">`` whose host is not ``site_host``."""
+    """Add ``css_class`` to every ``<a href="http(s)://…">`` whose host is not ``site_host`` and whose text does not
+    name the address."""
 
-    def tag(m: re.Match[str]) -> str:
-        text = m.group(0)
-        href = _HREF_ATTR.search(text)
-        if not href or urlsplit(href.group(2)).netloc.lower() == (site_host or "").lower():
-            return text
-        cls = _CLASS_ATTR.search(text)
-        if cls:
-            if css_class in cls.group(2).split():
-                return text
-            start, end = cls.span(2)
-            return f"{text[:start]}{cls.group(2)} {css_class}{text[end:]}"
-        return f'{text[:2]} class="{css_class}"{text[2:]}'
+    def link(m: re.Match[str]) -> str:
+        tag, text = m.group("tag"), m.group("text")
+        href = _HREF_ATTR.search(tag)
+        if not href or urlsplit(href.group(2)).netloc.lower() == (site_host or "").lower() or names_its_address(text, href.group(2)):
+            return m.group(0)
+        cls = _CLASS_ATTR.search(tag)
+        if not cls:
+            return f'{tag[:2]} class="{css_class}"{tag[2:]}{text}'
+        if css_class in cls.group(2).split():
+            return m.group(0)
+        start, end = cls.span(2)
+        return f"{tag[:start]}{cls.group(2)} {css_class}{tag[end:]}{text}"
 
-    return _ANCHOR_TAG.sub(tag, html)
+    return _ANCHOR.sub(link, html)
+
+
+def index_page_for(url: str, *, page_src_uri: str, is_published: Callable[[str], bool]) -> str | None:
+    """The index page of the folder that ``url`` names, as a path from the page, or None if it names no such folder."""
+    parts = urlsplit(url)
+    if not parts.path or parts.path.startswith("/") or parts.scheme or parts.netloc or parts.path.endswith(".md"):
+        return None
+    here = posixpath.dirname(page_src_uri)
+    # "../docs" from a page in docs/ is the docs folder itself: the path is taken from the repository's root
+    folder = posixpath.normpath(posixpath.join("docs", here, unquote(parts.path)))
+    if folder != "docs" and not folder.startswith("docs/"):
+        return None
+    for name in ("index.md", "README.md"):
+        index = posixpath.normpath(posixpath.join(folder, name)).removeprefix("docs/")
+        if is_published(index):
+            return posixpath.relpath(index, here or ".") + (f"#{parts.fragment}" if parts.fragment else "")
+    return None
+
+
+def rewrite_page_links(html: str, address: Callable[[str], str | None], missing: Callable[[str], None]) -> str:
+    """Give every ``<a href="x.md#y">`` left in the HTML the address of its page; report those that name none."""
+
+    def swap(m: re.Match[str]) -> str:
+        new = address(unquote(m.group(3)))
+        if new is None:
+            missing(m.group(3))
+            return m.group(0)
+        return f"{m.group(1)}{m.group(2)}{new}{m.group(4) or ''}{m.group(2)}"
+
+    return _PAGE_HREF.sub(swap, html)
 
 
 def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Files) -> str:
@@ -255,7 +304,7 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
             repo_url=repo_url,
             branch=branch,
             is_published=is_published,
-        )
+        ) or index_page_for(url, page_src_uri=page.file.src_uri, is_published=is_published)
         if new is not None:
             log.debug("%s: %s -> %s", page.file.src_uri, url, new)
         return new
@@ -264,5 +313,14 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
 
 
 def on_page_content(html: str, page: Page, config: MkDocsConfig, files: Files) -> str:
+    here = posixpath.dirname(page.file.src_uri)
+
+    def address(path: str) -> str | None:
+        file = files.get_file_from_path(posixpath.normpath(posixpath.join(here, path)))
+        return file.url_relative_to(page.file) if file is not None and file.is_documentation_page() else None
+
+    def missing(path: str) -> None:
+        log.warning("%s: a raw HTML link points to '%s', which is not a page of the site", page.file.src_uri, path)
+
     site_url = config.get("site_url") or ""
-    return mark_external_links(html, urlsplit(site_url).netloc or None)
+    return mark_external_links(rewrite_page_links(html, address, missing), urlsplit(site_url).netloc or None)

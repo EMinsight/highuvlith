@@ -2,16 +2,16 @@
 //! heatmap view (axes, colorbar, hover readout), key–value tables and number
 //! formatting.
 //!
-//! Colours follow the docs' data-viz palette: categorical series in a fixed
-//! slot order with light/dark steps, a one-hue ordinal ramp for ordered
-//! series (doses), reserved status colours paired with a label, and text in
-//! ink colours rather than series colours.
+//! Colours follow the docs' palette (`docs/figures/tokens.py`): categorical
+//! series in a fixed slot order with light/dark steps, a one-hue ordinal ramp
+//! for ordered series (doses), the grade colours of the honesty badges, always
+//! beside their word, and text in ink colours rather than series colours.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 use eframe::egui::{self, Color32, RichText};
-use egui_plot::{Plot, PlotImage, PlotPoint};
+use egui_plot::{AxisHints, Plot, PlotImage, PlotPoint};
 use ndarray::Array2;
 
 use crate::colormap::{normalize, Colormap};
@@ -21,10 +21,10 @@ use crate::sources::Badge;
 /// past 8: callers fold extra series instead).
 pub fn series(i: usize, dark: bool) -> Color32 {
     const LIGHT: [u32; 8] = [
-        0x2a78d6, 0xeb6834, 0x1baf7a, 0xeda100, 0xe87ba4, 0x008300, 0x4a3aa7, 0xe34948,
+        0x2a78d6, 0xeb6834, 0x116c63, 0x864900, 0xc6669f, 0x008300, 0x4a3aa7, 0xe34948,
     ];
     const DARK: [u32; 8] = [
-        0x3987e5, 0xd95926, 0x199e70, 0xc98500, 0xd55181, 0x008300, 0x9085e9, 0xe66767,
+        0x4690ea, 0xe5642e, 0x3accab, 0xd8c740, 0xd272a6, 0x2e952e, 0x9a8ff0, 0xec6f6f,
     ];
     hex(if dark {
         DARK[i.min(7)]
@@ -52,24 +52,60 @@ pub fn ordinal(i: usize, n: usize, dark: bool) -> Color32 {
     Color32::from_rgb(rgb[0], rgb[1], rgb[2])
 }
 
-/// Muted ink for axes, reference lines and secondary text.
+/// egui's two themes, with regular text in the dark one raised from 5:1 to
+/// 7:1 on the panels. Called once for every context.
+pub fn apply_style(ctx: &egui::Context) {
+    ctx.style_mut_of(egui::Theme::Dark, |style| {
+        style.visuals.widgets.noninteractive.fg_stroke.color = Color32::from_gray(170);
+    });
+}
+
+/// Ink of secondary text: units, explanations, the names in a table. egui's
+/// own weak text reaches only 2.2:1 on its panels, this at least 4.5:1.
+pub fn secondary(dark: bool) -> Color32 {
+    Color32::from_gray(if dark { 140 } else { 100 })
+}
+
+/// `text` in the secondary ink.
+pub fn dim(ui: &egui::Ui, text: impl Into<String>) -> RichText {
+    RichText::new(text).color(secondary(ui.visuals().dark_mode))
+}
+
+/// A plot whose tick labels stand at full strength as soon as there is room
+/// for them (egui_plot fades them in), over a grid calmer than its default.
+pub fn plot(id: impl Hash) -> Plot<'static> {
+    Plot::new(id)
+        .custom_x_axes(vec![
+            AxisHints::new_x().label_spacing(egui::Rangef::new(56.0, 60.0))
+        ])
+        .custom_y_axes(vec![
+            AxisHints::new_y().label_spacing(egui::Rangef::new(18.0, 20.0))
+        ])
+        .grid_spacing(egui::Rangef::new(8.0, 600.0))
+}
+
+/// Muted ink for reference lines.
 pub fn muted(dark: bool) -> Color32 {
     let _ = dark;
     hex(0x898781)
 }
 
-/// Status colour of an honesty badge (always shown with its label).
-pub fn badge_color(badge: Badge) -> Color32 {
-    match badge {
-        Badge::Implemented => hex(0x0ca30c),
-        Badge::Simplified => hex(0xfab219),
-        Badge::Theoretical => hex(0xec835a),
-    }
+/// Colour of an honesty badge, the one the docs give its grade (always shown
+/// with its word).
+pub fn badge_color(badge: Badge, dark: bool) -> Color32 {
+    hex(match (badge, dark) {
+        (Badge::Implemented, false) => 0x17703a,
+        (Badge::Implemented, true) => 0x56c79c,
+        (Badge::Simplified, false) => 0xa5401a,
+        (Badge::Simplified, true) => 0xf0946c,
+        (Badge::Theoretical, false) => 0x6b2fa0,
+        (Badge::Theoretical, true) => 0xb9acf6,
+    })
 }
 
 /// Status colour for warnings (paired with a ⚠ label).
-pub fn warning_color() -> Color32 {
-    hex(0xfab219)
+pub fn warning_color(dark: bool) -> Color32 {
+    hex(if dark { 0xecbd62 } else { 0x855200 })
 }
 
 /// Status colour for errors / limits that mean "bad" (paired with a label).
@@ -84,11 +120,11 @@ fn hex(v: u32) -> Color32 {
 /// A badge chip: coloured dot + "✅ Implemented" (emoji only when the font
 /// has the glyph).
 pub fn badge_chip(ui: &mut egui::Ui, badge: Badge, emoji_ok: bool) {
+    let color = badge_color(badge, ui.visuals().dark_mode);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         let (rect, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
-        ui.painter()
-            .circle_filled(rect.center(), 4.5, badge_color(badge));
+        ui.painter().circle_filled(rect.center(), 4.5, color);
         let text = if emoji_ok {
             format!("{} {}", badge.emoji(), badge.word())
         } else {
@@ -100,8 +136,9 @@ pub fn badge_chip(ui: &mut egui::Ui, badge: Badge, emoji_ok: bool) {
 
 /// A wrapped warning line: "⚠ text".
 pub fn warning_line(ui: &mut egui::Ui, text: &str) {
+    let color = warning_color(ui.visuals().dark_mode);
     ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new("\u{26a0}").color(warning_color()).strong());
+        ui.label(RichText::new("\u{26a0}").color(color).strong());
         ui.label(text);
     });
 }
@@ -114,7 +151,7 @@ pub fn kv_table(ui: &mut egui::Ui, id: &str, rows: &[(String, String)]) {
         .spacing([12.0, 4.0])
         .show(ui, |ui| {
             for (k, v) in rows {
-                ui.label(RichText::new(k).weak());
+                ui.label(dim(ui, k));
                 ui.label(v);
                 ui.end_row();
             }
@@ -262,7 +299,7 @@ pub fn heatmap(ui: &mut egui::Ui, slot: &mut TextureSlot, h: &Heatmap<'_>) -> Op
     let center = PlotPoint::new(0.5 * (x0 + x1), 0.5 * (p0 + p1));
     let size = egui::vec2((x1 - x0) as f32, (p1 - p0) as f32);
     let depth_down = h.depth_down;
-    let mut plot = Plot::new(h.id)
+    let mut plot = plot(h.id)
         .height(h.height)
         .x_axis_label(h.x_label.clone())
         .y_axis_label(h.v_label.clone())
@@ -328,7 +365,7 @@ pub fn colorbar(
         ui.painter().rect_stroke(
             rect,
             0.0,
-            egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color),
+            egui::Stroke::new(1.0_f32, ui.visuals().widgets.noninteractive.bg_stroke.color),
         );
         ui.label(RichText::new(fmt_num(range.0)).small());
     });
@@ -360,6 +397,42 @@ mod tests {
         let down = colorize(&data, Colormap::Grayscale, (0.0, 1.0), false, false);
         assert_eq!(down.pixels[0], Color32::BLACK);
         assert_eq!(down.size, [1, 2]);
+    }
+
+    /// WCAG contrast ratio of two opaque colours.
+    fn contrast(a: Color32, b: Color32) -> f64 {
+        let luminance = |c: Color32| {
+            let lin = |v: u8| {
+                let v = v as f64 / 255.0;
+                if v <= 0.04045 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b())
+        };
+        let (x, y) = (luminance(a), luminance(b));
+        (x.max(y) + 0.05) / (x.min(y) + 0.05)
+    }
+
+    #[test]
+    fn text_and_badges_are_readable_in_both_themes() {
+        let ctx = egui::Context::default();
+        apply_style(&ctx);
+        for (theme, dark) in [(egui::Theme::Dark, true), (egui::Theme::Light, false)] {
+            let style = ctx.style_of(theme);
+            let panel = style.visuals.panel_fill;
+            assert!(contrast(style.visuals.text_color(), panel) >= 7.0);
+            assert!(contrast(secondary(dark), panel) >= 4.5);
+            assert!(contrast(warning_color(dark), panel) >= 4.5);
+            for badge in [Badge::Implemented, Badge::Simplified, Badge::Theoretical] {
+                assert!(
+                    contrast(badge_color(badge, dark), panel) >= 4.5,
+                    "{badge:?}"
+                );
+            }
+        }
     }
 
     #[test]

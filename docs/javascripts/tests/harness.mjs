@@ -1,4 +1,4 @@
-// Shared harness for explorer tests (work/explore/KIT.md §9): mounts an explorer module on the DOM shim the way
+// Shared harness for explorer tests (explore/README.md §9): mounts an explorer module on the DOM shim the way
 // explore-loader.js does on the site (fresh playground.js, kit-plots.js when meta.needs has "plots", the fallback
 // figure before the placeholder), plus small helpers to drive controls and read tiles.
 //

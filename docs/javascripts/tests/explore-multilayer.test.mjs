@@ -2,7 +2,7 @@
 //  * ENGINE: printed by highuvlith 0.2.0 (MultilayerMirror.mo_si, tune_multilayer_period, xray_optical_constants) in the
 //    verify-example blocks of docs/playground/euv-mirrors.md, which docs_gates.sh --examples re-runs (R pins to 1e-4,
 //    the page's "fourth decimal");
-//  * HAND: Fresnel reflectance of one interface worked by hand from the tabulated n (notes/e4.md shows the arithmetic);
+//  * HAND: Fresnel reflectance of one interface worked by hand from the tabulated n;
 //  * the engine's own acceptance criteria (crates/highuvlith-core/src/materials/multilayer.rs tests) for the
 //    refraction-corrected Bragg law and saturation.
 // make_multilayer_figure.py re-implements the physics with transfer matrices and asserts the same pins.
@@ -31,7 +31,7 @@ const ENGINE = {
   band15: 0.0203  // re-tuned to 7.178 nm at 15°, 11 mirrors, (Rs^11 + Rp^11)/2 over the 2 % band
 };
 // HAND: lambda_B = 2 d sqrt(1 - 2 delta_bar), delta_bar = 0.4 delta_Mo + 0.6 delta_Si interpolated at lambda_B
-// between the 13.35 and 13.40 nm rows: delta_bar = 0.029917, lambda_B = 13.3808 nm (notes/e4.md).
+// between the 13.35 and 13.40 nm rows: delta_bar = 0.029917, lambda_B = 13.3808 nm.
 const HAND_BRAGG = 13.3808;
 
 test("optical constants: the embedded table is the engine's CXRO export (rows printed on the page)", () => {
@@ -151,10 +151,10 @@ test("the tune button brings a tilted mirror's peak back to 13.5 nm", () => {
 
 test("warnings: the peak at the window edge; a band wider than the window", () => {
   let env = mountExplorer("explore/multilayer.js", { search: "?calc=multilayer&period=7.5" });
-  assert.match(env.root.querySelector(".huv-calc__message").textContent, /window .* is at its edge/);
+  assert.match(env.root.querySelector(".huv-calc__message").textContent, /window is at its edge/);
   env = mountExplorer("explore/multilayer.js", { search: "?calc=multilayer&bilayers=2" });   // band wider than the window
   assert.equal(tiles(env.root)["Bandwidth (FWHM)"], "—");
-  assert.match(env.root.querySelector(".huv-calc__message").textContent, /very few bilayers/);
+  assert.match(env.root.querySelector(".huv-calc__message").textContent, /of very few bilayers is wider than the window/);
   env = mountExplorer("explore/multilayer.js", { search: "?calc=multilayer&bilayers=5" });   // peak inside, half maximum not
   assert.equal(tiles(env.root)["Bandwidth (FWHM)"], "—");
   assert.match(env.root.querySelector(".huv-calc__message").textContent, /does not fall to half/);
@@ -205,11 +205,11 @@ test("scenario claims hold (computed with the scenario's parameters)", () => {
   near(p("retuned").period, P.tunePeriod(p("tilted"), 13.5), 0.0005, "the scenario period is what the Tune button gives");
 });
 
-// Review r2 (2026-12-25). A shared plane of incidence is the upper bound of the unpolarized train: for Jones matrices
+// A shared plane of incidence is the upper bound of the unpolarized train: for Jones matrices
 // diag(r_s, r_p) joined by arbitrary rotations, |det| fixes σ1σ2 = Π√(Rs Rp) and σ1 ≤ Π√Rs, so the transmission
 // (σ1² + σ2²)/2 lies in [(Rs Rp)^(M/2), (Rs^M + Rp^M)/2]. Expected band values printed by the engine on the page
 // (and by an independent characteristic-matrix calculation with the engine's constants at each wavelength).
-test("review r2: the train's polarization range at the re-tuned 15° setting, and the control says which case it is", () => {
+test("the train's polarization range at the re-tuned 15° setting, and the control says which case it is", () => {
   const x = P.grid(), q = at({ angle: 15, period: 7.178 });
   const s = P.scan(Object.assign({}, q, { pol: "s" }), x, 40)[40], p = P.scan(Object.assign({}, q, { pol: "p" }), x, 40)[40];
   const band = (f) => P.bandMean(x, x.map((v, i) => f(s[i], p[i])), P.BAND[0], P.BAND[1]);

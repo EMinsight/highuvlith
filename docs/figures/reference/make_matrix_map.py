@@ -1,31 +1,23 @@
 #!/usr/bin/env python3
-"""D5 — the capability-matrix tile map (DESIGN §5.1).
+"""The capability matrix on one page.
 
-One rounded tile per matrix row, one band per domain H2 (the domain name on the left, six
-tiles to a line), each tile tinted, outlined and labelled in its headline grade colour (the
-readiness-matrix cell style), split grades as diagonal two-tone tiles with both glyph marks (headline first),
-a ``SHORT`` label map for long names, the four-chip legend and per-grade counts in the
-footer. Drawn from the matrix itself through ``matrix_parse.py``, so a grade change
-reflows the map. The tiles carry no links (an SVG inside ``<img>`` is inert on both
-surfaces); the jump list under the figure carries navigation.
+One entry per matrix row, the mark of its grade in front of its name, one band per domain H2. A split grade shows
+every mark of its Status cell, headline first; the extra marks hang to the left, so the names stay in line. The
+first band is the legend: the four marks with their counts, and the counts as a bar. Drawn from the matrix itself
+through ``matrix_parse.py``, so a changed grade changes the map. The entries carry no links (an SVG inside
+``<img>`` is inert on both surfaces); the jump list under the figure carries the navigation. The phone twin sets the
+domain names above their entries and the entries in two columns.
 
-Outputs: ``docs/assets/images/reference/matrix-map-{light,dark}.svg`` (svgkit, platform
-independent — what the nightly regenerates with ``--svg-only``) and, for the README,
-``matrix-map-{light,dark}.png`` (matplotlib at 2×, platform dependent, rendered on the
-figure machine only).
-
-    python docs/figures/reference/make_matrix_map.py            # SVG pair + PNG pair
-    python docs/figures/reference/make_matrix_map.py --svg-only
-    python docs/figures/reference/make_matrix_map.py --check    # tile count == rows, counts == legend, SHORT covers every row
+    python docs/figures/reference/make_matrix_map.py            # the SVG pair and its phone twin
+    python docs/figures/reference/make_matrix_map.py --check    # one entry per row, counts, labels that fit
 """
 
 from __future__ import annotations
 
-import html
-import math
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -36,391 +28,236 @@ import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 import tokens  # noqa: E402
 
-REPO = matrix_parse.REPO
 OUT = registry.IMAGES / "reference"
 NAME = "matrix-map"
 GENERATOR = "docs/figures/reference/make_matrix_map.py"
 
-#: Row name -> up to two short lines (≤ 11 characters each). The row text is authoritative;
-#: these are labels for the tiles only.
-SHORT: dict[str, tuple[str, ...]] = {
-    "Hopkins imaging (factorized TCC/SOCS)": ("Hopkins", "TCC/SOCS"),
-    "Defocus / through-focus imaging": ("Through-", "focus"),
-    "Broadband imaging (`compute_multiwavelength`)": ("Broadband", "per λ"),
-    "Narrow-band polychromatic (`compute_polychromatic`)": ("Polychrom.", "narrow"),
-    "Vector (polarized) high-NA imaging": ("Vector", "TE / TM"),
-    "Image normalization": ("Clear-field", "normalis."),
-    "Illumination pupil fills": ("Pupil fills",),
-    "Flare": ("Flare",),
-    "Parallel, deterministic compute": ("Parallel", "determin."),
-    "Refractive projection optics (dry)": ("Refractive", "optics"),
-    "Immersion lithography (193i)": ("Immersion", "193i"),
-    "EUV scanner projection optics (NA 0.33 / High-NA 0.55)": ("EUV optics", "0.33, 0.55"),
-    "Schwarzschild reflective objective": ("Schwarz-", "schild"),
-    "EUV/BEUV multilayer pupil (opt-in)": ("Multilayer", "pupil"),
-    "Fresnel zone plate": ("Zone plate",),
-    "Zernike aberrations": ("Zernike", "aberrations"),
-    "Optics honesty guard": ("Optics", "guard"),
-    "Exact thin-mask spectrum": ("Thin-mask", "spectrum"),
-    "Commensurate periodic grids": ("Commens.", "grids"),
-    "Antialiased rasterization": ("Antialiased", "raster"),
-    "Mask model and types": ("Mask", "types"),
-    "CD / ILS / NILS / MEEF metrics": ("CD · NILS", "MEEF"),
-    "Process window / ED analysis": ("Process", "window"),
-    "VUV excimer (F₂ 157.63 nm; Ar₂ 126 nm)": ("VUV", "excimer"),
-    "DUV/UV heritage (ArF 193.368, KrF 248.3, Hg g/h/i)": ("DUV / UV", "heritage"),
-    "LPA-FEL": ("LPA-FEL",),
-    "Laser-produced plasma (Sn 13.5; Gd 6.7; Tb 6.5 nm)": ("LPP Sn", "Gd · Tb"),
-    "Discharge-produced plasma (DPP/LDP, Xe/Sn 13.5 nm)": ("DPP / LDP",),
-    "Synchrotron (bending magnet / undulator)": ("Synchro-", "tron"),
-    "High-harmonic generation": ("HHG",),
-    "XFEL (SASE / seeded)": ("XFEL",),
-    "Plasma soft-X-ray laser (Ne-like Ar 46.9, Ni-like Ag 13.9 / Cd 13.2 / Mo 18.9 nm)": ("Soft X-ray", "laser"),
-    "Hard X-ray tube (W / Mo / Cu / Rh, 5–300 kV)": ("X-ray tube",),
-    "Inverse Compton scattering": ("Inverse", "Compton"),
-    "Laser-wakefield betatron X-rays": ("Betatron",),
-    "SSMB storage ring": ("SSMB",),
-    "Smith–Purcell free-electron grating": ("Smith–", "Purcell"),
-    "Entangled-photon (NOON) source": ("Entangled", "NOON"),
-    "Machine-parameter physics layer": ("Machine", "physics"),
-    "Dose-limited wafer throughput": ("Through-", "put"),
-    "2D resist exposure (Dill ABC)": ("2-D Dill", "exposure"),
-    "2D development (Mack / threshold)": ("2-D Mack", "develop"),
-    "Post-exposure bake (anisotropic Gaussian)": ("Gaussian", "PEB"),
-    "Chemically amplified bake (acid/quencher reaction–diffusion)": ("CAR bake",),
-    "Volumetric (z-resolved) exposure": ("Volumetric", "exposure"),
-    "3D development (fast marching)": ("3-D FMM", "develop"),
-    "3D development (level set)": ("3-D level", "set"),
-    "Grayscale lithography": ("Grayscale",),
-    "Etch and pattern transfer": ("Etch /", "transfer"),
-    "LIGA / deep X-ray depth dose and exposure time": ("LIGA depth", "dose"),
-    "LIGA proximity diffraction": ("LIGA", "proximity"),
-    "Multi-beam interference / two-photon": ("Interfer.", "2-photon"),
-    "Talbot / DTL / ATL proximity lithography": ("Talbot", "DTL / ATL"),
-    "Two-grating EUV interference lithography": ("EUV-IL",),
-    "Heralded ghost lithography (electron–photon pairs)": ("Heralded", "ghost litho"),
-    "ILT mask optimization": ("ILT",),
-    "OPC (rule, uniform model, fragment model)": ("OPC",),
-    "SRAF insertion": ("SRAF",),
-    "Multiple patterning (LELE, SADP, SAQP)": ("Multiple", "patterning"),
-    "DSA block copolymer": ("DSA",),
-    "Photon shot noise": ("Shot noise",),
-    "Shot-to-shot dose jitter": ("Dose jitter",),
-    "LER/LWR Monte Carlo": ("LER/LWR",),
-    "Ptychography (ePIE)": ("Ptycho-", "graphy"),
-    "Quantum lithography (N-photon / N00N)": ("Quantum", "N00N"),
-    "MNSL (moiré nanosphere emission)": ("MNSL",),
-    "X-ray/EUV/BEUV optical constants (CXRO/Henke)": ("Henke", "constants"),
-    "X-ray attenuation (NIST)": ("NIST", "attenuation"),
-    "Materials database": ("Materials", "database"),
-    "EUV/BEUV multilayer mirrors": ("Multilayer", "mirrors"),
-    "Thin-film transfer matrix": ("Thin-film", "matrix"),
-    "Python bindings": ("Python",),
-    "CLI (TOML, strict keys)": ("CLI",),
-    "Desktop GUI": ("GUI",),
-    "Jupyter notebooks": ("Notebooks",),
-    "Documentation site": ("Docs site",),
-    "GPU compute backend": ("GPU", "backend"),
+#: Row name -> its label in the map, one line. The row text is authoritative.
+SHORT: dict[str, str] = {
+    "Hopkins imaging (factorized TCC/SOCS)": "Hopkins TCC/SOCS",
+    "Defocus / through-focus imaging": "Through-focus",
+    "Broadband imaging (`compute_multiwavelength`)": "Broadband imaging",
+    "Narrow-band polychromatic (`compute_polychromatic`)": "Narrow-band imaging",
+    "Vector (polarized) high-NA imaging": "Vector imaging",
+    "Image normalization": "Normalization",
+    "Illumination pupil fills": "Pupil fills",
+    "Flare": "Flare",
+    "Parallel, deterministic compute": "Parallel compute",
+    "Refractive projection optics (dry)": "Refractive optics",
+    "Immersion lithography (193i)": "Immersion (193i)",
+    "EUV scanner projection optics (NA 0.33 / High-NA 0.55)": "EUV optics",
+    "Schwarzschild reflective objective": "Schwarzschild",
+    "EUV/BEUV multilayer pupil (opt-in)": "Multilayer pupil",
+    "Fresnel zone plate": "Zone plate",
+    "Zernike aberrations": "Zernike aberrations",
+    "Optics honesty guard": "Optics guard",
+    "Exact thin-mask spectrum": "Thin-mask spectrum",
+    "Commensurate periodic grids": "Periodic grids",
+    "Antialiased rasterization": "Antialiasing",
+    "Mask model and types": "Mask types",
+    "CD / ILS / NILS / MEEF metrics": "CD, NILS, MEEF",
+    "Process window / ED analysis": "Process window",
+    "VUV excimer (F₂ 157.63 nm; Ar₂ 126 nm)": "VUV excimer",
+    "DUV/UV heritage (ArF 193.368, KrF 248.3, Hg g/h/i)": "DUV/UV heritage",
+    "LPA-FEL": "LPA-FEL",
+    "Laser-produced plasma (Sn 13.5; Gd 6.7; Tb 6.5 nm)": "Laser plasma",
+    "Discharge-produced plasma (DPP/LDP, Xe/Sn 13.5 nm)": "Discharge plasma",
+    "Synchrotron (bending magnet / undulator)": "Synchrotron",
+    "High-harmonic generation": "High harmonics",
+    "XFEL (SASE / seeded)": "XFEL",
+    "Plasma soft-X-ray laser (Ne-like Ar 46.9, Ni-like Ag 13.9 / Cd 13.2 / Mo 18.9 nm)": "Soft-X-ray laser",
+    "Hard X-ray tube (W / Mo / Cu / Rh, 5–300 kV)": "X-ray tube",
+    "Inverse Compton scattering": "Inverse Compton",
+    "Laser-wakefield betatron X-rays": "Betatron",
+    "SSMB storage ring": "SSMB ring",
+    "Smith–Purcell free-electron grating": "Smith–Purcell",
+    "Entangled-photon (NOON) source": "Entangled photons",
+    "Machine-parameter physics layer": "Machine physics",
+    "Dose-limited wafer throughput": "Wafer throughput",
+    "2D resist exposure (Dill ABC)": "2D Dill exposure",
+    "2D development (Mack / threshold)": "2D development",
+    "Post-exposure bake (anisotropic Gaussian)": "Post-exposure bake",
+    "Chemically amplified bake (acid/quencher reaction–diffusion)": "CAR bake",
+    "Volumetric (z-resolved) exposure": "Volumetric exposure",
+    "3D development (fast marching)": "3D fast marching",
+    "3D development (level set)": "3D level set",
+    "Grayscale lithography": "Grayscale",
+    "Etch and pattern transfer": "Etch and transfer",
+    "LIGA / deep X-ray depth dose and exposure time": "LIGA depth dose",
+    "LIGA proximity diffraction": "LIGA proximity",
+    "Multi-beam interference / two-photon": "Interference",
+    "Talbot / DTL / ATL proximity lithography": "Talbot, DTL, ATL",
+    "Two-grating EUV interference lithography": "EUV interference",
+    "Heralded ghost lithography (electron–photon pairs)": "Ghost lithography",
+    "ILT mask optimization": "ILT",
+    "OPC (rule, uniform model, fragment model)": "OPC",
+    "SRAF insertion": "SRAF",
+    "Multiple patterning (LELE, SADP, SAQP)": "Multiple patterning",
+    "DSA block copolymer": "DSA",
+    "Photon shot noise": "Photon shot noise",
+    "Shot-to-shot dose jitter": "Dose jitter",
+    "LER/LWR Monte Carlo": "LER and LWR",
+    "Ptychography (ePIE)": "Ptychography",
+    "Quantum lithography (N-photon / N00N)": "Quantum (N00N)",
+    "MNSL (moiré nanosphere emission)": "MNSL",
+    "X-ray/EUV/BEUV optical constants (CXRO/Henke)": "Optical constants",
+    "X-ray attenuation (NIST)": "X-ray attenuation",
+    "Materials database": "Materials database",
+    "EUV/BEUV multilayer mirrors": "Multilayer mirrors",
+    "Thin-film transfer matrix": "Thin-film matrix",
+    "Python bindings": "Python bindings",
+    "CLI (TOML, strict keys)": "Command line",
+    "Desktop GUI": "Desktop GUI",
+    "Jupyter notebooks": "Notebooks",
+    "Documentation site": "Documentation",
+    "GPU compute backend": "GPU backend",
 }
 
-#: Domain H2 -> short column header (≤ 2 lines).
+#: Domain H2 -> its name in the left column, one or two lines.
 DOMAIN_SHORT = {
-    "Core imaging": ("Core", "imaging"),
-    "Optical systems": ("Optical", "systems"),
-    "Masks, metrics and process window": ("Masks &", "metrics"),
-    "Light sources": ("Light", "sources"),
-    "Resist and development": ("Resist &", "development"),
-    "Deep-layer and non-projection processes": ("Deep-layer", "processes"),
-    "Optimization and patterning": ("Optimization", "& patterning"),
-    "Stochastics": ("Stochastics",),
-    "Research modules": ("Research", "modules"),
-    "Materials and film optics": ("Materials &", "film optics"),
-    "Frontends and infrastructure": ("Front ends &", "infrastructure"),
+    "Core imaging": "Core imaging",
+    "Optical systems": "Optical systems",
+    "Masks, metrics and process window": "Masks, metrics,\nprocess window",
+    "Light sources": "Light sources",
+    "Resist and development": "Resist and\ndevelopment",
+    "Deep-layer and non-projection processes": "Deep-layer\nprocesses",
+    "Optimization and patterning": "Optimization\nand patterning",
+    "Stochastics": "Stochastics",
+    "Research modules": "Research modules",
+    "Materials and film optics": "Materials and\nfilm optics",
+    "Frontends and infrastructure": "Front ends and\ninfrastructure",
 }
 
-W = 960
-MARGIN = 12
-TRAILER_GAP = 8  # between the last per-grade count and the legend trailer (both start-anchored, one baseline)
-#: One horizontal band per domain: the domain name in a left column, its tiles flowing PER_LINE to a line.
-#: (Eleven domain *columns* left 80-unit tiles and 9 px labels at the 688 px page column.)
-LABEL_W = 152
-PER_LINE = 6
-TILE_GAP = 6
-TILE_H = 46
-ROW_GAP = 6
-BAND_GAP = 15  # between two domain bands; a hairline sits in the middle
-TOP = 6
-FOOTER_H = 70
-TEXT = K.BASE  # tile labels and domain names: 15.5 units -> 11 px at the 688 px column
-SMALL_TEXT = K.LABEL  # legend counts and trailer
-LINE = 17  # baseline step of a two-line tile label
-MARK = 12  # headline glyph mark (top-right)
-QMARK = 10  # qualifier glyph mark (bottom-right of a split tile)
-PAD = 8
-#: Split-grade wedge (the qualifier's colour): from WEDGE_TOP of the tile height down the right edge and
-#: WEDGE_LEFT of the width along the bottom — the top-right corner (headline mark) stays in the headline colour.
-WEDGE_TOP = 0.5
-WEDGE_LEFT = 0.62
-#: Tints: tiles sit one step above the page like the readiness-matrix cells and the grade chips —
-#: fill = CHIP tint of the grade, stroke = CHIP border mix, label in the grade colour. The split
-#: wedge takes a stronger tint so the two tones stay distinct at the dark tint.
-WEDGE_TINT = {"light": 0.16, "dark": 0.34}
+class Grid(NamedTuple):
+    """Where the entries stand: the columns' headline marks at ``x0``, ``x0 + step`` …"""
+
+    width: float
+    columns: int
+    x0: float
+    step: float
+    beside: bool     # the domain's name stands beside its entries, not above them
+    legend_h: float
 
 
-def _short(name: str) -> tuple[str, ...]:
-    if name in SHORT:
-        return SHORT[name]
-    words = name.split()
-    lines, cur = [], ""
-    for w in words:
-        if len(cur) + len(w) + (1 if cur else 0) <= 11:
-            cur = f"{cur} {w}".strip()
+WIDE = Grid(K.PLATE_W, 4, 144.0, 166.0, True, 78.0)
+NARROW = Grid(400.0, 2, 15.0, 200.0, False, 104.0)
+MARK, MARK_STEP = 12.0, 14.5
+INDENT = 18.0               # from the mark next to a name to the name
+LEAD = 21.0                 # one line of entries
+BAND = 14.0                 # from the last baseline of a band to its hairline
+
+
+def _marks(row) -> list[str]:
+    """The grade slugs of a row's Status cell, headline first, each once."""
+    return list(dict.fromkeys(matrix_parse.GLYPH_SLUGS[g] for g in row.glyphs))
+
+
+def layout(grid: Grid = WIDE) -> dict:
+    """Where every band and entry sits."""
+    rows = matrix_parse.rows()
+    bands, entries = [], []
+    y = grid.legend_h
+    for d in matrix_parse.domains():
+        mine = [r for r in rows if r.domain == d]
+        name = DOMAIN_SHORT.get(d, d).split("\n") if grid.beside else [DOMAIN_SHORT.get(d, d).replace("\n", " ")]
+        head = y + LEAD + 2
+        base = head if grid.beside else head + LEAD
+        for k, r in enumerate(mine):
+            marks = _marks(r)
+            x = grid.x0 + (k % grid.columns) * grid.step
+            entries.append(dict(row=r, marks=marks, x=x - (len(marks) - 1) * MARK_STEP, name_x=x + INDENT,
+                                y=base + (k // grid.columns) * LEAD, label=SHORT.get(r.name, r.name)))
+        bands.append(dict(name=name, y=y, head=head))
+        lines = max((len(mine) - 1) // grid.columns + 1, len(name))
+        y = base + (lines - 1) * LEAD + BAND
+    return dict(grid=grid, rows=rows, bands=bands, entries=entries, height=y, counts=matrix_parse.counts())
+
+
+def _legend(s: K.Svg, lay: dict) -> None:
+    """The first band: the marks with their counts, then the counts as a bar."""
+    grid, grades = lay["grid"], s.t["grades"]
+    s.line(0, 1, grid.width, 1, "axis", 1.0)
+    if grid.beside:
+        s.rich(0, 25, "Headline grade", color="ink", weight=600)
+        s.rich(0, 25 + LEAD, "of each row")
+    for i, slug in enumerate(tokens.GRADE_ORDER):
+        x, y = grid.x0 + (i % grid.columns) * grid.step, 25 + (i // grid.columns) * 26
+        count = f"{lay['counts'][slug]} rows"
+        K._glyph_mark(s, slug, x, y - K.NOTE * 0.34, MARK, grades[slug])
+        s.text(x + INDENT, y, K.GLYPH_WORDS[slug], size=K.NOTE, anchor="start", color="ink", weight=600)
+        if grid.beside:
+            s.text(x + INDENT, y + LEAD, count, size=K.NOTE, anchor="start", color="ink2", cls="count")
         else:
-            if cur:
-                lines.append(cur)
-            cur = w[:11]
-    if cur:
-        lines.append(cur)
-    return tuple(lines[:2])
-
-
-def _avail(t: dict, i: int) -> float:
-    """Width a tile leaves for label line ``i``: the first line clears the headline mark, the last line of a
-    split tile clears the qualifier mark."""
-    avail = t["w"] - 2 * PAD
-    if i == 0:
-        avail -= MARK + 4
-    if t["row"].qualifiers and i == len(t["lines"]) - 1:
-        avail -= QMARK + 4
-    return avail
-
-
-def overflowing_labels(lay: dict | None = None) -> list[str]:
-    """Tile lines wider than the room the tile leaves them (marks included)."""
-    lay = lay or layout()
-    out = []
-    for t in lay["tiles"]:
-        for i, line in enumerate(t["lines"]):
-            width = K.text_width(line, TEXT, 500)
-            if width > _avail(t, i):
-                out.append(f"label {line!r} of {t['row'].name!r} is {width:.0f} units wide; {_avail(t, i):.0f} fit (shorten SHORT)")
-    return out
-
-
-def layout(path: Path | str | None = None) -> dict:
-    """Tile geometry shared by the SVG and PNG renderers: one band per domain, PER_LINE tiles to a line."""
-    rows = matrix_parse.rows(path)
-    domains = matrix_parse.domains(path)
-    x0 = MARGIN + LABEL_W
-    tile_w = (W - MARGIN - x0 - (PER_LINE - 1) * TILE_GAP) / PER_LINE
-    per = {d: [r for r in rows if r.domain == d] for d in domains}
-    tiles, bands = [], []
-    y = TOP
-    for bi, d in enumerate(domains):
-        n = len(per[d])
-        nlines = max(1, math.ceil(n / PER_LINE))
-        h = nlines * TILE_H + (nlines - 1) * ROW_GAP
-        bands.append(dict(domain=d, y=y, h=h))
-        for k, r in enumerate(per[d]):
-            tiles.append(dict(row=r, x=x0 + (k % PER_LINE) * (tile_w + TILE_GAP), y=y + (k // PER_LINE) * (TILE_H + ROW_GAP),
-                              w=tile_w, h=TILE_H, col=bi, lines=_short(r.name)))
-        y += h + BAND_GAP
-    height = y - BAND_GAP + FOOTER_H
-    return dict(rows=rows, domains=domains, tile_w=tile_w, tiles=tiles, bands=bands, height=height,
-                counts=matrix_parse.counts(path), per=per)
-
-
-def _tile_colours(theme: dict, slug: str) -> tuple[str, str, str]:
-    """(fill, stroke, ink) of a tile whose headline grade is ``slug``."""
-    g = theme["grades"][slug]
-    return (tokens.mix(g, theme["surface"], theme["chip_tint"]), tokens.mix(g, theme["surface"], theme["chip_border"]), g)
-
-
-def _label_y(t: dict) -> float:
-    """Baseline of the first label line (one line sits on the tile's centre, two lines straddle it)."""
-    cy = t["y"] + t["h"] / 2
-    return cy + TEXT * 0.36 if len(t["lines"]) == 1 else cy - LINE / 2 + TEXT * 0.36
-
-
-def draw_svg(theme: str, lay: dict | None = None) -> str:
-    lay = lay or layout()
-    H = lay["height"]
-    s = K.Svg(W, H, theme, "The capability matrix as a tile map",
-              ALT, generator=GENERATOR)
-    th = s.t
-    # domain bands: the name in the left column, a hairline between bands
-    for bi, b in enumerate(lay["bands"]):
-        lines = DOMAIN_SHORT.get(b["domain"], (b["domain"],))
-        y0 = b["y"] + TILE_H / 2 - (len(lines) - 1) * LINE / 2 + TEXT * 0.36
-        for li, line in enumerate(lines):
-            s.text(MARGIN, y0 + li * LINE, line, size=TEXT, anchor="start", color="ink", weight=600)
-        if bi:
-            s.line(MARGIN, b["y"] - BAND_GAP / 2, W - MARGIN, b["y"] - BAND_GAP / 2, "grid", 1.0)
-    # Tiles are written compactly (77 of them): the label size, weight and colour sit on the groups.
-    s.add(f'<g font-size="{K.fmt(TEXT)}" font-weight="500">')
-    for t in lay["tiles"]:
-        r = t["row"]
-        fill, stroke, ink = _tile_colours(th, r.slug)
-        x, y, w, h = t["x"], t["y"], t["w"], t["h"]
-        s.add(f'<g class="tile" fill="{ink}">')
-        box = f'x="{K.fmt(x)}" y="{K.fmt(y)}" width="{K.fmt(w)}" height="{K.fmt(h)}" rx="6"'
-        if r.qualifiers:  # split grade: the qualifier's tint fills the bottom-right corner, then the outline
-            qslug = matrix_parse.GLYPH_SLUGS[r.qualifiers[0][0]]
-            qcol = th["grades"][qslug]
-            s.add(f'<rect {box} fill="{fill}"/>')
-            clip = s.clip_rect(x, y, w, h, rx=6)
-            s.add(f'<path d="M{K.fmt(x + w)},{K.fmt(y + h * WEDGE_TOP)} L{K.fmt(x + w)},{K.fmt(y + h)} '
-                  f'L{K.fmt(x + w * WEDGE_LEFT)},{K.fmt(y + h)} Z" fill="{tokens.mix(qcol, th["surface"], WEDGE_TINT[theme])}" '
-                  f'clip-path="{clip}"/>')
-            s.add(f'<rect {box} fill="none" stroke="{stroke}"/>')
-            K._glyph_mark(s, qslug, x + w - PAD - QMARK + 1, y + h - PAD - 1, QMARK, qcol)
-        else:
-            s.add(f'<rect {box} fill="{fill}" stroke="{stroke}"/>')
-        K._glyph_mark(s, r.slug, x + w - PAD - MARK + 1, y + PAD + 4, MARK, ink)  # headline mark top-right
-        y0 = _label_y(t)
-        for li, line in enumerate(t["lines"]):
-            s.add(f'<text x="{K.fmt(x + PAD)}" y="{K.fmt(y0 + li * LINE)}">{K.esc(line)}</text>')
-        s.add("</g>")
-    s.add("</g>")
-    # legend + counts
-    yl = H - FOOTER_H + 44
-    xl = MARGIN
-    s.line(MARGIN, H - FOOTER_H + 6, W - MARGIN, H - FOOTER_H + 6, "grid", 1.0)
-    s.eyebrow(xl, yl - 20, "Legend — the simulator's grades, one tile per matrix row", color="ink2")
+            s.text(x + 0.85 * grid.step, y, count, size=K.NOTE, anchor="end", color="ink2", cls="count")
+    x, gap = grid.x0 if grid.beside else 0.0, 2.0
+    room = grid.width - x - gap * (len(tokens.GRADE_ORDER) - 1)
     for slug in tokens.GRADE_ORDER:
-        wch = K.chip(s, xl, yl + 6, slug, size=K.SMALL / tokens.CHIP["font_scale"])  # chip text 14 units
-        s.text(xl + wch + 6, yl + 11, f"· {lay['counts'][slug]}", size=SMALL_TEXT, anchor="start", color="ink2", cls="count")
-        xl += wch + 6 + K.text_width(f"· {lay['counts'][slug]}", SMALL_TEXT) + 6
-    s.text(xl + TRAILER_GAP, yl + 11, trailer(lay), size=SMALL_TEXT, anchor="start", color="muted", cls="trailer")
+        w = room * lay["counts"][slug] / len(lay["rows"])
+        s.rect(x, grid.legend_h - 20, w, 6, fill=grades[slug], stroke="none")
+        x += w + gap
+
+
+def draw(theme: str, lay: dict) -> str:
+    grid = lay["grid"]
+    s = K.Svg(grid.width, lay["height"], theme, "The capability matrix on one page", ALT, generator=GENERATOR, pad=2)
+    grades = s.t["grades"]
+    _legend(s, lay)
+    for i, b in enumerate(lay["bands"]):
+        s.line(0, b["y"], grid.width, b["y"], "grid" if i else "axis", 1.0)
+        for k, line in enumerate(b["name"]):
+            s.rich(0, b["head"] + k * 17, line, color="ink", weight=600)
+    for e in lay["entries"]:
+        with s.group("entry"):
+            for i, slug in enumerate(e["marks"]):
+                K._glyph_mark(s, slug, e["x"] + i * MARK_STEP, e["y"] - K.NOTE * 0.34, MARK, grades[slug])
+            s.text(e["name_x"], e["y"], e["label"], size=K.NOTE, anchor="start", color="ink2")
     return s.render()
 
 
-def trailer(lay: dict) -> str:
-    """The legend's trailer: start-anchored after the last count so the two never run together."""
-    return f"{len(lay['rows'])} rows · {len(lay['domains'])} domains · two-tone = split grade"
+ALT = ("Map of the capability matrix: one entry per row in eleven domain bands, each led by the mark of its headline "
+       "grade (green check implemented, orange half-filled diamond simplified, purple flask theoretical, blue dashed "
+       "ring planned); split grades carry a second or third mark.")
+CAPTION = ("<strong>One entry per matrix row; the row text is authoritative.</strong> More than one mark is a split grade "
+           "(first mark = headline grade). <em>Drawn from the matrix itself.</em>")
 
 
-def draw_png(theme_name: str, lay: dict | None = None):
-    """The same layout as a matplotlib figure (for the README PNG pair)."""
-    import matplotlib.patches as mpatches  # noqa: PLC0415
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    lay = lay or layout()
-    th = tokens.theme(theme_name)
-    H = lay["height"]
-    fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W)
-    ax.set_ylim(H, 0)
-    ax.axis("off")
-    pt = 0.72  # one SVG unit at 100 dpi in points
-    for bi, b in enumerate(lay["bands"]):
-        lines = DOMAIN_SHORT.get(b["domain"], (b["domain"],))
-        yc = b["y"] + TILE_H / 2 - (len(lines) - 1) * LINE / 2
-        for li, line in enumerate(lines):
-            ax.text(MARGIN, yc + li * LINE, line, ha="left", va="center", fontsize=TEXT * pt, color=th["ink"], weight="semibold")
-        if bi:
-            ax.plot([MARGIN, W - MARGIN], [b["y"] - BAND_GAP / 2] * 2, color=th["grid"], lw=0.75)
-    marks = {"implemented": "✓", "simplified": "◆", "theoretical": "⚗", "planned": "▭"}
-    for t in lay["tiles"]:
-        r = t["row"]
-        fill, stroke, ink = _tile_colours(th, r.slug)
-        x, y, w, h = t["x"], t["y"], t["w"], t["h"]
-        ax.add_patch(mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=6", fc=fill, ec="none"))
-        if r.qualifiers:
-            qslug = matrix_parse.GLYPH_SLUGS[r.qualifiers[0][0]]
-            qcol = th["grades"][qslug]
-            ax.add_patch(mpatches.Polygon([(x + w, y + h * WEDGE_TOP), (x + w, y + h - 6), (x + w - 6, y + h), (x + w * WEDGE_LEFT, y + h)],
-                                          closed=True, fc=tokens.mix(qcol, th["surface"], WEDGE_TINT[theme_name]), ec="none"))
-            ax.text(x + w - PAD, y + h - PAD - 1, marks[qslug], ha="right", va="center", fontsize=QMARK * pt, color=qcol)
-        ax.add_patch(mpatches.FancyBboxPatch((x + 0.5, y + 0.5), w - 1, h - 1, boxstyle="round,pad=0,rounding_size=5.5",
-                                             fc="none", ec=stroke, lw=0.75))
-        ax.text(x + w - PAD, y + PAD + 4, marks[r.slug], ha="right", va="center", fontsize=MARK * pt, color=ink, weight="bold")
-        lines = t["lines"]
-        yc = y + h / 2 - (len(lines) - 1) * LINE / 2
-        for li, line in enumerate(lines):
-            ax.text(x + PAD, yc + li * LINE, line, ha="left", va="center", fontsize=TEXT * pt, color=ink, weight="medium")
-    yl = H - FOOTER_H + 44
-    xl = MARGIN
-    ax.plot([MARGIN, W - MARGIN], [H - FOOTER_H + 6] * 2, color=th["grid"], lw=0.75)
-    ax.text(xl, yl - 24, "LEGEND — THE SIMULATOR'S GRADES, ONE TILE PER MATRIX ROW", ha="left", va="center", fontsize=K.SMALL * pt,
-            color=th["ink2"], weight="semibold")
-    f = K.SMALL  # chip text size in figure units (14, as in the SVG)
-    for slug in tokens.GRADE_ORDER:
-        chip = tokens.chip(ax, slug, (xl + 6, yl + 2), th, size_pt=f * pt)
-        renderer = fig.canvas.get_renderer()
-        chip.draw(renderer)  # lays out the bbox patch so its extent is measurable
-        right = chip.get_bbox_patch().get_window_extent(renderer).x1
-        cx = ax.transData.inverted().transform((right, 0))[0] + 6
-        count = f"· {lay['counts'][slug]}"
-        ax.text(cx, yl + 2, count, ha="left", va="center", fontsize=SMALL_TEXT * pt, color=th["ink2"])
-        xl = cx + K.text_width(count, SMALL_TEXT) + 12
-    ax.text(xl + TRAILER_GAP, yl + 2, trailer(lay), ha="left", va="center", fontsize=SMALL_TEXT * pt, color=th["muted"])
-    return fig
-
-
-ALT = ("Tile map of the capability matrix: one tile per row in eleven domain bands, coloured by headline grade "
-       "(green implemented, amber simplified, purple theoretical, blue planned), split grades two-tone.")
-CAPTION = ("<strong>One tile per matrix row; the row text is authoritative.</strong> Two-tone tiles are split grades "
-           "(first colour = headline grade). <em>Drawn from the matrix itself.</em>")
-
-
-def generate(svg_only: bool = False) -> list[Path]:
-    lay = layout()
-    paths = K.write_pair(NAME, lambda t: draw_svg(t, lay), OUT)
-    if not svg_only:
-        sys.path.insert(0, str(REPO / "docs" / "figures" / "sim"))
-        import style  # noqa: PLC0415
-
-        meta = {"Title": NAME, "Description": ALT, "Source": f"{GENERATOR} (README PNG pair)",
-                "Software": "highuvlith figure scripts"}
-        for th in style.THEMES:  # flat colours: an 8-bit palette with alpha keeps the 2x PNG small
-            with style.use(th):
-                fig = draw_png(th.name, lay)
-            paths.append(style.save_figure(fig, OUT / f"{NAME}-{th.name}.png", meta, "png", palette=64))
-    return paths
+def generate() -> list[Path]:
+    wide, narrow = layout(WIDE), layout(NARROW)
+    return K.write_pair(NAME, lambda t: draw(t, wide), OUT, narrow=lambda t: draw(t, narrow))
 
 
 def check(strict: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
-    lay = layout()
-    missing = [r.name for r in lay["rows"] if r.name not in SHORT]
+    rows = matrix_parse.rows()
+    names = {r.name for r in rows}
+    missing, stale = sorted(names - set(SHORT)), sorted(set(SHORT) - names)
     if missing:
-        warnings.append(f"matrix-map: {len(missing)} row(s) have no SHORT label (auto-wrapped): {missing[:3]}…")
-    for over in overflowing_labels(lay):
-        errors.append(f"matrix-map: {over}")
-    svg = OUT / f"{NAME}-light.svg"
-    if not svg.exists():
-        errors.append(f"matrix-map: {registry.rel_to_repo(svg)} missing (run make_matrix_map.py)")
-        return errors, warnings
-    text = svg.read_text(encoding="utf-8")
-    tiles = len(re.findall(r'<g class="tile"[ >]', text))
-    if tiles != len(lay["rows"]):
-        errors.append(f"matrix-map: {tiles} tiles in the SVG but the matrix has {len(lay['rows'])} rows (regenerate)")
-    counts = [int(m) for m in re.findall(r'class="count">· (\d+)</text>', text)]
-    want = [lay["counts"][s] for s in tokens.GRADE_ORDER]
-    if counts != want:
-        errors.append(f"matrix-map: footer counts {counts} differ from the parsed matrix {want} (regenerate)")
-    # the trailer sits on the counts' baseline: it must start past the last count and end inside the figure
-    count_x = [float(x) for x in re.findall(r'<text x="([\d.]+)"[^>]*class="count">', text)]
-    tm = re.search(r'<text x="([\d.]+)"[^>]*class="trailer">([^<]*)</text>', text)
-    if not tm or not count_x:
-        errors.append("matrix-map: legend counts or trailer missing from the SVG (regenerate)")
-    else:
-        tx, ttext = float(tm.group(1)), html.unescape(tm.group(2))
-        last_end = count_x[-1] + K.text_width(f"· {counts[-1]}", SMALL_TEXT)
-        if tx < last_end + 4:
-            errors.append(f"matrix-map: legend trailer at x={tx:.0f} runs into the last count (ends at {last_end:.0f})")
-        if tx + K.text_width(ttext, SMALL_TEXT) > W - MARGIN:
-            errors.append(f"matrix-map: legend trailer overflows the figure ({tx + K.text_width(ttext, SMALL_TEXT):.0f} > {W - MARGIN})")
-    try:
-        import make_legend  # noqa: PLC0415
-
-        if make_legend.matrix_parse.counts() != lay["counts"]:
-            errors.append("matrix-map: counts differ from make_legend.py")
-    except ImportError:
-        pass
+        warnings.append(f"matrix-map: {len(missing)} row(s) have no SHORT label: {missing[:3]}")
+    if stale:
+        warnings.append(f"matrix-map: SHORT names {len(stale)} row(s) the matrix does not have: {stale[:3]}")
+    for grid, variant in ((WIDE, ""), (NARROW, "-narrow")):
+        # a name ends before the first mark of its right-hand neighbour, or inside the plate
+        lay = layout(grid)
+        entries = lay["entries"]
+        for e, after in zip(entries, [*entries[1:], None]):
+            limit = after["x"] - 6 if after and after["y"] == e["y"] else grid.width
+            end = e["name_x"] + K.text_width(e["label"], K.NOTE)
+            if end > limit or e["x"] < 0:
+                errors.append(f"matrix-map{variant}: {e['label']!r} from {e['x']:.0f} to {end:.0f}, but 0 to {limit:.0f} is free")
+        for theme in ("light", "dark"):
+            svg = OUT / f"{NAME}{variant}-{theme}.svg"
+            if not svg.exists():
+                errors.append(f"matrix-map: {registry.rel_to_repo(svg)} missing (run make_matrix_map.py)")
+                continue
+            text = svg.read_text(encoding="utf-8")
+            drawn = text.count('<g class="entry"')
+            if drawn != len(rows):
+                errors.append(f"matrix-map: {drawn} entries in {svg.name} but the matrix has {len(rows)} rows (regenerate)")
+            counts = [int(m) for m in re.findall(r'class="count">(\d+) rows</text>', text)]
+            want = [lay["counts"][g] for g in tokens.GRADE_ORDER]
+            if counts != want:
+                errors.append(f"matrix-map: legend counts {counts} in {svg.name} differ from the matrix {want} (regenerate)")
     return errors, warnings
 
 
@@ -428,8 +265,8 @@ registry.register(registry.AssetSpec(
     name=NAME, kind="schematic", group="reference", subdir="reference", fmt="svg",
     alt=ALT, caption=CAPTION,
     pages=("capability-matrix.md", "reference/index.md", "README.md"),
-    generator=generate, platform_independent=True,
-    extra={"readme_fmt": "png", "width": {"README.md": 820}, "platform_dependent_variants": ("readme",)},
+    generator=generate, platform_independent=True, narrow=True,
+    extra={"width": {"README.md": 820}},
 ), module="make_matrix_map.py")
 
 
@@ -443,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
             print("error:", x)
         print(f"matrix-map check: {len(e)} error(s), {len(w)} warning(s)")
         return 1 if e else 0
-    for p in generate(svg_only="--svg-only" in argv):
+    for p in generate():
         print(f"wrote {registry.rel_to_repo(p)} ({p.stat().st_size / 1024:.1f} KB)")
     return 0
 

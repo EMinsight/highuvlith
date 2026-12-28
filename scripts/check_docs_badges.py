@@ -5,26 +5,27 @@ The grades ✅ Implemented · 🔶 Simplified · 🧪 Theoretical · 🗺️ Pla
 ``docs/capability-matrix.md`` into Status lines, tables and caption trailers; the pages are
 read both on the MkDocs Material site and raw on github.com, and every ``python`` fence is
 run by ``tests/docs/test_site_examples.py``. This lint keeps the forms that make all of that
-true (DESIGN §3, §4.7, §4.10, §4.11, §10.1-2) without a site build or the compiled extension.
+true, without a site build or the compiled extension; ``CONTRIBUTING.md`` describes them under
+"Writing a docs page" and "Documentation page anatomy".
 
-Modes (DESIGN §9.0 rule 4, the ``check_figures.py`` scheme)
-    ``STRICT_DEFAULT = True`` below (flipped by the integration group): page-form rules are
-    errors; ``--tolerant`` forces the tolerant mode (warnings only, exit status ignores them)
-    whatever the environment says; ``--strict`` (or ``HUV_BADGELINT_STRICT=1`` in the
-    environment) forces strict. ``--pages PATH ...`` restricts
-    the run to files under the given paths, so a group can lint its own pages strictly while
-    other groups' pages are still in the old form.
+Modes (the same as in ``docs/figures/check_figures.py``)
+    ``STRICT_DEFAULT = True`` below: page-form rules are errors; ``--tolerant`` forces the
+    tolerant mode (warnings only, exit status ignores them) whatever the environment says;
+    ``--strict`` (or ``HUV_BADGELINT_STRICT=1`` in the environment) forces strict.
+    ``--pages PATH ...`` restricts the run to files under the given paths, for the pages you
+    are working on.
 
-Always-on errors (every mode; all four hold on the 2026-10-03 baseline)
-    tabs                 Material content-tab syntax ``=== "Title"`` anywhere (DESIGN §1.3).
+Always-on errors (every mode)
+    tabs                 Material content-tab syntax ``=== "Title"`` anywhere (github.com prints
+                         it literally).
     mermaid-allowlist    a ```mermaid fence outside ``<details>`` on a page that has no line in
-                         ``scripts/mermaid_allowlist.txt`` (decision 6, DESIGN §4.11); in strict
-                         mode a page may hold no more such fences than it has allowlist lines.
+                         ``scripts/mermaid_allowlist.txt``; in strict mode a page may hold no
+                         more such fences than it has allowlist lines.
     details-form         under ``docs/`` (site pages): a ``<details`` tag without
                          ``markdown="1"``, or a ``</summary>`` that does not end its line or is
-                         not followed by a blank line (DESIGN §3: a bare ``<details>`` prints
-                         tables, links and bold text literally on the site; without the blank
-                         line github.com prints the Markdown as text).
+                         not followed by a blank line (a bare ``<details>`` prints tables, links
+                         and bold text literally on the site; without the blank line github.com
+                         prints the Markdown as text).
     unchecked-output     a *silently unchecked* verify-example output: an output-looking block
                          (``??? success "Output"``, ``???+ success "Output"`` or an ``Output…:``
                          lead-in line) within the 10 lines after a closing ```python fence that
@@ -37,7 +38,7 @@ Page-form rules (warnings while tolerant, errors when strict)
     heading-glyph        a grade glyph in a heading line.
     split-grade          ``✅/🔶`` slash forms and positional forms in tables — a cell holding two
                          or more bare glyphs, or a row with bare glyphs in two or more cells
-                         (Appendix C; the form is ``✅ (🔶 qualifier)``; inline code is ignored).
+                         (the form is ``✅ (🔶 qualifier)``; inline code is ignored).
     status-form          a ``**Status:**`` paragraph that does not start with a glyph followed
                          by its own word, or does not end with a ``capability-matrix.md#`` link.
     status-length        a Status clause over 40 words (the glyph, its word and the link excluded).
@@ -47,18 +48,19 @@ Page-form rules (warnings while tolerant, errors when strict)
     trailer-wording      a word directly after a glyph in an ``<em>Model: …</em>`` trailer
                          (outside a parenthesised qualifier) — the glyph ends its clause.
     glyphs-per-sentence  more than one bare grade in one prose sentence (a ``✅/🔶`` slash form
-                         or ``✅ (🔶 qualifier)`` counts as one grade; tables, headings, raw HTML
-                         lines, admonition titles and the Status paragraph are not prose).
+                         or ``✅ (🔶 qualifier)``, with or without the grade's word, counts as one
+                         grade; tables, headings, raw HTML lines, admonition titles and the Status
+                         paragraph are not prose).
     collapsed-admonition a ``???``/``???+`` line whose title is not ``success "Output"`` on a
                          site page (github.com prints it literally; use ``<details markdown="1">``).
-    details-layout       the §3 layout around a ``<details>``: the tag alone on its line, the
+    details-layout       the layout around a ``<details>``: the tag alone on its line, the
                          ``<summary>`` on the next line, a blank line before ``</details>``; on
                          README / CONTRIBUTING the blank line after ``</summary>``.
     output-leadin        a verify-example followed by an ``Output…:`` lead-in: docs pages use the
                          ``???+``/``???`` ``success "Output"`` admonition, the README a bare
-                         ```text fence with no lead-in line (DESIGN §0-15, §6.1).
+                         ```text fence with no lead-in line.
     output-missing       a verify-example on a technical page (one carrying a Status line) with
-                         no recorded output block (DESIGN §3.4/§3.6: every example prints).
+                         no recorded output block (every example there prints something).
     example-marker       a ```python fence with neither ``<!-- verify-example -->`` nor
                          ``<!-- example-skip: reason -->`` on the line above (the runner fails it).
 
@@ -66,7 +68,7 @@ Usage:  python scripts/check_docs_badges.py [--strict | --tolerant] [PATH ...] [
                                             [--allowlist FILE] [--counts] [--quiet]
 PATH defaults to ``docs/ README.md`` under the repository root; ``--pages`` (``nargs="+"``, so
 positional PATHs go before it) restricts the run to files under its paths, and alone lints
-exactly those paths (``--strict --pages docs/history`` is the per-group form). YAML front
+exactly those paths (``--strict --pages docs/history`` checks one section). YAML front
 matter, fenced code, HTML comments and inline code spans are invisible to every rule.
 Exit status: 1 if any error remains (warnings count as errors in strict mode), 0 otherwise.
 """
@@ -81,7 +83,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-STRICT_DEFAULT = True  # flipped by INT (DESIGN §9.0 rule 4, §9.2 INT row); --tolerant restores the pre-INT mode
+STRICT_DEFAULT = True  # page-form findings are errors; --tolerant turns them into warnings
 STRICT_ENV = "HUV_BADGELINT_STRICT"
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST_PATH = Path(__file__).resolve().parent / "mermaid_allowlist.txt"
@@ -123,9 +125,9 @@ _BARE_GLYPH = re.compile(_G + r"(?!\s*(?:Implemented|Simplified|Theoretical|Plan
 _SLASH = re.compile(_G + r"\s*/\s*" + _G)
 _POSITIONAL_CELL = re.compile(r"^(?:" + _G + r"[\s·,/]*){2,}$")
 _GLYPH_ONLY_CELL = re.compile(r"^" + _G + r"$")
-# Appendix C forms that are ONE grade for the glyphs-per-sentence count: `✅/🔶` (retired, flagged by
-# split-grade) and `✅ (🔶 qualifier; 🧪 other)` (the headline glyph with its parenthesised qualifiers)
-_ONE_GRADE = re.compile(_G + r"(?:\s*/\s*" + _G + r")+|" + _G + r"\s*\([^()]*?" + _G + r"[^()]*\)")
+# Forms that are ONE grade for the glyphs-per-sentence count: `✅/🔶` (which split-grade flags) and
+# `✅ (🔶 qualifier; 🧪 other)` (the headline glyph with its parenthesised qualifiers)
+_ONE_GRADE = re.compile(_G + r"(?:\s*/\s*" + _G + r")+|" + _G + r"\s*(?:Implemented|Simplified|Theoretical|Planned)?\s*\([^()]*?" + _G + r"[^()]*\)")
 _STATUS_HEAD = re.compile(
     r"^(?P<glyph>[" + GLYPHS + r"])️?\s+(?P<word>Implemented|Simplified|Theoretical|Planned)\b"
 )
@@ -400,7 +402,7 @@ class _Checker:
             if i in self.doc.code:
                 continue
             if _TAB.match(line):
-                self.error(i, "tabs", 'Material tab syntax `=== "…"` is never used (DESIGN §1.3): write sequential sections or a <div class="huv-rosetta" markdown> block')
+                self.error(i, "tabs", 'Material tab syntax `=== "…"` is never used, github.com prints it literally: write sequential sections or a <div class="huv-rosetta" markdown> block')
 
     def check_mermaid(self) -> None:
         outside = [f for f in self.doc.fences if f.info == "mermaid" and f.details_depth == 0]
@@ -412,7 +414,7 @@ class _Checker:
                 self.error(
                     f.start, "mermaid-allowlist",
                     f"mermaid fence outside <details> on a page with no line in {ALLOWLIST_PATH.name} "
-                    "(DESIGN §4.11 keeps process loops and decision trees only): move it into "
+                    "(it lists process loops and decision trees only): move it into "
                     '<details markdown="1"><summary>…</summary> as the GitHub fallback, replace it with a '
                     f"scripted SVG or table, or add '{self.page}: loop|decision-tree' to the allowlist",
                 )
@@ -420,7 +422,7 @@ class _Checker:
             self.error(
                 outside[allowed].start, "mermaid-allowlist",
                 f"page holds {len(outside)} mermaid fences outside <details> but {ALLOWLIST_PATH.name} "
-                f"permits {allowed} (one line per fence, DESIGN §4.11)",
+                f"permits {allowed} (one line per fence)",
             )
 
     def check_details(self) -> None:
@@ -435,21 +437,21 @@ class _Checker:
                     if not _MARKDOWN_ATTR.search(tag):
                         self.error(
                             i, "details-form",
-                            '<details> under docs/ is written <details markdown="1"> (DESIGN §3): without the '
+                            '<details> under docs/ is written <details markdown="1">: without the '
                             "attribute a table, a link, bold text or a list inside it prints literally on the site",
                         )
                     if line.strip() != tag:
-                        self.warn(i, "details-layout", '<details markdown="1"> stands alone on its line, the <summary> on the next line (DESIGN §3)')
+                        self.warn(i, "details-layout", '<details markdown="1"> stands alone on its line, the <summary> on the next line (CONTRIBUTING.md, "Documentation page anatomy")')
                     else:
                         nxt = text[i + 1] if i + 1 < len(text) else ""
                         if not (_SUMMARY_OPEN.match(nxt.strip()) and _SUMMARY_CLOSE.search(nxt)):
-                            self.warn(i, "details-layout", "the line after <details markdown=\"1\"> is <summary>…</summary> (DESIGN §3)")
+                            self.warn(i, "details-layout", 'the line after <details markdown="1"> is <summary>…</summary> (CONTRIBUTING.md, "Documentation page anatomy")')
             for m in _SUMMARY_CLOSE.finditer(line):
                 after = line[m.end():].strip()
                 blank_next = i + 1 < len(text) and not text[i + 1].strip()
                 if after or not blank_next:
                     msg = (
-                        "a blank line follows </summary> (DESIGN §3): github.com renders the Markdown after a "
+                        "a blank line follows </summary>: github.com renders the Markdown after a "
                         "<details> block only when the blank line closes the HTML block"
                         + ("; nothing else goes on the </summary> line" if after else "")
                     )
@@ -460,7 +462,7 @@ class _Checker:
             if self.site and _DETAILS_CLOSE.search(line):
                 prev = text[i - 1] if i > 0 else ""
                 if line.strip().startswith("</details") and prev.strip():
-                    self.warn(i, "details-layout", "a blank line precedes </details> (DESIGN §3: content at column 0, a blank line, </details>)")
+                    self.warn(i, "details-layout", "a blank line precedes </details> (content at column 0, a blank line, </details>)")
 
     # page-form ---------------------------------------------------------------------------
     def check_admonitions(self) -> None:
@@ -473,7 +475,7 @@ class _Checker:
             if m and not _OUTPUT_TITLE.match(m.group("rest").strip()):
                 self.warn(
                     i, "collapsed-admonition",
-                    '???/???+ is reserved for success "Output" (DESIGN §3, §4.10): github.com prints this line '
+                    '???/???+ is reserved for success "Output": github.com prints this line '
                     'literally and its body as code; use <details markdown="1"><summary>…</summary>',
                 )
 
@@ -494,17 +496,17 @@ class _Checker:
                 self.warn(
                     i, "status-form",
                     "the Status line starts with the headline glyph followed by its own word "
-                    "(`**Status:** ✅ Implemented — …`, Appendix C split form), so the hook emits the chip",
+                    "(`**Status:** ✅ Implemented — …`; a split grade adds `(🔶 qualifier)`), so the hook emits the chip",
                 )
             if not _STATUS_LINK.search(body):
-                self.warn(i, "status-form", "the Status line ends with its matrix link `· [matrix](capability-matrix.md#<domain>)` (DESIGN §4.7)")
+                self.warn(i, "status-form", "the Status line ends with its matrix link `· [matrix](capability-matrix.md#<domain>)`")
             clause = _STATUS_LINK.sub("", body)
             if head:
                 clause = clause[head.end():]
             clause = _GLYPH.sub(" ", _LINK_TEXT.sub(r"\1", mask_code_spans(clause)))
             words = [w for w in clause.split() if re.search(r"\w", w)]
             if len(words) > STATUS_WORD_LIMIT:
-                self.warn(i, "status-length", f"the Status clause has {len(words)} words; the limit is {STATUS_WORD_LIMIT} (DESIGN §4.7: long caveats move to the glance table and the lead)")
+                self.warn(i, "status-length", f"the Status clause has {len(words)} words; the limit is {STATUS_WORD_LIMIT} (long caveats move to the glance table and the lead)")
             break
 
     def check_headings(self) -> None:
@@ -512,7 +514,7 @@ class _Checker:
             if i in self.doc.code or not _HEADING.match(line):
                 continue
             if _GLYPH.search(mask_code_spans(line)):
-                self.warn(i, "heading-glyph", "no grade glyph in a heading (DESIGN §3): the grade goes into the first body line or the Status line")
+                self.warn(i, "heading-glyph", "no grade glyph in a heading: the grade goes into the first body line or the Status line")
 
     def check_vocabulary(self) -> None:
         text, code = self.doc.text, self.doc.code
@@ -528,7 +530,7 @@ class _Checker:
             for sentence in _SENTENCE_SPLIT.split(prose):
                 n = len(_BARE_GLYPH.findall(_ONE_GRADE.sub("✅", sentence)))
                 if n > 1:
-                    self.warn(first, "glyphs-per-sentence", f"{n} bare grade glyphs in one sentence; at most one per prose sentence (DESIGN §3): name each capability and put chips in tables")
+                    self.warn(first, "glyphs-per-sentence", f"{n} bare grade glyphs in one sentence; at most one per prose sentence: name each capability and put chips in tables")
                     break
             para.clear()
 
@@ -539,15 +541,15 @@ class _Checker:
             line = mask_code_spans(raw)
             if self.site:
                 if _ATTR_LIST.search(line):
-                    self.warn(i, "attr-list", "attr_list `{ … }` prints literally on github.com (DESIGN §0-8): use the hook-styled forms (page_kit.py adds data-preview, widths come from the file)")
+                    self.warn(i, "attr-list", "attr_list `{ … }` prints literally on github.com: use a form that docs/hooks/page_kit.py styles (widths come from the file)")
                 if _ONLY.search(line):
-                    self.warn(i, "only-fragment", "`#only-light`/`#only-dark` is retired: the light/dark pair uses `#gh-light-mode-only` / `#gh-dark-mode-only` (DESIGN §0-5, §4.6)")
+                    self.warn(i, "only-fragment", "github.com ignores `#only-light`/`#only-dark`: the light/dark pair uses `#gh-light-mode-only` / `#gh-dark-mode-only` (docs/figures/README.md, 'The embed forms')")
             if _SLASH.search(line):
-                self.warn(i, "split-grade", "slash-joined grades are retired (Appendix C): write the headline grade first with the qualifier in parentheses, e.g. `✅ (🔶 coherence bound)`")
+                self.warn(i, "split-grade", "slash-joined grades are not used: write the headline grade first with the qualifier in parentheses, e.g. `✅ (🔶 coherence bound)`")
             if _TABLE_ROW.match(line):
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
                 if any(_POSITIONAL_CELL.match(c) for c in cells) or sum(bool(_GLYPH_ONLY_CELL.match(c)) for c in cells) >= 2:
-                    self.warn(i, "split-grade", "positional multi-glyph cell is retired (Appendix C): each named capability carries its own badge, `✅ (🔶 qualifier)` for a split grade")
+                    self.warn(i, "split-grade", "positional multi-glyph cells are not used: each named capability carries its own badge, `✅ (🔶 qualifier)` for a split grade")
             # prose sentences: skip headings, tables, admonition titles, raw HTML lines and the Status paragraph
             if (not line.strip() or _HEADING.match(line) or _TABLE_ROW.match(line) or _ADMONITION.match(line)
                     or line.lstrip().startswith("!!!") or _HTML_LINE.match(line) or i in self.status_lines):
@@ -577,7 +579,7 @@ class _Checker:
             if i in self.doc.code:
                 continue
             if _CAPTION_MD.search(m.group("body")):
-                self.warn(i, "figcaption-markdown", "Markdown emphasis inside <figcaption> prints as asterisks on github.com: use <strong>/<em> (DESIGN §4.6 caption grammar)")
+                self.warn(i, "figcaption-markdown", "Markdown emphasis inside <figcaption> prints as asterisks on github.com: use <strong>/<em> (docs/figures/README.md, 'The caption grammar and the matrix check')")
         for m in _TRAILER.finditer(joined):
             i = line_of(m.start())
             if i in self.doc.code:
@@ -593,7 +595,7 @@ class _Checker:
                 elif ch in GLYPHS and depth == 0:
                     rest = body[k + 1 :].lstrip("️ \t\n")
                     if rest and (rest[0].isalnum()):
-                        self.warn(i, "trailer-wording", f"`{ch}` is followed by `{rest.split()[0]}` in the Model trailer: a glyph ends its clause (` · `, `;`, `.`) and qualifiers go in parentheses after it (DESIGN §4.6, §5.0)")
+                        self.warn(i, "trailer-wording", f"`{ch}` is followed by `{rest.split()[0]}` in the Model trailer: a glyph ends its clause (` · `, `;`, `.`) and qualifiers go in parentheses after it (docs/figures/README.md, 'The caption grammar and the matrix check')")
                         break
                 k += 1
 
@@ -622,14 +624,14 @@ class _Checker:
                     break
             if out is None:
                 if self.technical:
-                    self.warn(b.line - 1, "output-missing", 'this verify-example records no output; technical pages print something and keep it in a ???+/??? success "Output" admonition (DESIGN §3.4, §3.6; run --update-outputs)')
+                    self.warn(b.line - 1, "output-missing", 'this verify-example records no output; technical pages print something and keep it in a ???+/??? success "Output" admonition (CONTRIBUTING.md, "Verified examples"; tests/docs/test_site_examples.py --update-outputs records it)')
                 continue
             first = lines[out[0]]
             if LEADIN_RE.match(first):
                 if readme:
-                    self.warn(out[0], "output-leadin", "README outputs are a bare ```text fence directly after the python fence, with no `Output:` line (DESIGN §6.1, Appendix D)")
+                    self.warn(out[0], "output-leadin", "README outputs are a bare ```text fence directly after the python fence, with no `Output:` line (CONTRIBUTING.md, 'Verified examples')")
                 else:
-                    self.warn(out[0], "output-leadin", 'an `Output:` lead-in on a docs page: use `???+ success "Output"` (≤ 6 lines) / `??? success "Output"` holding the 4-space-indented ```text fence (DESIGN §0-15; --update-outputs writes it)')
+                    self.warn(out[0], "output-leadin", 'an `Output:` lead-in on a docs page: use `???+ success "Output"` (≤ 6 lines) / `??? success "Output"` holding the 4-space-indented ```text fence (tests/docs/test_site_examples.py --update-outputs writes it)')
 
 
 def check_text(text: str, page: str = "docs/page.md", allowlist: Counter | dict | None = None, strict: bool = False) -> Result:
@@ -682,7 +684,7 @@ def resolve_mode(strict_flag: bool, tolerant_flag: bool, env: dict | None = None
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Lint the honesty vocabulary and dual-surface forms of the docs pages (DESIGN §10.1-2).",
+        description="Lint the honesty vocabulary and dual-surface forms of the docs pages (the rules: CONTRIBUTING.md, 'Writing a docs page').",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Always-on errors: tabs, mermaid-allowlist, details-form, unchecked-output. "
         "Page-form rules warn in tolerant mode and error in strict mode.",

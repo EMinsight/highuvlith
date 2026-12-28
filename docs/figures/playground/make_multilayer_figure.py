@@ -36,15 +36,16 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_multilayer_figure.py"
 JS_FILE = registry.REPO / "docs" / "javascripts" / "explore" / "multilayer.js"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # Optical constants (exported from the engine; the same rows as multilayer.js)
@@ -297,7 +298,7 @@ ENGINE = {
     "s": {5: 0.7215, 10: 0.5315, 15: 0.1582, 20: 0.0418}, "p": {5: 0.7148, 10: 0.4405, 15: 0.1022, 20: 0.0146},
     "rough03": 0.7192, "rough05": 0.6991, "tilt15": 13.0335, "d15": 7.1786, "train11": 0.0314, "band11": 0.0260, "band15": 0.0203,
 }
-#: Fresnel |(n1 − n2)/(n1 + n2)|² at 13.5 nm, worked by hand from the 13.5 nm row (notes/e4.md).
+#: Fresnel |(n1 − n2)/(n1 + n2)|² at 13.5 nm, worked by hand from the 13.5 nm row.
 HAND = {"vac_sio2": 1.5301e-4, "si_mo": 1.5353e-3, "vac_mo": 1.5801e-3,
         "bragg": 13.3808}  # λ_B = 2d·sqrt(1 − 2δ̄), δ̄ = 0.029917 between the 13.35 and 13.40 nm rows
 
@@ -377,42 +378,6 @@ def check() -> list[str]:
 # The figure
 # ---------------------------------------------------------------------------
 
-class Chart:
-    def __init__(self, svg, x, y, w, h, xlim, ylim):
-        self.s, self.x, self.y, self.w, self.h, self.xlim, self.ylim = svg, x, y, w, h, xlim, ylim
-
-    def px(self, v):
-        return self.x + (v - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
-
-    def py(self, v):
-        return self.y + self.h - (v - self.ylim[0]) / (self.ylim[1] - self.ylim[0]) * self.h
-
-    def frame(self, xticks, yticks, xlabel, ylabel, *, xfmt, yfmt, title=None, xaxis=True):
-        s = self.s
-        for v in yticks:
-            s.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
-            s.text(self.x - 6, self.py(v) + 4, yfmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            s.line(self.px(v), self.y, self.px(v), self.y + self.h, "grid", 1.0)
-            if xaxis:
-                s.text(self.px(v), self.y + self.h + 16, xfmt(v), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        if xlabel:
-            s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 50, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        if title:
-            s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, *, dash=None, sw=2.2):
-        self.s.polyline([(self.px(a), self.py(b)) for a, b in pts], color, sw, dash=dash)
-
-    def vline(self, xv, color, label, *, dash="5 4", above=True):
-        s = self.s
-        s.line(self.px(xv), self.y, self.px(xv), self.y + self.h, color, 1.2, dash=dash)
-        if label:
-            s.text(self.px(xv) - 5, self.y + self.h - 8, label, size=K.SMALL, anchor="end", color=color, halo=True)
-
-
 def _pct(v):
     return f"{100 * v:.1f} %"
 
@@ -429,44 +394,43 @@ _VSN = [peak(dict(BASE, bilayers=n))[1] for n in _NS]
 ALT = (f"The EUV mirror explorer's opening state: a Mo/Si mirror of 40 bilayers, period 6.9 nm, reflects {_pct(_PEAK[1])} "
        f"at {_PEAK[0]:.2f} nm in a band {_FWHM:.2f} nm wide; a train of 11 such mirrors passes {100 * _PEAK[1] ** MIRRORS:.1f} % at "
        f"the peak and {100 * _BAND:.1f} % of a flat 2 % band; peak reflectance against bilayers rises and levels off near 74 %.")
-CAPTION = (f"<strong>The EUV mirror explorer's opening state.</strong> Mo/Si, 40 bilayers of 6.9 nm with a Mo fraction of 0.4 on "
-           f"SiO<sub>2</sub>, ideal interfaces, normal incidence, unpolarized: one mirror peaks at {_pct(_PEAK[1])} at "
-           f"{_PEAK[0]:.2f} nm with a {_FWHM:.2f} nm bandwidth (dashed: the refraction-corrected Bragg estimate, "
-           f"{_BRAGG:.2f} nm); a train of 11 identical mirrors passes {100 * _PEAK[1] ** MIRRORS:.1f} % at the peak and "
-           f"{100 * _BAND:.1f} % averaged over the 2 % band at 13.5 nm; peak reflectance saturates with the number of bilayers. "
-           "Optical constants exported from the engine's CXRO tables; the toy's reflectance stays within 6 × 10⁻⁴ of the "
-           "engine's multilayer model. " + TRAILER)
+CAPTION = (f"<strong>The EUV mirror explorer's opening state.</strong> Mo/Si, 40 bilayers of 6.9 nm, 40 % Mo, on SiO<sub>2</sub>, "
+           f"ideal interfaces, normal incidence. One mirror peaks at {_pct(_PEAK[1])} at {_PEAK[0]:.2f} nm with a {_FWHM:.2f} nm "
+           f"bandwidth (dashed: the refraction-corrected Bragg estimate, {_BRAGG:.2f} nm); 11 such mirrors pass "
+           f"{100 * _PEAK[1] ** MIRRORS:.1f} % at the peak and {100 * _BAND:.1f} % over the 2 % band at 13.5 nm. Optical constants "
+           "from the engine's CXRO tables. " + TRAILER)
 
 
 def draw(theme: str) -> str:
-    s = K.Svg(900, 470, theme, "EUV multilayer mirrors: one mirror, a train of 11, and saturation", ALT, generator=GENERATOR)
-    fx = lambda v: f"{v:g}"  # noqa: E731
-    top = Chart(s, 76, 44, 380, 150, (12.5, 14.5), (0, 0.8))
-    top.frame([12.5, 13.0, 13.5, 14.0, 14.5], [0, 0.2, 0.4, 0.6, 0.8], None, "R, one mirror", xfmt=fx, yfmt=fx,
-              title="Reflectance against wavelength", xaxis=False)
-    top.vline(_BRAGG, "muted", "Bragg")
-    top.curve(list(zip(LAMS, _R)), "blue")
-    s.text(top.px(13.9), top.py(0.62), f"{_pct(_PEAK[1])} at {_PEAK[0]:.2f} nm", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    s.text(top.px(13.9), top.py(0.52), f"FWHM {_FWHM:.2f} nm", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    tr = [r ** MIRRORS for r in _R]
-    bot = Chart(s, 76, 222, 380, 150, (12.5, 14.5), (0, 0.04))
-    bot.frame([12.5, 13.0, 13.5, 14.0, 14.5], [0, 0.01, 0.02, 0.03, 0.04], "wavelength (nm)", "R¹¹, train", xfmt=fx, yfmt=fx)
-    s.rect(bot.px(13.365), bot.y, bot.px(13.635) - bot.px(13.365), bot.h, fill=s.tint("ink", 0.07), stroke="none")
-    bot.curve(list(zip(LAMS, tr)), "orange", dash="7 4")
-    s.text(bot.px(13.7), bot.py(0.030), f"11 mirrors: {100 * _PEAK[1] ** MIRRORS:.1f} % at the peak", size=K.SMALL, anchor="start",
-           color="ink2", halo=True)
-    s.text(bot.px(13.7), bot.py(0.022), f"{100 * _BAND:.1f} % over the 2 % band", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    right = Chart(s, 560, 44, 310, 328, (0, 100), (0, 0.8))
-    right.frame([0, 20, 40, 60, 80, 100], [0, 0.2, 0.4, 0.6, 0.8], "bilayers N", "reflectance", xfmt=fx, yfmt=fx,
-                title="Peak reflectance against bilayers")
-    right.curve(list(zip(_NS, _VSN)), "blue")
-    s.circle(right.px(40), right.py(_VSN[39]), 4.5, fill="blue", stroke="surface", sw=1.5)
-    s.text(right.px(40) + 8, right.py(_VSN[39]) + 20, f"N = 40: {_pct(_VSN[39])}", size=K.SMALL, anchor="start", color="ink2", halo=True)
-    s.text(right.px(100) - 4, right.py(_VSN[99]) - 10, f"N = 100: {_pct(_VSN[99])}", size=K.SMALL, anchor="end", color="ink2", halo=True)
-    s.swatch_legend(76, 428, [("blue", "one mirror / peak", "line"), ("orange", "train of 11 (R¹¹)", "dash"),
-                              ("muted", "refraction-corrected Bragg estimate", "dash")], size=K.SMALL, gap=18)
-    s.text(76, 456, "shaded: the 2 % band at 13.5 nm (13.365–13.635 nm) · ideal interfaces · optical constants exported from the engine",
-           size=K.SMALL, anchor="start", color="muted")
+    s = K.Svg(K.PLATE_W, 462, theme, "EUV multilayer mirrors: one mirror, a train of 11, and saturation", ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    pct = lambda v: f"{100 * v:g}"  # noqa: E731
+    s.heading(0, 1, 430, "Reflectance against wavelength")
+    s.rich(0, 44, "one mirror of 40 bilayers, then the light left after 11 of them")
+    top = P.Panel(s, 34, 88, 384, 130, (12.5, 14.5), (0, 0.8))
+    top.frame([], [0, 0.4, 0.8], None, "one mirror, %", left=0, yfmt=pct)
+    top.vref(_BRAGG)
+    top.curve(list(zip(LAMS, _R)), c[1], 2.2)
+    top.name(_BRAGG, 0.8, f"Bragg estimate, {_BRAGG:.2f} nm", dy=-9, anchor="middle", color="ink2")
+    top.name(13.77, 0.66, f"**{_pct(_PEAK[1])}** at {_PEAK[0]:.2f} nm")
+    top.name(13.77, 0.66, f"bandwidth {_FWHM:.2f} nm", dy=18, color="ink2")
+    bot = P.Panel(s, 34, 264, 384, 130, (12.5, 14.5), (0, 0.04))
+    bot.strips([(13.365, 13.635)], s.tint("ink", 0.09))
+    bot.frame([12.5, 13.0, 13.5, 14.0, 14.5], [0, 0.02, 0.04], "wavelength (nm)", "train of 11, %", left=0, yfmt=pct)
+    bot.curve([(lam, r ** MIRRORS) for lam, r in zip(LAMS, _R)], c[2], 2.2, dash="7 4")
+    bot.name(13.77, 0.034, f"**{100 * _PEAK[1] ** MIRRORS:.1f} %** at the peak")
+    bot.name(13.77, 0.034, f"{100 * _BAND:.1f} % over the 2 % band", dy=18, color="ink2")
+
+    s.heading(462, 1, 338, "Peak reflectance against bilayers")
+    s.rich(462, 44, "each one adds less: the stack absorbs as well")
+    right = P.Panel(s, 490, 88, 298, 306, (0, 100), (0, 0.8))
+    right.frame([0, 20, 40, 60, 80, 100], [0, 0.2, 0.4, 0.6, 0.8], "bilayers N", "%", left=462, yfmt=pct)
+    right.pointer(40)
+    right.curve(list(zip(_NS, _VSN)), c[1], 2.2)
+    right.dot(40, _VSN[39], c[1])
+    right.name(40, _VSN[39], f"**{_pct(_VSN[39])}** at 40", dx=6, dy=20)
+    right.name(100, _VSN[99], f"{_pct(_VSN[99])} at 100", dy=-11, anchor="end", color="ink2")
+    s.rich(0, 456, "Shaded: 13.365–13.635 nm. Ideal interfaces; optical constants exported from the engine.", color="muted")
     return s.render()
 
 

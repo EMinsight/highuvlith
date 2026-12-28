@@ -8,19 +8,25 @@ description: "A browser explorer for EUV multilayer mirrors: why forty Mo/Si bil
 
 **Status:** 🔶 Simplified — the Parratt recursion for an ideal periodic Mo/Si stack, with optical constants exported from the engine, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Nothing reflects 13.5 nm light at normal incidence by itself: one Mo/Si interface returns about 0.15 % of it. Stack forty bilayers whose period is about half the wavelength and the weak reflections add up in phase to about 73 %, but only in a band 0.63 nm wide. A scanner bounces the light off many such mirrors, so a train of eleven passes about 3 % of it. Start by dragging the number of bilayers, then tilt the mirror. A teaching toy; the engine's <a href="../materials.md#multilayer-mirrors">multilayer model</a> computes the same thing, and this page checks the toy against it.</p>
+<p class="huv-lead">One Mo/Si interface returns about 0.15 % of 13.5 nm light at normal incidence. Stack forty bilayers whose period is about half the wavelength and the weak reflections add up in phase to about 73 %.</p>
 
 <figure markdown="span">
 
 ![The EUV mirror explorer's opening state: a Mo/Si mirror of 40 bilayers, period 6.9 nm, reflects 73.0 % at 13.48 nm in a band 0.63 nm wide; a train of 11 such mirrors passes 3.1 % at the peak and 2.6 % of a flat 2 % band; peak reflectance against bilayers rises and levels off near 74 %.](../assets/images/playground/playground-multilayer-light.svg#gh-light-mode-only)
 ![The EUV mirror explorer's opening state: a Mo/Si mirror of 40 bilayers, period 6.9 nm, reflects 73.0 % at 13.48 nm in a band 0.63 nm wide; a train of 11 such mirrors passes 3.1 % at the peak and 2.6 % of a flat 2 % band; peak reflectance against bilayers rises and levels off near 74 %.](../assets/images/playground/playground-multilayer-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The EUV mirror explorer's opening state.</strong> Mo/Si, 40 bilayers of 6.9 nm with a Mo fraction of 0.4 on SiO<sub>2</sub>, ideal interfaces, normal incidence, unpolarized: one mirror peaks at 73.0 % at 13.48 nm with a 0.63 nm bandwidth (dashed: the refraction-corrected Bragg estimate, 13.38 nm); a train of 11 identical mirrors passes 3.1 % at the peak and 2.6 % averaged over the 2 % band at 13.5 nm; peak reflectance saturates with the number of bilayers. Optical constants exported from the engine's CXRO tables; the toy's reflectance stays within 6 × 10⁻⁴ of the engine's multilayer model. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The EUV mirror explorer's opening state.</strong> Mo/Si, 40 bilayers of 6.9 nm, 40 % Mo, on SiO<sub>2</sub>, ideal interfaces, normal incidence. One mirror peaks at 73.0 % at 13.48 nm with a 0.63 nm bandwidth (dashed: the refraction-corrected Bragg estimate, 13.38 nm); 11 such mirrors pass 3.1 % at the peak and 2.6 % over the 2 % band at 13.5 nm. Optical constants from the engine's CXRO tables. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="multilayer">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+Nothing reflects this light at normal incidence by itself, and the stack does so only in a band 0.63 nm
+wide. A scanner bounces the light off many such mirrors, so a train of eleven passes about 3 % of it.
+Start by dragging the number of bilayers, then tilt the mirror. This is a teaching toy; the engine's
+[multilayer model](../materials.md#multilayer-mirrors) computes the same thing, and this page checks the
+toy against it.
 
 ## What to try
 

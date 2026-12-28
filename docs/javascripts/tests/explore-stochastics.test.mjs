@@ -1,5 +1,5 @@
-/* Tests for explore/stochastics.js (owner e6). Expected values come from outside the function under test:
- * 50-digit exact Poisson sums (Python decimal module, recorded in work/explore/notes/e6.md), the numbers
+/* Tests for explore/stochastics.js. Expected values come from outside the function under test:
+ * 50-digit exact Poisson sums (Python's decimal module), the numbers
  * future/stochastic-frontier.md prints, Python's math.erfc, direct summation in this file, and the core
  * HUVPhysics.shotNoise. */
 import { test } from "node:test";
@@ -255,8 +255,8 @@ test("page numbers: What to try, The model, Verify, In the engine", () => {
   assert.ok(Math.pow(10, sq14.log10P) > 8.26e-8 && Math.pow(10, sq14.log10P) < 1.04e-7);
 });
 
-test("review r3: non-whole thresholds and out-of-range counts against mpmath's regularized gammainc (an independent library)", () => {
-  // log10 Q((1 − m)N̄ + 1, N̄), computed by the reviewer with mpmath 1.4.1 at 40–60 digits (gammainc(a, x, inf, regularized=True),
+test("non-whole thresholds and out-of-range counts against mpmath's regularized gammainc (an independent library)", () => {
+  // log10 Q((1 − m)N̄ + 1, N̄), computed with mpmath 1.4.1 at 40–60 digits (gammainc(a, x, inf, regularized=True),
   // or its integral by mpmath.quad where the series does not converge). None of these was computed by the code under test.
   const cases = [
     [0.0854, 0.05, -0.0289745082431224], [0.5, 0.5, -0.144959590792134], [2.562, 0.05, -0.200467227858884],
@@ -273,7 +273,7 @@ test("review r3: non-whole thresholds and out-of-range counts against mpmath's r
   assert.equal(physics.summary({ wavelength: 13.5, dose: 30, shape: "circle", size: 14, absorbed: 0.16, margin: 0.2, target: -12, features: 10 }).doseForTarget.toFixed(2), "69.21");
 });
 
-test("review r3: the map spans the whole size slider, so the contour exists for every size the reader can set", () => {
+test("the map spans the whole size slider, so the contour exists for every size the reader can set", () => {
   const env = mountExplorer("explore/stochastics.js", { search: "?calc=stochastics&size=60" });
   const sizeField = field(env.root, "Feature size");
   const heatLabel = [...env.root.querySelectorAll("canvas")].map((c) => c.getAttribute("aria-label")).find((l) => /^Map of/.test(l));

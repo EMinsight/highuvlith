@@ -13,9 +13,11 @@ method this project follows:
   (CVD) safety mechanism: adjacent slots clear ΔE ≥ 8 (OKLab ×100) under
   simulated protanopia/deuteranopia in both themes; for scatter-type charts
   (any two marks can sit side by side) only the first three slots are
-  pairwise safe. Three light-theme slots (aqua, yellow, magenta) sit below
-  3:1 contrast on the light surface, so charts using them carry visible
-  labels or a legend.
+  pairwise safe, and marker shapes back them up, because under tritanopia
+  the dark theme's blue and aqua come close (ΔE 4). Every dark slot reads at
+  4.5:1 or more on the dark surface; three light-theme slots (aqua, yellow,
+  magenta) sit below 3:1 on white, so charts using them carry visible labels
+  or a legend.
 * **Sequential** (magnitude) — one blue hue, steps 100 → 700; light theme:
   low → light, high → dark; dark theme flips the anchor (low recedes into the
   dark surface).
@@ -25,6 +27,10 @@ method this project follows:
 * **Diverging** (sign) — blue ↔ red through a neutral gray midpoint.
 
 Text always wears the ink colors, never a series color.
+
+The hexes of both themes are the ones of ``docs/figures/tokens.py``, the
+source the documentation site draws from; ``tests/docs/test_viz_tokens.py``
+keeps the two copies equal.
 """
 
 from __future__ import annotations
@@ -72,11 +78,11 @@ BLUE_RAMP: dict[int, str] = {
 #: Chart chrome, ink and the categorical slots per theme.
 THEMES: dict[str, dict[str, Any]] = {
     "light": {
-        "surface": "#fcfcfb",
-        "page": "#f9f9f7",
+        "surface": "#ffffff",
+        "page": "#f7f6f2",
         "ink_primary": "#0b0b0b",
         "ink_secondary": "#52514e",
-        "ink_muted": "#898781",
+        "ink_muted": "#6b6a65",
         "gridline": "#e1e0d9",
         "baseline": "#c3c2b7",
         "border": (11 / 255, 11 / 255, 11 / 255, 0.10),
@@ -84,9 +90,9 @@ THEMES: dict[str, dict[str, Any]] = {
         "categorical": (
             "#2a78d6",  # 1 blue
             "#eb6834",  # 2 orange
-            "#1baf7a",  # 3 aqua
-            "#eda100",  # 4 yellow
-            "#e87ba4",  # 5 magenta
+            "#116c63",  # 3 aqua
+            "#864900",  # 4 yellow
+            "#c6669f",  # 5 magenta
             "#008300",  # 6 green
             "#4a3aa7",  # 7 violet
             "#e34948",  # 8 red
@@ -94,23 +100,20 @@ THEMES: dict[str, dict[str, Any]] = {
     },
     "dark": {
         "surface": "#1a1a19",
-        "page": "#0d0d0d",
-        "ink_primary": "#ffffff",
-        "ink_secondary": "#c3c2b7",
-        "ink_muted": "#898781",
-        "gridline": "#2c2c2a",
-        "baseline": "#383835",
+        "page": "#131312",
+        "ink_primary": "#f0efec",
+        "ink_secondary": "#c3c1b9",
+        "ink_muted": "#928f88",
+        "gridline": "#33332f",
+        "baseline": "#615f59",
         "border": (1.0, 1.0, 1.0, 0.10),
         "diverging_mid": "#383835",
-        # Lifted in the docs dark-mode pass (December 2026): every slot 4.26-5.91:1 on the
-        # docs' dark page #201e29 (4.52-6.27 on this surface), adjacent slots ΔE >= 8.9 / 9.3
-        # under simulated protanopia / deuteranopia. docs/figures/tokens.py carries the same hexes.
         "categorical": (
             "#4690ea",  # 1 blue
             "#e5642e",  # 2 orange
-            "#1fab78",  # 3 aqua
-            "#c98f00",  # 4 yellow
-            "#df5f8d",  # 5 magenta
+            "#3accab",  # 3 aqua
+            "#d8c740",  # 4 yellow
+            "#d272a6",  # 5 magenta
             "#2e952e",  # 6 green
             "#9a8ff0",  # 7 violet
             "#ec6f6f",  # 8 red
@@ -248,7 +251,9 @@ def _rc(theme: str) -> dict[str, Any]:
         "patch.linewidth": 0.8,
         "image.cmap": "highuvlith-sequential-" + theme,
         "font.family": "sans-serif",
+        # The site's sans is a cut of Inter: a machine that has it draws in the same face.
         "font.sans-serif": [
+            "Inter",
             "Helvetica Neue",
             "Helvetica",
             "Arial",

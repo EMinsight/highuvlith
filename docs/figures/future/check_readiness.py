@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""The readiness ladder: one CSV, one check, one printed table (DESIGN §5.5 N4, Appendix B).
+"""The readiness ladder: one CSV, one check, one printed table.
 
 ``readiness.csv`` holds one row per technology of the future section's ladder table —
 columns ``technology, family, rung, qualifier, label, badge, matrix_capability, model,
 page, anchor``:
 
-* ``rung`` is one of the seven Appendix B words (``tokens.RUNGS``); ``qualifier`` carries
-  the old evidence nuance in parentheses so no claim changes meaning;
+* ``rung`` is one of the seven words of ``tokens.RUNGS``; ``qualifier`` says in parentheses
+  what the evidence covers, where the word alone would claim more;
 * ``badge`` is the chip glyph (``✅ 🔶 🧪``, or ``∅`` = not modelled); ``;``-separated when a
   technology is graded by two capabilities (``✅;🔶``) — then ``matrix_capability`` lists the
   rows with ``|`` in the same order. The **first** glyph of every badge equals the
-  headline grade of its matrix row (Appendix C); a second glyph on the *same* row (``✅;🧪``
+  headline grade of its matrix row; a second glyph on the *same* row (``✅;🧪``
   against one LPP row) must be one of that row's own qualifier glyphs — the part the
   technology actually uses (Gd/Tb power 🧪, the ERL preset 🧪), never an upgrade;
 * ``model`` is the Markdown of the ladder table's model cell (links relative to
@@ -18,16 +18,16 @@ page, anchor``:
 
     python docs/figures/future/check_readiness.py            # validate the CSV + the pasted table
     python docs/figures/future/check_readiness.py --table    # print the collapsed ladder table (column-0 GFM, led by the stack hint)
-    python docs/figures/future/check_readiness.py --table --write   # replace it in docs/future/index.md (INT / nightly)
+    python docs/figures/future/check_readiness.py --table --write   # replace it in docs/future/index.md (the nightly run regenerates it so)
     python docs/figures/future/check_readiness.py --json     # the rows as JSON (diagnostic)
 
 The table lives in ``docs/future/index.md`` between ``<!-- readiness-table:start -->`` and
 ``<!-- readiness-table:end -->`` (inside ``<details markdown="1"><summary>The ladder as a
-table</summary>``, pasted by P4). The rendering's first line is the ``<!-- huv-table: stack -->``
-hint (DESIGN §4.5): ``page_kit.py`` turns the 4-column table into cards on phones, and the
+table</summary>``). The rendering's first line is the ``<!-- huv-table: stack -->``
+hint: ``page_kit.py`` turns the 4-column table into cards on phones, and the
 comment is invisible on GitHub. With no flag the script validates the CSV (an error exits
 1) and compares the pasted block with the rendering; a page without the marker block is a
-printed note (tolerant, §9.0 rule 4), a block that differs is an error. Standard library +
+printed note (an error in strict mode), a block that differs is an error. Standard library +
 ``matrix_parse`` only, so ``make_all.py --check`` can run it as a subprocess anywhere.
 """
 
@@ -50,7 +50,7 @@ REPO = HERE.parents[2]
 CSV = HERE / "readiness.csv"
 PAGE = REPO / "docs" / "future" / "index.md"
 START, END = "<!-- readiness-table:start -->", "<!-- readiness-table:end -->"
-#: The page-kit hint on the line before the table: 4 columns x 31 rows must stack on phones (DESIGN §4.5).
+#: The page-kit hint on the line before the table: 4 columns x 31 rows must stack on phones.
 TABLE_HINT = "<!-- huv-table: stack -->"
 
 RUNGS: tuple[str, ...] = tuple(tokens.RUNGS)
@@ -166,7 +166,7 @@ def validate(rows: list[dict] | None = None) -> list[str]:
 
 
 def render_table(rows: list[dict] | None = None) -> str:
-    """The collapsed ladder table as column-0 GFM (DESIGN round-4 ruling 13c), led by
+    """The collapsed ladder table as column-0 GFM, led by
     :data:`TABLE_HINT` so the site stacks it on phones (the hint is part of the marker block)."""
     rows = load() if rows is None else rows
     order = {r: i for i, r in enumerate(RUNGS)}
@@ -200,7 +200,7 @@ def check_page(rows: list[dict] | None = None, strict: bool = False) -> tuple[li
     text = PAGE.read_text(encoding="utf-8")
     m = _block_re().search(text)
     if not m:
-        note = "docs/future/index.md has no <!-- readiness-table:start/end --> block yet (P4 pastes `check_readiness.py --table`)"
+        note = "docs/future/index.md has no <!-- readiness-table:start/end --> block (paste the output of `check_readiness.py --table` between the two markers)"
         (errors if strict else warnings).append(note)
         return errors, warnings
     want = render_table(rows).strip()

@@ -1,7 +1,7 @@
 /* Tests for explore/window.js (the process-window toy). Where each expected value comes from:
  *   [engine]  highuvlith ProcessWindowResult.from_profiles (the engine's own window analysis, process.rs) run on the
  *             toy's images recomputed independently with numpy (121 focus planes over ±1.5 nλ/NA², 384 pixels per
- *             period, doses 1 ± 3·step), 2026-12-25; the page's second verify-example re-runs the opening state.
+ *             period, doses 1 ± 3·step); the page's second verify-example re-runs the opening state.
  *   [closed]  a closed form evaluated here from the mask coefficients, not from the code under test.
  *   [core]    a different function of huv-physics.js (aerialModel, imageMetrics, rayleigh) than the window code uses.
  *   [python]  docs/figures/playground/make_window_figure.py, written from the equations (continuous bisection in focus).

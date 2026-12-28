@@ -1,13 +1,12 @@
 """Simulator figures for the narrative site sections (History, Process nodes, Future).
 
-Requested by the site pages' authors (notes S1 §6b, S2 §6, S3 §5). Wherever a page
-has a "Try it" example, the figure uses the same source, optics, mask and grid, so
-the numbers printed by the example and the curves agree. Outputs go to
+Wherever a page has a "Try it" example, the figure uses the same source, optics, mask
+and grid, so the numbers printed by the example and the curves agree. Outputs go to
 ``docs/assets/images/sim/site/``.
 
-Captions follow the DESIGN §4.6 grammar (a ``<strong>`` lead, ≤ 3 sentences, an
-``<em>Model: …</em>`` trailer whose labels resolve to capability-matrix rows through
-``SITE_ROWS``).
+Captions follow the grammar of ``docs/figures/README.md`` (a ``<strong>`` lead, ≤ 3
+sentences, an ``<em>Model: …</em>`` trailer whose labels resolve to capability-matrix
+rows through ``SITE_ROWS``).
 """
 
 from __future__ import annotations
@@ -17,14 +16,13 @@ import math
 import matplotlib.ticker
 import numpy as np
 from matplotlib import pyplot as plt
-from matplotlib.lines import Line2D
 
 import style as S
-from common import FigureSpec, native, register
+from common import FINE, FigureSpec, between_samples, native, register, stated
 
 HC = 1239.84193  # eV nm
 
-#: Caption labels of this file → the exact capability-matrix rows they abbreviate (DESIGN §5.0).
+#: Caption labels of this file → the exact capability-matrix rows they abbreviate.
 SITE_ROWS = {
     "Hopkins imaging": "Hopkins imaging (factorized TCC/SOCS)",
     "immersion lithography": "Immersion lithography (193i)",
@@ -57,9 +55,9 @@ def _profile(img):
 
 
 def _ls(huv, src, opt, pitch, cd=None, size=64, per=32, focus=0.0, **kw):
-    """Contrast of a pitch/2 (or cd) line/space grating on a two-period commensurate field."""
+    """Contrast of a pitch/2 (or cd) line/space grating on a two-period commensurate field, one point of a sweep."""
     mask = huv.MaskConfig.line_space(pitch / 2 if cd is None else cd, pitch)
-    eng = _engine(huv, src, opt, mask, huv.GridConfig(size, pitch / per), **kw)
+    eng = _engine(huv, src, opt, mask, huv.GridConfig(size, pitch / per), **{**FINE, **kw})
     return eng.compute_aerial_image(focus).image_contrast()
 
 
@@ -68,10 +66,6 @@ def _site(name, compute, draw, alt, caption, pages, **kw):
     extra.setdefault("model_rows", SITE_ROWS)
     register(FigureSpec(name=name, group="site", subdir="site", compute=compute, draw=draw, alt=alt,
                         caption=caption, pages=pages, extra=extra, **kw))
-
-
-def _legend(ax, th, labels, slots, **kw):
-    ax.legend([Line2D([], [], color=th.s(s)) for s in slots], labels, **kw)
 
 
 # ===========================================================================
@@ -95,25 +89,40 @@ def eras_compute(fast):
     return out
 
 
-def _profiles_draw(rows, th, title, xlabel="x (nm)", width=S.FULL_WIDTH, height=4.0):
-    fig, ax = plt.subplots(figsize=(width, height))
-    S.style_axes(ax, th, grid="both")
+def _lines(cd, pitch, lo, hi):
+    """The absorber intervals of a line/space mask with a line centred at 0, cut to ``lo`` … ``hi``."""
+    first, last = math.floor((lo + cd / 2) / pitch), math.ceil((hi - cd / 2) / pitch)
+    spans = ((max(lo, k * pitch - cd / 2), min(hi, k * pitch + cd / 2)) for k in range(first, last + 1))
+    return [(a, b) for a, b in spans if b > a]
+
+
+def _printed(x, dark):
+    """The intervals in which a sampled profile prints: runs of ``dark`` samples, each one pixel wide."""
+    dx = x[1] - x[0]
+    edge = np.flatnonzero(np.diff(np.concatenate([[False], dark, [False]]).astype(int)))
+    return [(x[a] - dx / 2, x[b - 1] + dx / 2) for a, b in zip(edge[::2], edge[1::2])]
+
+
+def _profiles(ax, rows, th, cd, pitch, lo, hi, label="absorber"):
+    """Cross-sections of one grating under their mask; the curves end in the middle of a space, where they differ most."""
+    S.style_axes(ax, th)
     for slot, r in enumerate(rows, start=1):
-        ax.plot(r["x"], r["p"], color=th.s(slot), zorder=3)
-    ax.set_xlim(rows[0]["x"][0], rows[0]["x"][-1])
-    ax.set_ylim(0, None)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel("Relative intensity (clear field = 1)")
-    ax.set_title(title)
-    return fig, ax
+        ax.plot(*between_samples(r["x"], r["p"], lo, hi), color=th.s(slot), zorder=3)
+    ax.set_xlim(lo, hi)
+    S.mask_strip(ax, _lines(cd, pitch, lo, hi), th, label)
 
 
 def eras_draw(rows, th):
-    fig, ax = _profiles_draw(rows, th, "200 nm lines on a 400 nm pitch, four eras (σ 0.5)")
-    _legend(ax, th, [f"{r['label']}: k₁ {r['k1']:.2f}, contrast {r['c']:.2f}".replace("₁", "$_1$") for r in rows],
-            range(1, len(rows) + 1), loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2,
-            fontsize=S.SMALL_PT)
-    fig.subplots_adjust(bottom=0.3)
+    fig, ground = S.canvas(338)
+    S.heading(ground, 34, 18, "200 nm lines on a 400 nm pitch, four eras", th)
+    ax = S.place(fig, 34, 46, 584, 244)
+    ax.set_ylim(0, 1.45)
+    ax.set_yticks([0, 0.5, 1.0])
+    _profiles(ax, rows, th, 200.0, 400.0, -200.0, 600.0)
+    ax.set_xlabel("x (nm)")
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    S.end_labels(ax, [(600.0, between_samples(r["x"], r["p"], 600.0, 600.0, 1)[1][0],
+                       f"{r['label']}\nk₁ {r['k1']:.2f}, contrast {r['c']:.2f}") for r in rows], th)
     return fig
 
 
@@ -122,7 +131,7 @@ _site("site-eras-400nm-pitch", eras_compute, eras_draw,
           "tool: the modulation deepens with each generation as k1 grows from 0.21 to 0.95.",
       caption="<strong>One pitch through four eras.</strong> 200 nm lines and spaces imaged through a g-line "
               "(NA 0.45), i-line (NA 0.63), KrF (NA 0.68) and ArF (NA 0.92) tool with conventional σ 0.5 and "
-              "the default 2 % flare, two periods of the simulated field — the page's example as images. "
+              "the default 2 % flare, two periods of the simulated field: the example above as images. "
               "<em>Model: Hopkins imaging ✅ (thin mask, no resist).</em>",
       pages=("history/index.md",))
 
@@ -146,10 +155,21 @@ def steppers_compute(fast):
 
 
 def steppers_draw(rows, th):
-    fig, ax = _profiles_draw(rows, th, "800 nm lines on a 1.6 µm pitch, three stepper generations (σ 0.5)")
-    _legend(ax, th, [f"{r['label']}: contrast {r['c']:.2f}" for r in rows], range(1, 4), loc="upper center",
-            bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=S.SMALL_PT)
-    fig.subplots_adjust(bottom=0.32)
+    fig, ground = S.canvas(338)
+    S.heading(ground, 34, 18, "800 nm lines on a 1.6 µm pitch, three stepper generations", th)
+    ax = S.place(fig, 34, 46, 558, 244)
+    ax.set_ylim(0, 1.4)
+    ax.set_yticks([0, 0.5, 1.0])
+    _profiles(ax, rows, th, 800.0, 1600.0, -800.0, 2400.0)
+    ax.set_xticks([-800, 0, 800, 1600, 2400], ["−0.8", "0", "0.8", "1.6", "2.4"])
+    ax.set_xlabel("x (µm)")
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ends = []
+    for r in rows:
+        tool, lens = r["label"].split(", ")
+        ends.append((2400.0, between_samples(r["x"], r["p"], 2400.0, 2400.0, 1)[1][0],
+                     f"{tool}\n{lens}, contrast {r['c']:.2f}"))
+    S.end_labels(ax, ends, th)
     return fig
 
 
@@ -158,12 +178,9 @@ _site("site-steppers-1600nm-pitch", steppers_compute, steppers_draw,
           "from the 1978 g-line tool to the 1994 i-line tool.",
       caption="<strong>Three stepper generations on one 1.6 µm pitch.</strong> 800 nm lines through the GCA DSW"
               " 4800 (g-line, NA 0.28), Nikon NSR-1505G4D (g-line, NA 0.45) and NSR-2205i11D (i-line, NA 0.63),"
-              " σ 0.5, default 2 % flare — the projection-era example as images. <em>Model: Hopkins imaging ✅ "
+              " σ 0.5, default 2 % flare: the example above as images. <em>Model: Hopkins imaging ✅ "
               "(ideal lenses: the tools' real aberrations and illuminators are not modelled).</em>",
       pages=("history/projection-era.md",))
-
-
-KRF_ONSET = 248.3 / (180.0 * 0.80) - 1  # first orders enter the pupil
 
 
 def krf_sigma_compute(fast):
@@ -182,29 +199,57 @@ def krf_sigma_compute(fast):
 
 
 def krf_sigma_draw(d, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 3.8))
-    S.style_axes(ax, th, grid="both")
+    from matplotlib.patches import Circle
+
+    fig, ground = S.canvas(446)
+    ax = S.place(fig, 34, 46, S.COLUMN_PX - 44, 190)
+    S.style_axes(ax, th)
     ax.plot(d["sigma"], d["c"], color=th.s(1), zorder=3)
-    S.dot(ax, d["ex"], d["cex"], th.s(2), th)
-    ax.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2), marker="o", linestyle="none")],
-              ["simulated contrast", "values the page example prints"], loc="upper left")
+    S.dot(ax, d["ex"], d["cex"], th.s(1), th, zorder=5)
+    for s, c in zip(d["ex"], d["cex"]):
+        S.note(ax, (s, c), f"{c:.2f}", th, 0 if c < 0.01 else -10, 10 if c < 0.01 else 4)
     S.limit_line(ax, d["onset"], th, f"σ = λ/(p·NA) − 1 = {d['onset']:.3f}", where=0.97, side="left")
-    ax.set_xlim(0.3, 0.95)
-    ax.set_ylim(0, None)
+    ax.set_xlim(0.28, 0.96)
+    ax.set_ylim(0, 0.125)
+    ax.set_yticks([0, 0.05, 0.10], ["0", "0.05", "0.10"])
+    ax.set_xticks(np.arange(0.3, 0.91, 0.1))
     ax.set_xlabel("Outer σ of conventional illumination")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("90 nm lines, 180 nm pitch, KrF 248.3 nm, NA 0.80 (k₁ ≈ 0.29)".replace("₁", "$_1$"))
+    ax.set_title("(a) 90 nm lines on a 180 nm pitch, KrF, NA 0.80 (k₁ ≈ 0.29)")
+    S.heading(ground, 34, 306, "(b) The pupil at the four marked settings", th)
+    pal = S.tokens.theme(th.name)["pupil"]
+    S.key_row(ground, 34, 324, [S.swatch(pal["fill"], th, "o"), S.swatch(th.muted, th, "o", filled=False),
+                                S.swatch(th.s(1), th, "o")],
+              ["source", "first orders outside the pupil", "first orders inside it"], columnspacing=1.4)
+    # the first orders are copies of the source, λ/(p·NA) = onset + 1 pupil radii off the axis
+    shift, w = d["onset"] + 1.0, S.COLUMN_PX / len(d["ex"])
+    half = shift + max(d["ex"]) + 0.03
+    h = 1.04 * w / half
+    for k, s in enumerate(d["ex"]):
+        p = S.place(fig, k * w, 342, w, h)
+        S.bare(p)
+        p.set_xlim(-half, half)
+        p.set_ylim(-1.04, 1.04)
+        S.pupil_disk(p, th, sigma=s)
+        rim = Circle((0, 0), 1.0, transform=p.transData)
+        for side in (-shift, shift):
+            p.add_patch(Circle((side, 0), s, facecolor="none", edgecolor=th.muted, linewidth=S.HAIR_PT, zorder=2))
+            inside = Circle((side, 0), s, facecolor=th.s(1), linewidth=0, zorder=3)
+            p.add_patch(inside)
+            inside.set_clip_path(rim)
+        ground.text((k + 0.5) * w, 342 + h + 18, f"σ {s:g}", ha="center", fontsize=S.SMALL_PT, color=th.ink)
     return fig
 
 
 _site("site-krf-sigma-sweep", krf_sigma_compute, krf_sigma_draw,
       alt="Contrast of 90 nm lines on a 180 nm pitch at KrF NA 0.8 versus the illumination sigma: zero until sigma "
-          "about 0.72, where the first diffraction orders start to enter the pupil, then rising.",
-      caption="<strong>Why a larger σ helps a k<sub>1</sub> ≈ 0.29 grating.</strong> The page's σ-sweep example"
-              " swept continuously (dots: the four values it prints; default adaptive source sampling): below σ"
-              " = λ/(p·NA) − 1 ≈ 0.72 no source point can put a first diffraction order through the pupil and "
-              "the image is flat, above it the off-axis part of the fill forms two-beam images. Conventional "
-              "fill only; default 2 % flare. <em>Model: Hopkins imaging ✅ · illumination pupil fills ✅.</em>",
+          "about 0.72, then rising. Below it the pupil at sigma 0.3, 0.5, 0.7 and 0.9: only at 0.9 do the first "
+          "diffraction orders reach into the pupil.",
+      caption="<strong>Why a larger σ helps a k<sub>1</sub> ≈ 0.29 grating.</strong> The example above, swept "
+              "continuously; the dots are the values it prints. Below σ ≈ 0.72 no source point puts a first order, the "
+              "source shifted by λ/(p·NA), through the pupil, and the image is flat. Above it, the off-axis part of the "
+              "fill forms two-beam images. Conventional fill only, 2 % flare. <em>Model: Hopkins imaging ✅ · "
+              "illumination pupil fills ✅.</em>",
       pages=("history/excimer-duv.md",))
 
 
@@ -225,21 +270,21 @@ def f2_bw_compute(fast):
 
 
 def f2_bw_draw(d, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 3.8))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(312)
+    ax = S.place(fig, 34, 72, S.COLUMN_PX - 44, 192)
+    S.style_axes(ax, th)
     ax.plot(d["bw"], d["mono"], color=th.muted, linewidth=S.HAIR_PT * 1.4, zorder=2)
-    ax.plot(d["bw"], d["multi"], color=th.s(1), linewidth=S.LINE_PT * 1.8, zorder=3)
-    ax.plot(d["bw"], d["poly"], color=th.s(2), zorder=4, linestyle=(0, (4, 3)))
-    ax.set_xlim(0, 5)
-    lo = min(d["poly"].min(), d["multi"].min())
-    ax.set_ylim(max(0.0, lo - 0.1), 1.0)
-    ax.set_xlabel("F₂ laser bandwidth, FWHM (pm)".replace("₂", "$_2$"))
+    ax.plot(d["bw"], d["multi"], color=th.s(1), zorder=3)
+    every = slice(4, None, 5)  # the narrow-band result at every half picometre
+    S.dot(ax, d["bw"][every], d["poly"][every], th.s(2), th, filled=False, zorder=4)
+    ax.set_xlim(0, 5.06)
+    ax.set_ylim(0.70, 0.87)
+    ax.set_yticks([0.70, 0.75, 0.80, 0.85], ["0.70", "0.75", "0.80", "0.85"])
+    ax.set_xlabel("F₂ laser bandwidth, FWHM (pm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("100 nm lines, 200 nm pitch, 157.63 nm, NA 0.85, σ 0.7")
-    ax.legend([Line2D([], [], color=th.muted), Line2D([], [], color=th.s(1), linewidth=S.LINE_PT * 1.8),
-               Line2D([], [], color=th.s(2), linestyle=(0, (4, 3)))],
-              ["monochromatic", "exact: TCC rebuilt per spectral sample", "narrow-band: centre-λ TCC + focus shift"],
-              loc="lower left")
+    ax.set_title("100 nm lines on a 200 nm pitch, 157.63 nm, NA 0.85, σ 0.7")
+    S.key(ax, [S.swatch(th.s(1), th), S.swatch(th.s(2), th, "o", filled=False), S.swatch(th.muted, th)],
+          ["exact: kernel rebuilt at each wavelength", "narrow-band: one kernel, focus shifted", "monochromatic"])
     return fig
 
 
@@ -247,11 +292,11 @@ _site("site-f2-bandwidth", f2_bw_compute, f2_bw_draw,
       alt="Contrast of 100 nm lines at 157 nm versus laser bandwidth from 0.1 to 5 picometres: it falls as the "
           "bandwidth grows because the single-material lens focuses each wavelength at a different depth; the "
           "exact per-wavelength and the narrow-band calculations lie on top of each other.",
-      caption="<strong>Why a single lens material makes bandwidth matter.</strong> The page's bandwidth "
-              "example, swept: each of the 7 spectral samples per line is focused at a different depth by the "
+      caption="<strong>Why a single lens material makes bandwidth matter.</strong> Each of the 7 spectral "
+              "samples per line is focused at a different depth by the "
               "default chromatic coefficient of a CaF<sub>2</sub> lens at 157 nm, so contrast falls with FWHM; "
               "the exact path (<code>compute_multiwavelength</code>) and the narrow-band approximation "
-              "(<code>compute_polychromatic</code>) agree at Δλ/λ ~ 10<sup>−5</sup>. Default 2 % flare. "
+              "(<code>compute_polychromatic</code>, circles) agree at Δλ/λ ~ 10<sup>−5</sup>. Default 2 % flare. "
               "<em>Model: broadband imaging ✅ · narrow-band approximation 🔶 · refractive optics ✅ (linear axial"
               " chromatic coefficient).</em>",
       pages=("history/157nm-detour.md", "sources/vuv-excimer.md"))
@@ -271,27 +316,28 @@ def why_imm_compute(fast):
         opt = huv.OpticsConfig.immersion_193i() if kind == "193i" else huv.OpticsConfig(numerical_aperture=na)
         c = np.array([_ls(huv, src, opt, 2 * h) for h in hp])
         out["rows"].append({"label": label, "c": c, "k1hp": 0.25 * src.wavelength_nm / na})
+    dry157, dry193, water = (float(np.interp(45.0, hp, r["c"])) for r in out["rows"])
+    assert max(dry157, dry193) < 1e-3 and water > 0.15, "the caption says that only immersion images 45 nm lines"
     return out
 
 
-#: The two home-page comparison figures sit side by side at ~457 px on a wide screen (``.huv-compare``):
-#: drawn 5.8 in wide, their 8.5 pt labels land at >= 9 px there and scale up in a full column.
-COMPARE_W_IN = 5.8
-
-
 def why_imm_draw(d, th):
-    fig, ax = plt.subplots(figsize=(COMPARE_W_IN, 3.6))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(334)
+    S.heading(ground, 34, 18, "Why immersion beat 157 nm", th)
+    ax = S.place(fig, 34, 46, 600, 240)
+    S.style_axes(ax, th)
     for slot, r in enumerate(d["rows"], start=1):
         ax.plot(d["hp"], r["c"], color=th.s(slot), zorder=3)
-        ax.axvline(r["k1hp"], color=th.s(slot), linewidth=S.HAIR_PT * 1.2, linestyle=(0, (3, 3)), zorder=2)
-    S.limit_line(ax, 45.0, th, "45 nm (page example)", where=0.97, side="left")
+    S.pointers(ax, [r["k1hp"] for r in d["rows"]], [th.s(s) for s in (1, 2, 3)], th)
+    S.note(ax, (d["rows"][2]["k1hp"], 0), "k₁ = 0.25", th, 0, 15, ha="center")
+    S.limit_line(ax, 45.0, th, "45 nm", where=0.98, side="left")
     ax.set_xlim(30, 100)
     ax.set_ylim(0, 1)
     ax.set_xlabel("Half-pitch of 1:1 lines (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("Why immersion beat 157 nm (σ 0.9; dotted: each tool's k₁ = 0.25)".replace("₁", "$_1$"))
-    _legend(ax, th, [r["label"].replace("₂", "$_2$") for r in d["rows"]], (1, 2, 3), loc="lower right")
+    ends = [(d["hp"][-1], r["c"][-1], lens) for r, lens in
+            zip(d["rows"], ("157 nm, dry, NA 0.85", "193 nm, dry, NA 0.93", "193 nm, water, NA 1.35"))]
+    S.end_labels(ax, ends, th)
     return fig
 
 
@@ -299,12 +345,12 @@ _site("site-why-immersion", why_imm_compute, why_imm_draw,
       alt="Contrast versus half-pitch for a dry 157 nm lens at NA 0.85, a dry 193 nm lens at NA 0.93 and 193 nm "
           "water immersion at NA 1.35: immersion keeps imaging down to about 38 nm half-pitch, the dry 157 nm lens "
           "only to about 49 nm and dry 193 nm to about 55 nm.",
-      caption="<strong>The comparison that ended the 157 nm programme.</strong> Contrast of 1:1 lines against "
-              "half-pitch for dry 157 nm at NA 0.85, dry 193 nm at NA 0.93 and 193 nm water immersion at NA 1.35 (σ "
-              "0.9, 2 % flare, scalar). Dotted: each tool's k<sub>1</sub> = 0.25 half-pitch (the image vanishes just "
-              "above it, at λ/(2NA·1.9)); dashed: the 45 nm example. <em>Model: Hopkins imaging ✅ · immersion "
+      caption="<strong>At 45 nm half-pitch (dashed) only water immersion still forms an image.</strong> Contrast of "
+              "1:1 lines against half-pitch for dry 157 nm at NA 0.85, dry 193 nm at NA 0.93 and 193 nm in water at NA "
+              "1.35 (σ 0.9, 2 % flare, scalar). Triangles: each tool's k<sub>1</sub> = 0.25 half-pitch (the image "
+              "vanishes just above it, at λ/(2NA·1.9)). <em>Model: Hopkins imaging ✅ · immersion "
               "lithography ✅ (water n = 1.437; no polarization in this chart).</em>",
-      pages=("history/157nm-detour.md", "index.md", "nodes/90-to-28nm.md"))
+      pages=("history/157nm-detour.md", "nodes/90-to-28nm.md"))
 
 
 def pol193_compute(fast):
@@ -321,20 +367,21 @@ def pol193_compute(fast):
 
 
 def pol193_draw(d, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.0))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(334)
+    S.heading(ground, 34, 18, "Dense lines at 193 nm in water, NA 1.35", th)
+    ax = S.place(fig, 34, 46, 562, 240)
+    S.style_axes(ax, th)
     x = d["pitch"]
-    ax.plot(x, d["scalar"], color=th.ink2, linewidth=S.HAIR_PT * 1.4, zorder=2)
-    for slot, key in ((1, "te"), (2, "tm"), (3, "un")):
-        ax.plot(x, d[key], color=th.s(slot), zorder=3)
+    ends = []
+    for color, key, name in ((th.s(1), "te", "TE, field along the lines"), (th.s(2), "tm", "TM, field across the lines"),
+                             (th.s(3), "un", "unpolarized"), (th.muted, "scalar", "scalar model")):
+        ax.plot(x, d[key], color=color, zorder=2 if key == "scalar" else 3)
+        ends.append((x[-1], d[key][-1], name))
+    S.end_labels(ax, ends, th)
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 1)
     ax.set_xlabel("Pitch of 1:1 lines (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("193i, NA 1.35, conventional σ 0.9: polarization decides the contrast")
-    ax.legend([Line2D([], [], color=th.s(i)) for i in (1, 2, 3)] + [Line2D([], [], color=th.ink2)],
-              ["TE (field along the lines)", "TM (field across the lines)", "unpolarized", "scalar model"],
-              loc="lower right")
     return fig
 
 
@@ -348,9 +395,6 @@ _site("site-193i-polarization", pol193_compute, pol193_draw,
               " illumination. Thin mask, ideal lens, image in water, no resist film. <em>Model: vector imaging "
               "✅ · immersion lithography ✅.</em>",
       pages=("history/immersion-multipatterning.md",))
-
-
-LELE_T = 0.3  # nominal, replaced by the dose-to-size threshold below
 
 
 def _dts_threshold(x, p, cd, centre, pitch):
@@ -393,32 +437,46 @@ def lele_compute(fast):
 
 
 def lele_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(S.FULL_WIDTH, 4.8), sharex=True,
-                                  gridspec_kw={"height_ratios": [3, 1], "hspace": 0.12})
-    S.style_axes(ax, th, grid="both")
-    x = d["x"]
-    ax.plot(x, d["target"], color=th.ink2, linewidth=S.HAIR_PT * 1.6, zorder=2)
-    ax.plot(x, d["a"], color=th.s(1), zorder=3)
-    ax.plot(x, d["b"], color=th.s(2), zorder=3)
-    for key, slot in (("t_a", 1), ("t_b", 2)):
-        ax.axhline(d[key], color=th.s(slot), linewidth=S.HAIR_PT, linestyle=(0, (3, 3)))
-    ax.set_ylim(0, None)
-    ax.set_ylabel("Relative intensity")
-    ax.set_title("Pitch splitting: 38 nm lines on a 76 nm pitch, ArF dry NA 0.93, σ 0.8")
-    ax.legend([Line2D([], [], color=th.ink2), Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))],
-              [f"single exposure at 76 nm pitch (contrast {d['c_target']:.2f})",
-               f"LELE exposure A, 152 nm pitch (contrast {d['c_a']:.2f})",
-               "LELE exposure B, shifted by 76 nm"], loc="upper center", bbox_to_anchor=(0.5, -0.62), ncol=1,
-              fontsize=S.SMALL_PT)
-    S.style_axes(ax2, th, grid=None)
-    pr = d["printed"].astype(float)
-    ax2.fill_between(x, 0, pr, step="mid", color=th.ink2, linewidth=0)
-    ax2.set_ylim(0, 1.05)
-    ax2.set_yticks([])
-    ax2.set_xlim(x[0], x[-1])
-    ax2.set_xlabel("x (nm)")
-    ax2.set_title("printed union (each exposure thresholded at its dose-to-size)", fontsize=S.SMALL_PT + 0.5)
-    fig.subplots_adjust(bottom=0.3)
+    fig, ground = S.canvas(388)
+    S.heading(ground, 34, 18, "38 nm lines on a 76 nm pitch, ArF dry, NA 0.93, σ 0.8", th)
+    lo, hi = -152.0, 152.0
+    w = 548
+    ax = S.place(fig, 34, 46, w, 196)
+    S.style_axes(ax, th)
+    ends = []
+    for color, key, name in ((th.muted, "target", f"one exposure, 76 nm pitch\ncontrast {d['c_target']:.2f}"),
+                             (th.s(1), "a", f"exposure A, 152 nm pitch\ncontrast {d['c_a']:.2f}"),
+                             (th.s(2), "b", "exposure B, shifted by 76 nm")):
+        x, p = between_samples(d["x"], d[key], lo, hi)
+        ax.plot(x, p, color=color, zorder=3)
+        ends.append((hi, p[-1], name))
+    S.end_labels(ax, ends, th)
+    for level in (d["t_a"], d["t_b"]):
+        S.limit_line(ax, level, th, axis="y")
+    S.note(ax, (lo, d["t_a"]), "38 nm lines print below the dashed level", th, 6, -24)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(0, 0.76)
+    ax.set_yticks([0, 0.2, 0.4, 0.6])
+    ax.set_xticks(np.arange(-152, 153, 76), [])
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    strip = S.place(fig, 34, 254, w, 84)
+    S.bare(strip)
+    strip.set_xlim(lo, hi)
+    strip.set_ylim(84, 0)
+    for k, (color, dark, name) in enumerate(((th.s(1), d["a"] < d["t_a"], "printed by A"),
+                                             (th.s(2), d["b"] < d["t_b"], "printed by B"),
+                                             (th.ink2, d["printed"], "both, 76 nm pitch"))):
+        y = 28 * k + 4
+        strip.axhline(y + 20, color=th.grid, linewidth=S.HAIR_PT, zorder=1)
+        for a, b in _printed(d["x"], dark):
+            strip.add_patch(plt.Rectangle((a, y), b - a, 20, facecolor=color, linewidth=0, zorder=2))
+        S.note(strip, (hi, y + 10), name, th, 8, 0)
+    axis = S.place(fig, 34, 338, w, 0.01)
+    S.style_axes(axis, th, grid=None)
+    axis.set_xlim(lo, hi)
+    axis.set_yticks([])
+    axis.set_xticks(np.arange(-152, 153, 76))
+    axis.set_xlabel("x (nm)")
     return fig
 
 
@@ -428,7 +486,7 @@ _site("site-lele-pitch-split", lele_compute, lele_draw,
       caption="<strong>Why pitch splitting works.</strong> One dry ArF exposure of a 76 nm pitch (k<sub>1</sub>"
               " = 0.18) has no modulation, but each LELE exposure carries every other line at 152 nm pitch; "
               "each is thresholded at the dose that prints 38 nm lines (dashed) and the two printed patterns "
-              "are united (bottom) — the page's LELE example. Default 2 % flare; perfect overlay. <em>Model: "
+              "are united (bottom). Default 2 % flare; perfect overlay. <em>Model: "
               "Hopkins imaging ✅ · multiple patterning 🔶 (constant-threshold resist, no etch).</em>",
       pages=("history/immersion-multipatterning.md", "research-modules.md"))
 
@@ -444,21 +502,23 @@ def nxe_hna_compute(fast):
 
 
 def nxe_hna_draw(d, th):
-    fig, ax = plt.subplots(figsize=(COMPARE_W_IN, 3.6))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(334)
+    S.heading(ground, 34, 18, "Tin plasma at 13.5 nm, conventional σ 0.9", th)
+    ax = S.place(fig, 34, 46, 600, 240)
+    S.style_axes(ax, th)
     x = d["pitch"]
     ax.plot(x, d["nxe"], color=th.s(1), zorder=3)
     ax.plot(x, d["hna"], color=th.s(2), zorder=3)
-    for na, slot in ((0.33, 1), (0.55, 2)):
-        ax.axvline(0.5 * d["lam"] / na, color=th.s(slot), linewidth=S.HAIR_PT * 1.2, linestyle=(0, (3, 3)))
-    S.limit_line(ax, 16.0, th, "16 nm (page example)", where=0.97, side="right")
+    S.pointers(ax, [0.5 * d["lam"] / na for na in (0.33, 0.55)], [th.s(1), th.s(2)], th)
+    S.note(ax, (0.5 * d["lam"] / 0.33, 0), "k₁ = 0.25", th, 0, 15, ha="center")
+    S.limit_line(ax, 16.0, th, "16 nm", where=0.98, side="right")
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 1)
+    ax.set_xticks([15, 20, 25, 30, 35, 40])
     ax.set_xlabel("Pitch of 1:1 lines (nm)")
     ax.set_ylabel("Aerial-image contrast")
-    ax.set_title("Sn LPP 13.5 nm, conventional σ 0.9 (dotted: k₁ = 0.25 pitch)".replace("₁", "$_1$"))
-    _legend(ax, th, ["NXE, NA 0.33 (unobscured)", "High-NA, NA 0.55 (0.2·NA obscuration, assumed)"], (1, 2),
-            loc="lower right")
+    S.end_labels(ax, [(x[-1], d["nxe"][-1], "NA 0.33"),
+                      (x[-1], d["hna"][-1], "NA 0.55, centre\nblocked (assumed)")], th)
     return fig
 
 
@@ -468,10 +528,11 @@ _site("site-euv-nxe-vs-high-na", nxe_hna_compute, nxe_hna_draw,
       caption="<strong>Resolution at NA 0.33 against NA 0.55.</strong> Contrast of 1:1 lines against pitch "
               "through the simulator's EUV presets (Sn LPP, conventional σ 0.9, two-period commensurate "
               "fields): isotropic pupil — the anamorphic 4×/8× magnification is not modelled — with a 0.2·NA "
-              "central obscuration assumed for High-NA; thin mask (no mask-3D shadowing), no flare. <em>Model: "
+              "central obscuration assumed for High-NA; thin mask (no mask-3D shadowing), no flare. Triangles: "
+              "k<sub>1</sub> = 0.25; dashed: a 16 nm pitch. <em>Model: "
               "Hopkins imaging ✅ · EUV projection optics 🔶 (obscuration assumed).</em>",
-      pages=("history/euv.md", "nodes/angstrom-era.md", "index.md", "README.md"),
-      extra={"width": {"README.md": 820}})  # README <picture> width (DESIGN §6.2; INT late-binding edit)
+      pages=("history/euv.md", "nodes/angstrom-era.md", "README.md"),
+      extra={"width": {"README.md": S.COLUMN_PX}})
 
 
 def schw_compute(fast):
@@ -491,27 +552,31 @@ def schw_compute(fast):
 
 
 def schw_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.9), gridspec_kw={"wspace": 0.28})
-    S.style_axes(ax, th, grid="both")
-    S.style_axes(ax2, th, grid="both")
-    for slot, r in enumerate(d["rows"], start=1):
-        sel = np.abs(r["x"]) <= 60.0
-        ax.plot(r["x"][sel], r["p"][sel], color=th.s(slot), zorder=3)
-        ax2.plot(d["pitch"], r["cvp"], color=th.s(slot), zorder=3)
-    ax.set_xlim(-60, 60)
-    ax.set_ylim(0, None)
+    fig, ground = S.canvas(346)
+    S.key_row(ground, 34, 12, [S.swatch(th.s(i), th) for i in (1, 2, 3)] + [S.swatch(th.axis, th, "box")],
+              ["no central obscuration", "0.25 of the pupil radius blocked", "0.40 blocked", "absorber on the mask"],
+              columnspacing=1.4)
+    ax = S.place(fig, 34, 74, 336, 224)
+    ax.set_ylim(0, 1.35)
+    ax.set_yticks([0, 0.5, 1.0])
+    _profiles(ax, d["rows"], th, 30.0, 60.0, -30.0, 90.0, label=None)
+    ax.set_xticks([-30, 0, 30, 60, 90])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("Relative intensity")
-    ax.set_title("(a) 30 nm lines, 60 nm pitch")
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ax.set_title("(a) 30 nm lines on a 60 nm pitch")
+    ax2 = S.place(fig, 446, 74, 326, 224)
+    S.style_axes(ax2, th)
+    for slot, r in enumerate(d["rows"], start=1):
+        ax2.plot(d["pitch"], r["cvp"], color=th.s(slot), zorder=3)
+        S.dot(ax2, [60.0], [r["c"]], th.s(slot), th, zorder=4)
+        S.note(ax2, (60.0, r["c"]), f"{r['c']:.2f}", th, 0, 8 if slot < 3 else -9)
     ax2.set_xlim(d["pitch"][0], d["pitch"][-1])
-    ax2.set_ylim(0, 1)
+    ax2.set_ylim(0, 1.1)
+    ax2.set_yticks([0, 0.5, 1.0])
+    ax2.set_xticks([30, 60, 90, 120])
     ax2.set_xlabel("Pitch of 1:1 lines (nm)")
     ax2.set_ylabel("Aerial-image contrast")
-    ax2.set_title("(b) Contrast vs pitch")
-    fig.legend([Line2D([], [], color=th.s(i)) for i in (1, 2, 3)],
-               [f"obscuration {r['obs']:.2f}: contrast at 60 nm {r['c']:.2f}" for r in d["rows"]],
-               loc="lower center", ncol=3, fontsize=S.SMALL_PT)
-    fig.subplots_adjust(bottom=0.27)
+    ax2.set_title("(b) Contrast against pitch")
     return fig
 
 
@@ -519,7 +584,7 @@ _site("site-schwarzschild-obscuration", schw_compute, schw_draw,
       alt="Image cross-sections of 30 nm lines through a 0.3 NA Schwarzschild objective with central obscuration "
           "0, 0.25 and 0.4, and contrast versus pitch for the three, showing the mid-pitch contrast lost to the "
           "obscuration.",
-      caption="<strong>13.5 nm through a Schwarzschild objective.</strong> The page's example (Sn LPP σ 0.5, NA"
+      caption="<strong>13.5 nm through a Schwarzschild objective.</strong> The example above (Sn LPP σ 0.5, NA"
               " 0.3, 30 nm lines on 60 nm) for three central obscurations: blocking the pupil centre removes "
               "some zero-order/first-order pairs and changes contrast pitch by pitch; images are normalized to "
               "the clear field of the same pupil. Default 3 % flare; scalar mirror reflectance. <em>Model: "
@@ -546,20 +611,25 @@ def liga_ec_compute(fast):
 
 
 def liga_ec_draw(rows, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.0))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(422)
+    S.heading(ground, 34, 18, "Dose through 500 µm of PMMA", th)
+    ax = S.place(fig, 34, 46, S.COLUMN_PX - 46, 200)
+    S.style_axes(ax, th)
     ax.set_yscale("log")
     for slot, r in enumerate(rows, start=1):
         ax.plot(r["z"], r["dose"], color=th.s(slot), zorder=3)
-    S.limit_line(ax, 20.0, th, "damage ceiling 20 kJ/cm³", axis="y", where=0.99, side="left", va="bottom")
-    S.limit_line(ax, 3.0, th, "clearing dose 3 kJ/cm³", axis="y", where=0.99, side="left", va="top")
+    S.limit_line(ax, 20.0, th, "damage ceiling, 20 kJ/cm³", axis="y", where=0.995, side="left", va="bottom")
+    S.limit_line(ax, 3.0, th, "clearing dose, 3 kJ/cm³", axis="y", where=0.005, side="right", va="bottom")
     ax.set_xlim(0, 500)
-    ax.set_ylim(2, 1000)
+    ax.set_ylim(2, 200)
+    ax.set_yticks([2, 5, 10, 20, 50, 100, 200], ["2", "5", "10", "20", "50", "100", "200"])
+    ax.minorticks_off()
     ax.set_xlabel("Depth in PMMA (µm)")
     ax.set_ylabel("Absorbed dose (kJ/cm³)")
-    ax.set_title("LIGA: harder spectra expose 500 µm of PMMA more evenly")
-    _legend(ax, th, [f"{r['label']}: top/bottom {r['ratio']:.1f}" for r in rows], range(1, 5), loc="upper right",
-            fontsize=S.SMALL_PT)
+    S.table(ground, 298, [(0, "left", "Bending-magnet spectrum"), (400, "right", "Dose at the top (kJ/cm³)"),
+                          (560, "right", "Top ÷ bottom"), (S.COLUMN_PX, "right", "Above the damage ceiling")],
+            [({"color": th.s(slot)}, [r["label"], f"{r['dose'][0]:.1f}", f"{r['ratio']:.1f}",
+                                      "at the top" if r["exceeds"] else "nowhere"]) for slot, r in enumerate(rows, start=1)], th)
     return fig
 
 
@@ -567,7 +637,7 @@ _site("site-liga-critical-energy", liga_ec_compute, liga_ec_draw,
       alt="Depth-dose curves through 500 micrometres of PMMA for bending-magnet spectra with critical energies 3, "
           "6.23 and 10 keV and for 6.23 keV behind 20 micrometres of aluminium; softer spectra put far more dose "
           "at the top for the same 3 kJ/cm3 at the bottom.",
-      caption="<strong>Harder spectra expose 500 µm of PMMA more evenly.</strong> The page's LIGA example as "
+      caption="<strong>Harder spectra expose 500 µm of PMMA more evenly.</strong> The LIGA example above as "
               "depth-dose curves: bending-magnet spectra of critical energy 3, 6.23 and 10 keV (and 6.23 keV "
               "through a 20 µm Al filter) on 500 µm PMMA behind the default 20 µm Au / 2 µm Ti mask, each "
               "scaled so the bottom receives the 3 kJ/cm³ clearing dose. <em>Model: LIGA depth dose ✅ (NIST μ /"
@@ -589,37 +659,46 @@ def interf_talbot_compute(fast):
             "dtl": np.asarray(t.stationary_image)[0]}
 
 
+def _carpet(ax, values, x, z, cmap, vmin, vmax):
+    """A Talbot carpet with the propagation distance to the right and x upwards; the samples are pixel centres."""
+    dx, dz = (x[1] - x[0]) / 2, (z[1] - z[0]) / 2
+    return ax.imshow(values.T, origin="lower", aspect="auto", cmap=cmap, vmin=vmin, vmax=vmax, interpolation="bilinear",
+                     extent=[z[0] - dz, z[-1] + dz, x[0] - dx, x[-1] + dx])
+
+
 def interf_talbot_draw(d, th):
-    fig = plt.figure(figsize=(S.WIDE_WIDTH + 0.4, 4.0))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1.3, 1], wspace=0.55)
+    fig, ground = S.canvas(526)
     cmap = S.field_cmap()
-    ax = fig.add_subplot(gs[0, 0])
+    ax = S.place(fig, 40, 46, 690, 150)
     im = ax.imshow(d["pac"], origin="upper", aspect="auto", cmap=cmap, vmin=float(d["pac"].min()),
-                   vmax=float(d["pac"].max()),
-                   extent=[d["x"][0], d["x"][-1], d["z"][-1], d["z"][0]], interpolation="bilinear")
+                   vmax=float(d["pac"].max()), extent=[0, 772, 300, 0], interpolation="bilinear")
     S.image_axes(ax, th)
+    ax.set_yticks([0, 100, 200, 300])
+    ax.set_xticks([0, 193, 386, 579, 772])
     ax.set_xlabel("x (nm)")
     ax.set_ylabel("Depth in resist (nm)")
-    ax.set_title("(a) two beams, 193 nm, 30°: PAC", fontsize=S.SMALL_PT + 0.5)
-    S.colorbar(fig, im, ax, th, "PAC m")
-    ax2 = fig.add_subplot(gs[0, 1])
-    car = d["carpet"]
-    ax2.imshow(car.T, origin="lower", aspect="auto", cmap=cmap, vmin=0, vmax=float(np.percentile(car, 99.5)),
-               extent=[d["cz"][0] / 1e3, d["cz"][-1] / 1e3, d["cx"][0], d["cx"][-1]], interpolation="nearest")
+    ax.set_title("(a) Two beams at ±30°, 193 nm: a 193 nm fringe period")
+    S.colorbar(fig, im, ax, th, "PAC left", ticks=[0.94, 0.96, 0.98, 1.0])
+    ax2 = S.place(fig, 40, 304, 520, 172)
+    _carpet(ax2, d["carpet"], d["cx"], d["cz"] / 1e3, cmap, 0, float(np.percentile(d["carpet"], 99.5)))
     S.image_axes(ax2, th)
     ax2.set_xlabel("Distance behind the grating (µm)")
-    ax2.set_ylabel("x (nm)")
-    ax2.set_title(f"(b) Talbot carpet, 1 µm grating, z_T ≈ {d['zt'] / 1e3:.1f} µm", fontsize=S.SMALL_PT + 0.5)
-    ax3 = fig.add_subplot(gs[0, 2])
-    S.style_axes(ax3, th, grid="both")
-    ax3.plot(d["xi"], d["coh"] / d["coh"].max(), color=th.muted, linewidth=S.HAIR_PT * 1.4)
-    ax3.plot(d["xi"], d["dtl"] / d["dtl"].max(), color=th.s(1), zorder=3)
-    ax3.set_xlabel("x (nm)")
-    ax3.set_ylim(0, 1.45)
-    ax3.set_title("(c) normalized images", fontsize=S.SMALL_PT + 0.5)
-    ax3.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.muted)],
-               ["DTL (gap-averaged)", f"coherent, gap {d['gap'] / 1e3:.1f} µm"], loc="upper center", ncol=1,
-               fontsize=S.SMALL_PT - 0.5)
+    ax2.set_ylabel("x (µm)")
+    ax2.set_yticks([0, 500, 1000, 1500, 2000], ["0", "0.5", "1.0", "1.5", "2.0"])
+    ax2.set_xticks([0, 5, 10, 15, 20])
+    ax2.set_title(f"(b) Talbot carpet of a 1 µm grating, one Talbot length ≈ {d['zt'] / 1e3:.1f} µm")
+    # the images share the x axis of the carpet: one of its columns, and the average over the scanned gap
+    ax3 = S.place(fig, 584, 304, 190, 172)
+    S.style_axes(ax3, th, grid=None)
+    ax3.plot(d["coh"], d["xi"], color=th.muted, linewidth=S.HAIR_PT * 1.4, zorder=2)
+    ax3.plot(d["dtl"], d["xi"], color=th.s(1), zorder=3)
+    ax3.set_ylim(0, 2000)
+    ax3.set_xlim(0, 1.45)
+    ax3.set_yticks([0, 500, 1000, 1500, 2000], [])
+    ax3.set_xlabel("Intensity (clear field = 1)")
+    ax3.set_title("(c) Images")
+    # in the line of the carpet's unit, so that both titles stand on one line
+    S.key_row(ground, 584, 291, [S.swatch(th.s(1), th), S.swatch(th.muted, th)], ["DTL", f"at {d['gap'] / 1e3:.1f} µm"])
     return fig
 
 
@@ -627,12 +706,12 @@ _site("site-interference-and-talbot", interf_talbot_compute, interf_talbot_draw,
       alt="Left: a two-beam interference pattern recorded as a photoactive-compound map with a 193 nm fringe "
           "period. Middle: the Talbot carpet behind a 1 micrometre grating lit at 193 nm. Right: the displacement-"
           "Talbot image, which has half the grating period.",
-      caption="<strong>Lensless patterning at 193 nm.</strong> (a) The page's two-beam example (30° half-angle in air, "
-              "resist n = 1.7): the 193 nm fringe period in the Dill photoactive compound (PAC) through depth, which "
-              "falls only from 1.00 to 0.92 at the default dose, so the scale is stretched; (b) self-imaging behind a 1 "
-              "µm binary grating by exact angular-spectrum propagation and (c) its scanned-gap (DTL) average at half "
-              "the period. <em>Model: multi-beam interference ✅ (per-beam scalar absorption, no substrate reflection) · "
-              "Talbot / DTL 🔶 (scalar thin mask, coherent normal illumination).</em>",
+      caption="<strong>Lensless patterning at 193 nm.</strong> (a) The example's two beams leave a pattern of photoactive "
+              "compound (PAC) in resist of index 1.7; it falls only to 0.92 at the default dose, so the scale is "
+              "stretched. (b, c) A 1 µm binary grating images itself; averaged over a scanned gap, as in displacement "
+              "Talbot lithography (DTL), the image has half the period. <em>Model: multi-beam interference ✅ (per-beam "
+              "scalar absorption, no substrate reflection) · Talbot / DTL 🔶 (scalar thin mask, coherent normal "
+              "illumination).</em>",
       pages=("history/parallel-paths.md",))
 
 
@@ -664,35 +743,46 @@ def oai_compute(fast):
         out.append({"label": label, "pitch": pitch, "lam": src.wavelength_nm, "na": na,
                     "conv": np.array([_ls(huv, src, opt, float(p)) for p in pitch]),
                     "dip": np.array([_ls(huv, dip, opt, float(p)) for p in pitch])})
+        # both sources reach sigma 0.9, so both lose the first orders at one pitch; near it the dipole images far better
+        assert max(_ls(huv, s, opt, 0.999 * src.wavelength_nm / (1.9 * na)) for s in (src, dip)) < 1e-3
+        disc, dipole = (_ls(huv, s, opt, 2 * 0.285 * src.wavelength_nm / na) for s in (src, dip))
+        stated(dipole, "0.5"), stated(disc, "0.07")
     return out
 
 
 def oai_draw(rows, th):
-    fig, axes = plt.subplots(1, 3, figsize=(S.WIDE_WIDTH + 0.4, 3.7), gridspec_kw={"wspace": 0.25})
-    for ax, r in zip(axes, rows):
-        S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(336)
+    S.key_row(ground, 34, 12, [S.swatch(th.s(1), th), S.swatch(th.s(2), th)],
+              ["conventional disc, σ 0.9", "x-dipole, poles at σ 0.75 with radius 0.15"], columnspacing=1.4)
+    w, gap = 233, 20
+    ticks = ([70, 80, 90, 100, 110], [20, 25, 30, 35], [15, 20, 25])
+    for k, r in enumerate(rows):
+        ax = S.place(fig, 34 + k * (w + gap), 74, w, 214)
+        S.style_axes(ax, th)
         ax.plot(r["pitch"], r["conv"], color=th.s(1), zorder=3)
         ax.plot(r["pitch"], r["dip"], color=th.s(2), zorder=3)
-        S.limit_line(ax, 0.5 * r["lam"] / r["na"], th, "k₁ = 0.25".replace("₁", "$_1$"), where=0.97, side="right")
+        S.limit_line(ax, 0.5 * r["lam"] / r["na"], th, "k₁ = 0.25", where=0.99, side="right")
         ax.set_xlim(r["pitch"][0], r["pitch"][-1])
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, 1.08)
+        ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_xticks(ticks[k])
         ax.set_title(r["label"])
         ax.set_xlabel("Pitch (nm)")
-    axes[0].set_ylabel("Aerial-image contrast")
-    fig.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.s(2))],
-               ["conventional σ 0.9", "x-dipole, poles at σ 0.75 (radius 0.15)"], loc="lower center", ncol=2)
-    fig.subplots_adjust(bottom=0.26)
+        if k:
+            ax.tick_params(labelleft=False)
+        else:
+            ax.set_ylabel("Aerial-image contrast")
     return fig
 
 
 _site("site-k1-contrast-vs-pitch-oai", oai_compute, oai_draw,
       alt="Contrast versus pitch on 193 nm immersion, 0.33 NA EUV and 0.55 NA EUV for conventional and dipole "
-          "illumination; the dipole keeps contrast down to close to the k1 = 0.25 pitch on each tool, the "
-          "conventional source loses it well before.",
-      caption="<strong>The dipole keeps contrast to k<sub>1</sub> = 0.25; the conventional disc fades near "
-              "λ/(NA·1.9).</strong> 1:1 lines on 193i (water NA 1.35), EUV NA 0.33 and High-NA 0.55: conventional σ 0.9 "
-              "against an x-dipole with poles at σ 0.75. On High-NA the dipole falls again above ≈ 22 nm pitch, where "
-              "its first orders land in the assumed 0.2·NA obscuration; thin mask, isotropic pupils, no resist. "
+          "illumination; on each tool both reach zero at the same pitch, just above k1 = 0.25, from which the "
+          "dipole's contrast rises steeply and the conventional source's slowly.",
+      caption="<strong>Both sources stop imaging at λ/(1.9·NA), k<sub>1</sub> ≈ 0.26; at k<sub>1</sub> = 0.285 the "
+              "dipole still has contrast 0.5, the disc 0.07.</strong> 1:1 lines on 193i (water NA 1.35), EUV "
+              "NA 0.33 and High-NA 0.55. On High-NA the dipole falls again above ≈ 22 nm pitch, "
+              "where its first orders land in the assumed 0.2·NA obscuration; thin mask, isotropic pupils, no resist. "
               "<em>Model: Hopkins imaging ✅ · illumination pupil fills ✅ (two-pole dipole) · EUV projection optics 🔶 "
               "(obscuration assumed) · immersion lithography ✅.</em>",
       pages=("nodes/litho-math.md",), requires=("illumination",))
@@ -718,21 +808,27 @@ def dof_compute(fast):
 
 
 def dof_draw(d, th):
-    fig, axes = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.9), sharey=True, gridspec_kw={"wspace": 0.08})
+    fig, ground = S.canvas(336)
+    S.key_row(ground, 34, 12, [S.swatch(th.s(1), th), S.swatch(th.s(2), th)], ["NA 0.33", "NA 0.55"], columnspacing=1.4)
     z = d["focus"]
-    for ax, key, title in ((axes[0], "a", "(a) 32 nm pitch on both presets"),
-                           (axes[1], "b", "(b) equal k₁ ≈ 0.39, unobscured pupils".replace("₁", "$_1$"))):
-        S.style_axes(ax, th, grid="both")
+    for k, (key, title) in enumerate((("a", "(a) 32 nm pitch on both presets"),
+                                      ("b", "(b) Equal k₁ ≈ 0.39, unobscured pupils"))):
+        ax = S.place(fig, 34 + k * 384, 74, 360, 214)
+        S.style_axes(ax, th)
         for slot, r in enumerate(d[key], start=1):
             ax.plot(z, r["c"], color=th.s(slot), zorder=3)
         ax.set_xlim(z[0], z[-1])
+        ax.set_ylim(0, 1)
+        ax.set_xticks([-100, -50, 0, 50, 100])
         ax.set_xlabel("Focus (nm)")
         ax.set_title(title)
-        _legend(ax, th, [r["label"] for r in d[key]], (1, 2), loc="upper center", bbox_to_anchor=(0.5, -0.17),
-                ncol=2, fontsize=S.SMALL_PT)
-    axes[0].set_ylim(0, 1)
-    axes[0].set_ylabel("Aerial-image contrast")
-    fig.subplots_adjust(bottom=0.26)
+        if k:
+            ax.tick_params(labelleft=False)
+            wide, narrow = (r["label"].split(", ")[1] for r in d[key])
+            S.note(ax, (-78, float(np.interp(-78, z, d[key][0]["c"]))), wide, th, -16, 9, ha="center")
+            S.note(ax, (0, 0.1), narrow, th)
+        else:
+            ax.set_ylabel("Aerial-image contrast")
     return fig
 
 
@@ -740,9 +836,9 @@ _site("site-euv-depth-of-focus", dof_compute, dof_draw,
       alt="Contrast versus focus for 0.33 and 0.55 NA EUV: at the same 32 nm pitch the 0.55 NA image starts higher "
           "but fades faster with defocus; at equal k1 both start near 0.5 and the 0.55 NA image fades about three "
           "times faster.",
-      caption="<strong>The depth-of-focus price of NA 0.55.</strong> Sn LPP, conventional σ 0.9: (a) the "
-              "angstrom-era example, a 32 nm pitch through the NXE and High-NA presets; (b) the High-NA page's "
-              "example, equal k<sub>1</sub> (32 nm at 0.33, 19.2 nm at 0.55) through ideal unobscured pupils. "
+      caption="<strong>The depth-of-focus price of NA 0.55.</strong> Sn LPP, conventional σ 0.9: (a) a 32 nm pitch "
+              "through the NXE and High-NA presets; (b) "
+              "equal k<sub>1</sub> (32 nm at 0.33, 19.2 nm at 0.55) through ideal unobscured pupils. "
               "The engine applies the exact non-paraxial defocus phase per source point; image in air, no "
               "resist, no mask-3D best-focus shifts. <em>Model: defocus / through-focus imaging ✅ · EUV "
               "projection optics 🔶.</em>",
@@ -765,34 +861,39 @@ def sadp_compute(fast):
 
 
 def sadp_draw(d, th):
-    fig = plt.figure(figsize=(S.WIDE_WIDTH, 4.6))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.4, 1], hspace=0.6, wspace=0.28)
-    ax = fig.add_subplot(gs[0, 0])
-    S.style_axes(ax, th, grid="both")
-    ax.plot(d["w"], d["walk"], color=th.s(1), zorder=3)
-    ax.set_xlabel("Mandrel CD W (nm)")
-    ax.set_ylabel("Pitch walk (nm)")
-    ax.set_title("(a) SADP, P = 128 nm, t = 32 nm")
-    ax2 = fig.add_subplot(gs[0, 1])
-    S.style_axes(ax2, th, grid="both")
-    sp = d["spaces"]
-    for k in range(sp.shape[1]):
-        ax2.plot(48 + d["dl"], sp[:, k], color=th.s(2), linewidth=S.LINE_PT * 0.8, zorder=3)
-    ax2.set_xlabel("Mandrel CD W (nm)")
-    ax2.set_ylabel("Spaces (nm)")
-    ax2.set_title("(b) SAQP, P = 128 nm, t₁ = t₂ = 16 nm".replace("₁", "$_1$").replace("₂", "$_2$"))
-    ax3 = fig.add_subplot(gs[1, :])
-    names = list(d["cart"])
-    for i, name in enumerate(names):
-        for a, b in d["cart"][name]:
-            ax3.add_patch(plt.Rectangle((a, i - 0.35), b - a, 0.7, color=th.s(1 if "SADP" in name else 2), lw=0))
-    ax3.set_yticks(range(len(names)))
-    ax3.set_yticklabels(names, fontsize=S.SMALL_PT)
-    ax3.set_xlim(0, 128)
-    ax3.set_ylim(len(names) - 0.5, -0.5)
-    ax3.set_xlabel("x across one mandrel period (nm)")
-    S.style_axes(ax3, th, grid=None)
-    ax3.set_title("(c) printed lines over one 128 nm mandrel period")
+    fig, ground = S.canvas(434)
+    plots = ((34, "(a) SADP with 32 nm spacers", th.s(1), "SADP", d["w"], d["walk"][:, None], "Pitch walk (nm)", (0, 13), 6.0),
+             (436, "(b) SAQP with two 16 nm spacers", th.s(2), "SAQP", 48 + d["dl"], d["spaces"], "Spaces between the lines (nm)",
+              (11, 21), 2.0))
+    for x0, title, color, family, w, curves, unit, ylim, step in plots:
+        ax = S.place(fig, x0, 46, 336, 176)
+        S.style_axes(ax, th)
+        for k in range(curves.shape[1]):
+            ax.plot(w, curves[:, k], color=color, zorder=3)
+        ax.set_xlim(w[0], w[-1])
+        ax.set_ylim(*ylim)
+        ax.set_yticks(np.arange(math.ceil(ylim[0] / step) * step, ylim[1], step))
+        ax.set_xlabel("Mandrel width W (nm)")
+        ax.set_ylabel(unit)
+        ax.set_title(title)
+        cases = [(float(name.split("= ")[1].split()[0]), lines) for name, lines in d["cart"].items() if family in name]
+        strip = S.place(fig, x0, 290, 336, 96)
+        S.style_axes(strip, th, grid=None)
+        strip.set_xlim(0, 128)
+        strip.set_ylim(96, 0)
+        strip.set_yticks([])
+        strip.spines["left"].set_visible(False)
+        strip.set_xticks(np.arange(0, 129, 32))
+        strip.set_xlabel("x across one mandrel period (nm)")
+        for row, (at, lines) in enumerate(cases):
+            y = 48 * row
+            walk = np.interp(at, w, d["walk"] if family == "SADP" else d["saqp_walk"])
+            strip.text(0, y + 12, f"W = {at:g} nm: " + ("even" if walk < 1e-9 else f"pitch walk {walk:g} nm"),
+                       fontsize=S.SMALL_PT, color=th.ink)
+            for a, b in lines:
+                strip.add_patch(plt.Rectangle((a, y + 19), b - a, 18, facecolor=color, linewidth=0))
+            for k in range(curves.shape[1]):
+                S.dot(ax, [at], [np.interp(at, w, curves[:, k])], color, th, zorder=5)
     return fig
 
 
@@ -800,10 +901,10 @@ _site("site-sadp-saqp-pitch-walk", sadp_compute, sadp_draw,
       alt="Self-aligned double and quadruple patterning geometry: SADP pitch walk grows linearly with mandrel-width "
           "error, SAQP spaces split into different values when the mandrel width departs from 48 nm, and cartoons "
           "of the resulting lines.",
-      caption="<strong>Pitch walk from the SADP/SAQP example.</strong> <code>api.sadp(128, W, 32)</code> gives "
-              "walk = |2W + 2t − P| (zero at W = 32 nm) and <code>api.saqp(128, W, 16, 16)</code> the SAQP "
-              "spaces, uniform 16 nm at W = 48 nm; (c) the line positions over one mandrel period. <em>Model: "
-              "multiple patterning 🔶 (SADP/SAQP purely geometric: ideal conformal spacers, no deposition or "
+      caption="<strong>A mandrel off its width makes the pitch walk.</strong> <code>api.sadp(128, W, 32)</code> gives walk = "
+              "|2W + 2t − P| (zero at W = 32 nm) and <code>api.saqp(128, W, 16, 16)</code> the SAQP spaces, uniform 16 "
+              "nm at W = 48 nm; below each chart, the lines over one mandrel period at the two marked widths. "
+              "<em>Model: multiple patterning 🔶 (SADP/SAQP purely geometric: ideal conformal spacers, no deposition or "
               "etch physics).</em>",
       pages=("nodes/22-to-10nm.md", "research-modules.md"))
 
@@ -837,26 +938,36 @@ def cone_compute(fast):
 
 
 def cone_draw(d, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 4.2))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(424)
+    S.heading(ground, 34, 18, "An ideal Mo/Si mask blank and the cone of light each scanner sends to it", th)
+    w = S.COLUMN_PX - 44
+    ax = S.place(fig, 34, 46, w, 196)
+    S.style_axes(ax, th)
     keys = list(d["mirrors"])
-    for slot, k in enumerate(keys, start=1):
+    for slot, (k, at, dx, dy) in enumerate(zip(keys, (12.6, 13.6), (-8, 8), (-6, 6)), start=1):
         m = d["mirrors"][k]
         ax.plot(d["ang"], m["r"], color=th.s(slot), zorder=3)
-    for i, c in enumerate(d["cones"]):
-        slot = keys.index(c["key"]) + 1
-        y = 0.05 + 0.1 * i
-        a0, a1 = max(0.0, c["cra"] - c["half"]), c["cra"] + c["half"]
-        ax.plot([a0, a1], [y, y], color=th.s(slot), linewidth=S.LINE_PT * 2.2, solid_capstyle="butt")
-        ax.text(a0, y + 0.018, f"{c['label']}: R {c['lo']:.2f} … {c['hi']:.2f}", va="bottom", color=th.ink2,
-                fontsize=S.SMALL_PT)
+        S.note(ax, (at, float(np.interp(at, d["ang"], m["r"]))), f"period tuned at {m['cra']:.1f}°", th, dx, dy)
     ax.set_xlim(0, 20)
     ax.set_ylim(0, 0.8)
-    ax.set_xlabel("Angle of incidence on the mask (°)")
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+    ax.set_xticks(np.arange(0, 21, 5), [])
     ax.set_ylabel("Reflectance at 13.5 nm (unpolarized)")
-    ax.set_title("Ideal Mo/Si mask blank vs the mask-side cone of light")
-    _legend(ax, th, [f"period tuned for a {d['mirrors'][k]['cra']:.1f}° chief ray" for k in keys],
-            range(1, len(keys) + 1), loc="upper right")
+    strip = S.place(fig, 34, 252, w, 124)
+    S.style_axes(strip, th, grid="x")
+    strip.set_xlim(0, 20)
+    strip.set_ylim(124, 0)
+    strip.set_yticks([])
+    strip.spines["left"].set_visible(False)
+    strip.set_xticks(np.arange(0, 21, 5))
+    strip.set_xlabel("Angle of incidence on the mask (°)")
+    names = ("NA 0.33 at 4×", "NA 0.55 at 4×", "NA 0.55, 8× direction")
+    for row, (c, name) in enumerate(zip(d["cones"], names)):
+        a0, a1, y = max(0.0, c["cra"] - c["half"]), c["cra"] + c["half"], 41 * row + 26
+        color = th.s(keys.index(c["key"]) + 1)
+        strip.plot([a0, a1], [y, y], color=color, linewidth=6 * S.PX, solid_capstyle="butt", zorder=3)
+        S.note(strip, (a0, y), f"{name}: reflectance {c['lo']:.2f} at one edge, {c['hi']:.2f} at the other", th, 0, 7,
+               ha="left", color=th.ink)
     return fig
 
 
@@ -865,10 +976,9 @@ _site("site-mask-cone-reflectance", cone_compute, cone_draw,
           "range of angles each scanner design sends to the mask; at 0.55 NA with 4x reduction the range runs into "
           "the steep fall-off, with 8x it stays on the plateau.",
       caption="<strong>Why the High-NA mask wants 8× in one direction.</strong> Reflectance of an ideal "
-              "40-period Mo/Si blank at 13.5 nm, period tuned for the chief-ray angle (max(6°, cone "
-              "half-angle)), against the mask-side cone half-angle asin(NA/M) — the High-NA page's example; "
-              "bars show each design's cone and the reflectance at its two edges. Ideal multilayer (no "
-              "absorber, capping or roughness) and the single worst ray, not a mask-3D calculation. <em>Model: "
+              "40-period Mo/Si blank at 13.5 nm, its period tuned for the chief ray (max(6°, cone half-angle)). The bars "
+              "reach asin(NA/M) to either side of that ray; the example below prints the reflectance at their ends. Ideal "
+              "multilayer (no absorber, capping or roughness) and the single worst ray, not a mask-3D calculation. <em>Model: "
               "multilayer mirrors ✅.</em>",
       pages=("future/high-na-and-hyper-na.md",))
 
@@ -889,28 +999,31 @@ def beuv_compute(fast):
 
 
 def beuv_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.8), gridspec_kw={"wspace": 0.28})
-    S.style_axes(ax, th, grid="both")
-    S.style_axes(ax2, th, grid="both")
-    for slot, r in enumerate(d["rows"], start=1):
-        sel = np.abs(r["x"]) <= 20.0
-        ax.plot(r["x"][sel], r["p"][sel], color=th.s(slot), zorder=3)
-        ax2.plot(d["pitch"], r["cvp"], color=th.s(slot), zorder=3)
-        ax2.axvline(r["lam"] / (0.33 * 1.9), color=th.s(slot), linewidth=S.HAIR_PT * 1.2, linestyle=(0, (3, 3)))
-    ax.set_xlim(-20, 20)
-    ax.set_ylim(0, None)
+    fig, ground = S.canvas(336)
+    S.key_row(ground, 34, 12, [S.swatch(th.s(1), th), S.swatch(th.s(2), th), S.swatch(th.axis, th, "box"),
+                              S.swatch(th.muted, th, "^")],
+              [*(f"{r['lam']:.1f} nm" for r in d["rows"]), "absorber on the mask", "λ/(1.9·NA)"], columnspacing=1.4)
+    ax = S.place(fig, 34, 74, 336, 214)
+    ax.set_ylim(0, 0.66)
+    ax.set_yticks([0, 0.2, 0.4, 0.6])
+    _profiles(ax, d["rows"], th, 10.0, 20.0, -10.0, 30.0, label=None)
+    ax.set_xticks([-10, 0, 10, 20, 30])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("Relative intensity")
-    ax.set_title("(a) 10 nm lines, 20 nm pitch")
+    ax.set_ylabel("Relative intensity (clear field = 1)")
+    ax.set_title("(a) 10 nm lines on a 20 nm pitch")
+    ax2 = S.place(fig, 436, 74, 336, 214)
+    S.style_axes(ax2, th)
+    for slot, r in enumerate(d["rows"], start=1):
+        ax2.plot(d["pitch"], r["cvp"], color=th.s(slot), zorder=3)
+        S.dot(ax2, [20.0], [r["c"]], th.s(slot), th, zorder=6)
+        S.note(ax2, (20.0, r["c"]), f"{r['c']:.2f}", th, -7 if slot == 2 else 0, 7 if slot == 2 else 9)
+    S.pointers(ax2, [r["lam"] / (0.33 * 1.9) for r in d["rows"]], [th.s(1), th.s(2)], th)
     ax2.set_xlim(d["pitch"][0], d["pitch"][-1])
     ax2.set_ylim(0, 1)
-    ax2.set_xlabel("Pitch (nm)")
+    ax2.set_xticks([10, 20, 30, 40])
+    ax2.set_xlabel("Pitch of 1:1 lines (nm)")
     ax2.set_ylabel("Aerial-image contrast")
-    ax2.set_title("(b) contrast vs pitch (dotted: λ/(NA·1.9))")
-    fig.legend([Line2D([], [], color=th.s(i)) for i in (1, 2)],
-               [f"{r['lam']:.1f} nm (contrast at 20 nm pitch {r['c']:.2f})" for r in d["rows"]],
-               loc="lower center", ncol=2)
-    fig.subplots_adjust(bottom=0.25)
+    ax2.set_title("(b) Contrast against pitch")
     return fig
 
 
@@ -918,8 +1031,8 @@ _site("site-beuv-20nm-pitch", beuv_compute, beuv_draw,
       alt="A 20 nm pitch grating through the same ideal NA 0.33 optics at 13.5 nm and at 6.7 nm: flat at 13.5 nm, "
           "well modulated at 6.7 nm; contrast versus pitch shows the cut-off halving with the wavelength.",
       caption="<strong>The same optics at 13.5 nm and 6.7 nm.</strong> Sn and Gd plasma presets (conventional σ"
-              " 0.9) through an ideal, unobscured NA 0.33 <code>euv_projection</code> pupil — the Beyond-EUV "
-              "page's example. No BEUV projection lens exists; mirror reflectance, flare and mask-3D are not "
+              " 0.9) through an ideal, unobscured NA 0.33 <code>euv_projection</code> pupil, as in the "
+              "example above. No BEUV projection lens exists; mirror reflectance, flare and mask-3D are not "
               "included, and the Gd source power is a projection. <em>Model: Hopkins imaging ✅ · EUV projection"
               " optics 🔶 · laser-produced plasma ✅ (🧪 Gd in-band power, a projection).</em>",
       pages=("future/beyond-euv.md",))
@@ -941,9 +1054,6 @@ POWER_PRESETS = (  # label, factory, args, provenance class (tokens.PROVENANCE),
     ("soft-X-ray laser, Ag", "sxrl_ag_13nm9", (), "reported", "laser output"),
     ("Smith–Purcell", "smith_purcell", (), "projection", "emitted"),
 )
-POWER_LEGEND = (("calibrated", "calibrated to the published 250 W at IF (NXE:3400B chain)"),
-                ("reported", "anchored to a shipping or demonstrated machine class"),
-                ("projection", "projection or design point"))
 
 
 def power_compute(fast):
@@ -960,38 +1070,48 @@ def power_compute(fast):
 def power_draw(rows, th):
     from common import fmt_si
 
-    rows = sorted(rows, key=lambda r: r["p"])
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 5.6))
+    rows = sorted(rows, key=lambda r: -r["p"])
+    pitch, top = 25, 62
+    fig, ground = S.canvas(top + pitch * len(rows) + 46)
+    S.key_row(ground, 0, 12, [S.swatch(th.s(1), th, "o"), S.swatch(th.s(1), th, "o", filled=False)],
+              ["anchored to a shipping or demonstrated machine class", "projection or design point"], columnspacing=1.4)
+    x_nm, x_plane, x0 = 206, 222, 372
+    for x, ha, name in ((0, "left", "Preset"), (x_nm, "right", "λ (nm)"), (x_plane, "left", "Where the power is quoted")):
+        ground.text(x, top - 8, name, ha=ha, fontsize=S.SMALL_PT, color=th.ink2)
+    ax = S.place(fig, x0, top, S.COLUMN_PX - x0 - 46, pitch * len(rows))
     S.style_axes(ax, th, grid="x")
-    y = np.arange(len(rows))
-    col = th.s(1)
-    for i, r in enumerate(rows):
-        ax.barh(i, r["p"], left=1e-10, height=0.6, zorder=3, **S.provenance_style(r["provenance"], col, th))
-        ax.text(r["p"] * 1.4, i, fmt_si(r["p"], "W"), va="center", color=th.ink2, fontsize=S.SMALL_PT)
     ax.set_xscale("log")
-    ax.set_xlim(1e-10, 1e6)
-    ax.set_yticks(y)
-    ax.set_yticklabels([f"{r['label']} ({r['lam']:.1f} nm) · {r['plane']}" for r in rows], fontsize=S.SMALL_PT)
+    ax.set_xlim(1e-10, 2e4)
+    ax.set_ylim(len(rows), 0)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.minorticks_off()
+    ax.set_xticks([1e-9, 1e-6, 1e-3, 1, 1e3], ["1 nW", "1 µW", "1 mW", "1 W", "1 kW"])
+    ax.set_xlabel("Average power")
     ax.axvspan(250.0, 1000.0, color=th.band, zorder=0, lw=0)
-    ax.set_xlabel("average power (W), plane per family after each label; shaded: 250 W – 1 kW at IF")
-    ax.set_title("Simulator source presets against the 250 W – 1 kW HVM band")
-    handles = [plt.Rectangle((0, 0), 1, 1, **S.provenance_style(kind, col, th)) for kind, _ in POWER_LEGEND]
-    ax.legend(handles, [lab for _, lab in POWER_LEGEND], loc="upper center", bbox_to_anchor=(0.42, -0.12), ncol=1,
-              fontsize=S.SMALL_PT)
-    fig.subplots_adjust(bottom=0.22)
+    S.note(ax, (500.0, 0), "250 W to 1 kW", th, 0, 8, color=th.ink)
+    for i, r in enumerate(rows):
+        y = top + pitch * i
+        ground.plot([0, S.COLUMN_PX], [y, y], color=th.grid, linewidth=S.HAIR_PT, solid_capstyle="butt")
+        base = y + pitch / 2 + 4.5
+        ground.text(0, base, r["label"][0].upper() + r["label"][1:], fontsize=S.SMALL_PT, color=th.ink)
+        ground.text(x_nm, base, f"{r['lam']:.1f}", ha="right", fontsize=S.SMALL_PT, color=th.ink2)
+        ground.text(x_plane, base, r["plane"], fontsize=S.SMALL_PT, color=th.ink2)
+        S.dot(ax, [r["p"]], [i + 0.5], th.s(1), th, filled=r["provenance"] != "projection")
+        S.note(ax, (r["p"], i + 0.5), fmt_si(r["p"], "W"), th, 9, 0, color=th.ink)
     return fig
 
 
 _site("site-preset-power-bars", power_compute, power_draw,
-      alt="Horizontal log-scale bars of the average power reported by each EUV-range source preset, from below a "
-          "nanowatt to above ten kilowatts, with the 250 W and 1 kW high-volume-manufacturing lines; only the tin "
+      alt="Dots on a logarithmic scale for the average power of each EUV-range source preset, from below a "
+          "nanowatt to above ten kilowatts, with the 250 W to 1 kW band of high-volume manufacturing; only the tin "
           "plasma presets and the accelerator projections reach the band.",
       caption="<strong>Every EUV-range source preset against the 250 W – 1 kW band.</strong> Each preset's "
               "<code>average_power_w</code> on a log axis, at the plane its family quotes (IF for the plasma sources; "
               "radiated, collected or emitted power for the rest), so compare orders of magnitude. The NXE:3400B chain "
-              "is calibrated to 250 W at IF; filled bars are anchored to a shipping or demonstrated machine class, "
-              "hollow dashed bars are projections. <em>Data chart from the presets' <code>average_power_w</code>; each "
-              "family carries its own grade on its page. No model badge.</em>",
+              "is calibrated to 250 W at IF; filled dots are anchored to a shipping or demonstrated machine class, "
+              "open dots are projections or design points. <em>From the presets' "
+              "<code>average_power_w</code>; each family page grades its model.</em>",
       pages=("future/accelerator-light-sources.md",))
 
 
@@ -1009,25 +1129,30 @@ def ssmb_compute(fast):
 
 
 def ssmb_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.8), gridspec_kw={"wspace": 0.3})
+    fig, ground = S.canvas(310)
+    ax = S.place(fig, 44, 46, 330, 216)
+    ax2 = S.place(fig, 438, 46, 330, 216)
     for a in (ax, ax2):
-        S.style_axes(a, th, grid="both")
+        S.style_axes(a, th)
         a.set_xlim(0, 0.2)
+        a.set_xticks([0, 0.05, 0.10, 0.15, 0.20], ["0", "0.05", "0.10", "0.15", "0.20"])
         a.set_xlabel("Bunching factor b at 13.5 nm")
     ax.plot(d["b"], d["p"], color=th.s(1), zorder=3)
-    for v, lab in ((250.0, "250 W"), (1000.0, "1 kW")):
-        S.limit_line(ax, v, th, lab, axis="y", where=0.02, side="right", va="bottom")
-    S.dot(ax, [d["b_hvm"], d["b_proj"]], [250.0, d["p_proj"]], th.s(2), th)
-    ax.annotate(f"b ≈ {d['b_hvm']:.3f}", (d["b_hvm"], 250.0), xytext=(6, -14), textcoords="offset points",
-                color=th.ink2, fontsize=S.SMALL_PT)
-    ax.annotate(f"preset: b ≈ {d['b_proj']:.3f}", (d["b_proj"], d["p_proj"]), xytext=(-8, 8),
-                textcoords="offset points", ha="right", color=th.ink2, fontsize=S.SMALL_PT)
+    for b, p, name in ((d["b_hvm"], 250.0, "250 W"), (d["b_proj"], d["p_proj"], "1 kW preset")):
+        S.dot(ax, [b], [p], th.s(1), th, zorder=5)
+        S.note(ax, (b, p), f"{name}\nb ≈ {b:.3f}", th, -9, 4)
+        s = float(np.interp(b, d["b"], d["sigma"]))
+        S.dot(ax2, [b], [s], th.s(1), th, zorder=5)
+        S.note(ax2, (b, s), f"{s:.1f} nm", th, 7, 7)
     ax.set_ylim(0, 2000)
+    ax.set_yticks([0, 500, 1000, 1500, 2000], ["0", "500", "1,000", "1,500", "2,000"])
     ax.set_ylabel("Coherent power (W)")
-    ax.set_title("(a) P ∝ b² (1 A, 100-period K = 1.6 radiator)")
+    ax.set_title("(a) Power grows as b²")
     ax2.plot(d["b"], d["sigma"], color=th.s(1), zorder=3)
+    ax2.set_ylim(0, 8)
+    ax2.set_yticks([0, 2, 4, 6, 8])
     ax2.set_ylabel("Microbunch rms length (nm)")
-    ax2.set_title("(b) bunch length needed for b")
+    ax2.set_title("(b) The bunch length b asks for")
     return fig
 
 
@@ -1037,8 +1162,8 @@ _site("site-ssmb-bunching", ssmb_compute, ssmb_draw,
           "few nanometres.",
       caption="<strong>What SSMB's kilowatt assumes.</strong> Coherent power of the <code>ssmb()</code> model "
               "against the bunching factor b at 13.5 nm, P ∝ b² for the 1 A, 100-period, K = 1.6 radiator, and "
-              "the rms microbunch length b implies for a Gaussian bunch, b = exp(−k²σ²/2) — the accelerator "
-              "page's example. The 1 kW preset needs b ≈ 0.146, nanometre microbunches on every turn, which has"
+              "the rms microbunch length b implies for a Gaussian bunch, b = exp(−k²σ²/2). "
+              "The 1 kW preset needs b ≈ 0.146, nanometre microbunches on every turn, which has"
               " not been demonstrated. <em>Model: SSMB 🧪.</em>",
       pages=("future/accelerator-light-sources.md",))
 
@@ -1062,16 +1187,20 @@ def wph_compute(fast):
 
 
 def wph_draw(d, th):
-    fig, ax = plt.subplots(figsize=(S.FULL_WIDTH, 3.9))
-    S.style_axes(ax, th, grid="both")
+    fig, ground = S.canvas(312)
+    S.heading(ground, 34, 18, "Dose-limited throughput of one scanner", th)
+    ax = S.place(fig, 34, 46, 560, 218)
+    S.style_axes(ax, th)
+    names = ("Sn plasma, about 250 W", "SSMB, 1 kW (projection)", "ERL-FEL shared by\n16 scanners (projection)")
     for slot, r in enumerate(d["rows"], start=1):
         ax.plot(d["dose"], r["wph"], color=th.s(slot), zorder=3)
+    S.end_labels(ax, [(d["dose"][-1], r["wph"][-1], name) for r, name in zip(d["rows"], names)], th)
     ax.set_xlim(d["dose"][0], d["dose"][-1])
-    ax.set_ylim(0, 200)
+    ax.set_ylim(0, 210)
+    ax.set_yticks([0, 50, 100, 150, 200])
+    ax.set_xticks([10, 20, 40, 60, 80, 100])
     ax.set_xlabel("Resist dose (mJ/cm²)")
-    ax.set_ylabel("Wafers per hour per scanner")
-    ax.set_title("Dose-limited throughput (10 mirrors × 0.70, mask 0.65, 84 fields)")
-    _legend(ax, th, [r["label"] for r in d["rows"]], (1, 2, 3), loc="lower left")
+    ax.set_ylabel("Wafers per hour")
     return fig
 
 
@@ -1080,9 +1209,9 @@ _site("site-wph-vs-dose", wph_compute, wph_draw,
           "electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour "
           "between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling.",
       caption="<strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults "
-              "(ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose "
-              "— the accelerator page's example; the ERL curve spreads one source over 16 scanners by "
-              "multiplying each wafer's exposure time by 16, the page's back-of-envelope sharing, not a feature"
+              "(ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose. "
+              "The ERL curve spreads one source over 16 scanners by "
+              "multiplying each wafer's exposure time by 16, a back-of-envelope sharing, not a feature"
               " of the code. SSMB and ERL powers are projections. <em>Model: dose-limited throughput 🔶.</em>",
       pages=("future/accelerator-light-sources.md", "future/stochastic-frontier.md"))
 
@@ -1101,29 +1230,36 @@ def quantum_compute(fast):
 
 
 def quantum_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 3.8), gridspec_kw={"width_ratios": [1.6, 1],
-                                                                                    "wspace": 0.3})
-    S.style_axes(ax, th, grid="both")
-    ax.plot(d["x"], d["c"] / d["c"].max(), color=th.s(1), zorder=3)
-    ax.plot(d["x"], d["q"] / d["q"].max(), color=th.s(2), zorder=3)
-    ax.set_xlim(d["x"][0], d["x"][-1])
-    ax.set_ylim(0, 1.05)
+    fig, ground = S.canvas(336)
+    S.key_row(ground, 34, 12, [S.swatch(th.s(1), th), S.swatch(th.s(2), th), S.swatch(th.axis, th, "box")],
+              [f"classical image, contrast {d['cc']:.3f}", f"I² model, contrast {d['qc']:.3f}", "absorber on the mask"],
+              columnspacing=1.4)
+    lo, hi = -120.0, 360.0
+    ax = S.place(fig, 34, 74, 420, 214)
+    S.style_axes(ax, th)
+    for slot, key in ((1, "c"), (2, "q")):
+        ax.plot(*between_samples(d["x"], d[key] / d[key].max(), lo, hi), color=th.s(slot), zorder=3)
+    S.mask_strip(ax, _lines(120.0, 240.0, lo, hi), th, None)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.5, 1.0])
+    ax.set_xticks(np.arange(-120, 361, 120))
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("Normalized exposure")
-    ax.set_title("(a) 120 nm lines, 240 nm pitch, 157.63 nm, NA 0.75")
-    _legend(ax, th, [f"classical I (contrast {d['cc']:.3f})", f"I² model (contrast {d['qc']:.3f})"], (1, 2),
-            loc="upper center", fontsize=S.SMALL_PT)
-    S.style_axes(ax2, th, grid="y")
+    ax.set_ylabel("Exposure (each peak = 1)")
+    ax.set_title("(a) 120 nm lines on a 240 nm pitch")
+    ax2 = S.place(fig, 512, 74, 262, 214)
+    S.style_axes(ax2, th)
     k = np.arange(1, 7)
-    w = 0.38
-    for off, key, slot in ((-w / 2, "c", 1), (w / 2, "q", 2)):
+    for off, key, slot in ((-0.2, "c", 1), (0.2, "q", 2)):
         sp = d["spec"][key]
-        ax2.bar(k + off, sp[k] / sp[1:].max(), width=w, color=th.s(slot))
-    ax2.set_xticks(k)
-    ax2.set_xticklabels([f"{d['field'] / kk:.0f}" for kk in k], fontsize=S.SMALL_PT - 0.5)
+        S.rounded_bars(ax2, k + off, sp[k] / sp[1:].max(), th.s(slot), th, thickness_px=12, horizontal=False, radius_px=2.5)
+    ax2.set_xlim(0.4, 6.6)
+    ax2.set_ylim(0, 1.12)
+    ax2.set_yticks([0, 0.5, 1.0])
+    ax2.set_xticks(k, [f"{d['field'] / kk:.0f}" for kk in k])
     ax2.set_xlabel("Period of the Fourier component (nm)")
-    ax2.set_ylabel("Relative amplitude")
-    ax2.set_title("(b) spectrum: strongest at 240 nm for both")
+    ax2.set_ylabel("Amplitude (strongest = 1)")
+    ax2.set_title("(b) Both are strongest at 240 nm")
     return fig
 
 
@@ -1131,10 +1267,10 @@ _site("site-quantum-i2-period", quantum_compute, quantum_draw,
       alt="Classical and two-photon (I squared) exposure profiles of a 240 nm pitch grating: the I squared profile "
           "is sharper, but its Fourier spectrum still peaks at the 240 nm period; no finer period appears.",
       caption="<strong>Sharpening without a finer period.</strong> The classical aerial image (F<sub>2</sub> "
-              "157.63 nm, NA 0.75, σ 0.7) and the N = 2 post-step I² at fidelity 1 — the quantum page's "
-              "example: contrast rises, but the dominant Fourier component of both images is the 240 nm mask "
+              "157.63 nm, NA 0.75, σ 0.7) and the N = 2 post-step I² at fidelity 1: "
+              "contrast rises, but the dominant Fourier component of both images is the 240 nm mask "
               "period, so the I² model is a sharpening proxy, not λ/N resolution. <em>Model: quantum "
-              "lithography 🧪 (classical N-photon absorption; the ideal N00N limit is a separate model).</em>",
+              "lithography 🧪 (classical N-photon absorption; the ideal NOON limit is a separate model).</em>",
       pages=("future/quantum-and-exotic.md", "research-modules.md"))
 
 
@@ -1150,61 +1286,65 @@ def talbot_par_compute(fast):
                      "zt": r.talbot_length_nm, "zte": r.talbot_length_exact_nm,
                      "coh": np.asarray(r.coherent_image)[0], "dtl": np.asarray(r.stationary_image)[0],
                      "xi": np.asarray(r.x_nm)}
+        assert r.gap_nm == r.talbot_length_nm, "(c) is the image at the dashed line"
+    stated(out["exact"]["zt"], "1481")
+    stated(out["exact"]["zte"], "1475")
     return out
 
 
 def talbot_par_draw(d, th):
-    fig = plt.figure(figsize=(S.WIDE_WIDTH + 0.4, 4.0))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.2, 1.2, 1], wspace=0.45)
+    fig, ground = S.canvas(650)
     e, p = d["exact"], d["paraxial"]
-    zt = e["zt"]
-    ext = [e["z"][0] / zt, e["z"][-1] / zt, e["x"][0], e["x"][-1]]
-    ax = fig.add_subplot(gs[0, 0])
-    im = ax.imshow(e["carpet"].T, origin="lower", aspect="auto", cmap=S.field_cmap(), vmin=0,
-                   vmax=float(np.percentile(e["carpet"], 99.5)), interpolation="nearest", extent=ext)
-    S.colorbar(fig, im, ax, th, "Intensity")
-    ax.set_ylabel("x (nm)")
-    ax.set_title("(a) exact angular spectrum", fontsize=S.SMALL_PT + 0.5)
-    ax2 = fig.add_subplot(gs[0, 1])
+    z = e["z"] / e["zt"]
     diff = e["carpet"] - p["carpet"]
     lim = float(np.percentile(np.abs(diff), 99.5))
-    im2 = ax2.imshow(diff.T, origin="lower", aspect="auto", cmap=S.diverging_cmap(th), vmin=-lim, vmax=lim,
-                     interpolation="nearest", extent=ext)
-    S.colorbar(fig, im2, ax2, th, "exact − paraxial")
-    ax2.tick_params(labelleft=False)
-    ax2.set_title("(b) difference from the paraxial carpet", fontsize=S.SMALL_PT + 0.5)
-    for a_ in (ax, ax2):
-        S.image_axes(a_, th)
-        for m in (1.0, 2.0):
-            a_.axvline(m, color=th.axis, linewidth=S.HAIR_PT, linestyle=(0, (3, 3)))
-        a_.set_xlabel("z / (2p²/λ)")
-    ax3 = fig.add_subplot(gs[0, 2])
-    S.style_axes(ax3, th, grid="both")
-    e = d["exact"]
-    ax3.plot(e["xi"], e["coh"] / e["coh"].max(), color=th.muted, linewidth=S.HAIR_PT * 1.4)
-    ax3.plot(e["xi"], e["dtl"] / e["dtl"].max(), color=th.s(1), zorder=3)
-    ax3.set_ylim(0, 1.45)
+    ticks = [0, 0.5, 1, 1.5, 2]
+    ax = S.place(fig, 34, 46, 696, 130)
+    # 64 steps are enough for so busy a texture, and they take a fifth off the file
+    im = _carpet(ax, e["carpet"], e["x"], z, S.field_cmap().resampled(64), 0, float(np.percentile(e["carpet"], 99.5)))
+    S.colorbar(fig, im, ax, th, "Intensity", ticks=[0, 0.5, 1.0, 1.5])
+    ax.set_xticks(ticks, [])
+    ax.set_title("(a) Exact propagation behind a 100 nm grating at 13.5 nm")
+    ax2 = S.place(fig, 34, 238, 696, 130)
+    im2 = _carpet(ax2, diff, e["x"], z, S.diverging_cmap(th).resampled(64), -lim, lim)
+    S.colorbar(fig, im2, ax2, th, "Difference", ticks=[-0.5, 0, 0.5])
+    ax2.set_xticks(ticks, [f"{t:g}" for t in ticks])
+    ax2.set_xlabel("Distance behind the grating, in units of 2p²/λ ≈ 1,481 nm")
+    ax2.set_title("(b) Exact minus paraxial")
+    for a, color in ((ax, "#ffffff"), (ax2, th.ink)):
+        S.image_axes(a, th)
+        a.set_yticks([0, 100, 200])
+        a.set_ylabel("x (nm)")
+        a.axvline(1.0, color=color, linewidth=S.HAIR_PT, linestyle=(0, (4, 3)))
+    ax3 = S.place(fig, 34, 490, 696, 112)
+    S.style_axes(ax3, th)
+    ax3.plot(e["xi"], e["coh"], color=th.muted, linewidth=S.HAIR_PT * 1.4, zorder=2)
+    ax3.plot(e["xi"], e["dtl"], color=th.s(1), zorder=3)
+    ax3.set_xlim(0, 200)
+    ax3.set_ylim(0, 1.75)
+    ax3.set_yticks([0, 0.5, 1.0, 1.5])
+    ax3.set_xticks([0, 50, 100, 150, 200])
     ax3.set_xlabel("x (nm)")
-    ax3.set_title("(c) DTL vs coherent row", fontsize=S.SMALL_PT + 0.5)
-    ax3.legend([Line2D([], [], color=th.s(1)), Line2D([], [], color=th.muted)],
-               ["DTL (stationary)", "coherent, at the gap"], loc="upper center", fontsize=S.SMALL_PT - 0.5)
+    ax3.set_ylabel("Intensity (clear field = 1)")
+    ax3.set_title("(c) The image averaged over the gap has half the period")
+    S.key(ax3, [S.swatch(th.s(1), th), S.swatch(th.muted, th)], ["DTL average", "at one gap, the dashed line"])
     return fig
 
 
 _site("site-talbot-exact-vs-paraxial", talbot_par_compute, talbot_par_draw,
       alt="The Talbot carpet behind a 100 nm grating at 13.5 nm from exact propagation and its difference from "
           "the paraxial carpet, which is large in the fine structure carried by the "
-          "higher orders; beside them the DTL image with half the period and the coherent row.",
-      caption="<strong>Exact against paraxial Talbot carpets.</strong> A 100 nm binary amplitude grating at 13.5 nm, "
-              "±10 orders: (a) exact angular-spectrum propagation and (b) its difference from the paraxial carpet, in "
-              "units of 2p²/λ ≈ 1481 nm (dashed); at p/λ ≈ 7 the higher orders dephase, so the fine structure differs "
-              "although the self-image moves only to ≈ 1475 nm; (c) the stationary DTL image at half the period. "
+          "higher orders; below them the DTL image with half the period and the coherent row.",
+      caption="<strong>Exact propagation changes the carpet's fine structure, but the self-image moves only to ≈ 1475 "
+              "nm.</strong> A 100 nm binary amplitude grating, 50 % open, at 13.5 nm, ±10 orders. The paraxial self-image "
+              "lies at 2p²/λ ≈ 1481 nm (dashed); at p/λ ≈ 7 the higher orders dephase. (c) The image at the dashed gap, "
+              "1481 nm, and the DTL average, at half the period. "
               "<em>Model: Talbot / DTL 🔶 (scalar thin mask, coherent normal illumination).</em>",
       pages=("future/alternative-patterning.md", "processes/talbot.md"))
 
 
 # ===========================================================================
-# I10 · I11 — the stochastics and node cross-section figures of DESIGN §5.2
+# The stochastics and node cross-section figures
 # ===========================================================================
 
 SHOT_DOSES = (30.0, 60.0)  # mJ/cm², the page example's doses
@@ -1223,6 +1363,7 @@ def shot_compute(fast):
     per_nm2 = src.photon_density_per_mj_cm2
     closed = 1e-17 / (HC / src.wavelength_nm * 1.602176634e-19)  # 1 mJ/cm² = 1e-17 J/nm² over hc/λ
     assert abs(per_nm2 / closed - 1.0) < 1e-6, (per_nm2, closed)
+    stated(per_nm2, "0.68")
     hole = img > 0.5 * img.max()  # the example's "inside the holes" rule
     tiled = np.tile(img, (2, 2))  # the field is one period of the lattice: 160 nm, 16 holes
     rng = np.random.default_rng(SHOT_SEED)
@@ -1245,7 +1386,7 @@ def shot_compute(fast):
 
 
 def _shot_map(ax, counts, d, th, vmax, cmap):
-    """One incident-photon map on the static figure's scale (shared with the A3 animation's frames)."""
+    """One incident-photon map on the static figure's scale (shared with the frames of shot-noise-accumulation)."""
     half = d["field"] / 2
     im = ax.imshow(counts, origin="lower", extent=[-half, half, -half, half], cmap=cmap, vmin=0, vmax=vmax,
                    interpolation="nearest")
@@ -1254,46 +1395,39 @@ def _shot_map(ax, counts, d, th, vmax, cmap):
 
 
 def shot_draw(d, th):
-    """Two rows at the page column's width: the three maps on top, the per-contact histograms below."""
-    fig = plt.figure(figsize=(7.2, 5.9))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 0.8], hspace=0.45, wspace=0.12,
-                          left=0.09, right=0.9, top=0.88, bottom=0.1)
+    fig, ground = S.canvas(560)
     cmap = S.field_cmap()
-    ax = fig.add_subplot(gs[0, 0])
-    _shot_map(ax, d["image"] / float(d["image"].max()), d, th, 1.0, cmap)
-    ax.set_title("(a) aerial image,\nnoiseless (I / I$_{max}$)", fontsize=S.SMALL_PT, loc="left")
-    ax.set_xlabel("x (nm)")
-    ax.set_ylabel("y (nm)")
+    w, gap = 214, 24
     vmax = float(max(dd["map"].max() for dd in d["doses"].values()))
-    for k, dose in enumerate(SHOT_DOSES):
-        axk = fig.add_subplot(gs[0, 1 + k])
-        imk = _shot_map(axk, d["doses"][dose]["map"], d, th, vmax, cmap)
-        axk.set_title(f"({'bc'[k]}) incident photons,\n{dose:.0f} mJ/cm²", fontsize=S.SMALL_PT, loc="left")
-        axk.set_xlabel("x (nm)")
-        axk.tick_params(labelleft=False)
-    cax = fig.add_axes([0.915, gs[0, 2].get_position(fig).y0, 0.014, gs[0, 2].get_position(fig).height])
-    cb = fig.colorbar(imk, cax=cax)
-    cb.outline.set_edgecolor(th.axis)
-    cb.outline.set_linewidth(S.HAIR_PT)
-    cb.ax.tick_params(colors=th.axis, labelcolor=th.ink2, labelsize=S.SMALL_PT, width=S.HAIR_PT, length=2.5)
-    cb.set_label("photons per pixel (b, c)", color=th.ink2, fontsize=S.SMALL_PT)
-    axh = fig.add_subplot(gs[1, :])
-    S.style_axes(axh, th, grid="y")
+    maps = [(d["image"] / float(d["image"].max()), 1.0, "(a) Aerial image")]
+    maps += [(d["doses"][dose]["map"], vmax, f"({'bc'[k]}) Photons at {dose:.0f} mJ/cm²") for k, dose in enumerate(SHOT_DOSES)]
+    for k, (values, top, title) in enumerate(maps):
+        ax = S.place(fig, 34 + k * (w + gap) + (20 if k else 0), 46, w, w)
+        im = _shot_map(ax, values, d, th, top, cmap)
+        ax.set_title(title)
+        ax.set_xticks([-50, 0, 50])
+        ax.set_yticks([-50, 0, 50], None if k == 0 else [])
+        ax.set_xlabel("x (nm)")
+        if k == 0:
+            ax.set_ylabel("y (nm)")
+    S.colorbar(fig, im, ax, th, "per pixel", ticks=[0, 10, 20, 30])
+    ax = S.place(fig, 44, 354, S.COLUMN_PX - 54, 158)
+    S.style_axes(ax, th)
     lo = min(dd["draws"].min() for dd in d["doses"].values())
     hi = max(dd["draws"].max() for dd in d["doses"].values())
     bins = np.linspace(lo, hi, 70)
-    for k, dose in enumerate(SHOT_DOSES):
+    for k, (dose, side) in enumerate(zip(SHOT_DOSES, (1, -1))):
         dd = d["doses"][dose]
-        axh.hist(dd["draws"], bins=bins, color=th.s(1 + k), alpha=0.85, lw=0, zorder=3,
-                 label=f"{dose:.0f} mJ/cm²: {dd['mean_hole']:,.0f} per contact, 3σ = {dd['three_sigma_pct']:.1f} %")
-    axh.set_xlabel("incident photons per contact")
-    axh.set_ylabel(f"draws (of {SHOT_DRAWS:,})", labelpad=2)
-    axh.set_title("(d) photons per contact, Poisson: doubling the dose narrows the spread by only √2",
-                  fontsize=S.SMALL_PT, loc="left")
-    axh.legend(loc="upper center", fontsize=S.SMALL_PT, ncol=1)
-    fig.suptitle(f"20 nm contacts on a 40 nm grid — Sn LPP {d['wavelength']:.1f} nm, σ 0.9, NA 0.33\n"
-                 f"{d['per_nm2']:.2f} photons/nm² per mJ/cm²; {d['pixel']:g} nm pixels", fontsize=S.TITLE_PT, y=0.99,
-                 linespacing=1.3)
+        n, _edges, _patches = ax.hist(dd["draws"], bins=bins, color=th.s(1 + k), lw=0, zorder=3)
+        S.note(ax, (dd["mean_hole"], n.max()),
+               f"{dose:.0f} mJ/cm²: {dd['mean_hole']:,.0f} photons,\n3σ = {dd['three_sigma_pct']:.1f} %",
+               th, 22 * side, -4, color=th.ink)
+    ax.set_ylim(0, 1.06 * ax.dataLim.y1)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:,.0f}"))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter("{x:,.0f}"))
+    ax.set_xlabel("Incident photons in one contact")
+    ax.set_ylabel(f"Contacts (of {SHOT_DRAWS:,} drawn)")
+    ax.set_title("(d) Twice the dose, 1/√2 of the relative spread")
     return fig
 
 
@@ -1302,18 +1436,17 @@ _site("site-contact-shot-noise", shot_compute, shot_draw,
           " contacts, grainy Poisson photon maps at 30 and 60 mJ/cm², and histograms of photons per contact for"
           " both doses, whose 3-sigma spread doubling the dose narrows only by root two."
       ,
-      caption="<strong>Why EUV counts photons: doubling the dose narrows the spread by only √2.</strong> 20 nm contacts "
-              "on a 40 nm grid at NA 0.33 (Sn LPP σ 0.9): Poisson incident-photon maps at 30 and 60 mJ/cm² from the "
-              "source's <code>photon_density_per_mj_cm2</code>, and the 3σ spread of photons per contact. Incident "
-              "photons only (thin mask, no resist absorption, secondary electrons or acid diffusion): counts, not "
-              "printed contacts. "
-              "<em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon shot noise ✅ "
-              "(Poisson) · LER/LWR 🔶 (not shown).</em>",
+      caption="<strong>Why EUV counts photons: doubling the dose narrows the spread by only √2.</strong> 20 nm "
+              "contacts on a 40 nm grid at NA 0.33 (Sn LPP σ 0.9): Poisson incident-photon maps at 30 and 60 mJ/cm² in "
+              "1.25 nm pixels from the source's <code>photon_density_per_mj_cm2</code> (0.68 photons/nm² per mJ/cm²), "
+              "and the 3σ spread of photons per contact. Incident photons only (thin mask, no resist absorption, "
+              "secondary electrons or acid diffusion): counts, not printed contacts. <em>Model: Hopkins imaging ✅ · "
+              "EUV projection optics 🔶 · photon shot noise ✅ (Poisson) · LER/LWR 🔶 (not shown).</em>",
       pages=("nodes/7-and-5nm.md", "future/stochastic-frontier.md"))
 
 
 # ---------------------------------------------------------------------------
-# A3 · shot-noise-accumulation: the 60 mJ/cm² map of site-contact-shot-noise, built up photon by photon
+# shot-noise-accumulation: the 60 mJ/cm² map of site-contact-shot-noise, built up photon by photon
 # ---------------------------------------------------------------------------
 
 ACC_DOSE = SHOT_DOSES[1]  # the realization being revealed: panel (c) of the static figure
@@ -1373,50 +1506,44 @@ def acc_compute(fast):
 
 
 def _acc_frame(d, th, k):
-    fig = plt.figure(figsize=(8.0, 3.7))
-    cmap = S.field_cmap()
-    ax = fig.add_axes([0.07, 0.14, 0.34, 0.34 * 8.0 / 3.7])
-    _shot_map(ax, d["maps"][k], d, th, d["vmax"], cmap)  # the field ramp is mode-invariant, so is the white outline
-    ax.contour(np.linspace(-d["field"] / 2, d["field"] / 2, d["lab"].shape[1] + 1)[:-1] + d["pixel"] / 2,
-               np.linspace(-d["field"] / 2, d["field"] / 2, d["lab"].shape[0] + 1)[:-1] + d["pixel"] / 2,
-               (d["lab"] >= 0).astype(float), levels=[0.5], colors=["#ffffff"], linewidths=S.HAIR_PT * 0.9, alpha=0.8,
-               linestyles=[(0, (2, 2))])
+    """The map and the 16 counts after the share ``f[k]`` of the photons."""
+    fig, ground = S.canvas(338)
+    n, half = d["expect"], d["field"] / 2
+    S.heading(ground, 34, 18, f"{d['dose'] * d['f'][k]:.1f} of {d['dose']:.0f} mJ/cm²: {n[k]:,.0f} photons per contact", th)
+    ax = S.place(fig, 34, 58, 236, 236)
+    im = _shot_map(ax, d["maps"][k], d, th, d["vmax"], S.field_cmap())
+    centres = (np.arange(d["lab"].shape[0]) + 0.5) * d["pixel"] - half
+    ax.contour(centres, centres, (d["lab"] >= 0).astype(float), levels=[0.5], colors=["#ffffff"],
+               linewidths=S.HAIR_PT, alpha=0.8, linestyles=[(0, (2, 2))])  # the ramp is the same in both schemes
+    ax.set_xticks([-50, 0, 50])
+    ax.set_yticks([-50, 0, 50])
     ax.set_xlabel("x (nm)")
-    ax.set_ylabel("y (nm)")
-    dose = d["dose"] * d["f"][k]
-    ax.set_title(f"incident photons so far: {dose:.1f} of {d['dose']:.0f} mJ/cm²\n"
-                 "dashed: each contact's counting region", fontsize=S.SMALL_PT, loc="left", linespacing=1.3)
-    # right: each contact's count relative to its expectation, against the mean photons per contact
-    bx = fig.add_axes([0.53, 0.14, 0.44, 0.62])
-    S.style_axes(bx, th, grid="y")
+    ground.text(34, 49, "Incident photons so far", fontsize=S.SMALL_PT, color=th.ink2)
+    S.colorbar(fig, im, ax, th, "per pixel", ticks=[0, 10, 20, 30])
+    # each contact's count over its expectation, against the mean number of photons per contact
+    x0 = 384
+    bx = S.place(fig, x0, 58, 338, 158)
+    S.style_axes(bx, th)
+    ground.text(x0, 49, "Count of each contact over its expectation", fontsize=S.SMALL_PT, color=th.ink2)
     bx.set_xscale("log")
-    n = d["expect"]
     nn = np.geomspace(n[0] * 0.9, n[-1] * 1.1, 200)
-    bx.fill_between(nn, 1 - 3 / np.sqrt(nn), 1 + 3 / np.sqrt(nn), color=th.band, lw=0, zorder=1)
-    for sgn in (-1, 1):
-        bx.plot(nn, 1 + sgn * 3 / np.sqrt(nn), color=th.ink2, lw=S.HAIR_PT, ls=(0, (4, 3)), zorder=2)
+    bx.fill_between(nn, 1 - 3 / np.sqrt(nn), 1 + 3 / np.sqrt(nn), color=th.band, linewidth=0, zorder=1)
     rel = d["per"] / n[:, None]
-    for c in range(rel.shape[1]):
-        bx.plot(n[: k + 1], rel[: k + 1, c], color=th.s(2), lw=S.HAIR_PT * 1.2, alpha=0.55, zorder=3)
-    S.dot(bx, [n[k]] * rel.shape[1], rel[k], th.s(2), th, size_px=6.5, zorder=4)
+    bx.plot(n[: k + 1], rel[: k + 1], color=S.mix(th.s(1), th.surface, 0.4), linewidth=S.HAIR_PT * 1.2, zorder=3)
+    bx.plot([n[k]] * rel.shape[1], rel[k], linestyle="none", marker="o", markersize=6.0 * S.PX, markeredgewidth=0,
+            color=th.s(1), zorder=4)  # no rings: the 16 lie on top of each other
+    S.end_labels(bx, [(nn[-1], 1 + 3 / math.sqrt(nn[-1]), "+3/√N"), (nn[-1], 1 - 3 / math.sqrt(nn[-1]), "−3/√N")], th)
     bx.set_xlim(nn[0], nn[-1])
-    bx.set_ylim(0.6, 1.4)
-    bx.set_xlabel("mean incident photons per contact, N")
-    bx.set_ylabel("count / expected")
-    x_lab = nn[0] * 1.12
-    bx.text(x_lab, 1 + 3 / np.sqrt(x_lab) + 0.02, "closed form ±3/√N", ha="left", va="bottom", fontsize=S.SMALL_PT,
-            color=th.ink2)
+    bx.set_ylim(0.7, 1.3)
+    bx.set_yticks([0.8, 1.0, 1.2])
     ticks = [t for t in (250, 500, 1000, 2000, 4000) if nn[0] <= t <= nn[-1]]
-    bx.set_xticks(ticks)
-    bx.set_xticklabels([f"{t:,}" for t in ticks])
-    bx.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    bx.set_title("the 16 contacts' counts converge as 1/√N", fontsize=S.SMALL_PT, loc="left")
-    spread = 300.0 * rel[k].std(ddof=1)
-    fig.text(0.53, 0.955, f"{n[k]:,.0f} photons per contact", fontsize=S.TITLE_PT + 1.5, color=th.ink, va="top",
-             fontweight="bold")
-    fig.text(0.53, 0.875, f"3σ over the 16 contacts {spread:.1f} %  ·  closed form 3/√N = {300 / math.sqrt(n[k]):.1f} %",
-             fontsize=S.SMALL_PT, color=th.ink2, va="top")
-    return fig
+    bx.set_xticks(ticks, [f"{t:,}" for t in ticks])
+    bx.minorticks_off()
+    bx.set_xlabel("Expected photons per contact, N")
+    S.table(ground, 262, [(x0, "left", "Spread of the 16 counts, 3σ"), (S.COLUMN_PX, "right", "")],
+            [(None, ["Counted", f"{300.0 * rel[k].std(ddof=1):.1f} %"]),
+             (None, ["Closed form 3/√N", f"{300 / math.sqrt(n[k]):.1f} %"])], th)
+    return S.finish(fig, th)
 
 
 def acc_draw(d, th):
@@ -1431,11 +1558,12 @@ register(FigureSpec(
     alt="Animation of one 60 mJ/cm² photon map of 20 nm contacts building up from 6 % to all of its photons: the map "
         "goes from scattered dots to a grainy image while the 16 contacts' counts, relative to expectation, narrow "
         "into the closed-form plus or minus 3 over root N band.",
-    caption="<strong>As photons accumulate, the 16 contacts' counts close in as 1/√N.</strong> The static "
-            "figure's 60 mJ/cm² map revealed from 6 % to 100 % of its photons, each frame a binomial thinning of that "
-            "one realization; the band is the closed-form ±3/√N. Incident photons only: no resist absorption, "
-            "secondary electrons or printed contours. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 · photon "
-            "shot noise ✅ (Poisson; frames: binomial thinning of one realization) · LER/LWR 🔶 (not shown).</em>",
+    caption="<strong>As photons accumulate, the 16 contacts' counts close in as 1/√N.</strong> The static figure's 60 "
+            "mJ/cm² map revealed from 6 % to 100 % of its photons, each frame a binomial thinning of that one "
+            "realization; dashed: the region counted for each contact, shaded: the closed-form ±3/√N. Incident photons "
+            "only: no resist absorption, secondary electrons or printed contours. <em>Model: Hopkins imaging ✅ · EUV "
+            "projection optics 🔶 · photon shot noise ✅ (Poisson; frames: binomial thinning of one realization) · "
+            "LER/LWR 🔶 (not shown).</em>",
     pages=("future/stochastic-frontier.md",),
     subdir="anim",
     fmt="apng",
@@ -1471,31 +1599,36 @@ def xs193_compute(fast):
 
 
 def xs193_draw(d, th):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(S.WIDE_WIDTH, 4.0), gridspec_kw={"wspace": 0.25,
-                                                                                    "width_ratios": [1.25, 1]})
-    S.style_axes(ax, th, grid="both")
-    span = 128.0
+    fig, ground = S.canvas(414)
+    lo, hi = -64.0, 192.0
+    ax = S.place(fig, 34, 46, 336, 214)
+    S.style_axes(ax, th)
     for slot, r in enumerate(d["rows"], start=1):
-        sel = np.abs(r["x"]) <= span
-        ax.plot(r["x"][sel], r["p"][sel], color=th.s(slot), zorder=3)
-    ax.set_xlim(-span, span)
-    ax.set_ylim(0, None)
+        ax.plot(*between_samples(r["x"], r["p"], lo, hi), color=th.s(slot), zorder=3)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(0, 1)
+    ax.set_xticks([-64, 0, 64, 128, 192])
     ax.set_xlabel("x (nm)")
     ax.set_ylabel("Relative intensity (clear field = 1)")
-    ax.set_title("(a) 193i NA 1.35, conventional σ 0.9", fontsize=S.SMALL_PT + 1)
-    _legend(ax, th, [f"{r['label']}: contrast {r['c']:.2f}" for r in d["rows"]], (1, 2, 3), loc="upper center",
-            bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=S.SMALL_PT)
-    S.style_axes(ax2, th, grid="both")
-    ax2.plot(d["pitches"], d["cvp"], color=th.ink2, linewidth=S.LINE_PT * 0.9, zorder=2)
-    S.limit_line(ax2, d["cutoff"], th, f"λ/(NA(1+σ)) = {d['cutoff']:.0f} nm", where=0.97, side="right")
+    ax.set_title("(a) Images at NA 1.35, σ 0.9")
+    ax2 = S.place(fig, 436, 46, 336, 214)
+    S.style_axes(ax2, th)
+    ax2.plot(d["pitches"], d["cvp"], color=th.muted, zorder=2)
+    S.limit_line(ax2, d["cutoff"], th, f"λ/(NA(1+σ)) = {d['cutoff']:.0f} nm", where=0.98, side="right")
     for slot, r in enumerate(d["rows"], start=1):
-        S.dot(ax2, [r["pitch"]], [r["c"]], th.s(slot), th, filled=(r["cd"] * 2 == r["pitch"]))
+        S.dot(ax2, [r["pitch"]], [r["c"]], th.s(slot), th, filled=(r["cd"] * 2 == r["pitch"]), zorder=5)
+    S.note(ax2, (120.0, float(np.interp(120.0, d["pitches"], d["cvp"]))), "lines as wide\nas the spaces", th, -10, 8)
     ax2.set_xlim(d["pitches"][0], d["pitches"][-1])
     ax2.set_ylim(0, 1)
     ax2.set_xlabel("Pitch (nm)")
     ax2.set_ylabel("Aerial-image contrast")
-    ax2.set_title("(b) contrast vs pitch, 1:1 lines (hollow: 1:3 LELE mask)", fontsize=S.SMALL_PT + 1)
-    fig.subplots_adjust(bottom=0.33)
+    ax2.set_title("(b) Contrast against pitch")
+    S.table(ground, 312, [(0, "left", "Exposure"), (430, "right", "Line (nm)"), (560, "right", "Pitch (nm)"),
+                          (S.COLUMN_PX, "right", "Contrast")],
+            [({"color": th.s(slot)} if r["cd"] * 2 == r["pitch"] else
+              {"markerfacecolor": th.surface, "markeredgecolor": th.s(slot), "markeredgewidth": 1.6 * S.PX},
+              [r["label"].split(",")[0].capitalize().replace("lele", "LELE"), f"{r['cd']:g}", f"{r['pitch']:g}", f"{r['c']:.2f}"])
+             for slot, r in enumerate(d["rows"], start=1)], th)
     return fig
 
 
@@ -1503,11 +1636,11 @@ _site("site-193i-cross-sections", xs193_compute, xs193_draw,
       alt="Aerial-image cross-sections of 32 nm lines on 193 nm immersion at NA 1.35: one exposure of a 64 nm pitch "
           "is flat, one LELE mask at 128 nm pitch is well modulated and a 1:1 80 nm pitch keeps little contrast; "
           "beside them contrast versus pitch for 1:1 lines falls to zero at the 75 nm cut-off.",
-      caption="<strong>Where single-exposure 193i stops.</strong> (a) Cross-sections of 32 nm lines at 193i, NA 1.35, σ "
-              "0.9, the page's example: a 64 nm pitch has no modulation, one LELE mask at 128 nm is well modulated, and "
-              "80 nm, just above the λ/(NA(1+σ)) cut-off, keeps little; (b) contrast against pitch with that cut-off. "
-              "Thin mask, scalar, no resist, perfect overlay. <em>Model: Hopkins imaging ✅ · immersion lithography ✅ · "
-              "multiple patterning 🔶 (one LELE mask; no overlay cost shown).</em>",
+      caption="<strong>Where single-exposure 193i stops.</strong> (a) Cross-sections of 32 nm lines at 193i, NA 1.35, "
+              "σ 0.9: a 64 nm pitch has no modulation, one LELE mask at 128 nm is well modulated, "
+              "and 80 nm, just above the λ/(NA(1+σ)) cut-off, keeps little; (b) contrast against pitch with that "
+              "cut-off. Thin mask, scalar, no resist, perfect overlay. <em>Model: Hopkins imaging ✅ · immersion "
+              "lithography ✅ · multiple patterning 🔶 (one LELE mask; no overlay cost shown).</em>",
       pages=("nodes/22-to-10nm.md", "nodes/litho-math.md"))
 
 
@@ -1553,46 +1686,54 @@ def xs24_compute(fast):
 
 
 def xs24_draw(d, th):
-    fig = plt.figure(figsize=(S.WIDE_WIDTH, 4.3))
-    gs = fig.add_gridspec(2, 2, height_ratios=[3.2, 1], hspace=0.32, wspace=0.22)
-    ax = fig.add_subplot(gs[:, 0])
-    S.style_axes(ax, th, grid="both")
-    span = 48.0
+    fig, ground = S.canvas(454)
+    ax = S.place(fig, 34, 46, 336, 252)
+    ax.set_ylim(0, 1.08)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    lo, hi = -24.0, 72.0
+    S.style_axes(ax, th)
     for slot, r in enumerate(d["rows"], start=1):
-        sel = np.abs(r["x"]) <= span
-        ax.plot(r["x"][sel], r["p"][sel], color=th.s(slot), zorder=3)
-    ax.set_xlim(-span, span)
-    ax.set_ylim(0, None)
+        ax.plot(*between_samples(r["x"], r["p"], lo, hi), color=th.s(slot), zorder=3)
+    ax.set_xlim(lo, hi)
+    ax.set_xticks([-24, 0, 24, 48, 72])
     ax.set_xlabel("x (nm)")
     ax.set_ylabel("Relative intensity (clear field = 1)")
-    ax.set_title("(a) 12 nm lines, Sn LPP σ 0.9", fontsize=S.SMALL_PT + 1)
-    _legend(ax, th, [f"{r['label']}: contrast {r['c']:.2f}" for r in d["rows"]], (1, 2, 3), loc="upper center",
-            bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=S.SMALL_PT)
+    ax.set_title("(a) 12 nm lines, tin plasma, σ 0.9")
     L = d["lele"]
-    axb = fig.add_subplot(gs[0, 1])
-    S.style_axes(axb, th, grid="both")
-    x = L["x"]
-    sel = np.abs(x) <= span
-    axb.plot(x[sel], L["a"][sel], color=th.s(2), zorder=3)
-    axb.plot(x[sel], L["b"][sel], color=th.s(4), zorder=3)
-    for key, slot in (("t_a", 2), ("t_b", 4)):
-        axb.axhline(L[key], color=th.s(slot), linewidth=S.HAIR_PT, linestyle=(0, (3, 3)))
-    axb.set_xlim(-span, span)
-    axb.set_ylim(0, None)
-    axb.tick_params(labelbottom=False)
-    axb.set_ylabel("Relative intensity")
-    axb.set_title("(b) EUV LELE at NA 0.33: two 48 nm masks", fontsize=S.SMALL_PT + 1)
-    axb.legend([Line2D([], [], color=th.s(2)), Line2D([], [], color=th.s(4))],
-               ["mask A (48 nm pitch)", "mask B, shifted by 24 nm; dashed: each dose-to-size"],
-               loc="upper center", bbox_to_anchor=(0.5, -1.02), ncol=1, fontsize=S.SMALL_PT)
-    axc = fig.add_subplot(gs[1, 1], sharex=axb)
-    S.style_axes(axc, th, grid=None)
-    axc.fill_between(x[sel], 0, L["printed"][sel].astype(float), step="mid", color=th.ink2, linewidth=0)
-    axc.set_ylim(0, 1.05)
-    axc.set_yticks([])
-    axc.set_xlabel("x (nm)")
-    axc.set_title("printed union: 12 nm lines on a 24 nm pitch", fontsize=S.SMALL_PT + 0.5)
-    fig.subplots_adjust(bottom=0.34)
+    axb = S.place(fig, 436, 46, 336, 160)
+    S.style_axes(axb, th)
+    pair = ((th.s(2), "a", "mask A"), (th.s(4), "b", "mask B"))
+    for color, key, name in pair:
+        x, p = between_samples(L["x"], L[key], lo, hi)
+        axb.plot(x, p, color=color, zorder=3)
+        S.limit_line(axb, L["t_" + key], th, axis="y")
+    axb.set_xlim(lo, hi)
+    axb.set_ylim(0, 1.08)
+    axb.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    axb.set_xticks([-24, 0, 24, 48, 72], [])
+    axb.set_ylabel("Relative intensity, one EUV exposure per mask")
+    axb.set_title("(b) Two 48 nm masks at NA 0.33")
+    strip = S.place(fig, 436, 214, 336, 84)
+    S.style_axes(strip, th, grid=None)
+    strip.set_xlim(lo, hi)
+    strip.set_ylim(84, 0)
+    strip.set_yticks([])
+    strip.spines["left"].set_visible(False)
+    strip.set_xticks([-24, 0, 24, 48, 72])
+    strip.set_xlabel("x (nm)")
+    period = (L["x"][1] - L["x"][0]) * L["x"].size
+    for k, (color, dark, name) in enumerate(((th.s(2), L["a"] < L["t_a"], "A"), (th.s(4), L["b"] < L["t_b"], "B"),
+                                             (th.ink2, L["printed"], "both"))):
+        for a, b in _printed(L["x"], dark):
+            for shift in (0.0, period):
+                strip.add_patch(plt.Rectangle((a + shift, 28 * k + 5), b - a, 18, facecolor=color, linewidth=0))
+        strip.text(0, 28 * k + 14, name, transform=S._offset(strip, -8, 0, strip.get_yaxis_transform()), ha="right",
+                   va="center_baseline", fontsize=S.SMALL_PT, color=th.ink2)
+    S.table(ground, 350, [(0, "left", "Exposure"), (430, "right", "NA"), (560, "right", "Pitch (nm)"),
+                          (S.COLUMN_PX, "right", "Contrast")],
+            [({"color": th.s(slot)}, [name, na, f"{r['pitch']:g}", f"{r['c']:.2f}"]) for slot, (r, name, na) in
+             enumerate(zip(d["rows"], ("EUV, single exposure", "EUV, one of two LELE masks", "High-NA EUV, single exposure"),
+                           ("0.33", "0.33", "0.55")), start=1)], th)
     return fig
 
 
@@ -1601,10 +1742,10 @@ _site("site-euv-24nm-cross-sections", xs24_compute, xs24_draw,
           "LELE mask at 48 nm pitch is well modulated and one NA 0.55 exposure resolves 24 nm; beside them the "
           "two LELE masks thresholded at dose-to-size and their printed union at 24 nm pitch."
       ,
-      caption="<strong>24 nm pitch: EUV single exposure, EUV LELE, or High-NA.</strong> (a) Cross-sections of 12 nm "
-              "lines (Sn LPP, σ 0.9), the page's example: NA 0.33 alone is weak at 24 nm, one LELE mask at 48 nm is "
-              "well modulated, NA 0.55 resolves 24 nm; (b) the two LELE masks thresholded at dose-to-size and their "
-              "printed union. Thin mask, no resist, isotropic pupils (0.2·NA obscuration assumed), perfect overlay. "
-              "<em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 (obscuration assumed) · multiple patterning 🔶 "
-              "(constant-threshold resist; no overlay cost).</em>",
+      caption="<strong>24 nm pitch: EUV single exposure, EUV LELE, or High-NA.</strong> (a) The 12 nm lines of the "
+              "example above: NA 0.33 alone is weak at 24 nm, one LELE mask at 48 nm is "
+              "well modulated, NA 0.55 resolves 24 nm; (b) the two LELE masks thresholded at dose-to-size (dashed) and "
+              "their printed union. Thin mask, no resist, isotropic pupils (0.2·NA obscuration assumed), perfect "
+              "overlay. <em>Model: Hopkins imaging ✅ · EUV projection optics 🔶 (obscuration assumed) · multiple "
+              "patterning 🔶 (constant-threshold resist; no overlay cost).</em>",
       pages=("nodes/3nm-and-2nm.md",))

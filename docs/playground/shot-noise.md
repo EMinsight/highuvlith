@@ -8,19 +8,24 @@ description: "A browser explorer for photon statistics: how many photons a dose 
 
 **Status:** 🔶 Simplified — the photon count of a dose in a small feature and its Poisson fluctuation 1/√N, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">How many photons land in a 20 nm feature, and how much does that number scatter from one feature to the next? A dose is a count of photons, and a shorter wavelength packs more energy into each, so the same dose brings fewer of them and a larger relative fluctuation. Start at EUV, then switch to ArF at the same dose. A teaching toy on the closed form; the engine's <a href="../research-modules.md">stochastic module</a> starts from the same count.</p>
+<p class="huv-lead">How many photons land in a 20 nm feature, and how much does that number scatter from one feature to the next?</p>
 
 <figure markdown="span">
 
 ![Two log–log charts against feature size from 5 to 100 nm at 30 mJ/cm²: incident photons in a square feature and the Poisson 1σ fluctuation 1/√N in percent for g-line 436, KrF 248, ArF 193, EUV 13.5 and 6.7 nm; a 20 nm square at 13.5 nm holds 8155 photons, a 1σ of 1.11 %.](../assets/images/playground/playground-shotnoise-light.svg#gh-light-mode-only)
 ![Two log–log charts against feature size from 5 to 100 nm at 30 mJ/cm²: incident photons in a square feature and the Poisson 1σ fluctuation 1/√N in percent for g-line 436, KrF 248, ArF 193, EUV 13.5 and 6.7 nm; a 20 nm square at 13.5 nm holds 8155 photons, a 1σ of 1.11 %.](../assets/images/playground/playground-shotnoise-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Photons per feature and shot noise.</strong> Incident photons × f<sub>abs</sub> (here 1) in a square feature at 30 mJ/cm² (left) and the Poisson 1σ fluctuation 1/√N (right) against feature size: the count falls with λ at fixed dose, so a 20 nm square holds 8155 photons at 13.5 nm, a 1σ of 1.11 %. <em>Closed-form toy, same formulas as the calculator; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>Photons per feature and shot noise.</strong> Incident photons × f<sub>abs</sub> (here 1) in a square feature at 30 mJ/cm² (left) and the Poisson 1σ fluctuation 1/√N (right) against feature size: the count falls with λ at fixed dose, so a 20 nm square holds 8155 photons at 13.5 nm, a 1σ of 1.11 %. <em>Closed-form toy, same formulas as the calculator; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="shotnoise">
 <noscript>This calculator needs JavaScript. The figure above and the formulas below give the same numbers by hand.</noscript>
 </div>
+
+A dose is a count of photons, and a shorter wavelength packs more energy into each, so the same dose
+brings fewer of them and a larger relative fluctuation. Start at EUV, then switch to ArF at the same
+dose. This is a teaching toy on the closed form; the engine's
+[stochastic module](../research-modules.md) starts from the same count.
 
 ## What to try
 
@@ -28,7 +33,7 @@ A dose is a count of photons. Shorter wavelengths carry more energy per photon, 
 same dose delivers fewer of them, and the Poisson fluctuation in a small area grows; the
 plot traces the photon count and its 1σ against feature size for every preset wavelength.
 
-The buttons above the explorer start each experiment below under the same name; Reset returns
+The scenarios along the top of the explorer start each experiment below under the same name; Reset returns
 to the opening state (EUV 13.5 nm, 30 mJ/cm², a 20 nm square, every photon absorbed, a 2 %
 target).
 

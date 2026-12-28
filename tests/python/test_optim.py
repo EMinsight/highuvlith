@@ -78,8 +78,8 @@ def test_fragment_opc_line_end_converges(f2, na075, grid768):
     biases = r.fragment_biases
     # Line ends are extended to fight pull-back. Converged value (121 x 121
     # source grid, 64 kernels): 10.1 nm; the default adaptive source sampling
-    # gives 9.9 nm (10.2 nm with the pre-WP-A3 grid), so the bound sits below
-    # the source-discretization scatter.
+    # gives 9.9 nm (10.2 nm on an axis-aligned source grid), so the bound sits
+    # below the source-discretization scatter.
     assert all(b > 9.0 for b, k in zip(biases, kinds) if k == "line_end")
     assert len(r.polygons) == 1 and len(r.polygons[0]) >= 4
 

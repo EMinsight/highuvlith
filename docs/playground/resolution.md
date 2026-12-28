@@ -8,19 +8,22 @@ description: "A browser explorer for Rayleigh's two scaling laws: the half-pitch
 
 **Status:** 🔶 Simplified — Rayleigh's half-pitch k₁λ/NA and depth of focus k₂λ/NA² (with the exact non-paraxial form), computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">How small can one exposure print, and how much focus is left when it does? Rayleigh's two scaling laws answer both: the half-pitch shrinks as λ/NA, the depth of focus as λ/NA², so it shrinks faster. Start by switching the wavelength preset from ArF to EUV, then raise NA and watch the two curves part. A teaching toy on the closed form; the <a href="../pipeline.md">engine</a> images real gratings.</p>
+<p class="huv-lead">How small can one exposure print, and how much focus is left when it does? Rayleigh's two scaling laws answer both: the half-pitch shrinks as λ/NA, the depth of focus as λ/NA², so it shrinks faster.</p>
 
 <figure markdown="span">
 
 ![Two charts against numerical aperture from 0.2 to 1.45: the half-pitch k₁λ/NA at k₁ = 0.3 and the depth of focus k₂λ/NA² at k₂ = 1 (paraxial dashed, exact solid) for KrF 248 nm, ArF 193 nm dry and in water and EUV 13.5 nm, the calculator's presets as dots; EUV at NA 0.33 gives 12.3 nm and 120 nm.](../assets/images/playground/playground-rayleigh-light.svg#gh-light-mode-only)
 ![Two charts against numerical aperture from 0.2 to 1.45: the half-pitch k₁λ/NA at k₁ = 0.3 and the depth of focus k₂λ/NA² at k₂ = 1 (paraxial dashed, exact solid) for KrF 248 nm, ArF 193 nm dry and in water and EUV 13.5 nm, the calculator's presets as dots; EUV at NA 0.33 gives 12.3 nm and 120 nm.](../assets/images/playground/playground-rayleigh-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Resolution and depth of focus against NA.</strong> Half-pitch k₁λ/NA at k₁ = 0.3 (left) and depth of focus at k₂ = 1 (right: paraxial k₂λ/NA² dashed, the exact quarter-wave form solid, ending where NA reaches the index n) for KrF 248 nm, ArF 193 nm dry and in water (n 1.437) and EUV 13.5 nm; dots are the calculator's presets, hollow where the NA is illustrative. <em>Closed-form toy, same formulas as the calculator; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>Resolution and depth of focus against NA.</strong> Half-pitch k₁λ/NA at k₁ = 0.3 (left) and depth of focus at k₂ = 1 (right: paraxial k₂λ/NA² dashed, the exact quarter-wave form solid, ending where NA reaches the index n) for KrF 248 nm, ArF 193 nm dry and in water (n 1.437) and EUV 13.5 nm; dots are the calculator's presets, hollow where the NA is illustrative. <em>Closed-form toy, same formulas as the calculator; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="rayleigh">
 <noscript>This calculator needs JavaScript. The figure above and the formulas below give the same numbers by hand.</noscript>
 </div>
+
+Start by switching the wavelength preset from ArF to EUV, then raise NA and watch the two curves
+part. This is a teaching toy on the closed form; the [engine](../pipeline.md) images real gratings.
 
 ## What to try
 
@@ -28,7 +31,7 @@ Pick a wavelength preset (it also sets an example NA), then vary NA and the proc
 the plot traces R and DOF against NA with every preset as a dot, and the table compares the
 presets at your current k₁ and k₂.
 
-The buttons above the explorer start each experiment below under the same name; Reset returns
+The scenarios along the top of the explorer start each experiment below under the same name; Reset returns
 to the opening state (ArF dry, 193 nm, NA 0.93, k₁ = 0.3, k₂ = 1).
 
 1. **Shorter wavelength.** Press *Shorter wavelength*: the EUV preset. The half-pitch falls from
@@ -149,7 +152,7 @@ it:
 | Aberrations | Fringe-indexed Zernike aberrations | ✅ Implemented |
 | Polarization at high NA | the vector TE/TM mode ([vector imaging](../vector-imaging.md)) | ✅ Implemented |
 
-**Where next:** [Aerial image (1-D)](aerial-image.md), the image behind k₁ · [Photon shot noise](shot-noise.md) · [Lithography arithmetic](../nodes/litho-math.md) · [Optics](../optics.md) · [Metrics and process window](../metrics-and-process-window.md) · [Playground](index.md) · [Capability matrix](../capability-matrix.md)
+**Where next:** [Aerial image (1D)](aerial-image.md), the image behind k₁ · [Photon shot noise](shot-noise.md) · [Lithography arithmetic](../nodes/litho-math.md) · [Optics](../optics.md) · [Metrics and process window](../metrics-and-process-window.md) · [Playground](index.md) · [Capability matrix](../capability-matrix.md)
 
 ## References
 

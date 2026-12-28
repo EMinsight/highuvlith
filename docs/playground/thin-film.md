@@ -8,7 +8,7 @@ description: "A browser explorer for thin-film optics in lithography: the standi
 
 **Status:** 🔶 Simplified — normal-incidence characteristic-matrix optics of air, resist, an optional BARC and the substrate, computed in your browser; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Why does the dose a resist needs change when its thickness changes by a few tens of nanometres? Light reflected from the wafer runs back up through the resist and interferes with the light coming down. The intensity stands in layers half a wavelength (in the resist) apart, and how much light the film keeps swings with its thickness. Drag the resist thickness first, then the BARC thickness. A teaching toy at normal incidence; the engine's <a href="../processes/thin-film.md">thin-film module</a> solves the same stack at any angle.</p>
+<p class="huv-lead">Why does the dose a resist needs change when its thickness changes by a few tens of nanometres? Light reflected from the wafer runs back up through the resist and interferes with the light coming down.</p>
 
 <!-- playground-thinfilm -> playground/thin-film.md -->
 <figure markdown="span">
@@ -16,12 +16,17 @@ description: "A browser explorer for thin-film optics in lithography: the standi
 ![Three panels for 150 nm of resist on silicon at 157.63 nm: the standing wave |E|² through the resist, minima 47.8 nm apart; the swing curve, reflectance 27.5 % at 150 nm; and the reflectance into the resist against BARC thickness, lowest at 86.9 nm.](../assets/images/playground/playground-thinfilm-light.svg#gh-light-mode-only)
 ![Three panels for 150 nm of resist on silicon at 157.63 nm: the standing wave |E|² through the resist, minima 47.8 nm apart; the swing curve, reflectance 27.5 % at 150 nm; and the reflectance into the resist against BARC thickness, lowest at 86.9 nm.](../assets/images/playground/playground-thinfilm-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The explorer's opening state.</strong> 150 nm of resist on silicon at 157.63 nm with the engine database's constants: (a) |E(z)|² through the resist, solid, against the light with nothing coming back from below, dashed; (b) the swing curve, reflectance 27.5 % at 150 nm, and the fraction absorbed in the resist; (c) the reflectance into the resist against the thickness of a BARC (1.5 + 0.25i), first minimum 3.9 % at 37.0 nm, deepest 0.02 % at 86.9 nm. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The explorer's opening state.</strong> 150 nm of resist on silicon at 157.63 nm. (a) |E(z)|² through the resist, solid, and with nothing coming back from below, dashed. (b) The swing curve, reflectance 27.5 % at 150 nm, and the fraction absorbed. (c) Reflectance into the resist against the thickness of a BARC (1.5 + 0.25i): first minimum 3.9 % at 37.0 nm, deepest 0.02 % at 86.9 nm. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="thinfilm">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+The intensity stands in layers half a wavelength (in the resist) apart, and how much light the film
+keeps swings with its thickness. Drag the resist thickness first, then the BARC thickness. This is a
+teaching toy at normal incidence; the engine's [thin-film module](../processes/thin-film.md) solves the
+same stack at any angle.
 
 ## What to try
 
@@ -141,8 +146,8 @@ thickness: the same matrix with the resist as the incident medium. Each symbol m
 |---|---|---|
 | Substrate n and k equal to the resist's (1.65, 0.015) | R 6.02 %, dose swing 0 %, nothing reflected at the resist bottom | only the top surface reflects: ((n − 1)² + k²)/((n + 1)² + k²) = 0.0602 |
 | Opening state | R 27.5 % | the engine's 0.2748 ([In the engine](#in-the-engine), below) |
-| Custom: substrate 0.88 + 2.10i, BARC 60 nm of 1.8 + 0.3i | R 4.23 % | 0.0423, the ARC stack of the [thin-film page](../processes/thin-film.md#python) |
-| Custom: λ 157 nm, d 50 nm, resist k 0.3, substrate 0.88 + 2.10i | R 13.5 % | the Airy value 0.135 in the behaviour changes under the [thin-film page's Limits](../processes/thin-film.md#limits) |
+| Custom: substrate 0.88 + 2.10i, BARC 60 nm of 1.8 + 0.3i | R 4.23 % | 0.0423, the ARC stack of the [thin-film page](../processes/thin-film.md#use-it-in-python) |
+| Custom: λ 157 nm, d 50 nm, resist k 0.3, substrate 0.88 + 2.10i | R 13.5 % | the Airy value 0.135 in the changes listed under the [thin-film page's limits](../processes/thin-film.md#limits) |
 | Resist k = 0 | swing-curve minima 47.8 nm apart | λ/2n = 157.63/(2 × 1.65) = 47.8 nm |
 | Lossless quarter-wave BARC: resist 1.5, BARC 1.90, substrate 2.4, all k = 0 | first BARC minimum 20.7 nm, 0.000192 % | λ/(4n<sub>B</sub>) = 20.7 nm; ((1.5 × 2.4 − 1.90²)/(1.5 × 2.4 + 1.90²))² = 1.92 × 10⁻⁶ (1.90 is √(1.5 × 2.4) rounded) |
 | Opening state; then resist k = 0 | dose swing 53.5 %; 64.9 % | the estimate 4ρ/(1 + ρ²): 54.2 %; 64.9 % (the tile note shows it live) |

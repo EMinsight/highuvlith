@@ -1,4 +1,4 @@
-/* explore/talbot.js — Talbot carpet (owner: e7). Teaching toy, not the Rust engine: the scalar field behind a thin
+/* explore/talbot.js — Talbot carpet. Teaching toy, not the Rust engine: the scalar field behind a thin
  * binary amplitude grating (open slit of width f·p centred at x = 0) under a normally incident plane wave, built from
  * its orders |m| ≤ M with the exact angular-spectrum phase (or the paraxial one), as docs/processes/talbot.md writes it.
  *   c_0 = f, c_m = f·sinc(m f);  U(x, z) = Σ c_m e^{2πimx/p} e^{iγ_m z};  γ_m = −2π f_m² / (ν + √(ν² − f_m²)), ν = 1/λ
@@ -116,6 +116,7 @@
         if (v > best * (1 + 1e-9)) { best = v; bestK = k; }
         if (k % 2 === 1) odd = Math.max(odd, v);
       }
+      if (odd < 1e-12 * best) odd = 0; // rounding noise of an exact zero
       var flat = best <= 1e-9 * Math.max(1e-30, Math.abs(H[0]));
       return {
         contrast: hi + lo > 0 ? (hi - lo) / (hi + lo) : 0, max: hi, min: lo, mean: H[0],
@@ -147,8 +148,8 @@
     }
   };
 
-  var SCANS = [["0", "off: the plane only"], ["0.5", "½ z_T"], ["1", "1 z_T"], ["2", "2 z_T"], ["5", "5 z_T"],
-    ["20", "20 z_T"], ["inf", "endless (stationary image)"]];
+  var SCANS = [["0", "off: the plane only"], ["0.5", "½ Talbot length"], ["1", "1 Talbot length"], ["2", "2 Talbot lengths"],
+    ["5", "5 Talbot lengths"], ["20", "20 Talbot lengths"], ["inf", "endless (stationary image)"]];
   function scanLength(v) { return v === "inf" ? Infinity : parseFloat(v); }
 
   var meta = {
@@ -184,7 +185,7 @@
       hint: "in Talbot lengths z_T = 2p²/λ; marked on the carpet" });
     var scan = kit.selectField({ label: "Gap scan from the plane", options: SCANS, value: D.scan, onChange: run.touch,
       hint: "displacement Talbot: the exposure averaged over the gaps z to z + L" });
-    var out = kit.tiles([["zt", "Talbot length z_T"], ["orders", "Propagating orders"], ["plane", "Contrast at the plane"], ["avg", "Averaged image, period"]]);
+    var out = kit.tiles([["zt", "Talbot length z_T", "z_T"], ["orders", "Propagating orders"], ["plane", "Contrast at the plane", "contrast"], ["avg", "Averaged image, period", "scan period"]]);
     var warn = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -216,8 +217,8 @@
     var lineTable = kit.dataTable("Intensity profiles", ["x (nm)", "At the plane", "Averaged over the scan"], "Show the profiles as a table");
 
     kit.layout(box, {
-      readouts: [out, warn, speak],
-      main: [heat, plot, kit.hint("H" + kit.HINT.slice(1) + " On the carpet the grating sits at the bottom edge (z = 0) and the light travels up.")],
+      readouts: [out, speak],
+      main: [warn, heat, plot, kit.hint(kit.HINT + " On the carpet the grating sits at the bottom edge (z = 0) and the light travels up.")],
       side: [kit.controls("Talbot carpet inputs", [
         kit.group("Grating", [period, open, orders]),
         kit.group("Light", [lambda, paraxial]),
@@ -253,12 +254,12 @@
       state = { p: p, nx: NX, ny: NY, carpet: carpet, zt: zt, xs: xs, yPlane: yPlane, yAvg: yAvg };
 
       var periodText = function (m) { return isFinite(m.period) ? kit.nm(m.period, m.period < 10 ? 2 : 1) + (m.k === 1 ? " (p)" : " (p/" + m.k + ")") : "none (flat)"; };
-      out.set.zt(kit.nm(zt, 0), isFinite(len.exact) ? "2p²/λ; exact 0/±1 rephasing " + kit.nm(len.exact, 0) + " (" + kit.fixed(len.ratio, 3) + " z_T)" : "2p²/λ; no first order propagates");
+      out.set.zt(kit.nm(zt, 0), isFinite(len.exact) ? "2p²/λ; exact for 0, ±1: " + kit.nm(len.exact, 0) + " (" + kit.fixed(len.ratio, 3) + " z_T)" : "2p²/λ; no first order propagates");
       var oNote = (p.paraxial ? "all " + o.kept + " kept orders, paraxially; physically " + o.propagating + "; " : "of " + o.kept + " kept; ") +
-        (o.highest > o.M ? "orders up to ±" + o.highest + " would propagate" : "|m| < p/λ = " + kit.sig(p.period / p.wavelength, 3)) +
+        (o.highest > o.M ? "up to ±" + o.highest + " propagate" : "|m| < p/λ = " + kit.sig(p.period / p.wavelength, 3)) +
         "; mean intensity " + kit.fixed(mPlane.mean, 3);
       out.set.orders(String(p.paraxial ? o.kept : o.propagating), oNote);
-      out.set.plane(kit.fixed(mPlane.contrast, 3), "z = " + kit.fixed(plane.get(), 3) + " z_T = " + kit.nm(z, 0) + "; period " + periodText(mPlane));
+      out.set.plane(kit.fixed(mPlane.contrast, 3), kit.fixed(plane.get(), 3) + " z_T = " + kit.nm(z, 0) + "; period " + periodText(mPlane));
       if (mAvg) {
         out.set.avg(periodText(mAvg), "contrast " + kit.fixed(mAvg.contrast, 3) + "; period-p residue " + kit.percent(mAvg.residue) +
           "; scan " + (L === Infinity ? "endless" : kit.sig(L / zt, 2) + " z_T"));

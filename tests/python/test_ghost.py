@@ -1432,6 +1432,11 @@ def test_compute_calls_release_the_gil(name):
             break
     else:
         pytest.skip(f"{name} finishes too fast to time on this machine")
+    # A held GIL stalls the other thread in every call, a busy machine only now and then: best of three.
+    for _ in range(2):
+        if stall < 0.5 * duration:
+            break
+        stall, duration = _longest_python_stall(workload(scale))
     assert stall < 0.5 * duration, (
         f"{name}: a Python thread stalled for {stall * 1e3:.0f} ms of a "
         f"{duration * 1e3:.0f} ms call (GIL held?)"

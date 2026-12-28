@@ -1,4 +1,4 @@
-/* explore/multilayer.js — EUV multilayer mirrors (owner: e4). Teaching toy, not the Rust engine: the engine's
+/* explore/multilayer.js — EUV multilayer mirrors. Teaching toy, not the Rust engine: the engine's
  * Parratt recursion for a periodic Mo/Si stack, written again in plain JavaScript, with Mo, Si and SiO2 optical
  * constants exported from the engine's CXRO/Henke tables (TABLE, 12.5-14.5 nm every 0.05 nm, linear in between).
  * Geometry as MultilayerMirror.mo_si(N, d, gamma): N x (Si on top of Mo), Mo thickness gamma*d, Si (1-gamma)*d,
@@ -267,7 +267,7 @@
     var angle = kit.rangeField({ label: "Angle from the normal θ", unit: "°", min: 0, max: 20, step: 0.5, value: D.angle, onInput: run.touch });
     var pol = kit.selectField({ label: "Polarization", options: [["u", "unpolarized (mean of s and p)"], ["s", "s (TE)"], ["p", "p (TM)"]], value: D.pol, onChange: run.touch });
     var mirrors = kit.rangeField({ label: "Mirrors in the train M", min: 1, max: 14, step: 1, value: D.mirrors, onInput: run.touch, hint: "all identical, at one angle, in one plane of incidence: the most favourable case (see the page)" });
-    var out = kit.tiles([["peak", "Peak reflectance"], ["fwhm", "Bandwidth (FWHM)"], ["train", "Train at the peak"], ["band", "Train over the 2 % band"]]);
+    var out = kit.tiles([["peak", "Peak reflectance", "peak"], ["fwhm", "Bandwidth (FWHM)", "bandwidth"], ["train", "Train at the peak", "train"], ["band", "Train over the 2 % band"]]);
     var warn = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -275,7 +275,7 @@
     function pct(v) { return !isFinite(v) ? "—" : (v >= 0.01 ? kit.fixed(100 * v, 1) : v >= 1e-4 ? kit.sig(100 * v, 2) : kit.sci(100 * v, 2)) + " %"; }
 
     /* The train panel is drawn in units of a power of ten named in its axis label, so its ticks read 0-4 rather
-     * than 0.000-0.040; the label goes through set() (data.panels[i].yLabel, kit ex-p0a 0cf02f9). */
+     * than 0.000-0.040; the label goes through set() (data.panels[i].yLabel). */
     var specPanels = [{ yLabel: "R, one mirror" }, { yLabel: "Rᴹ, train" }];
     var spec = kit.linePlot({
       root: root, label: "Reflectance against wavelength", xLabel: "wavelength (nm)", panels: specPanels,
@@ -296,8 +296,8 @@
     var satTable = kit.dataTable("Reflectance against the number of bilayers", ["Bilayers N", "Peak R (%)", "R at 13.5 nm (%)"], "Show the bilayer curve as a table");
 
     kit.layout(box, {
-      readouts: [out, warn, speak],
-      main: [spec, sat, kit.hint("H" + kit.HINT.slice(1))],
+      readouts: [out, speak],
+      main: [warn, spec, kit.legend([[1, "R at the peak"], [3, "R at 13.5 nm", "dashed"]]), sat, kit.hint(kit.HINT)],
       side: [kit.controls("Mirror inputs", [
         kit.group("Stack", [bilayers, period, tune, gamma, sigma]),
         kit.group("Light", [angle, pol]),
@@ -343,7 +343,7 @@
       out.set.fwhm(fw ? kit.nm(fw.width, 2) : "—", fw ? kit.fixed(100 * fw.width / pk.lambda, 1) + " % of the peak wavelength" : "wider than the window");
       out.set.train(pct(md.trainPeak), (m === 1 ? "one mirror" : m + " mirrors") + ", at " + kit.nm(md.trainLambda, 2));
       out.set.band(pct(md.bandTrain), "flat source, 13.365–13.635 nm");
-      warn.show(pk.edge ? "The largest reflectance in the 12.5–14.5 nm window (the range of the optical-constant table) is at its edge: either the peak has moved out of the window (change the period or the angle) or, with very few bilayers, the band is wider than the window." :
+      warn.show(pk.edge ? "The largest reflectance in the 12.5–14.5 nm window is at its edge: the peak lies outside (change the period or the angle), or the band of very few bilayers is wider than the window." :
         (!fw ? "The reflectance does not fall to half its peak on both sides inside the 12.5–14.5 nm window, so no bandwidth is shown." : null));
       speak.say("Peak " + pct(pk.r) + " at " + kit.nm(pk.lambda, 2) + (fw ? ", bandwidth " + kit.nm(fw.width, 2) : "") +
         "; after " + m + (m === 1 ? " mirror " : " mirrors ") + pct(md.trainPeak) + " at the peak, " + pct(md.bandTrain) + " over the 2 % band.");
@@ -368,9 +368,9 @@
       sat.set({
         x: md.vsN.n, xmin: 1, xmax: NMAX,
         panels: [{ min: 0, max: 0.8,
-          series: [{ y: md.vsN.peak, color: 1, label: "peak" }, { y: md.vsN.at135, color: 3, dashed: true, label: "at 13.5 nm" }],
+          series: [{ y: md.vsN.peak, color: 1, label: "R at the peak" }, { y: md.vsN.at135, color: 3, dashed: true, label: "R at 13.5 nm" }],
           points: [{ x: p.bilayers, y: md.vsN.peak[nIdx], color: 1 }],
-          refs: [{ x: p.bilayers, label: "N = " + p.bilayers }] }]
+          refs: [{ x: p.bilayers, label: "N = " + p.bilayers, set: true }] }]
       });
       sat.label("Peak reflectance against the number of bilayers from 1 to 100: " + pct(md.vsN.peak[9]) + " at 10, " + pct(md.vsN.peak[39]) +
         " at 40, " + pct(md.vsN.peak[99]) + " at 100; " + pct(md.vsN.peak[nIdx]) + " at the chosen " + p.bilayers + ".");

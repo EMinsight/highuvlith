@@ -1767,8 +1767,7 @@ mod tests {
             9.0,
             epsilon = 1e-12
         );
-        // Dose now matters: the dark line narrows monotonically with dose
-        // at best focus (every dose row used to be identical).
+        // The dark line narrows monotonically with dose at best focus.
         let j0 = 1;
         let (c25, c30, c35) = (
             pw.cd_matrix[[0, j0]],

@@ -1,9 +1,11 @@
-/* layout.js (DESIGN §4.9, §4.12, §4.5): window.HUVLayout, window.huvMarkOverflow; node: api.install(win).
+/* layout.js: window.HUVLayout, window.huvMarkOverflow; node: api.install(win).
  *  huvMarkOverflow(root?) -> n  marks OVERFLOW_SELECTOR blocks wider than their box: data-huv-overflow="true",
  *    tabindex 0 (kept: Material drops it from code on touch layouts), role group + aria-label "<kind> (scrolls
- *    sideways)"; data-huv-scrolled after the first scroll.
- *  Lightbox (GLightbox): the open viewer is a named modal with focus inside, each slide takes its figure's alt,
- *    and closing returns focus to the figure link.
+ *    sideways)"; data-huv-scrolled after the first scroll. Runs again when a web font arrives.
+ *  Lightbox (GLightbox): the open viewer is a named modal with focus inside, each slide takes its figure's alt and,
+ *    while paused, its still; closing returns focus to the figure link. Closing search returns it to where search was opened from.
+ *  A page that the theme swaps in without loading it (instant navigation): its title is read out by a live region, and
+ *    the next Tab starts at the top of the page or at the target of the link, as after a load.
  *  huvMotion()  button.huv-motion toggles html[data-huv-motion="paused"] (localStorage "huv-motion"); paused,
  *    reduced motion or print show each img.huv-anim's data-huv-still (src kept in data-huv-anim).
  *  huvStillUrl(src, still)  pure: still + the "#gh-*-mode-only" fragment of src.
@@ -11,9 +13,11 @@
  *  huvRosetta(root?) -> n  div.huv-rosetta (<p><strong>Python|CLI|TOML|GUI</strong></p> + blocks) becomes
  *    tabs (.huv-rosetta__tab, .huv-rosetta__panel); localStorage "huv-rosetta"; arrows/Home/End; print shows all.
  *  huvRosettaGroups(div)  pure -> [{label, slug, nodes}].
+ *  Small windows: button[data-huv-opens="__drawer|__search"] opens the sections or the search; the focus goes into
+ *    the drawer, from level to level and back to the button, Escape closes it, and the page behind is inert.
+ *  Escape also hides an open tooltip (WCAG 1.4.13), which the theme leaves to the pointer and the focus.
  *  Shortcuts (WCAG 2.1.4): button.huv-shortcuts (aria-pressed, localStorage "huv-keys") switches Material's
- *    single-character shortcuts off: a capture keydown on window stops unmodified printable keys outside fields.
- *  Space on the scheme toggle (input.md-option) is handed to Material as Enter (no page scroll). */
+ *    single-character shortcuts off: a capture keydown on window stops unmodified printable keys outside fields. */
 (function (root, factory) {
   "use strict";
   var api = factory();
@@ -24,9 +28,9 @@
 
   var OVERFLOW_SELECTOR = "div.arithmatex, .huv-diagram, .md-typeset__scrollwrap, .huv-calc__tablewrap, .md-typeset pre > code";
   var LABELS = ["Python", "CLI", "TOML", "GUI"];
-  var REDUCE = "(prefers-reduced-motion: reduce)";
-  var TAB = ".huv-rosetta__tab", PANEL = ".huv-rosetta__panel", KEY = "data-huv-tab", BUILT = "div.huv-rosetta[data-huv-rosetta]";
-  var W, D, observer, keeper, printing = false, uid = 0, saved = null, opener = null;
+  var REDUCE = "(prefers-reduced-motion: reduce)", NARROW = "(max-width: 76.234375em)", SIDE = ".md-sidebar--primary ";
+  var TIP = "md-tooltip2--active", TAB = ".huv-rosetta__tab", PANEL = ".huv-rosetta__panel", KEY = "data-huv-tab", BUILT = "div.huv-rosetta[data-huv-rosetta]";
+  var W, D, observer, keeper, printing = false, uid = 0, saved = null, opener = null, searcher = null, voice = null, hash = "";
 
   function all(sel, root) { return Array.prototype.slice.call((root || D).querySelectorAll(sel)); }
   function attr(node, map) { Object.keys(map).forEach(function (k) { node.setAttribute(k, map[k]); }); return node; }
@@ -38,14 +42,18 @@
   function onScroll(e) { if (e.currentTarget.scrollLeft > 0) e.currentTarget.setAttribute("data-huv-scrolled", "true"); }
 
   function mark(node) {
-    var over = node.scrollWidth > node.clientWidth + 1, c = node.classList;
-    if (over && node.getAttribute("data-huv-overflow") !== "true") {
+    var marked = node.getAttribute("data-huv-overflow") === "true", c = node.classList;
+    if (marked) node.removeAttribute("data-huv-overflow");  // its styles add room inside a code block: measure without it
+    var over = node.scrollWidth > node.clientWidth + 1;
+    if (over && marked) {
+      node.setAttribute("data-huv-overflow", "true");
+    } else if (over) {
       var kind = c.contains("arithmatex") ? "Equation" : c.contains("huv-diagram") ? "Diagram" : node.tagName === "CODE" ? "Code" : "Table";
       attr(node, { "data-huv-overflow": "true", tabindex: "0", role: "group", "aria-label": kind + " (scrolls sideways)" });
       node.addEventListener("scroll", onScroll, { passive: true });
       if (keeper) keeper.observe(node, { attributeFilter: ["tabindex"] });
-    } else if (!over && node.hasAttribute("data-huv-overflow")) {
-      ["data-huv-overflow", "data-huv-scrolled", "tabindex", "role", "aria-label"].forEach(function (a) { node.removeAttribute(a); });
+    } else if (marked) {
+      ["data-huv-scrolled", "tabindex", "role", "aria-label"].forEach(function (a) { node.removeAttribute(a); });
       node.removeEventListener("scroll", onScroll);
     }
     return over;
@@ -179,22 +187,45 @@
 
   function onKey(e) {
     var t = e.target, tag = t && t.tagName;
-    if (e.key === " " && tag === "INPUT" && t.classList.contains("md-option") && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      t.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-      return;
-    }
     if (!keysOff() || !e.key || e.key.length !== 1 || e.key === " " || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
     e.stopImmediatePropagation();
   }
 
+  // box: a checkbox of Material's, __drawer, __search, __toc or a level of the sections; what it hides, chrome.css hides
+  function onToggle(box) {
+    var open = box.checked, drawer = box.id === "__drawer", narrow = !!W.matchMedia && W.matchMedia(NARROW).matches;
+    var button = D.querySelector('button[data-huv-opens="' + box.id + '"]'), to;
+    if (button) button.setAttribute("aria-expanded", open ? "true" : "false");
+    if (drawer) all(".md-skip, .md-header, .md-content, .md-footer, .md-top").forEach(function (n) { n.inert = open && narrow; });
+    if (!narrow || box.id === "__search") return;  // its label moves the focus into the search field
+    var level = drawer ? all(SIDE + ".md-nav__toggle").filter(function (t) { return t.checked; }).pop() : box;  // the innermost open one
+    if (!open) to = drawer ? button : D.querySelector(SIDE + 'label.md-nav__link[for="' + box.id + '"]');
+    else to = level ? level.parentNode.querySelector(".md-nav > .md-nav__title") : D.querySelector(SIDE + "a[href]");
+    if (to) to.focus({ preventScroll: true });
+  }
+
   function init() {
     if (observer) observer.disconnect();
+    all(SIDE + "label.md-nav__title:not([for=__drawer]), " + SIDE + "label[for=__toc]").forEach(function (l) { l.setAttribute("tabindex", "0"); });
     huvMarkOverflow();
     huvMotion();
     huvRosetta();
     huvKeys();
+    all("nav.md-code__nav").forEach(function (bar) { bar.setAttribute("role", "none"); });  // copy buttons, not a landmark
+    // Material's tooltip takes the title away while the button has the focus, and the title is its only name
+    all(".md-code__button[title]").forEach(function (b) { b.setAttribute("aria-label", b.title); });
+  }
+
+  function onPage() {
+    init();
+    if (!voice) { voice = D.body.appendChild(el("p", { "class": "huv-sr-only", role: "status" })); return; }  // a loaded page
+    voice.textContent = D.title;
+    opener = searcher = null;
+    var at = (hash && D.getElementById(hash.slice(1))) || D.body, had = at.hasAttribute("tabindex");
+    if (!had) at.setAttribute("tabindex", "-1");
+    at.focus({ preventScroll: true });
+    if (!had) at.removeAttribute("tabindex");
   }
 
   function onPrint(flag) {
@@ -207,10 +238,13 @@
   }
 
   function slides(box) {
-    var g = opener && opener.getAttribute("data-gallery"), links = all("a.glightbox").filter(function (a) { return a.getAttribute("data-gallery") === g; });
+    var figures = all('a.glightbox[data-gallery="' + (opener && opener.getAttribute("data-gallery")) + '"] img');
     all(".gslide", box).forEach(function (s, i) {
-      var img = s.querySelector("img"), from = links[i] && links[i].querySelector("img");
-      if (img && from && !img.getAttribute("alt")) img.setAttribute("alt", from.getAttribute("alt") || "");
+      var img = s.querySelector("img"), from = figures[i];
+      if (!img || !from) return;
+      if (!img.getAttribute("alt")) img.setAttribute("alt", from.getAttribute("alt") || "");
+      var src = from.getAttribute("src");
+      if (from.hasAttribute("data-huv-anim") && img.getAttribute("src") !== src) img.setAttribute("src", src);
     });
   }
 
@@ -237,7 +271,8 @@
       new W.MutationObserver(onLightbox).observe(D.body, { childList: true });
     }
     D.addEventListener("click", function (e) {
-      var t = e.target;
+      var t = e.target, opens = t && t.closest && t.closest("button[data-huv-opens]");
+      if (opens) D.querySelector('label.md-header__button[for="' + opens.getAttribute("data-huv-opens") + '"]').click();  // Material listens there
       if (t && t.closest && t.closest("button.huv-motion")) setPaused(!paused());
       if (t && t.closest && t.closest("button.huv-shortcuts")) { store("huv-keys", keysOff() ? "on" : "off"); huvKeys(); }
     });
@@ -245,10 +280,39 @@
       var a = e.target && e.target.closest && e.target.closest("a.glightbox");
       if (a) opener = a;
     }, true);
+    D.addEventListener("input", function (e) {  // k₁ and F₂ are in the search index with plain digits (search_text.py)
+      var t = e.target;
+      if (t.matches(".md-search__input") && /[₀-₉]/.test(t.value)) t.value = t.value.replace(/[₀-₉]/g, function (c) { return c.charCodeAt(0) - 8320; });
+    });
+    D.addEventListener("focusin", function (e) {
+      var from = e.relatedTarget;
+      if (from && e.target.matches(".md-search__input") && !from.closest(".md-search")) searcher = from;  // from nowhere: Material focused the field anew
+    });
+    D.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var drawer = D.getElementById("__drawer");
+      if (drawer && drawer.checked) drawer.click();
+      all("." + TIP).forEach(function (tip) { tip.classList.remove(TIP); });  // the theme shows it again at the next visit
+    });
+    D.addEventListener("change", function (e) {  // when search closes, Material drops the focus or leaves it on a hidden result
+      var back = searcher;
+      if (e.target.matches(".md-toggle")) onToggle(e.target);
+      if (e.target.id !== "__search" || e.target.checked) return;
+      searcher = null;
+      if (!back) return;
+      setTimeout(function () { var at = D.activeElement; if (at === D.body || at.closest(".md-search")) back.focus({ preventScroll: true }); }, 0);
+    });
+    // A late font widens the text but not its box, so the ResizeObserver stays silent.
+    if (D.fonts && D.fonts.addEventListener) D.fonts.addEventListener("loadingdone", function () { huvMarkOverflow(); });
     win.addEventListener("beforeprint", function () { onPrint(true); });
     win.addEventListener("afterprint", function () { onPrint(false); });
-    if (win.matchMedia) win.matchMedia(REDUCE).addEventListener("change", applyMotion);
-    if (win.document$) win.document$.subscribe(init); else init();
+    if (win.matchMedia) {
+      win.matchMedia(REDUCE).addEventListener("change", applyMotion);
+      win.matchMedia(NARROW).addEventListener("change", function () { var d = D.getElementById("__drawer"); if (d && d.checked) d.click(); });
+    }
+    // where the theme goes; the address bar names the section last seen, not the one asked for (navigation.tracking)
+    if (win.location$) win.location$.subscribe(function (url) { hash = url.hash; });
+    if (win.document$) win.document$.subscribe(onPage); else init();
   }
 
   return { OVERFLOW_SELECTOR: OVERFLOW_SELECTOR, install: install, init: init, huvMarkOverflow: huvMarkOverflow,

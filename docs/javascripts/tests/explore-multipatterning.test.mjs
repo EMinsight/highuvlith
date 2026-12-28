@@ -1,4 +1,4 @@
-// Tests for explore/multipatterning.js (owner: e9). Every expected value below comes from somewhere other than
+// Tests for explore/multipatterning.js. Every expected value below comes from somewhere other than
 // the function under test: the site's own pages (docs/nodes/litho-math.md, docs/nodes/7-and-5nm.md), the engine's
 // Rust tests in crates/highuvlith-core/src/double_patterning.rs (and the engine itself, see the page's verify
 // example), or a hand calculation written next to the pin.
@@ -249,7 +249,7 @@ test("scenario notes quote what the widget shows", () => {
   assert.match(t["Fewest masks"], /^(LELE|SADP)/);
 });
 
-test("review r3: a failed spacer flow is explained by its own reason everywhere, never as 'undefined' or a merge it is not", () => {
+test("a failed spacer flow is explained by its own reason everywhere, never as 'undefined' or a merge it is not", () => {
   // Mandrel CD 10 + (−10) − … : pitch 10 nm, SADP mandrel pitch 20, CD 5 − 10 = −5 nm, an impossible mandrel, not a merge.
   const cd = mountExplorer("explore/multipatterning.js", { search: "?calc=multipatterning&pitch=10&show=sadp&dw=-10&dt=5" });
   const text = cd.root.textContent;
@@ -263,7 +263,7 @@ test("review r3: a failed spacer flow is explained by its own reason everywhere,
   assert.doesNotMatch(merge.root.textContent, /undefined|NaN/);
 });
 
-test("review r3: the page's lower-bound example and the single-exposure overlay row", () => {
+test("the page's lower-bound example and the single-exposure overlay row", () => {
   // 44 nm on 193i, LELE prints 88 nm: k₁ = 44 × 1.35 / 193 = 0.3078 (hand), above 0.28, yet 22-to-10nm reports that pitch quadruple-patterned.
   assert.equal(physics.k1For({ pitch: 2 * 44, na: 1.35, wavelength: 193 }).toFixed(2), "0.31");
   const rows = physics.schemes(Object.assign({ k1: 0.28, pitch: 36, cuts: 1, overlay: 3, walk: { sadp: 0, saqp: 0 } }, ARFI));

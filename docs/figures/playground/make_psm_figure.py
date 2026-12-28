@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explorer e2 · the phase-shift-mask explorer's static fallback figure (``playground-psm``).
+"""The phase-shift-mask explorer's static fallback figure (``playground-psm``).
 
 The opening state of ``docs/javascripts/explore/psm.js`` (ArF 193 nm, NA 0.93, k₁ 0.40, σ 0.5, lines of half the
 pitch): left the 1-D aerial images of a binary mask, a 6 %/180° attenuated PSM and an alternating PSM over two
@@ -21,24 +21,25 @@ from __future__ import annotations
 import cmath
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_psm_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # Masks as segments, coefficients by integration, Abbe field sum
 # ---------------------------------------------------------------------------
 
 MASKS = ("binary", "att", "alt")
-TITLES = {"binary": "binary", "att": "attenuated PSM (6 %, 180°)", "alt": "alternating PSM"}
 
 
 def segments(mask: str, pitch: float, w: float, t: float = 0.06, phase_deg: float = 180.0):
@@ -70,15 +71,15 @@ def source(sigma: float, count: int = 41) -> list[float]:
 class Image:
     """I(x) = mean_j |Σ_n c_n e^{iφ_nj} e^{2πinx/P}|² over the orders with |n/P + s_j·NA/λ| ≤ NA/λ."""
 
-    def __init__(self, mask, wavelength, na, pitch, duty, sigma, *, n=1.0, defocus=0.0, t=0.06, phase_deg=180.0):
+    def __init__(self, mask, wavelength, na, pitch, duty, sigma, *, n=1.0, defocus=0.0, t=0.06, phase_deg=180.0, points=41):
         self.pitch, self.duty = pitch, duty
         period, segs = segments(mask, pitch, duty * pitch, t, phase_deg)
         self.period = period
         fc, kmed = na / wavelength, n / wavelength
         top = int((1 + sigma) * fc * period) + 2
         coef = {m: coefficient(m, period, segs) for m in range(-top, top + 1)}
-        self.fields = []
-        for s in source(sigma):
+        self.fields = Counter()  # field -> source points that give it: in focus all that pass the same orders
+        for s in source(sigma, points):
             terms = []
             for m, c in coef.items():
                 f = m / period + s * fc
@@ -86,14 +87,14 @@ class Image:
                     continue
                 phi = 2 * math.pi * defocus * (kmed - math.sqrt(kmed * kmed - f * f))  # Φ_z of pipeline.md
                 terms.append((m, c * cmath.exp(1j * phi)))
-            self.fields.append(terms)
+            self.fields[tuple(terms)] += 1
         self.c0 = coef[0]
 
     def at(self, x: float) -> float:
         tot = 0.0
-        for terms in self.fields:
-            tot += abs(sum(c * cmath.exp(2j * math.pi * m * x / self.period) for m, c in terms)) ** 2
-        return tot / len(self.fields)
+        for terms, count in self.fields.items():
+            tot += count * abs(sum(c * cmath.exp(2j * math.pi * m * x / self.period) for m, c in terms)) ** 2
+        return tot / sum(self.fields.values())
 
     def metrics(self, samples: int = 801) -> dict:
         ys = [self.at(-self.pitch / 2 + self.pitch * i / (samples - 1)) for i in range(samples)]
@@ -107,6 +108,9 @@ class Image:
 
 #: the explorer's opening state (psm.js defaults): ArF dry preset, k₁ 0.40, σ 0.5, w/p 0.5, T 6 %, φ 180°, z 0
 LAM, NA, K1, SIGMA, DUTY = 193.0, 0.93, 0.40, 0.5, 0.5
+
+
+CURVE_POINTS = 1001  # source points for a curve of contrast against k₁: fine enough to stand for a continuous source
 
 
 def pitch_of(k1: float) -> float:
@@ -153,6 +157,9 @@ def check() -> list[str]:
     f = 34 / 41
     close("binary k1 .45 σ .7", image("binary", 0.45, 0.7).metrics()["contrast"], 2 * f * 0.5 / math.pi / (0.25 + f / math.pi ** 2), 1e-8)
     close("att k1 .45 σ .7", image("att", 0.45, 0.7).metrics()["contrast"], 2 * f * c0 * c1 / (c0 ** 2 + f * c1 ** 2), 1e-8)
+    # the curves against k₁ stand for a continuous source, whose share past 1/(2k₁) − 1 = 1/9 passes a first order
+    f = (0.7 - 1 / 9) / 0.7
+    close("att k1 .45 σ .7, continuous", image("att", 0.45, 0.7, points=CURVE_POINTS).metrics()["contrast"], 2 * f * c0 * c1 / (c0 ** 2 + f * c1 ** 2), 1e-3)
     for mask, want in zip(MASKS, ("0.5186", "0.6661", "0.8611")):
         got = f"{image(mask).metrics()['contrast']:.4f}"
         if got != want:
@@ -184,8 +191,6 @@ def check() -> list[str]:
 # The figure
 # ---------------------------------------------------------------------------
 
-COLOR = {"binary": "blue", "att": "orange", "alt": "aqua"}
-DASH = {"binary": None, "att": "7 5", "alt": "2 4"}
 _P = pitch_of(K1)
 _IMG = {m: image(m) for m in MASKS}
 _MET = {m: _IMG[m].metrics() for m in MASKS}
@@ -196,84 +201,68 @@ PSM_ALT = (f"The phase-shift-mask explorer's opening state, ArF 193 nm, NA 0.93,
            f"binary mask (contrast {_MET['binary']['contrast']:.2f}), a 6 % attenuated PSM ({_MET['att']['contrast']:.2f}) and an "
            f"alternating PSM ({_MET['alt']['contrast']:.2f}); right their contrast against k₁, the first two vanishing below "
            f"{_LIM:.3f}, the alternating one below 0.25.")
-PSM_CAPTION = (f"<strong>The phase-shift-mask explorer's opening state.</strong> ArF 193 nm, NA 0.93, σ {SIGMA:g}, opaque or "
-               f"attenuating lines of half the pitch at k₁ {K1:.2f} ({_P:.0f} nm): left, the 1-D scalar Abbe images of a binary mask "
-               f"(contrast {_MET['binary']['contrast']:.3f}), a 6 % / 180° attenuated PSM ({_MET['att']['contrast']:.3f}) and an "
-               f"alternating PSM ({_MET['alt']['contrast']:.3f}); right, contrast against k₁ at the same σ: the binary and "
-               f"attenuated images vanish below 1/(2(1 + σ)) = {_LIM:.3f}, the alternating image, which has no zeroth order, "
-               "only below 0.25. " + TRAILER)
+PSM_CAPTION = (f"<strong>The phase-shift-mask explorer's opening state.</strong> ArF 193 nm, NA 0.93, σ {SIGMA:g}, lines of half "
+               f"the pitch at k₁ {K1:.2f} ({_P:.0f} nm). Left: the images of a binary mask (contrast {_MET['binary']['contrast']:.3f}), "
+               f"a 6 % attenuated PSM ({_MET['att']['contrast']:.3f}) and an alternating PSM ({_MET['alt']['contrast']:.3f}). Right: "
+               f"contrast against k₁; the first two vanish below 1/(2(1 + σ)) = {_LIM:.3f}, the alternating image, which has no "
+               "zeroth order, only below 0.25. " + TRAILER)
 
 
 def _frange(a, b, n):
     return [a + (b - a) * i / (n - 1) for i in range(n)]
 
 
-def _poly(s, pts, color, dash, sw):
-    if len(pts) > 1:
-        s.polyline(pts, color, sw, dash=dash)
+SLOT = {"binary": 1, "att": 2, "alt": 3}  # the explorer's series slots
+DASH = {"binary": None, "att": "7 5", "alt": "2 4"}
+NAME = {"binary": "binary", "att": "attenuated", "alt": "alternating"}
 
 
 def draw_psm(theme: str) -> str:
-    s = K.Svg(900, 430, theme, "Phase-shift masks: the explorer's opening state", PSM_ALT, generator=GENERATOR)
-    # left: images over two pitches
-    x0, y0, w, h = 70, 44, 370, 250
-    ymax = 1.0
-    xs = _frange(-_P, _P, 241)
-    sx = lambda v: x0 + (v + _P) / (2 * _P) * w  # noqa: E731
-    sy = lambda v: y0 + h - v / ymax * h  # noqa: E731
-    s.text(x0, y0 - 12, f"Aerial images, k₁ {K1:.2f}, σ {SIGMA:g}", size=K.BASE, anchor="start", color="ink", weight=600)
-    for v in (0, 0.25, 0.5, 0.75, 1.0):
-        s.line(x0, sy(v), x0 + w, sy(v), "grid", 1.0)
-        s.text(x0 - 6, sy(v) + 4, f"{v:g}", size=K.SMALL, anchor="end", color="ink2")
-    for v in (-_P, -_P / 2, 0, _P / 2, _P):
-        s.line(sx(v), y0, sx(v), y0 + h, "grid", 1.0)
-        s.text(sx(v), y0 + h + 16, f"{v:.0f}", size=K.SMALL, color="ink2")
-    s.rect(x0, y0, w, h, fill="none", stroke="axis", sw=1.2)
-    s.text(x0 + w / 2, y0 + h + 34, "x (nm)", size=K.LABEL, color="ink2")
-    s.text(x0 - 44, y0 + h / 2, "intensity (clear field = 1)", size=K.LABEL, color="ink2", rotate=-90)
+    s = K.Svg(K.PLATE_W, 430, theme, "Phase-shift masks: the explorer's opening state", PSM_ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    s.heading(0, 1, 384, "Aerial images")
+    s.rich(0, 44, f"at k₁ {K1:.2f}, σ {SIGMA:g}: a {_P:.0f} nm pitch, two periods")
+    left = P.Panel(s, 78, 88, 294, 212, (-_P, _P), (0, 0.75))
+    left.frame([], [0, 0.25, 0.5, 0.75], None, "intensity (clear field = 1)", left=0)
     for m in MASKS:
-        pts = [(sx(x), sy(min(ymax, _IMG[m].at(x)))) for x in xs]
-        _poly(s, pts, COLOR[m], DASH[m], 2.2)
-    # the three masks under the axis: dark = opaque, half-tone = absorber, hatched = π space
+        left.curve([(x, _IMG[m].at(x)) for x in _frange(-_P, _P, 241)], c[SLOT[m]], 2.2, dash=DASH[m])
+    peak = _P / 2
+    left.name(peak, _IMG["alt"].at(peak), NAME["alt"], dy=-11, anchor="middle")
+    left.name(peak, _IMG["binary"].at(peak), NAME["binary"], dy=-11, anchor="middle")
+    left.name(peak, 0.19, NAME["att"], anchor="middle")
+    # the three masks in line with the image: solid = opaque, half-tone = absorber, π = the shifted spaces
     lw = DUTY * _P
     for row, m in enumerate(MASKS):
-        yy = y0 + h + 48 + row * 15
-        s.text(x0 - 6, yy + 9, ("bin.", "att.", "alt.")[row], size=K.SMALL, anchor="end", color="ink2")
-        s.rect(x0, yy, w, 10, fill=s.tint("ink", 0.06), stroke="none")
+        y = left.y + left.h + 10 + row * 20
+        s.rich(left.x - 8, y + 11.5, NAME[m], anchor="end", color="ink2")
         for k in (-1, 0, 1):
             a, b = max(-_P, k * _P - lw / 2), min(_P, k * _P + lw / 2)
-            s.rect(sx(a), yy, sx(b) - sx(a), 10, fill=s.tint("ink", 0.25 if m == "att" else 0.55), stroke="none")
-        if m == "alt":
-            a, b = -_P + lw / 2, -lw / 2  # the space centred at −p/2 carries π, the one at +p/2 carries 0
-            s.rect(sx(a), yy, sx(b) - sx(a), 10, fill="none", stroke="ink2", sw=1.0, dash="2 2")
-            s.text((sx(a) + sx(b)) / 2, yy + 9, "π", size=K.SMALL, color="ink")
-            a, b = lw / 2, _P - lw / 2
-            s.text((sx(a) + sx(b)) / 2, yy + 9, "0", size=K.SMALL, color="ink2")
-    # right: contrast against k₁
-    cx0, cw = 520, 350
-    kx = lambda v: cx0 + (v - 0.15) / 0.85 * cw  # noqa: E731
-    s.text(cx0, y0 - 12, f"Contrast against k₁, σ {SIGMA:g}", size=K.BASE, anchor="start", color="ink", weight=600)
-    for v in (0, 0.25, 0.5, 0.75, 1.0):
-        s.line(cx0, sy(v), cx0 + cw, sy(v), "grid", 1.0)
-        s.text(cx0 - 6, sy(v) + 4, f"{v:g}", size=K.SMALL, anchor="end", color="ink2")
-    for v in (0.2, 0.4, 0.6, 0.8, 1.0):
-        s.line(kx(v), y0, kx(v), y0 + h, "grid", 1.0)
-        s.text(kx(v), y0 + h + 16, f"{v:.1f}", size=K.SMALL, color="ink2")
-    s.rect(cx0, y0, cw, h, fill="none", stroke="axis", sw=1.2)
-    s.text(cx0 + cw / 2, y0 + h + 34, "k₁ of the half-pitch", size=K.LABEL, color="ink2")
-    s.text(cx0 - 40, y0 + h / 2, "image contrast", size=K.LABEL, color="ink2", rotate=-90)
-    for v, lab, anchor, dx in ((_LIM, f"{_LIM:.3f}", "start", 4), (0.25, "0.25", "end", -4)):
-        s.line(kx(v), y0, kx(v), y0 + h, "muted", 1.0, dash="4 4")
-        s.text(kx(v) + dx, y0 + 16, lab, size=K.SMALL, anchor=anchor, color="muted", halo=True)
-    s.line(kx(K1), y0, kx(K1), y0 + h, "axis", 1.0, dash="3 3")
+            s.rect(left.px(a), y, left.px(b) - left.px(a), 14, fill=s.tint("ink", 0.3 if m == "att" else 0.7), stroke="none")
+        if m == "alt":  # the space centred at −p/2 carries π, the one at +p/2 carries 0
+            for centre, phase in ((-_P / 2, "π"), (_P / 2, "0")):
+                s.rich(left.px(centre), y + 11.5, phase, anchor="middle", color="ink")
+    base = left.y + left.h + 68
+    s.line(left.x, base, left.x + left.w, base, "axis", 1.0)
+    for v in (-_P, -_P / 2, 0, _P / 2, _P):
+        s.line(left.px(v), base, left.px(v), base + 4, "axis", 1.0)
+        s.rich(left.px(v), base + 18, P.num(round(v)), anchor="middle", color="muted")
+    s.rich(left.x + left.w, base + 38, "x (nm)", anchor="end")
+
+    s.heading(416, 1, 384, "Contrast against k₁")
+    s.rich(416, 44, f"at σ {SIGMA:g}; dashed: the k₁ below which an image vanishes")
+    right = P.Panel(s, 450, 88, 338, 268, (0.15, 1.0), (0, 1.0))
+    right.frame([0.2, 0.4, 0.6, 0.8, 1.0], [0, 0.25, 0.5, 0.75, 1.0], "k₁ of the half-pitch", "image contrast", left=416)
+    for v in (0.25, _LIM):
+        right.vref(v)
+    right.pointer(K1)
     for m in MASKS:
-        pts = [(kx(k), sy(min(ymax, image(m, k).metrics(201)["contrast"]))) for k in _K1S]
-        _poly(s, pts, COLOR[m], DASH[m], 2.2)
-    s.swatch_legend(cx0, y0 + h + 66, [(COLOR["binary"], "binary", "line"), (COLOR["att"], "attenuated 6 %", "dash"),
-                                       (COLOR["alt"], "alternating (dotted)", "dash")], size=K.SMALL, gap=14)
-    s.text(cx0, y0 + h + 92, "long dashes: the cut-offs · short dashes: k₁ 0.40", size=K.SMALL, anchor="start", color="muted")
-    s.text(cx0, y0 + h + 110, "scalar, thin mask, 41 source points (the explorer's model)", size=K.SMALL,
-           anchor="start", color="muted")
+        right.curve([(k, min(1.0, image(m, k, points=CURVE_POINTS).metrics(201)["contrast"])) for k in _K1S], c[SLOT[m]], 2.2, dash=DASH[m])
+    right.name(0.25, 0.07, "0.25", dx=-5, anchor="end", color="ink2")
+    right.name(_LIM, 0.07, f"{_LIM:.3f}", dx=9, color="ink2")
+    right.name(0.62, 1.0, NAME["alt"], dy=-10, anchor="middle")
+    right.name(0.43, 0.6, NAME["binary"], dx=10, dy=6)
+    right.name(0.62, 0.86, NAME["att"], dy=14, anchor="middle")
+    s.rich(0, 424, "Scalar, thin mask; 41 source points for the images, a continuous source for the curves: the explorer's model.", color="muted")
     return s.render()
 
 

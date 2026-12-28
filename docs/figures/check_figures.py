@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check, catalogue and sync every registered asset — both registries (DESIGN §8.3, §9.0 rule 4).
+"""Check, catalogue and sync every registered asset, in both registries.
 
     python docs/figures/check_figures.py --check [--strict | --tolerant] [--pages <paths>]
     python docs/figures/check_figures.py --catalog [--pages <paths>] [--only NAME …]
@@ -7,28 +7,28 @@
     python docs/figures/check_figures.py --export-registry [path]
     python docs/figures/check_figures.py --platform-independent [--regenerate]
     python docs/figures/check_figures.py --caption-labels          # diagnostic: every caption clause and how it resolves
-    python docs/figures/check_figures.py --label-sizes             # diagnostic: smallest label at the 688 px column
+    python docs/figures/check_figures.py --label-sizes             # diagnostic: smallest label at the 782 px column
 
-``--check`` runs with ``STRICT_DEFAULT = True`` since INT flipped it (``--tolerant`` restores
-the pre-INT mode; ``HUV_FIGCHECK_STRICT=1`` forces strict). **Asset-side findings are errors in every mode**: a missing variant, a
-size over its kind cap (§10.2; a ``max_kb`` override without ``max_kb_reason``), SMIL or
+``--check`` is strict (``STRICT_DEFAULT = True``); ``--tolerant`` turns the page-side errors into
+warnings and ``HUV_FIGCHECK_STRICT=1`` forces strict. **Asset-side findings are errors in every mode**: a missing variant, a
+size over its kind cap (or a ``max_kb`` override without ``max_kb_reason``), SMIL or
 ``<script>`` in an SVG, ``-anim-`` without ``-still-``, a missing ``<title>``/``<desc>``,
 the reduced-motion rule missing where ``@keyframes`` is present, a scripted SVG whose
 ``font-family`` is not ``tokens.FONT_SVG``, a sha256 mismatch on a capture, a legend block
-that is present but differs, a matrix-map tile count that differs from the matrix, and
+that is present but differs, a matrix-map entry count that differs from the matrix, and
 every caption ``Model:`` clause that does not resolve to a matrix row with the row's
-headline glyph (:func:`check_captions`, DESIGN §5.0). **Page-side findings are warnings
+headline glyph (:func:`check_captions`). **Page-side findings are warnings
 while tolerant**: a listed page that does not embed the asset (or does not exist yet), a
 page caption that differs from the registry, an unregistered file under
 ``docs/assets/images/``, an absent ``huv-legend`` marker block, an alt over 300 characters.
 **The label-size rule is a warning in every mode** (:func:`check_label_sizes`): a page
-figure whose smallest label, scaled into the 688 px text column, is under 10 px (SVG) or
-9 px (PNG).
-The readiness check (V4c's ``future/check_readiness.py`` + ``readiness.csv``) is skipped
-with a printed note while those files are absent, and an error in strict mode.
+figure whose smallest label, scaled into the 782 px a figure card has inside the text column, is
+under 10 px (SVG) or 9 px (PNG).
+The readiness check (``future/check_readiness.py`` + ``readiness.csv``) is skipped with a
+printed note when those files are absent, which is an error in strict mode.
 
 ``--sync-embeds`` takes the same ``--pages`` restriction as ``--check``: without it the
-command is refused unless ``--site-wide`` (INT's flag) is given (DESIGN §9.1).
+command is refused unless ``--site-wide`` is given, because it rewrites every page.
 """
 
 from __future__ import annotations
@@ -53,34 +53,35 @@ import tokens  # noqa: E402
 
 REPO = registry.REPO
 IMAGES = registry.IMAGES
-STRICT_DEFAULT = True  # flipped by INT (DESIGN §9.0 rule 4); --tolerant restores the pre-INT mode
+STRICT_DEFAULT = True  # page-side findings are errors; --tolerant turns them into warnings
 
 #: Generator modules holding AssetSpecs, by path under docs/figures/; absent ones are tolerated with a note.
-ASSET_MODULES: tuple[tuple[str, str], ...] = (
-    ("diagrams/make_spectrum_strip.py", "V0"),
-    ("diagrams/make_pipeline_diagrams.py", "V0"),
-    ("reference/make_matrix_map.py", "V0"),
-    ("diagrams/make_physics_schematics.py", "V1c"),
-    ("diagrams/make_process_schematics.py", "V2c"),
-    ("diagrams/make_source_schematics.py", "V3c"),
-    ("history/make_history_figures.py", "V4a"),
-    ("history/make_history_schematics.py", "V4a"),
-    ("history/make_history_animation.py", "V4a"),
-    ("nodes/make_node_figures.py", "V4b"),
-    ("nodes/make_node_schematics.py", "V4b"),
-    ("future/make_future_figures.py", "V4c"),
-    ("future/make_future_schematics.py", "V4c"),
-    ("gui/make_gui_media.py", "V5"),
-    ("playground/make_playground_figures.py", "V5"),
-    ("playground/make_window_figure.py", "explorers"),
-    ("playground/make_psm_figure.py", "explorers"),
-    ("playground/make_thinfilm_figure.py", "explorers"),
-    ("playground/make_multilayer_figure.py", "explorers"),
-    ("playground/make_throughput_figure.py", "explorers"),
-    ("playground/make_stochastics_figure.py", "explorers"),
-    ("playground/make_talbot_figure.py", "explorers"),
-    ("playground/make_resistblur_figure.py", "explorers"),
-    ("playground/make_multipatterning_figure.py", "explorers"),
+ASSET_MODULES: tuple[str, ...] = (
+    "diagrams/make_spectrum_strip.py",
+    "diagrams/make_pipeline_diagrams.py",
+    "reference/make_matrix_map.py",
+    "diagrams/make_physics_schematics.py",
+    "diagrams/make_process_schematics.py",
+    "diagrams/make_source_schematics.py",
+    "history/make_history_figures.py",
+    "history/make_history_schematics.py",
+    "history/make_history_animation.py",
+    "nodes/make_node_figures.py",
+    "nodes/make_node_schematics.py",
+    "future/make_future_figures.py",
+    "future/make_future_schematics.py",
+    "gui/make_gui_media.py",
+    "playground/make_playground_figures.py",
+    "playground/make_window_figure.py",
+    "playground/make_psm_figure.py",
+    "playground/make_thinfilm_figure.py",
+    "playground/make_multilayer_figure.py",
+    "playground/make_throughput_figure.py",
+    "playground/make_stochastics_figure.py",
+    "playground/make_talbot_figure.py",
+    "playground/make_resistblur_figure.py",
+    "playground/make_multipatterning_figure.py",
+    "playground/make_marks.py",  # last: draws with the formulas of the ones above
 )
 
 _loaded_assets = False
@@ -103,11 +104,11 @@ def load_asset_modules(verbose: bool = True) -> None:
     if _loaded_assets:
         return
     _loaded_assets = True
-    for rel, group in ASSET_MODULES:
+    for rel in ASSET_MODULES:
         path = HERE / rel
         if not path.exists():
             if verbose:
-                print(f"  note  docs/figures/{rel} not present (lands with {group})")
+                print(f"  note  docs/figures/{rel} not present")
             continue
         try:
             _import_by_path(path)
@@ -139,7 +140,7 @@ def select(specs, only: list[str] | None = None, pages: list[str] | None = None)
 
 
 # ---------------------------------------------------------------------------
-# Captions: the Model trailer -> matrix rows (DESIGN §5.0)
+# Captions: the Model trailer -> matrix rows
 # ---------------------------------------------------------------------------
 
 _GLYPH = re.compile("[✅🔶🧪🗺]️?")
@@ -323,26 +324,28 @@ def check_svg(path: Path, spec, errors: list[str], warnings: list[str]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Label size at the text column (dark-mode audit F3, visuals audit 5(4)): a warning, never an error
+# Label size at the text column: a warning, never an error
 # ---------------------------------------------------------------------------
 
-#: The Material text column at a 1440 px window (``style.COLUMN_PX``), and the warning floors:
-#: the smallest label of a page figure, in CSS px, once the figure is scaled into that column.
-COLUMN_PX = 688
+#: The inside of a figure card in the text column at a 1400 px window (``style.COLUMN_PX``), and the warning
+#: floors: the smallest label of a page figure, in CSS px, once the figure is scaled into that width.
+COLUMN_PX = 782
 MIN_LABEL_PX_SVG = 10.0
 MIN_LABEL_PX_PNG = 9.0
 _FONT_SIZE = re.compile(r'font-size(?:="|:\s*)([\d.]+)(?:px)?')
+_TSPAN = re.compile(r"<tspan\b[^>]*>")
 _SVG_WIDTH = re.compile(r'<svg[^>]*?\swidth="([\d.]+)(pt|px)?"', re.S)
 
 
 def label_px(path: Path, spec) -> tuple[float, str] | None:
     """(effective smallest label in CSS px at ``COLUMN_PX``, how it was measured), or None.
 
-    SVG: the smallest ``font-size`` × displayed width / viewBox width; a matplotlib SVG (text
-    as paths, no font-size) is taken at ``tokens.TYPE["mpl_small_pt"]`` in its pt viewBox.
+    SVG: the smallest ``font-size`` × displayed width / viewBox width, sub- and superscripts (``tspan``)
+    aside: they follow their label's size; a matplotlib SVG (text as paths, no font-size) is taken at ``tokens.TYPE["mpl_small_pt"]`` in its pt viewBox.
     PNG: a matplotlib raster whose smallest label is assumed to be ``mpl_small_pt`` at the
-    100 dpi logical scale; a 2× file is 2 pixels per logical px, an APNG frame 1. The figure is
-    displayed at min(intrinsic width, ``COLUMN_PX``) CSS px.
+    100 dpi logical scale, 2 pixels per logical px. The figure is
+    displayed at min(intrinsic width, ``COLUMN_PX``) CSS px; ``extra["shown_px"]`` names the width of an SVG
+    that its page sets wider than the column.
     """
     small_pt = tokens.TYPE["mpl_small_pt"]
     if path.suffix == ".svg":
@@ -353,8 +356,8 @@ def label_px(path: Path, spec) -> tuple[float, str] | None:
         vbw = float(m.group(1))
         wm = _SVG_WIDTH.search(text[:4096])
         css_w = vbw if not wm else float(wm.group(1)) * (4 / 3 if wm.group(2) == "pt" else 1.0)
-        shown = min(COLUMN_PX, css_w)
-        sizes = [float(x) for x in _FONT_SIZE.findall(text)]
+        shown = min(spec.extra.get("shown_px", COLUMN_PX), css_w)
+        sizes = [float(x) for x in _FONT_SIZE.findall(_TSPAN.sub("", text))]
         if sizes:
             return min(sizes) * shown / vbw, f"svg font-size {min(sizes):g} in a {vbw:g}-wide viewBox"
         if "matplotlib" in text[:2000]:
@@ -364,11 +367,9 @@ def label_px(path: Path, spec) -> tuple[float, str] | None:
         size = registry.image_size(path)
         if not size:
             return None
-        px = size[0]
-        per_logical = 1 if (getattr(spec, "fmt", "") == "apng" and "-anim-" in path.name) else 2
-        logical = px / per_logical
+        logical = size[0] / 2
         font_px = small_pt * 100 / 72
-        return font_px * min(COLUMN_PX, px) / logical, f"png {small_pt:g} pt at {logical:g} px logical"
+        return font_px * min(COLUMN_PX, logical) / logical, f"png {small_pt:g} pt at {logical:g} px logical"
     return None
 
 
@@ -412,7 +413,7 @@ def _readiness_check(strict: bool) -> tuple[list[str], list[str]]:
     script = HERE / "future" / "check_readiness.py"
     csv_ = HERE / "future" / "readiness.csv"
     if not script.exists() or not csv_.exists():
-        note = "readiness check skipped: docs/figures/future/check_readiness.py or readiness.csv absent (lands with V4c)"
+        note = "readiness check skipped: docs/figures/future/check_readiness.py or readiness.csv absent"
         print(f"  note  {note}")
         return ([note] if strict else []), []
     proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=str(REPO))
@@ -528,11 +529,7 @@ def platform_independent_paths(specs) -> list[Path]:
     for s in specs:
         if not getattr(s, "platform_independent", False):
             continue
-        dep = set(s.extra.get("platform_dependent_variants", ()))
-        for key, p in registry.all_files(s).items():
-            if key.split("-")[0] in dep:
-                continue
-            out.append(p)
+        out += registry.all_files(s).values()
     data = HERE / "diagrams" / "data" / "presets.json"
     if data.exists():
         out.append(data)
@@ -548,10 +545,7 @@ def regenerate_platform_independent(specs) -> None:
         if key in done:
             continue
         done.add(key)
-        if "svg_only" in getattr(s.generator, "__code__", type("c", (), {"co_varnames": ()})).co_varnames:
-            s.generator(svg_only=True)
-        else:
-            s.generator()
+        s.generator()
     for writer in ("reference/make_legend.py --write", "history/make_history_figures.py --table --write",
                    "future/check_readiness.py --table --write", "sim/make_all.py --tables --write"):
         script = HERE / writer.split()[0]
@@ -577,13 +571,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--catalog", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--sync-embeds", action="store_true")
-    ap.add_argument("--site-wide", action="store_true", help="INT only: sync every page")
+    ap.add_argument("--site-wide", action="store_true", help="sync every page instead of those named with --pages")
     ap.add_argument("--export-registry", nargs="?", const="-", metavar="PATH")
     ap.add_argument("--platform-independent", action="store_true")
     ap.add_argument("--regenerate", action="store_true")
     ap.add_argument("--caption-labels", action="store_true", help="diagnostic: print every caption clause and its resolution")
     ap.add_argument("--label-sizes", action="store_true",
-                    help="diagnostic: every page figure's smallest label in CSS px at the 688 px column")
+                    help="diagnostic: every page figure's smallest label in CSS px at the 782 px column")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 

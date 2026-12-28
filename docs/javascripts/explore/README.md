@@ -20,9 +20,11 @@ the `name` the module exports and the page's `data-huv-calc` attribute must be t
 |---|---|
 | `docs/javascripts/explore/<name>.js` | The explorer: pure physics, the widget (`init`) and its registration. At most 36 KB (tested). |
 | `docs/javascripts/tests/explore-<name>.test.mjs` | Its tests: physics pins and a mount on the DOM shim (recipe below). |
-| `docs/figures/playground/make_<name>_figure.py` | The static fallback figure: a script that draws the explorer's opening state and registers it with `registry.register(registry.AssetSpec(…, pages=("playground/<slug>.md",)))`; listed in `docs/figures/check_figures.py`. Copy `make_window_figure.py`. |
+| `docs/figures/playground/make_<name>_figure.py` | The static fallback figure: a script that draws the explorer's opening state in the look of the live charts (`explorer_panel.py` beside it holds the axes, the names of curves and the series colours, read from `explore.css`) and registers it with `registry.register(registry.AssetSpec(…, pages=("playground/<slug>.md",)))`; listed in `docs/figures/check_figures.py`. Copy `make_window_figure.py`. |
 | `docs/assets/images/playground/playground-<name>-light.svg`, `…-dark.svg` | The two SVGs that script writes (never edited by hand). |
-| `docs/playground/<slug>.md` | The page: Status line, lead, the fallback figure immediately followed by the placeholder (below), "What to try", the model, references. It also needs a `nav` entry in `mkdocs.yml`. |
+| `docs/figures/playground/make_marks.py` (one function, one `MARKS` entry) | The small drawing of the explorer's plot for the playground's index, computed with the figure script's formulas and wordless; it writes `mark-<name>-light.svg` and `…-dark.svg`. |
+| `docs/playground/<slug>.md` | The page: Status line, a lead of one or two sentences (at most 210 characters, so that the instrument starts on the first screen), the fallback figure immediately followed by the placeholder (below), the rest of the introduction, "What to try", the model, references. It also needs a `nav` entry in `mkdocs.yml`. |
+| `docs/playground/index.md` (one item) | The drawing, the question the explorer answers and two scenarios to begin with. |
 
 Shared files, which an explorer uses but does not edit (except one `PAGES` entry in the loader, below):
 
@@ -115,7 +117,7 @@ table, a scenario, a deep link and cleanup.
 
     kit.layout(box, {
       readouts: [out, speak],
-      main: [plot, kit.hint("H" + kit.HINT.slice(1))],
+      main: [plot, kit.hint(kit.HINT)],
       side: [kit.controls("Decay inputs", [length, depth])],
       after: [data]
     });
@@ -187,8 +189,9 @@ before** the placeholder (a blank line between them is fine; nothing else):
 Optional: `data-huv-title="…"` on the placeholder overrides the card title.
 
 The figure is what readers without JavaScript, on github.com and in print see. When the explorer
-mounts, the figure is hidden (`data-huv-fallback="hidden"`); printing shows it again (and hides the
-controls), and so does a failure to start.
+mounts, the figure is hidden (`data-huv-fallback="hidden"`); a failure to start shows it again. So does
+printing, and under it the explorer as the reader left it: readouts, plots in the light scheme, and the
+settings as plain values.
 
 ## 3. Deep links and scenarios
 
@@ -228,15 +231,16 @@ children).
 
 | Function | Purpose |
 |---|---|
-| `card(root, title) -> box` | The card (`fieldset.huv-calc__fieldset`) with its visible title; the toolbar goes under the title. Call it first. On a restart (Reset, scenarios) it returns the same, emptied card. |
-| `layout(box, { readouts, main, side, after })` | `readouts` (tiles, message, announcer) and `after` (tables, data tables) span the card; `main` (legends, plots, hints) and `side` (the controls form) sit side by side when the widget is at least 52em wide, and stack in that order otherwise, so readouts and plot come first in reading and focus order. Each entry is an array of nodes or kit objects. |
+| `card(root, title) -> box` | The panel (`fieldset.huv-calc__fieldset`) with its visible title, a small label since the page's heading names the explorer; the toolbar goes under the title. Call it first. On a restart (Reset, scenarios) it returns the same, emptied card. |
+| `layout(box, { readouts, main, side, after })` | `readouts` (tiles, announcer) and `after` (tables, data tables) span the card; `main` (the message first, then legends, plots, hints) and `side` (the controls form) sit side by side when the panel is at least 40rem wide, where the shorter column stays in view while the other scrolls, and stack in that order otherwise, so readouts and plot come first in reading and focus order. Each entry is an array of nodes or kit objects. |
 | `controls(label, children) -> form` | The controls form, with an accessible name; submitting is prevented. |
 | `group(label, fields) -> fieldset` | A titled group (`fieldset.huv-group`). **Group the controls once there are more than six** (Optics, Mask, Process …). |
 | `rangeField({ label, unit?, min, max, step, value, onInput, hint?, output? })` | Slider plus number box (or a read-only `<output>` with `output: true`). Returns `{ node, input, get(), set(v), setLimits(min, max, step?), setHint(text) }`. The slider speaks "value unit" (`aria-valuetext`); an out-of-range number is marked invalid with a visible, polite message ("Enter a number from … to …") and is clamped when the box is left. `set()` clamps and never fires `onInput`. |
 | `selectField({ label, options: [[value, text]], value, onChange(value), hint? })` | Returns `{ node, input, get(), set(v) }`. |
 | `checkField({ label, value, onChange })` | Returns `{ node, input, get(), set(v) }`. |
-| `hint(text) -> p` | Quiet helper text. `kit.HINT` is the standard plot hint ("hover or touch the plot to read values; with the keyboard, Tab to the plot and use the arrow keys (Escape hides the readout)."); capitalise it with `"H" + kit.HINT.slice(1)`. |
-| `el(tag, props, children) -> element` | DOM helper: `props.text` and `props.className` set text and class; other props become attributes (`true` gives an empty attribute, `null` or `false` none). |
+| `hint(text) -> p` | Quiet helper text. `kit.HINT` is the standard plot hint ("Point at or touch a plot to read values, or Tab to it and use the arrow keys; Escape hides the readout."); a hint may hold more than that sentence, which alone is left out on paper. |
+| `el(tag, props, children) -> element` | DOM helper: `props.text` and `props.className` set text and class; other props become attributes (`true` gives an empty attribute, `null` or `false` none). Letters after an underscore are set as a subscript, here and in every other text the kit writes into the page (labels, units, hints, notes, readouts, tables): `"z_T"`. What is read aloud says "z T". A value and its unit, the two sides of a sign and a short bracket stay on one line; write ordinary spaces. An `<option>` and the names and axis titles of a `linePlot` are plain text: use words there. |
+| `write(node, text) -> node` | Replaces the text of a node, set in the same way. |
 
 Setting the `hidden` attribute on a field's `node` (or on a group, plot or tile) hides it.
 
@@ -244,12 +248,12 @@ Setting the `hidden` attribute on a field's `node` (or on a group, plot or tile)
 
 | Function | Purpose |
 |---|---|
-| `tiles([[key, label], …]) -> { node, set: { key(text, note?) } }` | The headline readout tiles. Format numbers before passing them. |
-| `message() -> { node, show(text or null) }` | A warning line (`role="status"`), hidden when empty. Say what is wrong in words. |
+| `tiles([[key, label, short?], …]) -> { node, set: { key(text, note?) }, strip }` | The headline readouts. Give the two or three that answer the explorer's question a `short` name ("DOF"): `layout` repeats them in a strip that stays in sight above the controls of a narrow panel, where tiles and plots are off the screen. Format numbers before passing them: in one number with its unit ("376 nm", "24.7 %") the unit is set smaller. Keep a value under about 14 characters, the width of a phone's column. Three to six readouts, or nine: the columns follow their number, so that no row holds a single one except the last on a phone. |
+| `message() -> { node, show(text or null) }` | A warning line (`role="status"`). It stands first in `main`, beside the controls: there it does not move the slider that brings it up. Empty it keeps a box without height, because Chrome ends the drag of a slider when a box appears in its panel. While a slider is held it keeps the room it has, so the plots stand still; a line that comes up lies over the first plot until the slider is let go (`layout`). Say what is wrong in words. |
 | `announcer() -> { node, say(text) }` | A polite live region; `say` is debounced (700 ms), so call it once per update with one summary sentence. |
 | `table(caption, headers) -> { node, table, caption(text), headers(list), rows([{ cells, current? }]) }` | A visible table; the first cell of each row is a row header; with more than four columns the rows become cards on phones (every cell labelled by its header). |
 | `dataTable(caption, headers, summary?)` | The same table in a collapsed `<details>` ("Show the data as a table"). **Every plot needs one**; with several plots give each a `summary` ("Show the map as a table"). |
-| `legend([[color, label, style?], …]) -> ul` | A decorative key (hidden from assistive technology: the plot's accessible name and its table carry the content). `style`: `dashed`, `dotted`, `mask`, or a marker name (`dot` or `circle`, `square`, `triangle`, `triangle-down`, `diamond`, `plus`, `hexagon`, `star`). |
+| `legend([[color, label, style?], …]) -> ul` | A decorative key (hidden from assistive technology: the plot's accessible name and its table carry the content). `style`: `dashed`, `dotted`, `mask`, or a marker name (`dot` or `circle`, `square`, `triangle`, `triangle-down`, `diamond`, `plus`, `hexagon`, `star`). `style` can also be the series' own dash pattern (`[10, 4, 2, 4]`), which the key then repeats. Give the colour as a slot number: under forced colours the key of a solid curve then shows the same dash as the curve. |
 
 ### 4.3 Line plot
 
@@ -262,14 +266,14 @@ There is one x axis; `panels` are stacked, each with its own y axis (never two s
 |---|---|
 | `root` | Your `root` (for colours and fonts). Required. |
 | `label` | The initial accessible name. After every `set()`, call `plot.label(text)` with a sentence that states what the plot shows now, with its key values. |
-| `xLabel`, `logX` | The x-axis label (drawn) and log scale. |
+| `xLabel`, `logX`, `years` | The x-axis label (drawn), log scale, and an axis of years, whose labels take no comma. |
 | `panels: [{ yLabel, logY, yTicks }]` | One entry per stacked panel. `yTicks: [[value, "text"], …]` draws exactly those ticks (gridline and label; the left margin fits the widest label) instead of the automatic ones, for example the process stages of a cross-section; `yTicks: []` draws none. |
 | `height` | CSS height of the canvas (default `17rem`). |
 | `readout(i) -> { title, rows: [[color, dashed, valueText, name, key?]] }` | What the crosshair at sample `i` of `data.x` reads, in the tooltip and as the readout input's `aria-valuetext`. Rows whose `key` is toggled off are dropped. |
 | `readoutPoint(point, group)` | The same for scatter points. |
 | `announce(i) -> text` | Optional plain-text override of the readout text for screen readers. |
 | `probeLabel` | Name of the readout input (default "Read values along <xLabel>"). |
-| `legend: [{ key, label, color, style?, hidden? }]` | A **toggle legend** of real buttons (`aria-pressed`) inside the plot; it hides every series, band, polygon or scatter group with that `key`. |
+| `legend: [{ key, label, color, style?, hidden? }]` | A **toggle legend** of real buttons (`aria-pressed`) above the plot, after the word "Show"; it hides every series, band, polygon or scatter group with that `key`. |
 | `extras(ctx, geom, pal, data)` | Escape hatch for extra marks; `geom = { sx, sy[panel], top[], bottom[], left, right, plotW, width, pad, k }`. |
 | `xExtra`, `padRight` | Extra pixels under the x axis (for example for a mask strip) and extra right padding. |
 
@@ -285,11 +289,11 @@ creation: `root`, `height`, `xExtra`, `probeLabel` (so if `xLabel` changes meani
 ```text
 { x: [...],                      shared x samples (omit for a scatter-only plot: "point mode")
   xmin, xmax,                    the axis range
-  marks: [x, ...],               dashed vertical markers across all panels (for example the current value)
+  marks: [x, ...],               the reader's setting: dashed lines across all panels, an amber pointer under the axis
   panels: [{ min, max, yLabel?,  y range of this panel; yLabel overrides the option for this draw
-    series:   [{ y: [...], color, dashed, dash: [7, 5], width, alpha, key, label }]   label = direct label at the curve end
+    series:   [{ y: [...], color, dashed, dash: [7, 5], width, alpha, key, label }]   label = its name, written beside the curve
     points:   [{ x, y, color, ring, marker }]                     decorative dots (no hit testing)
-    refs:     [{ x | y, label, color, dashed }]                   labelled reference lines
+    refs:     [{ x | y, label, color, dashed, set }]              labelled reference lines; set: true adds the pointer
     bands:    [{ lower: [...], upper: [...], color, alpha, key }] filled between two curves (needs kit-plots)
     polygons: [{ points: [[x, y], ...], color, alpha, stroke, dashed, key, label }]   (needs kit-plots)
     scatter:  [{ key, label, color, marker, labels, points: [{ x, y, label }] }]      (needs kit-plots)
@@ -297,11 +301,16 @@ creation: `root`, `height`, `xExtra`, `probeLabel` (so if `xLabel` changes meani
 ```
 
 Non-finite values leave a gap; on a log axis values at or below zero are skipped. Linear tick labels
-take their decimals from the tick step. Labels of vertical references that would overlap move down a
-row. Markers are `circle`, `square`, `triangle` and `diamond`, and with kit-plots also `triangle-down`,
-`plus`, `hexagon` and `star` (`kit.MARKERS` lists them once kit-plots is loaded; an unknown name draws
-a circle): distinguish categories by shape, not only by colour. In point mode the pointer picks the
-nearest point within about 24 px in 2-D, and the readout input walks the visible points sorted by x.
+take their decimals from the tick step. The name of a vertical reference goes beside its line, in the highest
+row that no curve, mark, line or other name crosses, or above the plot when there is none. The names of curves
+and of horizontal references go where no other curve, mark or name runs, the right-hand end first, and keep
+their place while a slider moves. The name of a curve is always at least twice as near to it as to any other.
+With no such place a name is left out, so a plot with two or more named curves, or with a horizontal reference
+that a phone has no room to name, has a `legend` too (colour `null` for the grey of a reference). Markers are
+`circle`, `square`, `triangle` and `diamond`, and with kit-plots also `triangle-down`, `plus`, `hexagon` and
+`star` (`kit.MARKERS` lists them once kit-plots is loaded; an unknown name draws a circle): distinguish
+categories by shape, not only by colour. In point mode the pointer picks the nearest point within about 24 px
+in 2D, and the readout input walks the visible points sorted by x.
 
 ### 4.4 Links, scheduling, colours and formatting
 
@@ -310,12 +319,12 @@ nearest point within about 24 px in 2-D, and the readout input walks the visible
 | `updater(fn) -> { schedule(), touch(), write }` | `touch()` marks the state as edited and schedules `fn` for the next animation frame (repeated calls coalesce); after `fn` runs, `write()` updates the address bar (assign `run.write = linkFields(...)`). `schedule()` recomputes without writing. |
 | `scheduler(fn) -> fn` | An animation-frame-coalesced wrapper (what `updater` uses). |
 | `linkFields(name, link, spec) -> writer` | Section 3. |
-| `watch(plots, update) -> cleanup` | Re-runs `update` when a plot is resized and redraws on colour-scheme and forced-colours changes; the returned function disconnects all of it. Return it from `init`. |
+| `watch(plots, update) -> cleanup` | Re-runs `update` when a plot is resized and redraws when the colour scheme, forced colours or the loaded font change (at once, since a page turns light just before it prints); the returned function disconnects all of it. Return it from `init`. |
 | `seriesColor(root, slot) -> "#rrggbb"` | The current scheme's series colour for slot 1–8. Prefer passing the **slot number** itself as `color` in plots, legends and readout rows: it is resolved when drawing (canvas) or as `var(--huv-series-N)` (CSS), so a scheme change recolours everything. |
-| `palette(root)` | `{ ink, muted, faint, grid, axis, surface, fs, k, font, forced }` for custom drawing (`fs` is the canvas font size in px, `k = fs / 11`). |
-| `fixed(v, d)`, `sig(v, d)`, `sci(v, d)`, `percent(v)`, `nm(v, d?)`, `minus(text)` | Number formatting (`—` for non-finite values; `sci` writes × 10ⁿ; `percent(0.0123)` gives "1.2 %"; `nm(12.27)` gives "12.3 nm"; `minus` turns the first hyphen into a minus sign). |
+| `palette(root)` | `{ ink, muted, faint, grid, axis, surface, accent, fs, k, font, forced }` for custom drawing: the site's tokens, read at every draw (`accent` marks the reader's setting and nothing else; `fs` is the canvas font size in px, `k = fs / 11`). |
+| `fixed(v, d)`, `sig(v, d)`, `sci(v, d)`, `percent(v)`, `nm(v, d?)`, `minus(text)` | The one form for every number a reader sees: thousands with a comma, a true minus, `—` for a non-finite value. `fixed` keeps `d` decimals, `sig` `d` significant digits (× 10ⁿ below 10⁻⁴), `sci` always writes × 10ⁿ; `percent(0.0123)` gives "1.2 %", `nm(12.27)` "12.3 nm". `minus` does the same for a string of your own. |
 | `ticks(lo, hi, n)`, `logTicks(lo, hi)` | Axis tick helpers. |
-| `siteRoot()` | The site root URL (`…/highuvlith/`, taken from the loader's own `src`; empty if absent), for fetching data: `kit.siteRoot() + "assets/data/…"`. |
+| `siteRoot()` | The site root URL (`…/highuvlith/`, taken from the kit's own address when it loads, because a page may be swapped in without loading), for fetching data: `kit.siteRoot() + "assets/data/…"`. |
 | `flag(v)` | Parses `"1"`, `"true"` or `true` as true (the checkbox deep-link parser). |
 | `presetById(id)`, `presetOptions(presets)`, `presetDefault(preset, pick)` | Helpers for the core wavelength presets (`HUVPhysics.PRESETS`); reuse them only if your explorer uses those presets. |
 
@@ -338,7 +347,8 @@ to start" rather than silently drawing less.
   `xmin + (ix + 0.5)(xmax − xmin)/nx`. `zmin` and `zmax` default to the finite range; non-finite cells are
   transparent. Axes are linear.
 * `contour`: one iso-line (marching squares), also marked on the colour bar.
-* `refs: [{ y } or { x }, label?, dashed? (default true), color?]`: labelled reference lines.
+* `refs: [{ y } or { x }, label?, dashed? (default true), color?]`: labelled reference lines; a label can hold a
+  subscript (`"z_T/2"`).
   `bands: [{ ymin, ymax } or { xmin, xmax }, label?, color?]`: hatched, outlined strips (for example a
   scanned range). `points: [{ x, y, label? }]`: ringed markers (for example the current setting).
   Anything outside the axes is skipped. Describe them in `heat.label(…)` too.
@@ -347,8 +357,9 @@ to start" rather than silently drawing less.
   apart instead of overlapping. They look the same in both colour schemes (system colours under forced
   colours); against every part of the scale one of the two strokes holds 3:1. A `color` given for a
   reference or band replaces the white core and may lose that contrast at one end of the scale.
-* The colour scale is viridis (perceptually uniform, safe for colour-vision deficiencies, legible in
-  both schemes); `require("explore/kit-plots.js").VIRIDIS` lists its nine stops.
+* The colour scale is the field ramp of the site's figures: one blue from near-black to near-white, its
+  lightness rising all the way, so it reads the same without colour vision and in grey, and is the same
+  in both schemes; `require("explore/kit-plots.js").FIELD` lists its nine stops.
 * Keyboard: two visually hidden range inputs ("Read values along <xLabel>" and "… <yLabel>") move the
   crosshair; pointer and touch work too; Escape hides the readout.
 * `table(dt, { cols: 6, rows: 8, x(v), y(v), z(v), corner })` fills a `dataTable` with a sampled grid
@@ -361,13 +372,13 @@ to start" rather than silently drawing less.
 
 | Class | Element |
 |---|---|
-| `.huv-calc` | The placeholder and card: one accent rule in the section colour, hairlines, the series variables `--huv-series-1` … `--huv-series-8`, and a size container (`huv-calc`). |
-| `.huv-calc__fieldset`, `.huv-calc__title` | The card and its title. |
-| `.huv-toolbar`, `.huv-toolbar__scenarios`, `.huv-toolbar__label`, `.huv-toolbar__actions`, `.huv-toolbar__status`, `.huv-toolbar__url`, `.huv-btn`, `.huv-btn--scenario` | The toolbar (built by the kit). |
+| `.huv-calc` | The placeholder and the panel: a calm surface in one hairline, the series variables `--huv-series-1` … `--huv-series-8`, and a size container (`huv-calc`). Nothing inside it is a second box: groups are set apart by space and hairlines. |
+| `.huv-calc__fieldset`, `.huv-calc__title` | The panel's fieldset and its title. |
+| `.huv-toolbar`, `.huv-toolbar__scenarios`, `.huv-toolbar__label`, `.huv-toolbar__actions`, `.huv-toolbar__status`, `.huv-toolbar__url`, `.huv-btn`, `.huv-btn--scenario` | The toolbar (built by the kit): the scenarios as a row of tabs, the chosen one underlined in amber; a narrow panel scrolls the row. |
 | `.huv-scenario-note` | The scenario note. |
-| `.huv-calc__body`, `.huv-calc__main`, `.huv-calc__side` | The two-column or stacked layout (container query at 52em). |
-| `.huv-calc__controls`, `.huv-group`, `.huv-group__title`, `.huv-field`, `.huv-field__row`, `.huv-field__hint`, `.huv-field__error`, `.huv-field__output`, `.huv-check` | Controls. |
-| `.huv-tiles` (`.huv-tile__label`, `.huv-tile__value`, `.huv-tile__note`) | Readout tiles. |
+| `.huv-calc__body`, `.huv-calc__main`, `.huv-calc__side` | The two-column or stacked layout (container query at 40rem). |
+| `.huv-calc__controls`, `.huv-group`, `.huv-group__title`, `.huv-field`, `.huv-field__value`, `.huv-field__unit`, `.huv-field__hint`, `.huv-field__error`, `.huv-field__output`, `.huv-check` | Controls. |
+| `.huv-tiles` (`.huv-tile__label`, `.huv-tile__value`, `.huv-tile__unit`, `.huv-tile__note`) | Readouts: a hairline over the row, a small label, a large number, its unit, a note of up to two lines. |
 | `.huv-calc__message` | The warning line. |
 | `.huv-plot`, `.huv-plot--heat`, `.huv-plot__probe`, `.huv-tooltip` (`.huv-tooltip__x`, `.huv-tooltip__row`) | Plots. |
 | `.huv-legend`, `.huv-legend--toggle`, `.huv-legend__toggle`, `.huv-legend__key` (with `--dashed`, `--dotted`, `--mask`, `--dot`, `--circle`, `--square`, `--triangle`, `--triangle-down`, `--diamond`, `--plus`, `--hexagon`, `--star`) | Legends. |
@@ -377,9 +388,10 @@ to start" rather than silently drawing less.
 | `.huv-sr-only` | Visually hidden text (defined in `extra.css`). |
 
 Colours: only the site tokens (`--huv-*`, `--md-*`), the eight series slots and the heat-map scale.
-In the light scheme the explorers use darker series slots 3–5 (`#0c9e93`, `#a58c07`, `#d56a93`) than
-the static figures (`#1baf7a`, `#eda100`, `#e87ba4` in `docs/figures/tokens.py`), so that every series
-line reaches 3:1 against the page; pass slot numbers, never hex values, and you get the right ones.
+Amber is the reader's place (the chosen scenario, a slider's track, the pointer under an axis) and never
+a series. The eight series are those of the site's figures (`SERIES` in `docs/figures/tokens.py`; a test compares
+them), chosen so that every line reads on the panel in both schemes; pass slot numbers, never hex values,
+and you get the right ones.
 
 ## 7. Accessibility checklist (WCAG 2.2 AA)
 
@@ -397,7 +409,7 @@ The kit does most of this if you use its parts; the items in **bold** are yours.
 7. **One `announcer.say()` per update**, with one summary sentence; never announce on every frame.
 8. **Series are distinguishable without colour**: use `dashed` or `dash`, direct `label`s at curve ends,
    marker shapes for scatter groups, or a toggle legend. Under forced colours the kit draws in the system
-   text colour with automatic dash patterns.
+   text colour, and a solid curve takes the dash of its colour slot, in the plot and in its key.
 9. Warnings go through `message().show(text)`, in words, never by colour alone.
 10. Targets are at least 24 px (44 px on touch screens); custom buttons use `.huv-btn`.
 11. The widget works at 320 px width and at 200 % zoom without sideways scrolling: **no fixed pixel widths**
@@ -488,8 +500,8 @@ mount, an accessible name on every plot canvas, at least one data table per plot
 
 The site's rules are in [CONTRIBUTING.md](../../../CONTRIBUTING.md); for explorers they come down to:
 
-* The card title, the page's Status line, its lead and the fallback figure's caption say "teaching toy,
-  not the Rust engine" in some form, and the grade is copied from what the capability matrix's *Documentation site*
+* The page's Status line, its introduction and the fallback figure's caption say "teaching toy, not the
+  Rust engine" in some form, and the grade is copied from what the capability matrix's *Documentation site*
   row says of the explorers (🔶 teaching toys), never re-derived.
 * Every number that is a fixed claim (in a scenario note, a tile note, a hint, a message, the page or the
   figure caption) is reproduced by something that runs: a JS test pin or the figure script's checks.

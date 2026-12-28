@@ -1,0 +1,150 @@
+# Builds and tests the documentation site on every push to main, and deploys it when GitHub Actions is the Pages
+# source. It works with both settings of Settings -> Pages -> Build and deployment -> Source:
+#
+#   "GitHub Actions"                       This workflow deploys the site it has just built.
+#   "Deploy from a branch" (main, /docs)   GitHub publishes the docs/ folder as it is, in its own run "pages build
+#                                          and deployment". scripts/publish.sh has staged the built site there.
+#                                          This workflow deploys nothing. It fails if the staged site is missing or
+#                                          incomplete, and warns if the sources next to it have changed since.
+#
+# Pull requests are checked by the docs-site job in ci.yml.
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}  # each job asks for what it needs
+
+# One deployment at a time; a queued run waits instead of cancelling a live deploy. The group is not called "pages",
+# so that it can never meet GitHub's own run.
+concurrency:
+  group: docs-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read  # the Pages source
+    outputs:
+      source: ${{ steps.pages.outputs.source }}
+      # "Re-run all jobs" keeps the first run's artifact, and two of one name stop the deployment.
+      artifact: github-pages-${{ github.run_attempt }}
+    env:
+      # Missing nav pages are an error here (docs/hooks/pending_nav.py).
+      HUV_DOCS_STRICT_NAV: "1"
+      # Material's MkDocs 2.0 notice; requirements-docs.txt pins MkDocs 1.x.
+      NO_MKDOCS_2_WARNING: "true"
+    steps:
+      - uses: actions/checkout@v7
+
+      # "workflow", or the branch and folder that GitHub publishes ("main:/docs"), "off" or "unknown".
+      - name: Read the Pages source
+        id: pages
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          answer=$RUNNER_TEMP/pages.json
+          code=$(curl --silent --show-error --retry 5 --retry-all-errors --max-time 30 --output "$answer" \
+            --write-out '%{http_code}' --header "Authorization: Bearer $TOKEN" \
+            --header "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages") || code=none
+          case $code in
+            200) source=$(jq -r 'if .build_type == "workflow" then "workflow" else "\(.source.branch):\(.source.path)" end' "$answer") ;;
+            404) source=off ;;
+            *) source=unknown ;;
+          esac
+          echo "Pages source: $source (HTTP status $code)"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+
+      # Same toolchain as the docs-site job in ci.yml (Python, requirements, steps), so a
+      # green pull request means a green deploy.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: docs/requirements-docs.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install the docs toolchain
+        run: pip install -r docs/requirements-docs.txt pytest
+
+      - name: Test the MkDocs hooks
+        run: python -m pytest docs/hooks -q -p no:cacheprovider
+
+      - name: Test the playground physics
+        run: node --test docs/javascripts/tests/*.test.mjs
+
+      # Exit status: 0 current, 3 older than its sources, 4 incomplete, 5 none.
+      - name: Check the site staged in docs/
+        id: staged
+        run: |
+          code=0
+          text=$(bash scripts/publish.sh --check) || code=$?
+          echo "$text (status $code)"
+          printf 'code=%s\ntext=%s\n' "$code" "${text:-the site staged there could not be checked}" >> "$GITHUB_OUTPUT"
+
+      # ci.yml builds with the staged files in place. What is deployed is built from the sources alone.
+      - name: Set the staged site aside
+        if: hashFiles('docs/site-build.json') != ''
+        run: jq -r '.files | keys[] | "docs/" + .' docs/site-build.json | xargs -d '\n' rm -f
+
+      - name: Build (strict)
+        run: mkdocs build --strict --site-dir site
+
+      - name: Check every address inside the built site
+        run: python scripts/check_site_links.py site
+
+      - name: Say what is published
+        env:
+          CASE: ${{ steps.pages.outputs.source }} ${{ steps.staged.outputs.code }}
+          STAGED: ${{ steps.staged.outputs.text }}
+        run: |
+          say() { echo "::$1 title=Docs site::$2"; echo "$2" >> "$GITHUB_STEP_SUMMARY"; }
+          branch="GitHub publishes the docs/ folder of main itself, so this workflow deploys nothing."
+          republish="Run scripts/publish.sh and push again."
+          case $CASE in
+            "workflow "*)   say notice "The Pages source is GitHub Actions: this workflow deploys the site it has just built." ;;
+            "main:/docs 0") say notice "$branch ${STAGED^}." ;;
+            "main:/docs 3") say warning "$branch But $STAGED. $republish" ;;
+            "main:/docs "*) say error "$branch But $STAGED. $republish"; exit 1 ;;
+            "off "*)        say notice "GitHub Pages is switched off for this repository: the site is built and tested, but not published." ;;
+            "unknown "[03]) say warning "The Pages source could not be read, so nothing was deployed. If it is GitHub Actions, run this workflow again. If it is the branch, GitHub publishes docs/ itself; there, $STAGED." ;;
+            "unknown "*)    say error "The Pages source could not be read, so nothing was deployed, and $STAGED. Run this workflow again."; exit 1 ;;
+            *)              say warning "GitHub publishes ${CASE% *} (branch:folder), not main:/docs. This workflow does not know that place and deploys nothing." ;;
+          esac
+
+      - name: Configure Pages
+        if: steps.pages.outputs.source == 'workflow'
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        if: steps.pages.outputs.source == 'workflow'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: needs.build.outputs.source == 'workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}

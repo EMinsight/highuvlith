@@ -1,20 +1,22 @@
-"""``highuvlith.viz.style`` carries the same categorical series as ``docs/figures/tokens.py`` (DESIGN §4.1),
-and the dark series still passes the checks it was chosen by.
+"""``highuvlith.viz.style`` carries the same two themes as ``docs/figures/tokens.py``,
+and both series still pass the checks they were chosen by.
 
-The first test pins **exactly** the eight light and eight dark series hexes of the two copies
-and nothing else: viz's surfaces (``#fcfcfb`` / ``#1a1a19``) are the library's own plotting
-chrome and differ from ``tokens.THEMES`` by design, and viz has no grade colours.
+The first tests pin the eight light and eight dark series hexes and the chart chrome (surface,
+inks, grid, axis, the page behind) of the two copies, so that a plot in a notebook and a figure
+on the site look alike. viz has no grade colours.
 
-The validation tests re-run the palette checks of the dark-mode pass (the numbers are in
-``docs/figures/README.md``, "Dark theme"): every dark slot ≥ 4.2:1 on the dark page
-``#201e29``, and adjacent slots ≥ ΔE 8 (OKLab × 100) under normal vision and simulated
-protanopia, deuteranopia and tritanopia (Machado et al. 2009, full severity, linear sRGB).
-A future palette change that fails them must be re-validated, not re-pinned.
+The validation tests re-run the palette checks (the numbers are in ``docs/figures/README.md``,
+"Dark theme"): every dark slot ≥ 4.5:1 on the dark figure surface and every light one ≥ 3:1 on
+white; neighbouring slots, and any two of the first five, ≥ ΔE 8 (OKLab × 100) under normal
+vision and simulated protanopia, deuteranopia and tritanopia (Machado et al. 2009, full
+severity, linear sRGB). A future palette change that fails them must be re-validated, not
+re-pinned. The explorers and the desktop app draw with the same sixteen colours.
 """
 
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -26,9 +28,8 @@ if str(ROOT / "docs" / "figures") not in sys.path:
 
 import tokens  # noqa: E402
 
-DARK_PAGE = "#201e29"
-MIN_LINE_CONTRAST = 4.2
-MIN_ADJACENT_DE = 8.0
+MIN_LINE_CONTRAST = {"light": 3.0, "dark": 4.5}
+MIN_DE = 8.0
 
 #: Machado, Oliveira & Fernandes (2009), severity 1.0, applied to linear sRGB.
 CVD = {
@@ -65,17 +66,50 @@ def test_viz_categorical_equals_tokens_series(theme):
     assert tuple(viz_style.THEMES[theme]["categorical"]) == tuple(tokens.SERIES[theme])
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_viz_chrome_equals_tokens_theme(theme):
+    viz_style = pytest.importorskip("highuvlith.viz.style")
+    ours, theirs = viz_style.THEMES[theme], tokens.THEMES[theme]
+    pairs = {"surface": "surface", "ink_primary": "ink", "ink_secondary": "ink2", "ink_muted": "muted",
+             "gridline": "grid", "baseline": "axis"}
+    assert {k: ours[k] for k in pairs} == {k: theirs[v] for k, v in pairs.items()}
+    assert ours["page"] == tokens.SITE["page"][theme == "dark"]
+    assert ours["diverging_mid"] == tokens.DIVERGING[theme][1]
+
+
 def test_series_have_eight_slots():
     assert len(tokens.SERIES["light"]) == len(tokens.SERIES["dark"]) == 8
 
 
-def test_dark_series_reads_as_lines_on_the_dark_page():
-    ratios = [tokens.contrast_ratio(c, DARK_PAGE) for c in tokens.SERIES["dark"]]
-    assert min(ratios) >= MIN_LINE_CONTRAST, [round(r, 2) for r in ratios]
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_series_read_as_lines_on_their_card(theme):
+    ratios = [tokens.contrast_ratio(c, tokens.THEMES[theme]["surface"]) for c in tokens.SERIES[theme]]
+    assert min(ratios) >= MIN_LINE_CONTRAST[theme], [round(r, 2) for r in ratios]
 
 
 @pytest.mark.parametrize("vision", list(CVD))
-def test_dark_series_adjacent_slots_stay_apart(vision):
-    series = tokens.SERIES["dark"]
-    gaps = [_delta_e(a, b, CVD[vision]) for a, b in zip(series, series[1:])]
-    assert min(gaps) >= MIN_ADJACENT_DE, [round(g, 1) for g in gaps]
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_neighbours_and_the_first_five_slots_stay_apart(theme, vision):
+    series = tokens.SERIES[theme]
+    pairs = [(i, i + 1) for i in range(7)] + [(i, j) for i in range(5) for j in range(i + 1, 5)]
+    gaps = {(i + 1, j + 1): _delta_e(series[i], series[j], CVD[vision]) for i, j in pairs}
+    assert min(gaps.values()) >= MIN_DE, {k: round(g, 1) for k, g in gaps.items()}
+
+
+def test_explorers_draw_with_the_same_colours():
+    css = (ROOT / "docs" / "stylesheets" / "explore.css").read_text(encoding="utf-8")
+    found = tuple(re.findall(r"--huv-series-\d: (#[0-9a-f]{6});", css))
+    assert (found[:8], found[8:]) == (tokens.SERIES["light"], tokens.SERIES["dark"])
+    kit = (ROOT / "docs" / "javascripts" / "playground.js").read_text(encoding="utf-8")
+    for theme, series in tokens.SERIES.items():  # the kit's own copy, for a page without the stylesheet
+        assert f"{theme}: [" + ", ".join(f'"{c}"' for c in series) + "]" in kit
+
+
+def test_the_app_draws_with_the_same_colours():
+    rust = (ROOT / "crates" / "highuvlith-gui" / "src" / "widgets.rs").read_text(encoding="utf-8")
+    for theme, series in tokens.SERIES.items():
+        slots = re.search(rf"const {theme.upper()}: \[u32; 8\] = \[(.*?)\];", rust, re.S).group(1)
+        assert tuple(f"#{c}" for c in re.findall(r"0x([0-9a-f]{6})", slots)) == tuple(series)
+        for grade in ("implemented", "simplified", "theoretical"):
+            arm = rf"\(Badge::{grade.title()}, {str(theme == 'dark').lower()}\) => 0x([0-9a-f]{{6}})"
+            assert f"#{re.search(arm, rust).group(1)}" == tokens.theme(theme)["grades"][grade]

@@ -70,18 +70,17 @@ def _check(obj, kind=Axes):
 
 def test_categorical_palette_is_the_validated_order():
     assert style.THEMES["light"]["categorical"] == (
-        "#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-        "#e87ba4", "#008300", "#4a3aa7", "#e34948",
+        "#2a78d6", "#eb6834", "#116c63", "#864900",
+        "#c6669f", "#008300", "#4a3aa7", "#e34948",
     )
-    # The dark slots were lifted in the dark-mode pass (visuals audit): 4.26–5.91:1 on
-    # #201e29, and adjacent slots still clear ΔE ≥ 8 (OKLab ×100) under simulated
-    # protanopia (8.9) and deuteranopia (9.3).
+    # The checks behind these values (contrast on the card, distance for colour-blind readers) are in
+    # tests/docs/test_viz_tokens.py.
     assert style.THEMES["dark"]["categorical"] == (
-        "#4690ea", "#e5642e", "#1fab78", "#c98f00",
-        "#df5f8d", "#2e952e", "#9a8ff0", "#ec6f6f",
+        "#4690ea", "#e5642e", "#3accab", "#d8c740",
+        "#d272a6", "#2e952e", "#9a8ff0", "#ec6f6f",
     )
     assert viz.categorical(0, "light") == "#2a78d6"
-    assert viz.categorical(2, "dark") == "#1fab78"
+    assert viz.categorical(2, "dark") == "#3accab"
     with pytest.raises(IndexError):
         viz.categorical(8)
 

@@ -1,4 +1,4 @@
-/* explore/resistblur.js — Resist blur and contrast (owner: e8). Teaching toy, not the Rust engine.
+/* explore/resistblur.js — Resist blur and contrast. Teaching toy, not the Rust engine.
  *
  * The core 1-D Abbe image of a line/space grating (HUVPhysics.aerialModel, the aerial-image page's toy)
  * is blurred by a Gaussian of standard deviation σ_b before a resist records it, then developed column by
@@ -12,7 +12,8 @@
  *   cutoff = λ/((1 + σ_out)·NA)   (no first order passes below it: the lens's own limit)
  *
  * Exports: name, physics { blurFactor(σ_b, p, q), halfContrastPitch(σ_b), lensCutoff(p), exponent(γ),
- *   harmonics(p), blurred(h, σ_b) -> at(x), thickness(I, p), analyse(p), contrastCurve(p, blurs) },
+ *   harmonics(p), continuousHarmonics(p), blurred(h, σ_b) -> at(x), thickness(I, p), analyse(p),
+ *   contrastCurve(p, blurs) },
  *   meta { title, needs, scenarios }, init(root, link, kit).
  * Deep link: ?calc=resistblur&preset=<krf|arf|arfi|euv|hna>&sigma=<σ out>&sigmain=<σ in>&pitch=<nm>
  *   &duty=<w/p>&blur=<nm>&gamma=<γ>&threshold=<t>&scenario=<id>
@@ -86,6 +87,26 @@
       b[q] = q === 0 ? 0 : (2 * sb) / N;
     }
     return { pitch: pitch, a: a, b: b, model: model, firstOrder: model.passesFirstOrder };
+  }
+
+  /* The same harmonics from a continuous source: a pair of orders counts for the share of the source from which both
+     pass, an overlap of intervals. A sweep over the pitch then runs without a step for every source point. */
+  function continuousHarmonics(p) {
+    var outer = Math.max(0, p.sigmaOut), inner = Math.max(0, Math.min(p.sigmaIn || 0, outer));
+    if (inner === outer) return harmonics(p); // one point, or two
+    var c = core().maskCoefficient, cd = p.duty * p.pitch;
+    var step = p.wavelength / (p.na * p.pitch); // order spacing in pupil units
+    var top = Math.floor((1 + outer) / step);
+    var a = new Float64Array(2 * top + 1);
+    function overlap(lo, hi, from, to) { return Math.max(0, Math.min(hi, to) - Math.max(lo, from)); }
+    for (var m = -top; m <= top; m++) {
+      for (var n = m; n <= top; n++) {
+        var lo = -1 - m * step, hi = 1 - n * step; // m passes from lo upwards, n up to hi
+        var share = (overlap(lo, hi, inner, outer) + overlap(lo, hi, -outer, -inner)) / (2 * (outer - inner));
+        a[n - m] += (n === m ? 1 : 2) * c(m, cd, p.pitch) * c(n, cd, p.pitch) * share;
+      }
+    }
+    return { pitch: p.pitch, a: a, b: new Float64Array(2 * top + 1) };
   }
 
   /* The blurred image Ĩ(x) as a model object (P.imageMetrics only needs `at`). */
@@ -172,12 +193,12 @@
     };
   }
 
-  /* Contrast against pitch at fixed duty for the aerial image and each blur length in `blurs`. */
+  /* Contrast against pitch at fixed duty for the aerial image and each blur length in `blurs`, from a continuous source. */
   function contrastCurve(p, blurs, lo, hi, count) {
     var pitches = [], aerial = [], curves = blurs.map(function () { return []; });
     for (var i = 0; i < count; i++) {
       var pitch = lo + ((hi - lo) * i) / (count - 1);
-      var h = harmonics(Object.assign({}, p, { pitch: pitch }));
+      var h = continuousHarmonics(Object.assign({}, p, { pitch: pitch }));
       pitches.push(pitch);
       aerial.push(contrastOf(blurred(h, 0), pitch));
       for (var j = 0; j < blurs.length; j++) curves[j].push(contrastOf(blurred(h, blurs[j]), pitch));
@@ -187,8 +208,8 @@
 
   var physics = {
     blurFactor: blurFactor, halfContrastPitch: halfContrastPitch, lensCutoff: lensCutoff, exponent: exponent,
-    harmonics: harmonics, blurred: blurred, thickness: thickness, contrastOf: contrastOf, analyse: analyse,
-    contrastCurve: contrastCurve
+    harmonics: harmonics, continuousHarmonics: continuousHarmonics, blurred: blurred, thickness: thickness,
+    contrastOf: contrastOf, analyse: analyse, contrastCurve: contrastCurve
   };
 
   /* ---------------------------------------------------------------- scenarios */
@@ -259,8 +280,8 @@
       set: function (v) { preset.set(v); applyPreset(false); }
     };
 
-    var out = kit.tiles([["contrast", "Contrast, aerial → after blur"], ["nils", "NILS at the line edge"],
-      ["cd", "Printed CD (half thickness)"], ["edge", "Developed edge, 10–90 %"], ["half", "Blur halves contrast at"]]);
+    var out = kit.tiles([["contrast", "Contrast, aerial → after blur", "contrast"], ["nils", "NILS at the line edge", "NILS"],
+      ["cd", "Printed CD (half thickness)", "printed CD"], ["edge", "Developed edge, 10–90 %"], ["half", "Blur halves contrast at"]]);
     var warn = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -269,7 +290,7 @@
       root: root, label: "Image and developed profile", xLabel: "x (nm), line centred at 0",
       panels: [{ yLabel: "intensity" }, { yLabel: "resist left" }],
       readout: function (i) {
-        return { title: "x " + kit.minus(kit.fixed(state.x[i], 1)) + " nm", rows: [
+        return { title: "x " + kit.fixed(state.x[i], 1) + " nm", rows: [
           [1, true, kit.fixed(state.aer[i], 3), "aerial image"],
           [2, false, kit.fixed(state.blu[i], 3), "after blur"],
           [3, false, kit.percent(state.res[i]), "resist left"]] };
@@ -289,11 +310,12 @@
     var pitchTable = kit.dataTable("Contrast against pitch", ["Pitch (nm)", "Aerial"], "Show the contrast curves as a table");
 
     kit.layout(box, {
-      readouts: [out, warn, speak],
+      readouts: [out, speak],
       main: [
-        kit.legend([[1, "aerial image", "dashed"], [2, "after blur"], [3, "resist left (fill)", "square"]]), imagePlot,
-        kit.legend([[1, "aerial", "dashed"], [2, "blur"], [4, "twice the blur", "dashed"], [5, "blur alone (perfect two-beam image); ring: p½", "dotted"]]), pitchPlot,
-        kit.hint("H" + kit.HINT.slice(1))
+        warn,
+        kit.legend([[1, "aerial image", "dashed"], [2, "after blur"], [3, "resist left (fill)", "square"], [null, "threshold; half thickness", "dashed"]]), imagePlot,
+        kit.legend([[1, "aerial", "dashed"], [2, "blur"], [4, "twice the blur", "dashed"], [5, "blur alone (perfect two-beam image); dot: where it halves contrast", "dotted"]]), pitchPlot,
+        kit.hint("The curves against pitch treat the source as continuous; the image and the readouts add up 41 points of it and lie within 0.03 of them. " + kit.HINT)
       ],
       side: [kit.controls("Resist blur inputs", [
         kit.group("Optics", [preset, sigmaOut, sigmaIn]),
@@ -393,8 +415,7 @@
         series.push({ y: curve.pitch.map(function (q) { return blurFactor(blurs[0], q, 1); }), color: 5, dash: [2, 3] });
         if (r.half <= hi) points.push({ x: r.half, y: 0.5, color: 5, ring: true });
       }
-      var refs = [{ x: r.cutoff, label: "lens cutoff", dashed: true }, { x: p.pitch, label: "this pitch", dashed: true }];
-      if (blurs.length && r.half <= hi) refs.push({ x: r.half, label: "blur halves", dashed: true });
+      var refs = [{ x: r.cutoff, label: "lens cutoff", dashed: true }, { x: p.pitch, label: "this pitch", dashed: true, set: true }];
       pitchPlot.set({ x: curve.pitch, xmin: lo, xmax: hi, panels: [{ min: 0, max: 1.05, series: series, refs: refs, points: points }] });
       pitchPlot.label("Contrast against pitch from " + kit.nm(lo, 0) + " to " + kit.nm(hi, 0) + ": the aerial contrast rises from zero at the lens cutoff, " +
         kit.nm(r.cutoff, 1) + (blurs.length ? "; a " + kit.nm(p.blur, 1) + " blur halves a two-beam image's contrast at " + kit.nm(r.half, 1) +

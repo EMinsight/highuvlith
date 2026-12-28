@@ -1,26 +1,32 @@
 ---
 hide:
   - toc
-description: "A browser explorer for phase-shift masks: how binary, attenuated and alternating masks change the diffraction orders a lens receives, what that does to the 1-D aerial image, and the k₁ at which each one stops resolving."
+description: "A browser explorer for phase-shift masks: how binary, attenuated and alternating masks change the diffraction orders a lens receives, what that does to the 1D aerial image, and the k₁ at which each one stops resolving."
 ---
 
 # Phase-shift masks
 
-**Status:** 🔶 Simplified — a 1-D scalar, thin-mask Abbe image of a line/space grating for a binary mask, an attenuated PSM and an alternating PSM, computed in your browser; a teaching toy, not the Rust engine, which images an alternating PSM as binary · [matrix](../capability-matrix.md#frontends-and-infrastructure)
+**Status:** 🔶 Simplified — a 1D scalar, thin-mask Abbe image of a line/space grating for a binary mask, an attenuated PSM and an alternating PSM, computed in your browser; a teaching toy, not the Rust engine, which images an alternating PSM as binary · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">What does shifting the phase of the light through a mask buy? The answer is in the diffraction orders: an attenuated absorber that lets a little light through in antiphase makes the zeroth order weaker and the first orders stronger, and alternating the phase of neighbouring spaces removes the zeroth order altogether, which halves the smallest k₁ that coherent light can print. Start by walking k₁ down and watch which image goes flat first. A teaching toy in one dimension; the <a href="../masks.md">engine's mask model</a> has the attenuated mask but not the alternating one.</p>
+<p class="huv-lead">What does shifting the phase of the light through a mask buy? The answer is in the diffraction orders: the phase decides how strong the zeroth order is beside the first ones.</p>
 
 <figure markdown="span">
 
 ![The phase-shift-mask explorer's opening state, ArF 193 nm, NA 0.93, σ 0.5, k₁ 0.40: left the images of a binary mask (contrast 0.52), a 6 % attenuated PSM (0.67) and an alternating PSM (0.86); right their contrast against k₁, the first two vanishing below 0.333, the alternating one below 0.25.](../assets/images/playground/playground-psm-light.svg#gh-light-mode-only)
 ![The phase-shift-mask explorer's opening state, ArF 193 nm, NA 0.93, σ 0.5, k₁ 0.40: left the images of a binary mask (contrast 0.52), a 6 % attenuated PSM (0.67) and an alternating PSM (0.86); right their contrast against k₁, the first two vanishing below 0.333, the alternating one below 0.25.](../assets/images/playground/playground-psm-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The phase-shift-mask explorer's opening state.</strong> ArF 193 nm, NA 0.93, σ 0.5, opaque or attenuating lines of half the pitch at k₁ 0.40 (166 nm): left, the 1-D scalar Abbe images of a binary mask (contrast 0.519), a 6 % / 180° attenuated PSM (0.666) and an alternating PSM (0.861); right, contrast against k₁ at the same σ: the binary and attenuated images vanish below 1/(2(1 + σ)) = 0.333, the alternating image, which has no zeroth order, only below 0.25. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The phase-shift-mask explorer's opening state.</strong> ArF 193 nm, NA 0.93, σ 0.5, lines of half the pitch at k₁ 0.40 (166 nm). Left: the images of a binary mask (contrast 0.519), a 6 % attenuated PSM (0.666) and an alternating PSM (0.861). Right: contrast against k₁; the first two vanish below 1/(2(1 + σ)) = 0.333, the alternating image, which has no zeroth order, only below 0.25. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="psm">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+An attenuated absorber that lets a little light through in antiphase makes the zeroth order weaker and
+the first orders stronger. Alternating the phase of neighbouring spaces removes the zeroth order
+altogether, which halves the smallest k₁ that coherent light can print. Start by walking k₁ down and
+watch which image goes flat first. This is a teaching toy in one dimension; the
+[engine's mask model](../masks.md) has the attenuated mask but not the alternating one.
 
 ## What to try
 
@@ -94,7 +100,9 @@ I(x) &= \frac{1}{J}\sum_{j=1}^{J} \Big|\sum_{n:\ |f_{nj}| \le \mathrm{NA}/\lambd
 ```
 
 with J = 41 source points spread evenly over |s| ≤ σ, n<sub>m</sub> the image-space index and z the
-defocus. The defocus phase has the engine's sign ([pipeline](../pipeline.md#stage-2--optics)), as
+defocus. The plot of contrast against k₁ treats the source as continuous instead: each point stands
+for its stretch of the source, and two orders count together for the part of it from which both
+pass. Its curves can lie a few hundredths from the readouts. The defocus phase has the engine's sign ([pipeline](../pipeline.md#stage-2--optics)), as
 in the aerial-image explorer. The sign is invisible for a mask with real coefficients and decides,
 for an absorber phase other than 0° or 180°, which side of focus is worse. The explorer
 evaluates the sum as an intensity Fourier series, and the figure script evaluates it field by
@@ -125,7 +133,7 @@ with on-axis light and with two beams of equal strength.
 | T, φ | Attenuated: transmittance T · absorber phase φ | a = √T·e<sup>iφ</sup> |
 | λ, NA, n<sub>m</sub> | Wavelength and NA | the presets of the [resolution explorer](resolution.md) |
 | k₁ | k₁ of the half-pitch | the pitch p = 2k₁λ/NA |
-| σ | Source σ | the 1-D source extent in pupil units (0 = coherent) |
+| σ | Source σ | the 1D source extent in pupil units (0 = coherent) |
 | z | Defocus z | the defocus phase φ<sub>nj</sub> |
 
 The readouts are for the selected mask: contrast (I<sub>max</sub> − I<sub>min</sub>)/(I<sub>max</sub>
@@ -188,12 +196,12 @@ print("att_psm 150 deg, p 187 nm, sigma 0.5: contrast at -100 / 0 / +100 nm "
     ```
 
 <!-- huv-table: stack -->
-| 193 nm, NA 0.93, lines of half the pitch | Toy (1-D, this page) | Engine (recorded above) | Why |
+| 193 nm, NA 0.93, lines of half the pitch | Toy (1D, this page) | Engine (recorded above) | Why |
 |---|---|---|---|
 | p 166 nm (k₁ 0.40), σ 0.5: binary · attenuated · alternating contrast | 0.519 · 0.666 · 0.861 | 0.373 · 0.511 · 0.373 | the engine's source is a filled disc: more of its points sit near the axis, where only the zeroth order passes, and points off the x axis see a narrower pupil; the same scalar sum over a disc of points gives 0.37 and 0.51 (a check in the explorer's tests). The engine's alternating mask is binary |
 | p 249 nm (k₁ 0.60), σ 0.02: binary line centre · peak | 0.0187 · 1.2919 | 0.019 · 1.292 | nearly coherent, so the source shape no longer matters; both give the closed form (½ ∓ 2/π)² |
 | same, attenuated 6 % | 0.1723 · 1.3691 | 0.172 · 1.369 | (c₀ ∓ 2\|c₁\|)² |
-| p 187 nm, σ 0.5, 150° absorber at z = −100 · 0 · +100 nm | 0.234 · 0.845 · 0.559 | 0.151 · 0.741 · 0.460 | the same direction of the asymmetry (worse at −100 nm), different levels (the 2-D source again) |
+| p 187 nm, σ 0.5, 150° absorber at z = −100 · 0 · +100 nm | 0.234 · 0.845 · 0.559 | 0.151 · 0.741 · 0.460 | the same direction of the asymmetry (worse at −100 nm), different levels (the 2D source again) |
 
 The engine reads the line centre at the pixel nearest x = 0, half a pixel (0.49 nm) away, which does
 not change the third decimal here. The ordering of the masks, the attenuated mask's gain over the
@@ -205,7 +213,7 @@ the engine has no alternating phase regions.
 
 All of these matter in practice. The source is a line through the pupil rather than a disc or a
 freeform shape; the light is scalar; the mask is infinitely thin, so the etched topography of a real
-phase-shift mask and the height of its absorber (mask 3-D) are absent, as they are from the engine;
+phase-shift mask and the height of its absorber (mask 3D) are absent, as they are from the engine;
 there is one line orientation, so the phase conflicts that made alternating masks hard to apply to
 random logic (the [history of resolution enhancement](../history/excimer-duv.md#resolution-enhancement-k₁-below-05-19922004)
 tells that story) cannot arise; and there are no aberrations besides defocus, no flare, no film stack
@@ -214,13 +222,13 @@ and no resist.
 | What the toy leaves out | In the engine | Grade |
 |---|---|---|
 | Alternating-PSM phase regions | accepted but imaged as binary | 🔶 Simplified |
-| Mask 3-D | not modelled: a Kirchhoff thin mask, like the toy | 🔶 Simplified |
-| A 2-D source | conventional, annular, dipole and quadrupole fills | ✅ Implemented |
+| Mask 3D | not modelled: a Kirchhoff thin mask, like the toy | 🔶 Simplified |
+| A 2D source | conventional, annular, dipole and quadrupole fills | ✅ Implemented |
 | Polarization at high NA | the vector TE/TM mode ([vector imaging](../vector-imaging.md)) | ✅ Implemented |
 | Aberrations beyond defocus | Fringe-indexed Zernike aberrations | ✅ Implemented |
 | Flare | a uniform zeroth-order fraction | 🔶 Simplified |
 
-**Where next:** [Aerial image (1-D)](aerial-image.md) · [Masks](../masks.md) · [Excimer lasers & deep UV — resolution enhancement](../history/excimer-duv.md#resolution-enhancement-k₁-below-05-19922004) · [Resolution and depth of focus](resolution.md) · [Talbot carpet](talbot-carpet.md) · [Playground](index.md) · [Capability matrix](../capability-matrix.md#masks-metrics-and-process-window)
+**Where next:** [Aerial image (1D)](aerial-image.md) · [Masks](../masks.md) · [Excimer lasers & deep UV — resolution enhancement](../history/excimer-duv.md#resolution-enhancement-k₁-below-05-19922004) · [Resolution and depth of focus](resolution.md) · [Talbot carpet](talbot-carpet.md) · [Playground](index.md) · [Capability matrix](../capability-matrix.md#masks-metrics-and-process-window)
 
 ## References
 

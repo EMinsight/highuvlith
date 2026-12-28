@@ -4,24 +4,28 @@ Standard library only (``numpy`` is imported lazily inside :func:`embed_png`), s
 schematic and animation generator under ``docs/figures/`` is *platform independent*:
 the nightly workflow can regenerate them and diff the output byte for byte.
 
-What lives here (DESIGN §4.5 D2, §4.12, §5.0, §8.3):
+What lives here:
 
-* :class:`Svg` — the tiny builder promoted out of ``nodes/make_node_schematics.py``
+* :class:`Svg` — a tiny builder
   (``rect/circle/path/line/polyline/text/dim_h/dim_v/swatch_legend/render``), bound to
   ``tokens.theme(name)`` so colours are theme keys (``"ink"``, ``"blue"``,
   ``"grade:implemented"``, ``"hue:history"``, ``"brand:violet600"``) or ``#hex``; in the dark
   theme ``brand:violet600`` / ``brand:cyan700`` resolve to the 300 steps (:data:`DARK_BRAND_LIFT`);
-* the **D5 pupil grammar** — :func:`pupil`, :func:`orders`, :func:`support_circle`,
+* the **plate** helpers — :meth:`Svg.rich` (labels with real sub- and superscripts), :meth:`Svg.para`
+  (a wrapped note), :meth:`Svg.heading` (a panel's rule, letter and title), :meth:`Svg.light` (the
+  colour of a wavelength, legible on either surface) and :class:`Plot` (a small chart frame). A plate
+  is drawn on a canvas :data:`PLATE_W` units wide, which a page shows at about one CSS pixel per unit;
+* the **pupil grammar** — :func:`pupil`, :func:`orders`, :func:`support_circle`,
   :func:`wafer`: the pupil circle of radius NA, the source fill, diffraction orders
   coloured by |m|, the dashed (1+σ)NA/λ support circle, the wafer plane;
-* :func:`chip` — the grade / rung chip with the shared CHIP geometry (vector glyph
-  marks, never emoji text, so the pill renders identically wherever the SVG is shown);
+* :func:`chip` — the grade / rung chip: the site's own marks as vectors, never emoji text, so it
+  renders identically wherever the SVG is shown;
 * :class:`Anim` — named CSS keyframes, the two-layer ``.anim`` / ``.still`` groups,
   the in-file ``prefers-reduced-motion`` rule, ≤ 3 loops (hero: once); :func:`still_of`
   derives the designed still from the animated file;
 * :func:`embed_png` — a 2-D array as a ``data:image/png`` URI through the OKLab field
   ramp (for an engine carpet behind an animation);
-* :func:`write_pair` — ``<name>-{light,dark}.svg`` (+ ``-still-``, ``-narrow-``, crops).
+* :func:`write_pair` — ``<name>-{light,dark}.svg`` (+ ``-still-``, ``-narrow-``).
 
 Every SVG carries ``role="img"``, ``<title>`` + ``<desc>`` (= the alt), a ``viewBox``,
 ``font-family`` = ``tokens.FONT_SVG``, text ≥ 12.5 units, no ``<script>``, no SMIL and
@@ -55,13 +59,18 @@ SMALL = tokens.TYPE["svg_small"]
 LABEL = tokens.TYPE["svg_label"]
 MIN_TEXT = 12.5
 
+#: A plate: the canvas width and its three label sizes (heading, label, note). The page's column shows the
+#: canvas at 0.98 px per unit, so a note lands just above the site's smallest type (12.4 px).
+PLATE_W = 800
+HEAD, BODY, NOTE = 15, 14, 13
+
 GLYPH_WORDS = {slug: g[1] for slug, g in tokens.GRADES.items()}
 
-#: On the dark surface ``#201e29`` the deep brand hues are too dark to read as marks (violet-600
-#: ``#5b36c9`` is 2.20:1, cyan-700 ``#0e7490`` 3.06:1), so ``Svg.c("brand:<name>")`` resolves them
-#: to their 300 steps there (7.43:1 and 9.08:1), the same lift ``tokens.theme("dark")`` applies to
+#: On the dark surface ``#1a1a19`` the deep brand hues are too dark to read as marks (violet-600
+#: ``#5b36c9`` is 2.34:1, cyan-700 ``#0e7490`` 3.25:1), so ``Svg.c("brand:<name>")`` resolves them
+#: to their 300 steps there (7.88:1 and 9.64:1), the same lift ``tokens.theme("dark")`` applies to
 #: the pupil fill and the material strokes. Strokes, fills and tints follow; a literal ``#hex`` and
-#: the ``tokens.SPECTRUM`` gradient stops do not. Light mode is unchanged. (Dark-mode audit F7.)
+#: the ``tokens.SPECTRUM`` gradient stops do not. Light mode is unchanged.
 DARK_BRAND_LIFT = {"violet600": "violet300", "cyan700": "cyan300"}
 
 
@@ -105,6 +114,95 @@ def text_width(s: str, size: float = BASE, weight: int = 400) -> float:
     return w * 1.06  # slack
 
 
+#: Symbols that mean something else in capitals: units and chemical elements (NM, EV, MO/SI).
+_SYMBOLS = frozenset("nm pm mm cm km fs ps ns ms eV keV MeV GeV kW mW mJ kJ Hz kHz MHz Pa sr mrad rad "
+                     "Mo Si Sn Be La Ru Ne Ar Kr Xe Cu Rh Au Ag Cd Al Ti Ta Ni Hg Gd Tb".split())
+_WORD = re.compile(r"[A-ZÀ-Þ]?[a-zß-ÿ]+(?:[-'’][A-Za-zÀ-ÿ]+)*")
+
+
+def upper_label(s: str) -> str:
+    """``s`` in capitals, its words only: symbols keep their case (``k₁``, ``m``, ``λ``, ``nm``, ``KrF``, ``f(x)``).
+
+    A token counts as a word when it is two or more lower-case letters with at most an initial capital
+    and is not a unit or an element; a lone ``a`` before a word is the article.
+    """
+    tokens_ = str(s).split(" ")
+    out = []
+    for i, tok in enumerate(tokens_):
+        core = tok.strip(".,:;!?()[]“”\"'’")
+        article = core == "a" and i + 1 < len(tokens_) and _WORD.fullmatch(tokens_[i + 1].strip(".,:;")) is not None
+        words = _WORD.fullmatch(core) is not None and len(core) > 1 and core not in _SYMBOLS
+        out.append(tok.upper() if words or article else tok)
+    return " ".join(out)
+
+
+#: Label markup: ``**semibold**``, ``*italic*``, ``_j`` or ``_{max}`` subscript, ``^2`` or ``^{−1}`` superscript.
+#: Unicode sub- and superscript characters are set the same way, so one label never mixes two kinds of index.
+_MARKUP = re.compile(r"\*\*(.+?)\*\*|\*([^*]+)\*|([_^])(?:\{([^{}]*)\}|(\S))|([₀-₉₊₋]+)|([⁰¹²³⁴-⁹⁺⁻⁽⁾ⁿᴺ]+)")
+_SUBS = str.maketrans("₀₁₂₃₄₅₆₇₈₉₊₋", "0123456789+−")
+_SUPS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿᴺ", "0123456789+−()nN")
+INDEX_SCALE = 0.72
+_SHIFT = {-1: 0.20, 0: 0.0, 1: -0.38}  # em, downwards
+
+Run = tuple[str, bool, bool, int]  # text, bold, italic, index level (−1 sub, +1 super)
+
+
+def runs(s: str, bold: bool = False, italic: bool = False, level: int = 0) -> list[Run]:
+    """Label markup as styled runs."""
+    out: list[Run] = []
+    at = 0
+    for m in _MARKUP.finditer(s):
+        if m.start() > at:
+            out.append((s[at:m.start()], bold, italic, level))
+        b, i, kind, group, one, sub, sup = m.groups()
+        if b is not None:
+            out += runs(b, True, italic, level)
+        elif i is not None:
+            out += runs(i, bold, not italic, level)
+        elif kind:
+            out += runs(group if group is not None else one, bold, italic, -1 if kind == "_" else 1)
+        elif sub:
+            out.append((sub.translate(_SUBS), bold, italic, -1))
+        else:
+            out.append((sup.translate(_SUPS), bold, italic, 1))
+        at = m.end()
+    if at < len(s):
+        out.append((s[at:], bold, italic, level))
+    return out
+
+
+def _runs_width(rs: Sequence[Run], size: float, weight: int) -> float:
+    return sum(text_width(t, size * (INDEX_SCALE if lv else 1.0), 600 if b else weight) for t, b, _i, lv in rs)
+
+
+def rich_width(s: str, size: float = NOTE, weight: int = 400) -> float:
+    """Estimated advance width of marked-up ``s``."""
+    return _runs_width(runs(s), size, weight)
+
+
+def wrap(s: str, width: float, size: float = NOTE, weight: int = 400) -> list[list[Run]]:
+    """Marked-up ``s`` as lines of runs, each at most ``width`` wide; ``\\n`` forces a break."""
+    lines: list[list[Run]] = []
+    for part in str(s).split("\n"):
+        words: list[list[Run]] = [[]]
+        for t, b, i, lv in runs(part):
+            for k, bit in enumerate(t.split(" ")):
+                if k:
+                    words.append([])
+                if bit:
+                    words[-1].append((bit, b, i, lv))
+        line: list[Run] = []
+        for word in words:
+            cand = line + [(" ", False, False, 0)] + word if line else word
+            if line and _runs_width(cand, size, weight) > width:
+                lines.append(line)
+                line = word
+            else:
+                line = cand
+        lines.append(line)
+    return lines
+
+
 # ---------------------------------------------------------------------------
 # The builder
 # ---------------------------------------------------------------------------
@@ -114,8 +212,10 @@ class Svg:
     """Tiny SVG builder bound to one theme (``tokens.theme(name)``)."""
 
     def __init__(self, width: float, height: float, theme: str | dict, title: str, desc: str, *,
-                 generator: str = "", font: str = FONT):
-        self.w, self.h = width, height
+                 generator: str = "", font: str = FONT, pad: float = 0):
+        """``pad`` widens the canvas by that much on the left and the right without moving any coordinate:
+        room for the edge of a glyph that starts at x = 0 or ends at x = ``width``."""
+        self.w, self.h, self.pad = width, height, pad
         self.t = tokens.theme(theme) if isinstance(theme, str) else theme
         self.theme = self.t["name"]
         self.title, self.desc = title, desc
@@ -158,7 +258,17 @@ class Svg:
 
     def tint(self, key: str, frac: float) -> str:
         """``frac`` of colour ``key`` mixed into the surface."""
-        return tokens.mix(self.c(key), self.t["surface"], frac)
+        return tokens.mix(self.t["tints"].get(key) or self.c(key), self.t["surface"], frac)
+
+    def light(self, nm: float, floor: float = 3.6) -> str:
+        """The colour of light of wavelength ``nm``: the spectrum's, moved towards the ink until a thin ray
+        reads on the surface (``floor`` : 1); X-rays fade to the quiet ink."""
+        col = tokens.wavelength_color(nm, muted=self.t["muted"])
+        for k in range(1, 21):
+            if tokens.contrast_ratio(col, self.t["surface"]) >= floor:
+                break
+            col = tokens.mix(self.t["ink"], tokens.wavelength_color(nm, muted=self.t["muted"]), 0.05 * k)
+        return col
 
     # -- structure -----------------------------------------------------
     def add(self, fragment: str) -> None:
@@ -289,16 +399,79 @@ class Svg:
                  f'fill="{self.c(color)}" font-weight="{weight}"{style}>{esc(s)}</text>')
 
     def eyebrow(self, x, y, s, size=SMALL, color="ink2", anchor="start"):
-        """Small-caps style label (upper-case, letter-spaced)."""
-        self.text(x, y, str(s).upper(), size=size, anchor=anchor, color=color, weight=600, letter_spacing=0.6)
+        """The page's label style: words in capitals (:func:`upper_label`), semibold, letter-spaced by 0.08 em."""
+        self.text(x, y, upper_label(s), size=size, anchor=anchor, color=color, weight=650, letter_spacing=round(0.08 * size, 2))
 
-    def dim_h(self, x1, x2, y, label, color="ink2", size=LABEL, above=True, ticks=True):
-        """Horizontal dimension: arrowed line between x1 and x2 with a label."""
+    def _tspans(self, rs: Sequence[Run], size: float, strong: str) -> str:
+        out, at = "", 0.0
+        for t, bold, italic, level in rs:
+            a = ""
+            shift = _SHIFT[level] * size
+            if shift != at:
+                a += f' dy="{fmt(round(shift - at, 2))}"'
+                at = shift
+            if level:
+                a += f' font-size="{fmt(round(INDEX_SCALE * size, 1))}"'
+            if italic:
+                a += ' font-style="italic"'
+            if bold:
+                a += f' font-weight="600" fill="{self.c(strong)}"'
+            out += f"<tspan{a}>{esc(t)}</tspan>" if a else esc(t)
+        return out
+
+    def rich(self, x, y, s, size=NOTE, anchor="start", color="ink2", weight=400, *, strong="ink", halo=False,
+             opacity=None, cls=None, rotate=None):
+        """One label with markup (:data:`_MARKUP`): real sub- and superscripts, ``*italic*`` symbols and
+        ``**semibold**`` words in the ``strong`` ink. ``s`` may be one line of :func:`wrap`."""
+        if size < MIN_TEXT:
+            raise ValueError(f"text {s!r} at {size} units is below the {MIN_TEXT}-unit floor")
+        style = f' font-weight="{weight}"' if weight != 400 else ""
+        if halo:
+            style += (f' paint-order="stroke" stroke="{self.c("surface") if halo is True else self.c(halo)}" stroke-width="4"'
+                      ' stroke-linejoin="round"')
+        style += f' opacity="{fmt(opacity)}"' if opacity is not None else ""
+        style += f' class="{cls}"' if cls else ""
+        style += f' transform="rotate({fmt(rotate)} {fmt(x)} {fmt(y)})"' if rotate else ""
+        body = self._tspans(runs(s) if isinstance(s, str) else s, size, strong)
+        self.add(f'<text x="{fmt(x)}" y="{fmt(y)}" font-size="{fmt(size)}" text-anchor="{anchor}" '
+                 f'fill="{self.c(color)}"{style}>{body}</text>')
+
+    def para(self, x, y, s, width, size=NOTE, lead=None, **kw) -> float:
+        """A note wrapped to ``width`` (``\\n`` breaks a line); returns the baseline after its last line."""
+        lead = lead if lead is not None else round(1.38 * size, 1)
+        for line in wrap(s, width, size, kw.get("weight", 400)):
+            self.rich(x, y, line, size=size, **kw)
+            y += lead
+        return y
+
+    def heading(self, x, y, w, title, letter=None, *, size=HEAD, rule="axis", drop=None) -> None:
+        """A panel's heading: a hairline over the panel's width, its letter (quiet) and title under it."""
+        self.line(x, y, x + w, y, rule, 1.0)
+        lead = f'<tspan fill="{self.c("muted")}">{esc(letter)}</tspan><tspan dx="{fmt(0.6 * size)}">' if letter else ""
+        self.add(f'<text x="{fmt(x)}" y="{fmt(y + (drop if drop is not None else 1.6 * size))}" font-size="{fmt(size)}" '
+                 f'fill="{self.c("ink")}" font-weight="600">{lead}{self._tspans(runs(title), size, "ink")}{"</tspan>" if letter else ""}</text>')
+
+    def leader(self, x1, y1, x2, y2, color="muted", *, dot=True) -> None:
+        """A hairline from a label to the thing it names, ending in a small dot on that thing."""
+        self.line(x1, y1, x2, y2, color, 0.9)
+        if dot:
+            self.circle(x2, y2, 1.9, fill=color, stroke="none")
+
+    def arc(self, cx, cy, r, a0, a1, color="ink2", sw=1.1, *, arrow=None) -> None:
+        """A circular arc from ``a0`` to ``a1`` degrees (counter-clockwise from the +x axis, y up): an angle mark."""
+        p0 = (cx + r * math.cos(math.radians(a0)), cy - r * math.sin(math.radians(a0)))
+        p1 = (cx + r * math.cos(math.radians(a1)), cy - r * math.sin(math.radians(a1)))
+        self.path(f"M{fmt(p0[0])},{fmt(p0[1])} A{fmt(r)},{fmt(r)} 0 {int(abs(a1 - a0) > 180)},{int(a1 < a0)} {fmt(p1[0])},{fmt(p1[1])}",
+                  fill="none", stroke=color, sw=sw, arrow=arrow)
+
+    def dim_h(self, x1, x2, y, label, color="ink2", size=LABEL, above=True, ticks=True, clear=0):
+        """Horizontal dimension: arrowed line between x1 and x2 with a label; ``clear`` moves a label that is
+        wider than the line away from the end ticks."""
         self.line(x1, y, x2, y, color, 1.1, arrow="both")
         if ticks:
             self.line(x1, y - 6, x1, y + 6, color, 1.0)
             self.line(x2, y - 6, x2, y + 6, color, 1.0)
-        ty = y - 8 if above else y + size + 4
+        ty = y - 8 - clear if above else y + size + 4 + clear
         self.text((x1 + x2) / 2, ty, label, size=size, color=color)
 
     def dim_v(self, x, y1, y2, label, color="ink2", size=LABEL, side="left"):
@@ -350,7 +523,7 @@ class Svg:
             self._markers[key] = mid
             self.defs.append(
                 f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-                f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{color_hex}"/></marker>'
+                f'orient="auto-start-reverse"><path d="M0,1.4 L10,5 L0,8.6 L2.4,5 z" fill="{color_hex}"/></marker>'
             )
         return self._markers[key]
 
@@ -368,8 +541,8 @@ class Svg:
     # -- output --------------------------------------------------------
     def render(self) -> str:
         head = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(self.w)} {fmt(self.h)}" '
-            f'width="{fmt(self.w)}" height="{fmt(self.h)}" role="img" aria-labelledby="t d" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{fmt(-self.pad)} 0 {fmt(self.w + 2 * self.pad)} {fmt(self.h)}" '
+            f'width="{fmt(self.w + 2 * self.pad)}" height="{fmt(self.h)}" role="img" aria-labelledby="t d" '
             f'font-family="{self.font}">\n'
         )
         if self.generator:
@@ -392,8 +565,49 @@ class Svg:
         return path
 
 
+class Plot:
+    """A small chart inside a plate: data limits mapped onto a rectangle, a baseline, ticks, curves."""
+
+    def __init__(self, svg: Svg, x: float, y: float, w: float, h: float, xlim: tuple[float, float], ylim: tuple[float, float]):
+        self.svg, self.x, self.y, self.w, self.h, self.xlim, self.ylim = svg, x, y, w, h, xlim, ylim
+
+    def px(self, v: float) -> float:
+        return self.x + (v - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
+
+    def py(self, v: float) -> float:
+        return self.y + self.h - (v - self.ylim[0]) / (self.ylim[1] - self.ylim[0]) * self.h
+
+    def xaxis(self, ticks: Sequence[tuple[float, str]] = (), *, label: str = "", size: float = NOTE, at: float | None = None) -> None:
+        """The baseline with labelled ticks and the axis name under its right end."""
+        y = self.py(at) if at is not None else self.y + self.h
+        self.svg.line(self.x, y, self.x + self.w, y, "axis", 1.0)
+        for v, s in ticks:
+            self.svg.line(self.px(v), y, self.px(v), y + 4, "axis", 1.0)
+            if s:
+                self.svg.rich(self.px(v), y + 5 + size, s, size=size, anchor="middle", color="muted")
+        if label:
+            self.svg.rich(self.x + self.w, y + 8 + 2.3 * size if ticks else y + 5 + size, label, size=size, anchor="end", color="ink2")
+
+    def yaxis(self, ticks: Sequence[tuple[float, str]], *, grid: bool = True, size: float = NOTE) -> None:
+        """Tick labels left of the frame, each with a hairline across it."""
+        for v, s in ticks:
+            if grid and v != self.ylim[0]:
+                self.svg.line(self.x, self.py(v), self.x + self.w, self.py(v), "grid", 1.0)
+            if s:
+                self.svg.rich(self.x - 8, self.py(v) + 0.35 * size, s, size=size, anchor="end", color="muted")
+
+    def curve(self, pts: Sequence[tuple[float, float]], color: str, sw: float = 2.0, **kw) -> None:
+        self.svg.polyline([(self.px(a), self.py(b)) for a, b in pts], color, sw, **kw)
+
+    def area(self, pts: Sequence[tuple[float, float]], fill: str, base: float | None = None, **kw) -> None:
+        """The wash under a curve, down to ``base`` (default: the lower limit)."""
+        b = self.py(self.ylim[0] if base is None else base)
+        xy = [(self.px(a), self.py(v)) for a, v in pts]
+        self.svg.polyline([(xy[0][0], b), *xy, (xy[-1][0], b)], "none", 0, fill=fill, close=True, **kw)
+
+
 # ---------------------------------------------------------------------------
-# D5: the pupil grammar
+# The pupil grammar
 # ---------------------------------------------------------------------------
 
 
@@ -485,45 +699,27 @@ def wafer(svg: Svg, x: float, y: float, w: float, h: float = 10, *, label: str |
 
 
 # ---------------------------------------------------------------------------
-# The chip (D2) — vector glyph marks, shared CHIP geometry
+# The chip — the site's grade marks, shared CHIP geometry
 # ---------------------------------------------------------------------------
 
 
 def _glyph_mark(svg: Svg, slug: str, x: float, y: float, em: float, color: str) -> None:
-    """A 1 em vector mark standing in for the grade glyph: check-square, diamond, flask, map."""
-    s = em * 0.9
-    x0, y0 = x, y - s / 2
-    if slug == "implemented":
-        svg.rect(x0, y0, s, s, fill=color, stroke="none", rx=s * 0.2)
-        d = f"M{fmt(x0 + s * 0.22)},{fmt(y0 + s * 0.53)} l{fmt(s * 0.2)},{fmt(s * 0.2)} l{fmt(s * 0.38)},{fmt(-s * 0.42)}"
-        svg.add(f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="{fmt(s * 0.16)}" stroke-linecap="round" stroke-linejoin="round"/>')
-    elif slug == "simplified":
-        cx, cy = x0 + s / 2, y0 + s / 2
-        svg.add(f'<path d="M{fmt(cx)},{fmt(y0)} L{fmt(x0 + s)},{fmt(cy)} L{fmt(cx)},{fmt(y0 + s)} L{fmt(x0)},{fmt(cy)} Z" fill="{color}" stroke="none"/>')
-    elif slug == "theoretical":
-        # a flask: neck, shoulders, round bottom
-        nx0, nx1 = x0 + s * 0.38, x0 + s * 0.62
-        d = (f"M{fmt(nx0)},{fmt(y0 + s * 0.05)} L{fmt(nx1)},{fmt(y0 + s * 0.05)} L{fmt(nx1)},{fmt(y0 + s * 0.38)} "
-             f"L{fmt(x0 + s * 0.92)},{fmt(y0 + s * 0.82)} Q{fmt(x0 + s * 0.98)},{fmt(y0 + s * 0.98)} {fmt(x0 + s * 0.82)},{fmt(y0 + s * 0.98)} "
-             f"L{fmt(x0 + s * 0.18)},{fmt(y0 + s * 0.98)} Q{fmt(x0 + s * 0.02)},{fmt(y0 + s * 0.98)} {fmt(x0 + s * 0.08)},{fmt(y0 + s * 0.82)} "
-             f"L{fmt(nx0)},{fmt(y0 + s * 0.38)} Z")
-        svg.add(f'<path d="{d}" fill="{color}" stroke="none"/>')
-    else:  # planned: a folded map, three panels
-        p = s / 3
-        d = (f"M{fmt(x0)},{fmt(y0 + s * 0.2)} L{fmt(x0 + p)},{fmt(y0)} L{fmt(x0 + 2 * p)},{fmt(y0 + s * 0.2)} L{fmt(x0 + s)},{fmt(y0)} "
-             f"L{fmt(x0 + s)},{fmt(y0 + s * 0.8)} L{fmt(x0 + 2 * p)},{fmt(y0 + s)} L{fmt(x0 + p)},{fmt(y0 + s * 0.8)} L{fmt(x0)},{fmt(y0 + s)} Z")
-        svg.add(f'<path d="{d}" fill="{color}" stroke="none"/>')
-        svg.line(x0 + p, y0, x0 + p, y0 + s * 0.8, "surface", s * 0.08)
-        svg.line(x0 + 2 * p, y0 + s * 0.2, x0 + 2 * p, y0 + s, "surface", s * 0.08)
+    """The grade's mark (``tokens.MARKS``, the shapes the site uses), 1 em wide, centred on ``y``."""
+    d, stroke, dash = tokens.MARKS[slug]
+    paint = (f'fill="none" stroke="{color}" stroke-width="{fmt(stroke)}" stroke-dasharray="{dash}"' if stroke
+             else f'fill="{color}" fill-rule="evenodd"')
+    svg.add(f'<path transform="translate({fmt(x)} {fmt(y - em / 2)}) scale({round(em / 16, 4)})" d="{d}" {paint}/>')
 
 
 def chip(svg: Svg, x: float, y: float, grade: str, *, size: float = SMALL, anchor: str = "start", word: bool = True,
-         outlined: bool = False, label: str | None = None, cls: str | None = None, opacity: float | None = None) -> float:
+         outlined: bool = False, label: str | None = None, cls: str | None = None, opacity: float | None = None,
+         pill: bool = False) -> float:
     """Draw one chip with its centre line at ``y``; returns the chip width.
 
-    ``grade`` is a slug (``implemented`` …) or a glyph; with ``outlined=True`` it is a
-    readiness rung word drawn as the outlined slate pill (never a grade colour). ``size``
-    is the surrounding font size: the chip text is 0.9 × it (``CHIP['font_scale']``).
+    ``grade`` is a slug (``implemented`` …) or a glyph, drawn as its mark and word in the grade
+    colour; ``pill=True`` adds the page chip's tinted outline (for a chip over a busy ground). With
+    ``outlined=True`` it is a readiness rung word drawn as the outlined slate pill (never a grade
+    colour). ``size`` is the surrounding font size: the chip text is 0.9 × it (``CHIP['font_scale']``).
     """
     g = tokens.CHIP
     f = size * g["font_scale"]
@@ -540,17 +736,18 @@ def chip(svg: Svg, x: float, y: float, grade: str, *, size: float = SMALL, ancho
     slug = grade if grade in tokens.GRADES else (tokens.grade_of(grade) or "implemented")
     colour = svg.t["grades"][slug]
     text = label if label is not None else (GLYPH_WORDS[slug] if word else "")
-    em = f
+    f = max(f, MIN_TEXT)
+    pad_l, pad_r = (0.4 * f, g["pad_x"] * f) if pill else (0.0, 0.0)
     tw = text_width(text, f, 600) if text else 0.0
-    w = 0.4 * f + em * 0.9 + (0.3 * f + tw if text else 0.0) + g["pad_x"] * f
+    w = pad_l + f + (0.32 * f + tw if text else 0.0) + pad_r
     bx = x if anchor == "start" else (x - w / 2 if anchor == "middle" else x - w)
     with svg.group(cls, opacity=opacity):
-        svg.rect(bx, y - h / 2, w, h, fill=tokens.mix(colour, svg.t["surface"], svg.t["chip_tint"]),
-                 stroke=tokens.mix(colour, svg.t["surface"], svg.t["chip_border"]), sw=0.9, rx=h / 2)
-        _glyph_mark(svg, slug, bx + 0.4 * f, y, em, colour)
+        if pill:
+            svg.rect(bx, y - h / 2, w, h, fill=tokens.mix(colour, svg.t["surface"], svg.t["chip_tint"]),
+                     stroke=tokens.mix(colour, svg.t["surface"], svg.t["chip_border"]), sw=0.9, rx=h / 2)
+        _glyph_mark(svg, slug, bx + pad_l, y, f, colour)
         if text:
-            svg.text(bx + 0.4 * f + em * 0.9 + 0.3 * f, y + f * 0.36, text, size=max(f, MIN_TEXT), anchor="start",
-                     color=colour, weight=600)
+            svg.text(bx + pad_l + 1.32 * f, y + f * 0.36, text, size=f, anchor="start", color=colour, weight=600)
     return w
 
 
@@ -732,13 +929,12 @@ def _crop_svg(svg_text: str, box: tuple[float, float, float, float]) -> str:
 
 
 def write_pair(name: str, draw: Callable[[str], str], out_dir: Path, *, narrow: Callable[[str], str] | None = None,
-               crops: dict[str, tuple[float, float, float, float]] | None = None, still: bool = True) -> list[Path]:
-    """Write ``<name>-light.svg`` and ``<name>-dark.svg`` (plus stills, narrow twins and crops).
+               still: bool = True) -> list[Path]:
+    """Write ``<name>-light.svg`` and ``<name>-dark.svg`` (plus stills and narrow twins).
 
     ``draw(theme) -> str`` returns the SVG text for one theme. A ``name`` ending in
     ``-anim`` whose SVG holds the two layers also gets ``<name minus -anim>-still-<theme>.svg``
     from :func:`still_of`. ``narrow(theme) -> str`` writes ``<base>-narrow-<theme>.svg``.
-    ``crops`` = {crop: (x, y, w, h)} writes ``<name>-<crop>-<theme>.svg`` as sub-viewBoxes.
     Output is deterministic (no timestamps), so the nightly can diff it.
     """
     out_dir = Path(out_dir)
@@ -758,10 +954,6 @@ def write_pair(name: str, draw: Callable[[str], str], out_dir: Path, *, narrow: 
             npth = out_dir / f"{base}-narrow-{theme}.svg"
             npth.write_text(narrow(theme), encoding="utf-8")
             paths.append(npth)
-        for crop, box in (crops or {}).items():
-            cp = out_dir / f"{name}-{crop}-{theme}.svg"
-            cp.write_text(_crop_svg(text, box), encoding="utf-8")
-            paths.append(cp)
     return paths
 
 

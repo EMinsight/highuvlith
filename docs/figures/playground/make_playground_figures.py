@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R3 · the playground's static fallback figures (DESIGN §5.6).
+"""The playground's static fallback figures.
 
 Three scripted SVG pairs (svgkit, standard library only → platform independent) that stand
 in for the calculators where JavaScript does not run (github.com, print, no-JS); the page
@@ -12,7 +12,7 @@ every caption ends in the no-badge trailer.
 * ``playground-rayleigh`` — half-pitch k₁λ/NA and depth of focus k₂λ/NA² (paraxial dashed,
   exact quarter-wave solid, ending at NA = n) against NA, presets as dots;
 * ``playground-shotnoise`` — photons per feature and the Poisson 1σ against feature size;
-* ``playground-aerial`` — the aerial toy's opening state: the D5 pupil with its orders and
+* ``playground-aerial`` — the aerial toy's opening state: the pupil with its orders and
   the 1-D partially coherent Abbe image over two periods.
 
     python docs/figures/playground/make_playground_figures.py           # check the pins, write all three pairs
@@ -27,14 +27,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_playground_figures.py"
-TRAILER = "<em>Closed-form toy, same formulas as the calculator; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the calculator; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # The toy physics (a line-for-line port of huv-physics.js)
@@ -151,7 +152,7 @@ AERIAL_THRESHOLD = 0.3
 
 
 def check() -> list[str]:
-    """The three sample points physics.test.mjs pins (plus the opening-state contrast G0b recorded)."""
+    """The three sample points physics.test.mjs pins (plus the contrast of the opening state)."""
     errs: list[str] = []
 
     def close(name, got, want, tol=1e-9):
@@ -178,82 +179,25 @@ def check() -> list[str]:
     return errs
 
 
-# ---------------------------------------------------------------------------
-# A small chart grammar on top of svgkit
-# ---------------------------------------------------------------------------
-
-SERIES = {"436": "yellow", "365": "magenta", "248": "orange", "193": "blue", "193i": "aqua", "157": "green", "13.5": "violet",
-          "6.7": "red"}
+def _powers(v: float) -> str:
+    return "10" if v == 10 else f"10^{{{round(math.log10(v))}}}"
 
 
-class Chart:
-    def __init__(self, svg: K.Svg, x: float, y: float, w: float, h: float, xlim, ylim, *, xlog=False, ylog=False):
-        self.s, self.x, self.y, self.w, self.h = svg, x, y, w, h
-        self.xlim, self.ylim, self.xlog, self.ylog = xlim, ylim, xlog, ylog
-
-    def _t(self, v, lim, log):
-        a, b = (math.log10(lim[0]), math.log10(lim[1])) if log else lim
-        vv = math.log10(v) if log else v
-        return (vv - a) / (b - a)
-
-    def px(self, v):
-        return self.x + self._t(v, self.xlim, self.xlog) * self.w
-
-    def py(self, v):
-        return self.y + self.h - self._t(v, self.ylim, self.ylog) * self.h
-
-    def inside(self, xv, yv):
-        return self.xlim[0] <= xv <= self.xlim[1] and self.ylim[0] <= yv <= self.ylim[1]
-
-    def frame(self, xticks, yticks, xlabel, ylabel, *, xfmt=str, yfmt=str, title=None):
-        s = self.s
-        for v in yticks:
-            yy = self.py(v)
-            s.line(self.x, yy, self.x + self.w, yy, "grid", 1.0)
-            s.text(self.x - 6, yy + 4, yfmt(v), size=K.SMALL, anchor="end", color="ink2")
-        for v in xticks:
-            xx = self.px(v)
-            s.line(xx, self.y, xx, self.y + self.h, "grid", 1.0)
-            s.text(xx, self.y + self.h + 16, xfmt(v), size=K.SMALL, color="ink2")
-        s.rect(self.x, self.y, self.w, self.h, fill="none", stroke="axis", sw=1.2)
-        s.text(self.x + self.w / 2, self.y + self.h + 34, xlabel, size=K.LABEL, color="ink2")
-        s.text(self.x - 44, self.y + self.h / 2, ylabel, size=K.LABEL, color="ink2", rotate=-90)
-        if title:
-            s.text(self.x, self.y - 10, title, size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def curve(self, pts, color, *, dash=None, sw=2.0, opacity=None):
-        pts = [(self.px(a), self.py(b)) for a, b in pts if self.inside(a, b)]
-        if len(pts) > 1:
-            self.s.polyline(pts, color, sw, dash=dash, opacity=opacity)
-
-    def dot(self, xv, yv, color, *, hollow=False, r=4.5):
-        if not self.inside(xv, yv):
-            return
-        if hollow:
-            self.s.circle(self.px(xv), self.py(yv), r, fill="surface", stroke=color, sw=1.8)
-        else:
-            self.s.circle(self.px(xv), self.py(yv), r, fill=color, stroke="surface", sw=1.5)
-
-
-def _nm(v):
-    return f"{v:g}"
-
-
-def _frange(a, b, n):
+def _lin(a, b, n):
     return [a + (b - a) * i / (n - 1) for i in range(n)]
 
 
-def _lrange(a, b, n):
-    return [10 ** v for v in _frange(math.log10(a), math.log10(b), n)]
+def _log(a, b, n):
+    return [10 ** v for v in _lin(math.log10(a), math.log10(b), n)]
 
 
 # ---------------------------------------------------------------------------
-# R3a · Rayleigh resolution and depth of focus
+# Rayleigh resolution and depth of focus
 # ---------------------------------------------------------------------------
 
 K1, K2 = 0.3, 1.0
-RAY_FAMILIES = (  # (key, label, λ, n)
-    ("248", "KrF 248 nm", 248.0, 1.0), ("193", "ArF 193 nm, dry", 193.0, 1.0), ("193i", "ArF 193 nm, water n 1.437", 193.0, 1.437),
+RAY_FAMILIES = (  # (key, label, λ, n), in the order of the series slots
+    ("248", "KrF 248 nm", 248.0, 1.0), ("193", "ArF 193 nm, dry", 193.0, 1.0), ("193i", "ArF 193 nm, in water", 193.0, 1.437),
     ("13.5", "EUV 13.5 nm", 13.5, 1.0),
 )
 RAY_ALT = ("Two charts against numerical aperture from 0.2 to 1.45: the half-pitch k₁λ/NA at k₁ = 0.3 and the depth of "
@@ -266,55 +210,47 @@ RAY_CAPTION = ("<strong>Resolution and depth of focus against NA.</strong> Half-
 
 
 def draw_rayleigh(theme: str) -> str:
-    s = K.Svg(900, 420, theme, "Resolution and depth of focus against NA", RAY_ALT, generator=GENERATOR)
-    nas = _frange(0.2, 1.45, 126)
-    left = Chart(s, 70, 44, 350, 280, (0.2, 1.45), (3, 500), ylog=True)
-    right = Chart(s, 520, 44, 350, 280, (0.2, 1.45), (10, 20000), ylog=True)
-    left.frame([0.2, 0.5, 0.8, 1.1, 1.4], [3, 10, 30, 100, 300], "numerical aperture NA", "half-pitch k₁λ/NA (nm), k₁ = 0.3",
-               title="Resolution")
-    right.frame([0.2, 0.5, 0.8, 1.1, 1.4], [10, 100, 1000, 10000], "numerical aperture NA", "depth of focus (nm), k₂ = 1",
-                title="Depth of focus")
-    seen = set()
+    s = K.Svg(K.PLATE_W, 414, theme, "Resolution and depth of focus against NA", RAY_ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    slot = {key: c[i] for i, (key, _label, _lam, _n) in enumerate(RAY_FAMILIES, 1)}
+    nas = _lin(0.2, 1.45, 126)
+    s.heading(0, 1, 384, "Resolution")
+    s.rich(0, 44, "half-pitch k₁λ/NA at k₁ = 0.3")
+    left = P.Panel(s, 34, 88, 350, 232, (0.2, 1.45), (3, 500), ylog=True)
+    left.frame([0.2, 0.5, 0.8, 1.1, 1.4], [3, 10, 30, 100, 300], "numerical aperture NA", "nm, log scale", left=0)
+    s.heading(416, 1, 384, "Depth of focus")
+    s.rich(416, 44, "at k₂ = 1: exact, solid, up to NA = n; paraxial k₂λ/NA², dashed")
+    right = P.Panel(s, 462, 88, 338, 232, (0.2, 1.45), (10, 10000), ylog=True)
+    right.frame([0.2, 0.5, 0.8, 1.1, 1.4], [10, 100, 1000, 10000], "numerical aperture NA", "nm, log scale", left=416,
+                yfmt=lambda v: f"{v:,}")
     for key, _label, lam, n in RAY_FAMILIES:
-        col = SERIES[key]
-        if lam not in seen:  # R does not depend on n: one resolution curve per wavelength
-            seen.add(lam)
-            left.curve([(na, rayleigh(lam, na, K1, K2, n)["halfPitch"]) for na in nas], col)
-        right.curve([(na, rayleigh(lam, na, K1, K2, n)["dofParaxial"]) for na in nas], col, dash="5 4", sw=1.4, opacity=0.8)
+        if key != "193i":  # R does not depend on the medium: one resolution curve per wavelength
+            left.curve([(na, rayleigh(lam, na, K1, K2, n)["halfPitch"]) for na in nas], slot[key])
+        right.curve([(na, rayleigh(lam, na, K1, K2, n)["dofParaxial"]) for na in nas], slot[key], 1.4, dash="5 4")
         exact = [(na, rayleigh(lam, na, K1, K2, n)["dofExact"]) for na in nas if na < n]
-        right.curve(exact, col)
-        if exact:
-            right.dot(exact[-1][0], exact[-1][1], col, hollow=True, r=3)
-    plotted = {k for k, _l, _lam, _n in RAY_FAMILIES}
-    for pid, label, lam, na, n, illustrative in PRESETS:
-        key = "193i" if pid == "arfi" else f"{lam:g}"
-        col = SERIES[key] if key in plotted else "muted"  # a preset outside the drawn families: grey
+        right.curve(exact, slot[key])
+        if exact[-1][1] > right.ylim[0]:
+            right.dot(*exact[-1], slot[key], hollow=True, r=3)
+    for pid, _label, lam, na, n, illustrative in PRESETS:
+        colour = slot.get("193i" if pid == "arfi" else f"{lam:g}", "muted")  # a preset at another wavelength: grey
         r = rayleigh(lam, na, K1, K2, n)
-        left.dot(na, r["halfPitch"], col, hollow=illustrative)
-        if not math.isnan(r["dofExact"]):
-            right.dot(na, r["dofExact"], col, hollow=illustrative)
-    # the EUV preset, annotated with the calculator's own numbers
+        left.dot(na, r["halfPitch"], colour, hollow=illustrative, r=4.5)
+        right.dot(na, r["dofExact"], colour, hollow=illustrative, r=4.5)
     euv = rayleigh(13.5, 0.33, K1, K2)
-    s.text(left.px(0.33) + 10, left.py(euv["halfPitch"]) + 4, f"EUV NA 0.33: {euv['halfPitch']:.1f} nm", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.text(right.px(0.33) + 10, right.py(euv["dofExact"]) + 4, f"EUV NA 0.33: {euv['dofExact']:.0f} nm", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.text(right.px(1.437) - 6, right.py(rayleigh(193, 1.3, K1, K2, 1.437)["dofExact"]) - 10, "ends at NA = n", size=K.SMALL,
-           anchor="end", color="muted", halo=True)
-    items = [(SERIES[k], lab, "line") for k, lab, _l, _n in RAY_FAMILIES]
-    s.swatch_legend(70, 372, items, size=K.SMALL, gap=18)
-    s.swatch_legend(70, 400, [("ink2", "paraxial k₂λ/NA²", "dash"), ("ink2", "exact (quarter-wave), ends at NA = n", "line"),
-                              ("ink2", "preset", "dot"), ("ink2", "preset with an illustrative NA (grey: other λ)", "hollow")], size=K.SMALL, gap=18)
+    left.name(0.33, euv["halfPitch"], f"**{euv['halfPitch']:.1f} nm** at NA 0.33", dx=10, dy=-9)
+    right.name(0.33, euv["dofExact"], f"**{euv['dofExact']:.0f} nm** at NA 0.33", dx=10, dy=-11)
+    s.swatch_legend(0, 384, [(slot[key], label, "line") for key, label, _lam, _n in RAY_FAMILIES], size=K.NOTE, gap=22)
+    s.rich(0, 406, "Dots are the calculator's presets: hollow where the NA is illustrative, grey at another wavelength.", color="muted")
     return s.render()
 
 
 # ---------------------------------------------------------------------------
-# R3b · photon shot noise
+# Photon shot noise
 # ---------------------------------------------------------------------------
 
 SN_DOSE = 30.0  # mJ/cm², the calculator's default
-SN_FAMILIES = (("436", "g-line 436 nm", 436.0), ("248", "KrF 248 nm", 248.0), ("193", "ArF 193 nm", 193.0),
-               ("13.5", "EUV 13.5 nm", 13.5), ("6.7", "Beyond-EUV 6.7 nm", 6.7))
+SN_FAMILIES = ((1, "g-line 436 nm", 436.0), (3, "KrF 248 nm", 248.0), (4, "ArF 193 nm", 193.0),
+               (6, "EUV 13.5 nm", 13.5), (7, "beyond-EUV 6.7 nm", 6.7))  # the explorer's series slots
 _SN_EUV20 = shot_noise(13.5, SN_DOSE, 400.0)
 SN_ALT = (f"Two log–log charts against feature size from 5 to 100 nm at {SN_DOSE:g} mJ/cm²: incident photons in a square "
           "feature and the Poisson 1σ fluctuation 1/√N in percent for g-line 436, KrF 248, ArF 193, EUV 13.5 and 6.7 nm; "
@@ -326,42 +262,34 @@ SN_CAPTION = (f"<strong>Photons per feature and shot noise.</strong> Incident ph
 
 
 def draw_shotnoise(theme: str) -> str:
-    s = K.Svg(900, 420, theme, "Photons per feature and shot noise", SN_ALT, generator=GENERATOR)
-    sizes = _lrange(5, 100, 61)
-    left = Chart(s, 70, 44, 350, 280, (5, 100), (10, 1e7), xlog=True, ylog=True)
-    right = Chart(s, 520, 44, 350, 280, (5, 100), (0.03, 30), xlog=True, ylog=True)
-
-    def pow10(v):
-        e = round(math.log10(v))
-        return "1" if e == 0 else ("10" if e == 1 else f"10^{e}")
-
-    left.frame([5, 10, 20, 50, 100], [10, 100, 1000, 1e4, 1e5, 1e6, 1e7], "feature size (nm, square)",
-               f"incident photons at {SN_DOSE:g} mJ/cm²", yfmt=pow10, title="Photons per feature")
-    right.frame([5, 10, 20, 50, 100], [0.03, 0.1, 0.3, 1, 3, 10, 30], "feature size (nm, square)", "1σ fluctuation 1/√N (%)",
-                yfmt=_nm, title="Shot noise")
-    for key, _label, lam in SN_FAMILIES:
-        col = SERIES[key]
+    s = K.Svg(K.PLATE_W, 414, theme, "Photons per feature and shot noise", SN_ALT, generator=GENERATOR)
+    c = P.SERIES[theme]
+    sizes = _log(5, 100, 61)
+    s.heading(0, 1, 384, "Photons per feature")
+    s.rich(0, 44, f"in a square feature at {SN_DOSE:g} mJ/cm²")
+    left = P.Panel(s, 34, 88, 338, 232, (5, 100), (10, 1e7), xlog=True, ylog=True)
+    left.frame([5, 10, 20, 50, 100], [10, 100, 1000, 1e4, 1e5, 1e6, 1e7], "side of the square (nm)", "incident photons, log scale",
+               left=0, yfmt=_powers)
+    s.heading(416, 1, 384, "Shot noise")
+    s.rich(416, 44, "Poisson fluctuation of that count, 1σ = 1/√N")
+    right = P.Panel(s, 454, 88, 334, 232, (5, 100), (0.03, 10), xlog=True, ylog=True)
+    right.frame([5, 10, 20, 50, 100], [0.03, 0.1, 0.3, 1, 3, 10], "side of the square (nm)", "%, log scale", left=416)
+    for slot, _label, lam in SN_FAMILIES:
         pts = [(d, shot_noise(lam, SN_DOSE, d * d)) for d in sizes]
-        left.curve([(d, r["count"]) for d, r in pts], col)
-        right.curve([(d, 100 * r["relSigma"]) for d, r in pts], col)
-    for pct in (1.0, 5.0):
-        s.line(right.x, right.py(pct), right.x + right.w, right.py(pct), "muted", 1.0, dash="3 3")
-        s.text(right.x + right.w - 4, right.py(pct) - 5, f"{pct:g} %", size=K.SMALL, anchor="end", color="muted", halo=True)
+        left.curve([(d, r["count"]) for d, r in pts], c[slot])
+        right.curve([(d, 100 * r["relSigma"]) for d, r in pts], c[slot])
     e = _SN_EUV20
-    left.dot(20, e["count"], SERIES["13.5"])
-    right.dot(20, 100 * e["relSigma"], SERIES["13.5"])
-    s.text(left.px(20) + 10, left.py(e["count"]) + 14, f"20 nm at 13.5 nm: {e['count']:.0f} photons", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.text(right.px(20) + 10, right.py(100 * e["relSigma"]) - 8, f"1σ = {100 * e['relSigma']:.2f} %", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.swatch_legend(70, 372, [(SERIES[k], lab, "line") for k, lab, _l in SN_FAMILIES], size=K.SMALL, gap=18)
-    s.text(70, 400, "Poisson statistics of the incident photons only (f_abs = 1); no resist chemistry, no blur, no acid shot noise.",
-           size=K.SMALL, anchor="start", color="muted")
+    left.dot(20, e["count"], c[6])
+    left.name(20, e["count"], f"**{e['count']:.0f}** at 20 nm", dx=8, dy=22)
+    right.dot(20, 100 * e["relSigma"], c[6])
+    right.name(17.5, 0.62, f"**{100 * e['relSigma']:.2f} %** at 20 nm", anchor="middle")
+    s.swatch_legend(0, 384, [(c[slot], label, "line") for slot, label, _lam in SN_FAMILIES], size=K.NOTE, gap=22)
+    s.rich(0, 406, "Incident photons only (f_{abs} = 1): no resist chemistry, no blur, no acid shot noise.", color="muted")
     return s.render()
 
 
 # ---------------------------------------------------------------------------
-# R3c · the aerial toy's opening state
+# The aerial toy's opening state
 # ---------------------------------------------------------------------------
 
 _AD = AERIAL_DEFAULT
@@ -370,46 +298,40 @@ _AERIAL_CONTRAST = contrast_of(_AERIAL_MODEL, _AD["pitch"])
 _ORDER_POS = _AD["wavelength"] / (_AD["pitch"] * _AD["na"])  # first orders at m·λ/(p·NA) in pupil units
 AERIAL_ALT = (f"The aerial toy's opening state, ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: left the pupil "
               f"with the ±1 orders at ±{_ORDER_POS:.2f} pupil units, outside the pupil on axis but inside the (1+σ) support; "
-              f"right the 1-D partially coherent image over two periods, contrast {_AERIAL_CONTRAST:.3f}, with the 0.3 threshold.")
+              f"right the 1D partially coherent image over two periods, contrast {_AERIAL_CONTRAST:.3f}, with the 0.3 threshold.")
 AERIAL_CAPTION = (f"<strong>The aerial toy's opening state.</strong> ArF 193 nm, NA 0.93, σ 0.7, 94 nm lines on a 187 nm pitch: "
                   f"the pupil with the orders at m·λ/(p·NA) = ±{_ORDER_POS:.2f} — outside the pupil for the on-axis source "
-                  "point, inside the (1+σ) support, so they pass for part of the source — and the 1-D scalar Abbe image over "
+                  "point, inside the (1+σ) support, so they pass for part of the source — and the 1D scalar Abbe image over "
                   f"two periods, contrast {_AERIAL_CONTRAST:.3f}, with the 0.3 resist threshold. " + TRAILER)
 
 
 def draw_aerial(theme: str) -> str:
-    s = K.Svg(900, 400, theme, "The aerial toy's opening state", AERIAL_ALT, generator=GENERATOR)
-    d = AERIAL_DEFAULT
-    # left: the D5 pupil
-    cx, cy, r = 190, 200, 80
-    s.text(40, 34, "Pupil and diffraction orders", size=K.BASE, anchor="start", color="ink", weight=600)
-    K.support_circle(s, cx, cy, r, d["sigma_out"], label=True)
-    K.pupil(s, cx, cy, r, fill="conventional", sigma=d["sigma_out"], label=None)
-    K.orders(s, cx, cy, r, [(0, 0.0, 0.0), (1, _ORDER_POS, 0.0), (-1, -_ORDER_POS, 0.0)], support=1 + d["sigma_out"])
-    s.text(cx, cy - r - 8, "NA/λ", size=K.SMALL, color="ink2", halo=True)
-    s.text(cx, cy + d["sigma_out"] * r - 8, "σ 0.7", size=K.SMALL, color="ink2", halo=True)
-    s.text(40, 362, f"λ {d['wavelength']:g} nm · NA {d['na']:g} · σ {d['sigma_out']:g} (conventional)", size=K.SMALL, anchor="start", color="ink2")
-    s.text(40, 382, f"p {d['pitch']:g} nm, w {d['cd']:g} nm → orders at ±λ/(p·NA) = ±{_ORDER_POS:.2f}", size=K.SMALL,
-           anchor="start", color="ink2")
-    # right: the 1-D image over two periods
-    p = d["pitch"]
-    ch = Chart(s, 470, 44, 400, 270, (-p, p), (0.0, 1.3))
-    ch.frame([-p, -p / 2, 0, p / 2, p], [0, 0.25, 0.5, 0.75, 1.0, 1.25], "x (nm)", "intensity (clear field = 1)",
-             xfmt=lambda v: f"{v:g}", yfmt=lambda v: f"{v:g}", title="1-D aerial image, in focus")
+    s = K.Svg(K.PLATE_W, 392, theme, "The aerial toy's opening state", AERIAL_ALT, generator=GENERATOR)
+    d, c = AERIAL_DEFAULT, P.SERIES[theme]
+    # the pupil with its orders, in pupil units of 78
+    s.heading(0, 1, 300, "Orders in the pupil")
+    s.rich(0, 44, f"±1 at ±{_ORDER_POS:.2f}: they pass for part of the source")
+    cx, cy, r = 150, 206, 78
+    K.support_circle(s, cx, cy, r, d["sigma_out"], label=False)
+    K.pupil(s, cx, cy, r, fill="conventional", sigma=d["sigma_out"])
+    K.orders(s, cx, cy, r, [(0, 0.0, 0.0), (1, _ORDER_POS, 0.0), (-1, -_ORDER_POS, 0.0)], support=1 + d["sigma_out"], dot=5)
+    s.rich(cx, cy - r + 17, "NA/λ", anchor="middle", color="muted")
+    s.rich(cx, cy + d["sigma_out"] * r - 8, f"σ {d['sigma_out']:g}", anchor="middle")
+    s.rich(cx, cy + (1 + d["sigma_out"]) * r - 11, "(1+σ)·NA/λ", anchor="middle", halo=True)
+    # the image over two periods, the mask under it
+    p, cd = d["pitch"], d["cd"]
+    s.heading(332, 1, 468, "Aerial image, two periods")
+    s.rich(332, 44, f"contrast **{_AERIAL_CONTRAST:.3f}** in focus, from {_AERIAL_MODEL['sourceCount']} source points")
+    ch = P.Panel(s, 366, 88, 420, 232, (-p, p), (0.0, 1.0))
+    ch.frame([-p, -p / 2, 0, p / 2, p], [0, 0.25, 0.5, 0.75, 1.0], "x (nm)", "intensity (clear field = 1)", left=332)
+    ch.href(AERIAL_THRESHOLD, dash="6 4")
+    ch.curve([(x, _AERIAL_MODEL["at"](x)) for x in _lin(-p, p, 241)], c[1], 2.2)
+    ch.name(0, AERIAL_THRESHOLD, f"threshold {AERIAL_THRESHOLD:g}", dy=-10, anchor="middle", color="ink2")
     for centre in (-p, 0.0, p):  # the opaque lines of the mask
-        x0, x1 = max(-p, centre - d["cd"] / 2), min(p, centre + d["cd"] / 2)
-        s.rect(ch.px(x0), ch.y, ch.px(x1) - ch.px(x0), ch.h, fill=s.tint("ink", 0.07), stroke="none")
-    s.line(ch.x, ch.py(1.0), ch.x + ch.w, ch.py(1.0), "muted", 1.0, dash="3 3")
-    s.line(ch.x, ch.py(AERIAL_THRESHOLD), ch.x + ch.w, ch.py(AERIAL_THRESHOLD), "orange", 1.2, dash="5 3")
-    s.text(ch.x + ch.w - 4, ch.py(AERIAL_THRESHOLD) - 5, f"threshold {AERIAL_THRESHOLD:g}", size=K.SMALL, anchor="end",
-           color="orange", halo=True)
-    xs = _frange(-p, p, 241)
-    ch.curve([(x, _AERIAL_MODEL["at"](x)) for x in xs], "blue", sw=2.2)
-    s.text(ch.x + 6, ch.y + 18, f"contrast {_AERIAL_CONTRAST:.3f} · {_AERIAL_MODEL['sourceCount']} source points", size=K.SMALL,
-           anchor="start", color="ink2", halo=True)
-    s.text(ch.x + ch.w / 2, 362, "shaded: the opaque lines of the mask · dashed: clear field", size=K.SMALL, color="muted")
-    s.text(ch.x + ch.w / 2, 382, "scalar, thin mask, 41 midpoint source samples — the calculator's own sum", size=K.SMALL,
-           color="muted")
+        x0, x1 = max(-p, centre - cd / 2), min(p, centre + cd / 2)
+        s.rect(ch.px(x0), ch.y + ch.h - 5, ch.px(x1) - ch.px(x0), 5, fill="ink2", stroke="none")
+    s.rich(ch.x, ch.y + ch.h + 38, "bars: the opaque lines of the mask", color="muted")
+    s.rich(0, 384, f"ArF {d['wavelength']:g} nm, NA {d['na']:g}, σ {d['sigma_out']:g}; {cd:g} nm lines on a {p:g} nm pitch. Scalar, thin mask.", color="muted")
     return s.render()
 
 

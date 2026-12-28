@@ -15,7 +15,7 @@ description: "Vector (polarized) high-NA imaging: TE/TM decomposition per diffra
 ![Three panels: two TE plane waves at plus and minus 35 degrees with dot-marked fields and a full-contrast fringe; the same TM waves with in-plane field arrows and a fringe of contrast 0.34; and TM contrast cos 2 theta against the angle, zero at 45 degrees in air and higher in a resist of index 1.7.](assets/images/diagrams/vector-two-beam-light.svg#gh-light-mode-only)
 ![Three panels: two TE plane waves at plus and minus 35 degrees with dot-marked fields and a full-contrast fringe; the same TM waves with in-plane field arrows and a fringe of contrast 0.34; and TM contrast cos 2 theta against the angle, zero at 45 degrees in air and higher in a resist of index 1.7.](assets/images/diagrams/vector-two-beam-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>TM fringes fade as the beams open up; TE fringes never do.</strong> Two plane waves at ±θ interfere with the product of their field vectors: TE fields (along the lines) stay parallel and give full fringe contrast; TM fields tilt with the rays and overlap only as cos 2θ — zero at θ = 45° (NA = 1/√2 in air), reversed beyond. Inside a resist (n = 1.7) the rays refract to a smaller angle and TM recovers. <em>Closed form; not the engine.</em></figcaption>
+<figcaption><strong>TM fringes fade as the beams open up; TE fringes never do.</strong> Two equal plane waves interfere only through the part of the field they share: all of it for TE, cos 2θ of it for TM. The chart shows the size of the contrast; in its shaded part, past 45°, the TM fringes in air are reversed, bright for dark. <em>Closed form; not the engine.</em></figcaption>
 </figure>
 
 <figure markdown="span">
@@ -28,7 +28,7 @@ description: "Vector (polarized) high-NA imaging: TE/TM decomposition per diffra
 
 <!-- huv-table: stack -->
 
-| What is modeled | Grade | Dominant approximation | Details |
+| What is modelled | Grade | Dominant approximation | Details |
 |---|---|---|---|
 | Vector (polarized) high-NA imaging | ✅ Implemented | thin mask, ideal aplanatic lens (no Jones pupil), paraxial reticle side | [TE and TM decomposition](#te-and-tm-decomposition) |
 | Immersion lithography (193i) | ✅ Implemented | one image-space medium for the defocus phase and the fields | [Image medium](#image-medium) |
@@ -36,18 +36,19 @@ description: "Vector (polarized) high-NA imaging: TE/TM decomposition per diffra
 | Mask model and types | 🔶 Simplified | Kirchhoff thin mask: every order leaves it with the illumination's Jones vector | [Masks](masks.md) |
 | Hopkins imaging (factorized TCC/SOCS) | ✅ Implemented | the engine stacks the field columns into the same factorized TCC | [Pipeline, Stage 4](pipeline.md#stage-4--aerial-image) |
 
-**Same thing elsewhere:** Python `SimulationEngine(…, vector=VectorSettings("te"))` · CLI `highuvlith simulate` · TOML `[imaging.vector]` · GUI Imaging panel · physics → [Optical systems — immersion](optics.md#immersion)
+**Same thing elsewhere:** Python `SimulationEngine(…, vector=VectorSettings("te"))` · CLI `highuvlith simulate` · TOML `[imaging.vector]` · GUI Imaging panel · physics → [Optical systems, immersion](optics.md#immersion)
 
 </div>
 
-**Use the vector model for NA ≳ 0.7, for any polarized-illumination study, and for in-resist images; at NA 0.3 it differs from scalar imaging by about 0.5 % of peak intensity and the difference scales as NA².**
+## When to use the vector model
 
-!!! note "When to use the vector model"
+Use it for NA ≳ 0.7, for any study of illumination polarization, and for images just inside a resist. At NA 0.3 it differs from scalar imaging by about 0.5 % of peak intensity, and the difference scales as NA².
 
-    - NA ≳ 0.7, or any study of illumination polarization — scalar theory overstates the contrast of orders travelling at large angles. Two separate facts stand behind the numbers: in this page's NA sweep (dense 1:1 lines under an ArF x-dipole, orders at sin θ = 0.8·NA) the engine's unpolarized contrast is 0.70 against the scalar 0.90 at NA 0.6, 0.62 at NA 0.7 and 0.53 at NA 0.8, so polarization shows well before 0.8; and the capability matrix grades the scalar model 🔶 from NA ≈ 0.8, the point past which a scalar result should not be quoted.
-    - Images just inside a resist (`film`): refraction into the higher index restores part of the TM contrast.
-    - Keep `obliquity = true` for physics; switch it off only to isolate pure polarization effects.
-    - For immersion, set the medium on the optics and leave `image_index` at its default; direct `field_columns` callers set `image_index` themselves and should call `validate(na)`.
+Scalar theory overstates the contrast of orders travelling at large angles, well before NA 0.8. In this page's NA sweep (dense 1:1 lines under an ArF x-dipole, orders at sin θ = 0.8·NA) the scalar contrast is 0.90. The engine's unpolarized contrast is 0.70 at NA 0.6, 0.62 at NA 0.7 and 0.53 at NA 0.8. The capability matrix grades the scalar model 🔶 from NA ≈ 0.8, the point past which a scalar result should not be quoted.
+
+- **Inside a resist** (`film`), refraction into the higher index restores part of the TM contrast.
+- **Keep `obliquity = true`** for physics; switch it off only to isolate pure polarization effects.
+- **For immersion**, set the medium on the optics and leave `image_index` at its default. Direct `field_columns` callers set `image_index` themselves and should call `validate(na)`.
 
 <a id="physics-and-math"></a>
 
@@ -56,9 +57,9 @@ description: "Vector (polarized) high-NA imaging: TE/TM decomposition per diffra
 Each plane-wave order reaching the wafer at angle θ carries an electric field perpendicular to its own direction of travel, and two orders interfere only through the field components they share:
 
 - The **TE (s) component** is perpendicular to the plane of incidence. It stays parallel for any pair of orders in the same plane, so its interference is complete.
-- The **TM (p) component** tilts with the order and acquires a longitudinal `E_z`. Two TM orders at ±θ overlap only by `cos 2θ`.
+- The **TM (p) component** tilts with the order and acquires a longitudinal part $E_z$. Two TM orders at ±θ overlap only by cos 2θ.
 
-Scalar theory therefore **overstates image contrast** once orders travel at large angles. The effect grows at NA ≳ 0.8, and inside a resist it depends on the resist index.
+Scalar theory therefore overstates image contrast once orders travel at large angles. The effect grows at NA ≳ 0.8, and inside a resist it depends on the resist index.
 
 ### Direction of an order
 
@@ -75,10 +76,12 @@ Orders with $|\mathbf p| > 1$ (outside the pupil) or $\alpha^2 + \beta^2 \ge 1$ 
 The reticle side of a 4× reduction lens is nearly paraxial: its sine is at most NA/R ≤ 0.25 in air. Each order therefore leaves the mask with the illumination Jones vector $J = (J_x, J_y)$ (thin mask). An ideal aplanatic lens keeps the TE component and rotates the TM component so that it stays perpendicular to the ray:
 
 ```math
-\mathbf E = (J\cdot\hat e_s)\,\hat e_s + (J\cdot\hat e_{p,\mathrm{in}})\,\hat e_{p,\mathrm{out}},\qquad
-\hat e_s = (-\sin\varphi, \cos\varphi, 0),\;
-\hat e_{p,\mathrm{in}} = (\cos\varphi, \sin\varphi, 0),\;
-\hat e_{p,\mathrm{out}} = (\cos\theta\cos\varphi, \cos\theta\sin\varphi, -\sin\theta).
+\begin{aligned}
+\mathbf E &= (J\cdot\hat e_s)\,\hat e_s + (J\cdot\hat e_{p,\mathrm{in}})\,\hat e_{p,\mathrm{out}}, \\[.6em]
+\hat e_s &= (-\sin\varphi, \cos\varphi, 0), \\[.6em]
+\hat e_{p,\mathrm{in}} &= (\cos\varphi, \sin\varphi, 0), \\[.6em]
+\hat e_{p,\mathrm{out}} &= (\cos\theta\cos\varphi, \cos\theta\sin\varphi, -\sin\theta).
+\end{aligned}
 ```
 
 Equivalently, $\mathbf E = M J$ with a 3×2 matrix that has no azimuth singularity at $\mathbf p = 0$:
@@ -95,7 +98,7 @@ The columns are orthonormal, so the transfer preserves the norm: $|MJ| = |J|$. T
 ![Two pupil maps at NA 0.9: arrows of the transverse field for x-polarized light over a map of the longitudinal field share, which grows towards the pupil edge along x; and the total field intensity for unpolarized light, which rises towards the edge.](assets/images/sim/imaging-vector-pupil-light.png#gh-light-mode-only)
 ![Two pupil maps at NA 0.9: arrows of the transverse field for x-polarized light over a map of the longitudinal field share, which grows towards the pupil edge along x; and the total field intensity for unpolarized light, which rises towards the edge.](assets/images/sim/imaging-vector-pupil-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>At NA 0.9 the field tilts out of the pupil plane towards the edge.</strong> (a) For x-polarized illumination (image in air) the field of each order tilts with its propagation direction: near the pupil edge along x most of the energy is in E<sub>z</sub>, which cannot interfere with the opposite order. (b) The radiometric (obliquity) factor brightens the pupil edge. <em>Model: vector (polarized) high-NA imaging ✅ (the vector pupil model, <code>vector_pupil_map</code>).</em></figcaption>
+<figcaption><strong>At NA 0.9 the field tilts out of the pupil plane towards the edge.</strong> (a) For x-polarized illumination (image in air) the field of each order tilts with its propagation direction (arrows: its transverse part): near the pupil edge along x most of the energy is in E<sub>z</sub>, which cannot interfere with the opposite order. (b) The radiometric (obliquity) factor brightens the pupil edge. <em>Model: vector (polarized) high-NA imaging ✅ (the vector pupil model, <code>vector_pupil_map</code>).</em></figcaption>
 </figure>
 
 ### Why TM loses contrast
@@ -115,18 +118,22 @@ Beyond θ = 45° the TM interference term $\cos 2\theta$ changes sign: the TM fr
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/images/sim/anim/te-tm-still-light.png"><img class="huv-no-zoom huv-anim" src="assets/images/sim/anim/te-tm-anim-light.png#gh-light-mode-only" alt="Animated NA sweep from 0.5 to 0.95 for dense 1:1 lines under an ArF x-dipole: the TE cut keeps contrast 0.90, the TM cut falls to zero near NA 0.88 and recovers reversed, unpolarized sits between; a second panel traces contrast against NA with the two-beam closed forms dotted." data-huv-still="assets/images/sim/anim/te-tm-still-light.png"></picture>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/images/sim/anim/te-tm-still-dark.png"><img class="huv-no-zoom huv-anim" src="assets/images/sim/anim/te-tm-anim-dark.png#gh-dark-mode-only" alt="Animated NA sweep from 0.5 to 0.95 for dense 1:1 lines under an ArF x-dipole: the TE cut keeps contrast 0.90, the TM cut falls to zero near NA 0.88 and recovers reversed, unpolarized sits between; a second panel traces contrast against NA with the two-beam closed forms dotted." data-huv-still="assets/images/sim/anim/te-tm-still-dark.png"></picture>
 
-<figcaption><strong>As the NA grows, TE keeps its contrast and TM collapses.</strong> Dense 1:1 lines under an ArF x-dipole (σ 0.8): TE keeps its contrast, TM follows |cos 2θ| and vanishes near NA 0.88, unpolarized light sits between; dotted lines are the two-beam closed forms. <em>Model: vector (polarized) high-NA imaging ✅ — thin mask, image in air, no film.</em></figcaption>
+<figcaption><strong>As the NA grows, TE keeps its contrast and TM collapses.</strong> Dense 1:1 lines at 193.368 nm under an x-dipole at σ 0.8; the pitch shrinks as λ/(1.6 NA), so that the two beams always meet at sin θ = 0.8 NA. TM follows |cos 2θ| and vanishes where they cross at 90° (triangle, NA 0.88); unpolarized light sits between. Dotted: the two-beam closed forms. <em>Model: vector (polarized) high-NA imaging ✅ — thin mask, image in air, no film, source on a 41 × 41 grid.</em></figcaption>
 </figure>
 
-In the sweep above the pitch is λ/(1.6·NA) at every step, so the two orders always cross the pupil at sin θ = 0.8·NA; at NA 0.95 the frames print TE 0.90, TM 0.14 and unpolarized 0.38, and the dotted curves are TE × |cos 2θ| and TE × |1 + cos 2θ|/2.
+In the sweep above the pitch is λ/(1.6·NA) at every step, so the two orders always cross the pupil at sin θ = 0.8·NA. At NA 0.95 the frames print TE 0.90, TM 0.14 and unpolarized 0.38. The dotted curves are TE × |cos 2θ| and TE × |1 + cos 2θ|/2.
 
 ### Radiometric (obliquity) factor
 
 Take the reticle side at index $n_o = 1$ and a reduction ratio $R$. The Abbe sine condition $n_\mathrm{img}\sin\theta_\mathrm{img} = R\sin\theta_\mathrm{obj} = \mathrm{NA} |\mathbf p|$ means pupil coordinate $\mathbf p$ labels the same ray bundle on both sides, with a constant pupil-area Jacobian between them. In the angular-spectrum representation, a plane wave carries z-directed power $\propto n|E|^2\cos\theta$ per unit pupil area. A lossless lens conserves the power of every bundle:
 
 ```math
-n_\mathrm{img}\,|E_\mathrm{img}(\mathbf p)|^2\cos\theta_\mathrm{img} = K\, n_o\,|E_\mathrm{obj}(\mathbf p)|^2 \cos\theta_\mathrm{obj}
-\;\;\Rightarrow\;\;
+n_\mathrm{img}\,|E_\mathrm{img}(\mathbf p)|^2\cos\theta_\mathrm{img} = K\, n_o\,|E_\mathrm{obj}(\mathbf p)|^2 \cos\theta_\mathrm{obj} ,
+```
+
+which gives the amplitude factor
+
+```math
 A(\mathbf p) = \left(\frac{\cos\theta_\mathrm{obj}}{\cos\theta_\mathrm{img}}\right)^{1/2}
 = \left[\frac{1 - (\mathrm{NA}|\mathbf p|/R)^2}{1 - (\mathrm{NA}|\mathbf p|/n_\mathrm{img})^2}\right]^{1/4}.
 ```
@@ -135,11 +142,13 @@ The pupil-independent constant $K$ is fixed by unit transfer on axis, $A(0) = 1$
 
 - For $R\to\infty$ (object at infinity), $A = 1/\sqrt{\cos\theta}$. This is the Richards–Wolf $\sqrt{\cos\theta}$ aplanatic apodization rewritten from solid angle to transverse frequency, using $d\Omega = d^2(\sin\theta)/\cos\theta$.
 - For a symmetric 1:1 system, $A \equiv 1$.
-- At NA 0.9 and R = 4 the pupil-edge amplitude is 1.4951 — panel (b) of the pupil map above.
+- At NA 0.9 and R = 4 the pupil-edge amplitude is 1.4951, as in panel (b) of the pupil map above.
 
 The tested energy statement is $|\mathbf E(\mathbf p)|^2\cos\theta_\mathrm{img} = |P(\mathbf p)|^2|J|^2\cos\theta_\mathrm{obj}$ at every pupil point (film off).
 
-Because $A > 1$ off axis, a clear mask under off-axis illumination has a raw vector intensity $\sum_s w_s A(s)^2 > 1$. The reference model on a 31×31 source grid at NA 0.9 gives 1.052 for conventional σ 0.5, 1.287 for dipole σ 0.7 ± 0.15 and 1.443 for annular 0.7–0.9. This excess is physical: a tilted plane wave carries more $|E|^2$ per unit wafer area. By default the aerial engine divides every image, scalar or vector, by its exact clear-field value $\mathrm{TCC}(0,0)$, taken from the zero-frequency row of the imaging matrix, so a clear mask still images to 1.0:
+Because $A > 1$ off axis, a clear mask under off-axis illumination has a raw vector intensity $\sum_s w_s A(s)^2 > 1$. The reference model on a 31 × 31 source grid at NA 0.9 gives 1.052 for conventional σ 0.5, 1.287 for dipole σ 0.7 ± 0.15 and 1.443 for annular 0.7–0.9. This excess is physical: a tilted plane wave carries more $|E|^2$ per unit wafer area.
+
+By default the aerial engine divides every image, scalar or vector, by its exact clear-field value $\mathrm{TCC}(0,0)$, taken from the zero-frequency row of the imaging matrix, so a clear mask still images to 1.0:
 
 - `clear_field_intensity(defocus_nm)` returns the raw value (Python: `SimulationEngine.clear_field_intensity(focus_nm)`).
 - `ImageNormalization::Absolute` (Python `normalization="absolute"`) keeps absolute intensities.
@@ -151,7 +160,7 @@ With `obliquity = false` and no film, $|MJ| = |J|$ and the raw clear field is ex
 
 `image_index` sets $n_\mathrm{img}$, the index of the homogeneous medium the orders travel in: 1.0 for an aerial image in air or vacuum, ≈ 1.44 for water immersion at 193 nm. It enters the direction sines, the obliquity factor, and the incidence side of the film interface. The image-side NA must stay below `image_index`; `VectorSettings::validate(na)` rejects anything else, because edge orders would be evanescent.
 
-In the aerial engine the image-space medium belongs to the optics, because the defocus phase uses it too ([optics — immersion](optics.md#immersion)). Set it there:
+In the aerial engine the image-space medium belongs to the optics, because the defocus phase uses it too ([immersion optics](optics.md#immersion)). Set it there:
 
 - Rust: `ProjectionOptics::immersion(na, n)`, or `ProjectionOptics::immersion_193i()` for NA 1.35 in water, n = 1.437.
 - Python: `OpticsConfig.immersion(...)` or `OpticsConfig.immersion_193i()`.
@@ -160,55 +169,63 @@ Then leave `image_index` at its default 1.0, and it inherits the optics' `immers
 
 ### Film entrance
 
-With `film = Some(FilmInterface { n, k })`, the field is evaluated just below the top surface of a film of complex index $N = n + ik$ ($k \ge 0$ is loss, the same storage convention as [thin-film](processes/thin-film.md)). The refracted wave follows complex Snell's law, with the branch that decays or propagates into the film:
+With `film = Some(FilmInterface { n, k })`, the field is evaluated just below the top surface of a film of complex index $N = n + ik$ ($k \ge 0$ is loss, the same storage convention as the [thin-film stack](processes/thin-film.md)). The refracted wave follows complex Snell's law, with the branch that decays or propagates into the film:
 
 ```math
-\sin\theta_2 = \frac{n_\mathrm{img}\sin\theta}{N},\qquad N\cos\theta_2 = \sqrt{N^2 - n_\mathrm{img}^2\sin^2\theta},\ \ \operatorname{Im}(N\cos\theta_2)\ge 0,
+\sin\theta_2 = \frac{n_\mathrm{img}\sin\theta}{N},\qquad N\cos\theta_2 = \sqrt{N^2 - n_\mathrm{img}^2\sin^2\theta},\ \ \operatorname{Im}(N\cos\theta_2)\ge 0 .
 ```
+
+The Fresnel transmission coefficients are
 
 ```math
 t_s = \frac{2 n_\mathrm{img}\cos\theta}{n_\mathrm{img}\cos\theta + N\cos\theta_2},\qquad
 t_p = \frac{2 n_\mathrm{img}\cos\theta}{N\cos\theta + n_\mathrm{img}\cos\theta_2},
 ```
 
+and the field in the film, with the complex angle $\theta_2$, is
+
 ```math
-\mathbf E_\mathrm{film} = t_s (J\cdot\hat e_s)\,\hat e_s + t_p (J\cdot\hat e_{p,\mathrm{in}})\,\hat e_{p,2},\qquad
-\hat e_{p,2} = (\cos\theta_2\cos\varphi, \cos\theta_2\sin\varphi, -\sin\theta_2)\ \text{(complex angle)}.
+\begin{aligned}
+\mathbf E_\mathrm{film} &= t_s (J\cdot\hat e_s)\,\hat e_s + t_p (J\cdot\hat e_{p,\mathrm{in}})\,\hat e_{p,2}, \\[.6em]
+\hat e_{p,2} &= (\cos\theta_2\cos\varphi, \cos\theta_2\sin\varphi, -\sin\theta_2).
+\end{aligned}
 ```
 
 Energy checks: the transmittances are $T_s = \operatorname{Re}(N\cos\theta_2) |t_s|^2/(n_\mathrm{img}\cos\theta)$ and $T_p = \operatorname{Re}(N^*\cos\theta_2) |t_p|^2/(n_\mathrm{img}\cos\theta)$, and $R + T = 1$ is tested for absorbing films. At normal incidence $t = 2n_\mathrm{img}/(n_\mathrm{img} + N)$. At Brewster's angle (real indices) $r_p = 0$ and $t_p = n_\mathrm{img}/n$.
 
 Inside a high-index film the orders travel at smaller angles. The TM interference factor is the cosine of the angle between the two wave vectors, so refraction restores TM contrast whenever that angle is below 90° in the incidence medium. In the reference model, dense 64/128 nm L/S at NA 0.9 with an x-dipole and X-pol illumination goes from 0.211 in air to 0.666 in an n = 1.7 film. For order pairs more than 90° apart in air, the air-side TM fringe is already reversed and the film can lower |contrast|. For example, an edge pair at NA 0.9 has |cos 2θ| = 0.62 in air and |cos 2θ₂| = 0.44 in n = 1.7.
 
-**Only the entrance surface is modeled, and a film-enabled vector image must never be multiplied by the thin-film depth factor S(z) — that would count the top-surface transmission twice.**
-
-!!! warning "Do not stack the film entrance on the volumetric S(z)"
-
-    There are no multiple reflections, standing waves, or substrate reflection in the vector model; [thin-film](processes/thin-film.md) owns those. $S(z)$ of the [volumetric path](processes/volumetric-exposure.md) already contains the top-surface transmission (at normal incidence), so multiplying a `film`-enabled vector image by it counts the entrance twice.
+> **Do not multiply a film-enabled vector image by the depth factor S(z).** Only the entrance surface is modelled here. There are no multiple reflections, standing waves or substrate reflection in the vector model; the [thin-film stack](processes/thin-film.md) owns those. $S(z)$ of the [volumetric path](processes/volumetric-exposure.md) already contains the top-surface transmission (at normal incidence), so the product would count the entrance twice.
 
 ### Illumination polarization states
 
 Each state is a real Jones vector with its incoherent weight folded in as an amplitude.
+
+<!-- huv-table: stack -->
 
 | `IlluminationPolarization` | TOML `type` | States (Jones vectors) | Columns / source point |
 |---|---|---|---|
 | `Unpolarized` (default) | `unpolarized` | $(1/\sqrt2, 0)$ and $(0, 1/\sqrt2)$, incoherent (basis-independent, coherency ½·I) | 6 |
 | `X` / `Y` | `x` / `y` | $(1, 0)$ / $(0, 1)$ | 3 |
 | `Linear { angle_deg }` | `linear` | $(\cos a, \sin a)$ | 3 |
-| `Te` (azimuthal) | `te` | $(-\sin\varphi_s, \cos\varphi_s)$, $\varphi_s = \operatorname{atan2}(s_y, s_x)$ per **source point** | 6 |
+| `Te` (azimuthal) | `te` | $(-\sin\varphi_s, \cos\varphi_s)$, $\varphi_s = \operatorname{atan2}(s_y, s_x)$ per source point | 6 |
 | `Tm` (radial) | `tm` | $(\cos\varphi_s, \sin\varphi_s)$ | 6 |
 
-**On-axis fallback (TE/TM).** At the on-axis source point ($|s| < 10^{-9}$ σ) the azimuth is undefined. The sample stands for a cell symmetric about the axis, and averaging the TE (or TM) coherency matrix over that cell's azimuths gives exactly ½·I. The point is therefore treated as **unpolarized**: an incoherent X/Y pair. TE and TM thus reserve a second state slot (6 columns). At every off-axis source point that slot is exactly zero, and engines may drop all-zero columns.
+**On-axis fallback (TE/TM).** At the on-axis source point ($|s| < 10^{-9}$ σ) the azimuth is undefined. The sample stands for a cell symmetric about the axis, and averaging the TE (or TM) coherency matrix over that cell's azimuths gives exactly ½·I. The point is therefore treated as unpolarized, an incoherent X/Y pair. TE and TM thus reserve a second state slot (6 columns). At every off-axis source point that slot is exactly zero, and engines may drop all-zero columns.
 
 ### How the engine uses it
 
-[`crates/highuvlith-core/src/optics/vector.rs`](../crates/highuvlith-core/src/optics/vector.rs) computes the image-side field `(E_x, E_y, E_z)` of one order at a time. The aerial-image engine selects it with `ImagingModel::Vector(VectorSettings { … })` and builds the transmission cross-coefficient as `TCC = A·Aᴴ` exactly as in scalar mode ([pipeline, Stage 4](pipeline.md#stage-4--aerial-image)). Each source point contributes `columns_per_source_point(&settings)` columns: 3 field components × the number of mutually incoherent polarization states. Column entries are `field_columns(...)` at the shifted pupil coordinate `p = (f + s)/(NA/λ)`, times `√w_s`. The product `A·Aᴴ` then sums `|E_x|² + |E_y|² + |E_z|²` over states automatically, which is the vector Hopkins/Abbe image. Nothing optic-specific is needed: for every non-zero scalar pupil value the engine calls `field_columns` with `na_eff = cutoff_frequency(λ)·λ`.
+The module [optics/vector.rs](../crates/highuvlith-core/src/optics/vector.rs) computes the image-side field $(E_x, E_y, E_z)$ of one order at a time. The aerial-image engine selects it with `ImagingModel::Vector(VectorSettings { … })` and builds the transmission cross-coefficient as $\mathrm{TCC} = A A^{H}$, exactly as in scalar mode ([pipeline, Stage 4](pipeline.md#stage-4--aerial-image)).
+
+Each source point contributes `columns_per_source_point(&settings)` columns: 3 field components × the number of mutually incoherent polarization states. Column entries are `field_columns(...)` at the shifted pupil coordinate $\mathbf p = (\mathbf f + \mathbf s)/(\mathrm{NA}/\lambda)$, times $\sqrt{w_s}$. The product $A A^{H}$ then sums $|E_x|^2 + |E_y|^2 + |E_z|^2$ over states, which is the vector Hopkins/Abbe image.
+
+Nothing optic-specific is needed: for every non-zero scalar pupil value the engine calls `field_columns` with `na_eff = cutoff_frequency(λ)·λ`.
 
 <a id="worked-example-what-the-vector-model-changes"></a>
 
 ## Worked example: polarization decides dense-line contrast
 
-Setup: dense 64/128 nm lines/spaces at the F2 line (157.63 nm), NA 0.9, x-dipole illumination (σ_c 0.7, radius 0.15), zero flare. The first diffraction order sits at |f|/f_c ≈ 1.37, so each pole images with two beams at sin θ ≈ 0.6 on opposite sides of the axis. Contrasts are from the aerial engine with `ImagingModel::Vector` at its default adaptive source sampling (264 points, 132 per pole). An independent numpy vector-Abbe reference reproduces each within 0.003. A coarse fixed grid, `source_points_per_axis = Some(31)` (about 22 points per pole), lowers the polarized contrasts by up to 0.006; that is a sampling effect, not physics.
+The scene is dense 64/128 nm lines and spaces at the F₂ line (157.63 nm), NA 0.9, x-dipole illumination (σ_c 0.7, radius 0.15), zero flare. The first diffraction order sits at |f|/f_c ≈ 1.37, so each pole images with two beams at sin θ ≈ 0.6 on opposite sides of the axis.
 
 | Imaging model | Contrast |
 |---|---|
@@ -218,29 +235,27 @@ Setup: dense 64/128 nm lines/spaces at the F2 line (157.63 nm), NA 0.9, x-dipole
 | Vector, unpolarized | 0.553 |
 | Vector, radial `Tm` | 0.218 |
 | Vector, x-polarized (TM for these orders) | 0.211 |
-| Vector, x-polarized, just inside resist `n = 1.7 + 0.03i` | 0.665 |
-| Vector, unpolarized, just inside resist `n = 1.7 + 0.03i` | 0.780 |
+| Vector, x-polarized, just inside a resist of n = 1.7 + 0.03i | 0.665 |
+| Vector, unpolarized, just inside a resist of n = 1.7 + 0.03i | 0.780 |
 
-Reading the table:
+Scalar theory predicts 0.905 regardless of polarization. Unpolarized light loses almost 40 % of that, because the TM half of the light interferes only by cos(θ₁ + θ₂) ≈ cos 76° ≈ 0.24. Polarizing along the lines (TE) recovers almost all of the scalar contrast. Inside a higher-index resist the orders travel at smaller angles, and the TM penalty shrinks.
 
-- Scalar theory predicts 0.905 regardless of polarization.
-- Unpolarized light loses almost 40 % of that, because the TM half of the light interferes only by cos(θ₁ + θ₂) ≈ cos 76° ≈ 0.24.
-- Polarizing along the lines (TE) recovers almost all of the scalar contrast.
-- Inside a higher-index resist the orders travel at smaller angles, and the TM penalty shrinks.
+The contrasts are from the aerial engine with `ImagingModel::Vector` at its default adaptive source sampling (264 points, 132 per pole). An independent numpy vector-Abbe reference reproduces each within 0.003. A coarse fixed grid, `source_points_per_axis = Some(31)` (about 22 points per pole), lowers the polarized contrasts by up to 0.006; that is a sampling effect, not physics.
 
 ## Model coverage
 
-`VectorSettings`:
+These are the fields of `VectorSettings`. All have serde defaults, so a partial table parses.
 
-| Field | Unit | Consumed by | Status |
+<!-- huv-table: fields -->
+
+| Field | Unit | Used by | Status |
 |-------|------|-------------|--------|
 | `polarization` | enum | Illumination Jones states per source point | live |
 | `image_index` | — | Direction sines, obliquity factor, film incidence medium. In the aerial engine the default 1.0 inherits the optics' immersion index, and any other value must equal it. | live |
 | `obliquity` | bool | Switches the radiometric factor $A(\mathbf p)$ | live |
 | `reduction` | × | $\sin\theta_\mathrm{obj} = \mathrm{NA}\lvert\mathbf p\rvert/R$ inside the obliquity factor. Only read when `obliquity = true`. Default 4.0. The aerial engine replaces it with the optics' `reduction()`, so it matters only for direct `field_columns` calls. | live |
-| `film.n`, `film.k` | — | Complex Snell refraction, $t_s$, $t_p$, refracted p-vector | live |
-
-All fields have serde defaults, so a partial table parses.
+| `film.n` | — | Real part of the film's index: complex Snell refraction, $t_s$, $t_p$, refracted p-vector | live |
+| `film.k` | — | Imaginary part of the film's index, ≥ 0 for loss; used with `film.n` | live |
 
 ## Usage
 
@@ -269,45 +284,54 @@ print(f"TE contrast just inside the resist: {image.image_contrast():.3f}")
     TE contrast just inside the resist: 0.202
     ```
 
-`VectorSettings` takes the same fields as keyword arguments: `polarization="unpolarized"|"x"|"y"|"te"|"tm"|"linear"`, `angle_deg`, `image_index`, `obliquity`, `reduction`, `film_n`, `film_k`; it also has `validate(na)`.
+`VectorSettings` takes the fields above as keyword arguments, with `film_n` and `film_k` for the film and `angle_deg` for linear light. `polarization` is one of the TOML names in the [table of states](#illumination-polarization-states). `validate(na)` checks the settings.
 
 ### CLI and TOML
 
-`VectorSettings` round-trips through TOML (`polarization` is tagged by `type`). Parsing is strict: unknown keys are errors, so a misspelled key cannot be silently ignored; so are an unknown `type` and `angle_deg` on a non-linear state; `azimuthal` and `radial` are accepted as aliases of `te` and `tm`.
-
-```toml
-polarization = { type = "linear", angle_deg = 45.0 }   # unpolarized | x | y | te | tm | linear
-image_index = 1.0
-obliquity = true
-reduction = 4.0
-film = { n = 1.7, k = 0.03 }                           # omit for the aerial image
-```
-
-From the CLI, add an `[imaging.vector]` table to a `simulate` config; its keys are the `VectorSettings` fields above.
-
-- Without the table, imaging is scalar. An empty `[imaging.vector]` table selects unpolarized vector imaging with defaults.
-- As in the engine, `reduction` comes from the optics. `image_index` must be left at its default or equal the optics' immersion index.
-- A misspelled key or an invalid `type`/`angle_deg` combination aborts with a parse error that names the key and line.
-- `simulate` prints the vector settings in use.
+From the CLI, add an `[imaging.vector]` table to a `simulate` config. Its keys are the `VectorSettings` fields above.
 
 ```toml
 [imaging.vector]
 polarization = { type = "te" }
-film = { n = 1.7, k = 0.03 }   # optional: image just inside the resist
+film = { n = 1.7, k = 0.03 }  # optional: image just inside the resist
 ```
+
+- Without the table, imaging is scalar. An empty `[imaging.vector]` table selects unpolarized vector imaging with defaults.
+- As in the engine, `reduction` comes from the optics. `image_index` must be left at its default or equal the optics' immersion index.
+- `simulate` prints the vector settings in use.
+
+`VectorSettings` round-trips through TOML, with `polarization` tagged by `type`:
+
+```toml
+# type: unpolarized, x, y, te, tm or linear
+polarization = { type = "linear", angle_deg = 45.0 }
+image_index = 1.0
+obliquity = true
+reduction = 4.0
+film = { n = 1.7, k = 0.03 }  # omit for the aerial image
+```
+
+Parsing is strict. An unknown key, an unknown `type`, or `angle_deg` on a non-linear state aborts with a parse error that names the key and line, so a misspelled key cannot be silently ignored. `azimuthal` and `radial` are accepted as aliases of `te` and `tm`.
 
 ### Helpers
 
-The pupil-level helpers evaluate the vector model directly without building an imaging engine. `highuvlith._native` exposes `vector_pupil_field` and `vector_pupil_map` (complex arrays `(states, 3)` and `(states, 3, n, n)`), `radiometric_factor` and `fresnel_coefficients`; `highuvlith.api` adds `pupil_polarization_map(...)`, which returns the field plus `intensity` and `longitudinal_fraction` maps, and `vector_two_beam_contrast(...)`:
+The pupil-level helpers evaluate the vector model directly, without building an imaging engine:
+
+- `highuvlith._native` exposes `vector_pupil_field` and `vector_pupil_map`, which return complex arrays of shape `(states, 3)` and `(states, 3, n, n)`, and `radiometric_factor` and `fresnel_coefficients`.
+- `highuvlith.api` adds `pupil_polarization_map(...)`, which returns the field with its `intensity` and `longitudinal_fraction` maps, and `vector_two_beam_contrast(...)`.
 
 <!-- verify-example -->
 ```python
 from highuvlith.api import pupil_polarization_map, vector_two_beam_contrast
 
-m = pupil_polarization_map(0.9, "x", n=65)      # E_x, E_y, E_z over the pupil
-print(f"longitudinal share at the pupil edge: {m.longitudinal_fraction.max():.2f}")  # sin²θ
-print(f"TM two-beam contrast at NA 0.8: {vector_two_beam_contrast(0.8, 'x'):.2f}")  # |cos 2θ|
-print(f"the same pair at NA 0.9 inside n = 1.7: {vector_two_beam_contrast(0.9, 'x', film_n=1.7):.4f}")
+m = pupil_polarization_map(0.9, "x", n=65)  # E_x, E_y, E_z over the pupil
+share = m.longitudinal_fraction.max()  # sin²θ
+in_air = vector_two_beam_contrast(0.8, "x")  # |cos 2θ|
+in_resist = vector_two_beam_contrast(0.9, "x", film_n=1.7)
+
+print(f"longitudinal share at the pupil edge: {share:.2f}")
+print(f"TM two-beam contrast at NA 0.8: {in_air:.2f}")
+print(f"the same pair at NA 0.9 inside n = 1.7: {in_resist:.4f}")
 ```
 
 ???+ success "Output"
@@ -319,22 +343,24 @@ print(f"the same pair at NA 0.9 inside n = 1.7: {vector_two_beam_contrast(0.9, '
     ```
 
 <details markdown="1">
-<summary>Rust — selecting the vector model in the aerial engine (contract C1)</summary>
+<summary>Rust — selecting the vector model in the aerial engine</summary>
 
 ```rust
 use highuvlith_core::aerial::{AerialImageEngine, ImagingModel, ImagingSettings};
-use highuvlith_core::optics::vector::{FilmInterface, IlluminationPolarization, VectorSettings};
+use highuvlith_core::optics::vector::{
+    FilmInterface, IlluminationPolarization, VectorSettings,
+};
 
 let settings = ImagingSettings {
     imaging_model: ImagingModel::Vector(VectorSettings {
-        polarization: IlluminationPolarization::Te,   // azimuthal
+        polarization: IlluminationPolarization::Te,  // azimuthal
         film: Some(FilmInterface { n: 1.7, k: 0.03 }), // image just inside the resist
-        ..Default::default()                           // air, obliquity on, R = 4
+        ..Default::default()  // air, obliquity on, R = 4
     }),
     ..Default::default()
 };
 let engine = AerialImageEngine::with_settings(&source, &optics, grid, settings)?;
-let image = engine.compute(&mask, 0.0);          // relative to the clear field (= 1)
+let image = engine.compute(&mask, 0.0);  // relative to the clear field (= 1)
 ```
 
 For water immersion, put the medium on the optics and leave `image_index` at its default:
@@ -353,7 +379,7 @@ The physics helpers are public in Rust, which is useful for pupil maps and figur
 - **Mask 3D / EMF.** The object is a thin (Kirchhoff) mask: every order leaves it with the illumination Jones vector. Thick-absorber, polarization-dependent diffraction efficiencies and phases are absent.
 - **Lens polarization aberrations.** There is no Jones pupil: no retardance, no diattenuation, and no intrinsic birefringence (relevant for CaF₂ at 157 nm) or coating effects. Scalar aberrations and apodization still enter through the scalar pupil.
 - **Paraxial object side.** The p-vector's tilt on the reticle side is neglected. The TM amplitude ambiguity is at most $1-\sqrt{1-(\mathrm{NA}/R)^2}$, which is 2.6 % at the pupil edge for NA 0.9 and R = 4.
-- **Film.** Only the entrance transmission is modeled. There are no multiple reflections or standing waves, and no depth-resolved in-film vector image: the field is at $z = 0^+$ below the film surface. Propagation to depth, and defocus inside the film, are not part of this option.
+- **Film.** Only the entrance transmission is modelled. There are no multiple reflections or standing waves, and no depth-resolved in-film vector image: the field is at $z = 0^+$ below the film surface. Propagation to depth, and defocus inside the film, are not part of this option.
 - **Illumination purity.** Polarization states are ideal. A partially polarized source (degree of polarization < 1) is not a built-in state.
 - **No dispersion.** `image_index` and the film index `n + ik` are single values, so multi-wavelength imaging uses the same indices at every spectral sample.
 
@@ -365,10 +391,10 @@ The physics helpers are public in Rust, which is useful for pupil maps and figur
 | Claim | Test | Tolerance |
 |---|---|---|
 | The matrix $M$ matches the explicit $(\theta, \varphi)$ unit-vector form; $M^\mathsf TM = I_2$ and $MM^\mathsf T = I_3 - \hat k\hat k^\mathsf T$ | pure-module tests in `optics/vector.rs` | exact |
-| Radiometric-factor fixtures (1.4951 at NA 0.9, R = 4; 1.6447 at NA 1.35 in water) and the limits $R\to\infty$, 1:1 | `optics/vector.rs` | fixture |
+| Radiometric-factor fixtures (1.4951 at NA 0.9, R = 4; 1.6447 at NA 1.35 with n = 1.44) and the limits $R\to\infty$, 1:1 | `optics/vector.rs` | fixture |
 | Fresnel $t_{s,p}$ against a numerical boundary-condition solve; $R + T = 1$ for absorbing films; normal incidence; Brewster | `optics/vector.rs` | numerical |
 | TE/TM illumination bases and the on-axis fallback; `validate` rejections | `optics/vector.rs` | exact |
-| Two-beam TE = 1, TM = $\lvert\cos 2\theta\rvert$, unpolarized = mean of TE and TM at NA 0.3, 0.8, 0.95, inside a film and in water | [tests/vector_pupil.rs](../crates/highuvlith-core/tests/vector_pupil.rs) | the table above |
+| Two-beam TE = 1, TM $= \lvert\cos 2\theta\rvert$, unpolarized = mean of TE and TM at NA 0.3, 0.8, 0.95, inside a film and in water | [tests/vector_pupil.rs](../crates/highuvlith-core/tests/vector_pupil.rs) | the table above |
 | The low-NA limit, with error $\le \mathrm{NA}^2$ and 100× smaller for 10× smaller NA | `vector_pupil.rs` | ≤ NA² |
 | Norm preservation, transversality $\mathbf E\cdot\hat k = 0$ (also for complex in-film angles), no s/p cross-talk, continuity at $\mathbf p \to 0$, inversion symmetry | `vector_pupil.rs` | exact |
 | Basis independence of the unpolarized cross-coherency (X/Y, 30°/120°, TE/TM) | `vector_pupil.rs` | exact |
@@ -388,4 +414,4 @@ The physics helpers are public in Rust, which is useful for pupil maps and figur
 - D. G. Flagello, T. Milster, A. E. Rosenbluth, "Theory of high-NA imaging in homogeneous thin films," *J. Opt. Soc. Am. A* **13** (1996).
 - M. Born and E. Wolf, *Principles of Optics* (Fresnel formulae).
 
-**Read next:** [Masks](masks.md) · related: [Optical systems — immersion](optics.md#immersion) · [Thin film](processes/thin-film.md) · [High-NA and Hyper-NA EUV](future/high-na-and-hyper-na.md) · [matrix rows](capability-matrix.md#core-imaging)
+**Read next:** [Masks](masks.md) · related: [Immersion optics](optics.md#immersion) · [Thin film](processes/thin-film.md) · [High-NA and Hyper-NA EUV](future/high-na-and-hyper-na.md) · [matrix rows](capability-matrix.md#core-imaging)

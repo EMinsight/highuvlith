@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""The one parser of ``docs/capability-matrix.md`` (DESIGN §8.3, §10.1-1).
+"""The one parser of ``docs/capability-matrix.md``.
 
 Every consumer that copies a grade reads the matrix through this module and nothing
-else: ``make_legend.py`` (the legend counts), ``make_matrix_map.py`` (the tile map),
+else: ``make_legend.py`` (the legend counts), ``make_matrix_map.py`` (the map),
 ``make_pipeline_diagrams.py`` (the stage chips), ``future/check_readiness.py`` (the
 readiness chips), ``check_figures.check_captions()`` and
 ``tests/docs/test_caption_badges.py`` (caption ``Model:`` trailers).
 
-Grammar (parses today's matrix *and* the restyled one of DESIGN §7.9):
+Grammar:
 
 * A **domain table** is any GFM table whose header row, whitespace-normalised, is
   exactly ``| Capability | Status | Assumptions / limits | Code |``, under the nearest
   preceding H2 (= the domain name).
 * Everything under ``## Audit log`` or ``## What changed in this revision``, inside
   ``<details>…</details>``, inside HTML comments (``<!-- huv-table: grid -->``, the
-  ``huv-legend`` markers) and every table with another header (``| Badge | Name |
-  Definition |``, ``| Defect | Before | Now |``, the generated legend) is ignored.
+  ``huv-legend`` markers) and every table with another header (``| Grade | Definition |``,
+  ``| Defect | Before | Now |``, the generated legend) is ignored.
 * **Capability** = ``[text](link)`` or plain text → ``name`` is the link text (backticks
   kept, whitespace normalised).
 * **Status** = one glyph of ✅🔶🧪🗺️ (the U+FE0F selector optional), optionally followed
@@ -26,11 +26,9 @@ Grammar (parses today's matrix *and* the restyled one of DESIGN §7.9):
 * **Assumptions** = free text, never scanned for glyphs.
 * **Code** = backtick spans or ``[text](link)`` links → a list of names.
 
-``CAPTION_ALIASES`` at the end of this file is **frozen**: it maps the ``Model:`` labels
-of the 47 figure captions that existed on main when the redesign started to matrix rows,
-so ``check_captions()`` reports 0 errors on that baseline. No later group adds to it —
-a new caption names a row exactly or maps its label through the spec's own
-``extra["model_rows"]`` (DESIGN §5.0).
+``CAPTION_ALIASES`` at the end of this file is **frozen**: it maps the free ``Model:``
+labels of 47 older figure captions to matrix rows. Nobody adds to it: a new caption names
+a row exactly or maps its label through the spec's own ``extra["model_rows"]``.
 """
 
 from __future__ import annotations
@@ -242,7 +240,7 @@ def counts(path: Path | str | None = None) -> dict[str, int]:
 
 
 def taxonomy(path: Path | str | None = None) -> dict[str, str]:
-    """glyph -> one-line definition from the ``| Badge | Name | Definition |`` table."""
+    """glyph -> one-line definition from the ``| Grade | Definition |`` table (``| ✅ Implemented | … |``)."""
     p = Path(path) if path else MATRIX
     out: dict[str, str] = {}
     for line in p.read_text(encoding="utf-8").splitlines():
@@ -250,21 +248,21 @@ def taxonomy(path: Path | str | None = None) -> dict[str, str]:
         if not s.startswith("|"):
             continue
         cells = _cells(s)
-        if len(cells) == 3 and _GLYPH.fullmatch(cells[0]):
-            out[cells[0].replace("️", "")] = norm(cells[2])
+        glyph = _GLYPH.match(cells[0])
+        if len(cells) == 2 and glyph and norm(cells[0]) == f"{norm(glyph.group(0))} {GLYPH_WORDS[norm(glyph.group(0))]}":
+            out[norm(glyph.group(0))] = norm(cells[1])
     return out
 
 
 # ---------------------------------------------------------------------------
-# FROZEN: the Model-label aliases of the 47 captions that existed on main when the
-# redesign started (DESIGN §5.0). V0 verified 0 caption errors on that baseline with
-# exactly this dict and froze it: nobody adds to it. A caption written after the
-# baseline names a matrix row exactly or resolves its label through the spec's own
-# ``extra["model_rows"]``. Keys are whitespace-normalised, lower-cased labels as
+# FROZEN: the Model-label aliases of 47 older captions, which word their labels freely.
+# Nobody adds to it: a new caption names a matrix row exactly or resolves its label
+# through the spec's own ``extra["model_rows"]``. Keys are whitespace-normalised,
+# lower-cased labels as
 # ``check_figures.caption_clauses()`` extracts them (legacy mode); values are exact
 # Capability texts, lists of them, or — for a legacy clause that grades a part the matrix
 # describes in a row's Status qualifier or Assumptions text — ``{"row": …, "glyph": …}``
-# pinning the glyph the baseline caption carries.
+# pinning the glyph the caption carries.
 # ---------------------------------------------------------------------------
 
 CAPTION_ALIASES: dict[str, str | list[str] | dict] = {

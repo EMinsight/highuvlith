@@ -1682,7 +1682,7 @@ fn add_polygon_raster(
                 .map(|(k, e)| (x_at(e, ym), k)),
         );
         active.sort_by(|a, b| a.0.total_cmp(&b.0));
-        for pair in active.chunks_exact(2) {
+        for pair in active.as_chunks::<2>().0 {
             let (el, er) = (&edges[pair[0].1], &edges[pair[1].1]);
             breaks.clear();
             breaks.push(b0);
@@ -1783,7 +1783,7 @@ fn painter_raster(
                     }
                     Shape::Polygon(vertices) => {
                         polygon_crossings(vertices, y, &mut xs);
-                        for pair in xs.chunks_exact(2) {
+                        for pair in xs.as_chunks::<2>().0 {
                             paint(&mut buf, pair[0], pair[1], v);
                         }
                     }
@@ -2129,7 +2129,7 @@ mod tests {
 
     #[test]
     fn test_line_space_is_opaque_lines_of_width_cd() {
-        // Defect #2 of the old model: the dark region had width pitch − cd.
+        // The dark region has width cd, not pitch − cd.
         let mask = Mask::line_space(65.0, 180.0).unwrap();
         let g = mask.commensurate_grid(256, 1.0).unwrap();
         let r = mask.rasterize(&g);
@@ -2147,9 +2147,9 @@ mod tests {
 
     #[test]
     fn test_incommensurate_pitches_no_longer_alias() {
-        // Defect #1: the old 10-period construction gave bit-identical images
-        // for (90, 190) and (100, 200) on the 256 nm field. The rasters (and
-        // spectra) now differ, and each is exactly the grating cut to the field.
+        // (90, 190) and (100, 200) on the 256 nm field must not give the same
+        // image: the rasters (and spectra) differ, and each is exactly the
+        // grating cut to the field.
         let g = grid(256, 1.0);
         let a = Mask::line_space(90.0, 190.0).unwrap().rasterize(&g);
         let b = Mask::line_space(100.0, 200.0).unwrap().rasterize(&g);

@@ -65,15 +65,15 @@ pub fn dotc(x: &[Complex64], y: &[Complex64]) -> Complex64 {
     let n = x.len().min(y.len());
     let (x, y) = (&x[..n], &y[..n]);
     let (mut r0, mut r1, mut i0, mut i1) = (0.0, 0.0, 0.0, 0.0);
-    let mut xc = x.chunks_exact(2);
-    let mut yc = y.chunks_exact(2);
-    for (a, b) in (&mut xc).zip(&mut yc) {
+    let (x_pairs, x_rest) = x.as_chunks::<2>();
+    let (y_pairs, y_rest) = y.as_chunks::<2>();
+    for (a, b) in x_pairs.iter().zip(y_pairs) {
         r0 += a[0].re * b[0].re + a[0].im * b[0].im;
         i0 += a[0].re * b[0].im - a[0].im * b[0].re;
         r1 += a[1].re * b[1].re + a[1].im * b[1].im;
         i1 += a[1].re * b[1].im - a[1].im * b[1].re;
     }
-    for (a, b) in xc.remainder().iter().zip(yc.remainder()) {
+    for (a, b) in x_rest.iter().zip(y_rest) {
         r0 += a.re * b.re + a.im * b.im;
         i0 += a.re * b.im - a.im * b.re;
     }

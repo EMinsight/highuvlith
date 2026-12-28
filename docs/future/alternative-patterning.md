@@ -4,17 +4,9 @@ description: "Nanoimprint, directed self-assembly, electron beams, area-selectiv
 
 # Alternatives to projection
 
-<p class="huv-lead">Nearly every leading-edge chip is patterned by a scanner projecting a demagnified mask image onto a thin resist at 193 nm or 13.5 nm. Projection owns that job because it alone combines arbitrary layouts, nanometre overlay, hundreds of wafers per hour and a defect rate low enough for billions of transistors; every alternative here gives up at least one of those for something else — no optics, atomic precision, true 3D shapes or a cheaper tool. For each technology the page gives the principle and its governing equation, the best verified results, what stops it, and what highuvlith does and does not model.</p>
+<p class="huv-lead">Nearly every leading-edge chip is patterned by a scanner projecting a demagnified mask image onto a thin resist at 193 nm or 13.5 nm. Projection owns that job because it alone combines arbitrary layouts, nanometre overlay, hundreds of wafers per hour and a defect rate low enough for billions of transistors. Every alternative here gives up at least one of those for something else: no optics, atomic precision, true 3D shapes or a cheaper tool. For each technology the page gives the principle and its governing equation, the best verified results, what stops it, and what highuvlith does and does not model.</p>
 
-**Verdict (as of September 2026):** several alternatives run in factories — multi-beam mask writers, displacement Talbot tools, two-photon printers — but none on the critical layers of logic chips; nanoimprint is unconfirmed in volume, directed self-assembly is returning as an EUV repair step, and every other method trades away layouts, overlay or throughput.
-
-<figure markdown="span">
-
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
-</figure>
+**Verdict (as of September 2026).** Several alternatives run in factories (multi-beam mask writers, displacement Talbot tools, two-photon printers), but none on the critical layers of logic chips. Nanoimprint is unconfirmed in volume, directed self-assembly is returning as an EUV repair step, and every other method trades away layouts, overlay or throughput.
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
 
@@ -25,8 +17,8 @@ description: "Nanoimprint, directed self-assembly, electron beams, area-selectiv
 |---|---|---|
 | Nanoimprint lithography (NIL) for chips | **Announced** (NAND fab evaluation since 2017; volume production not confirmed) | not modelled |
 | Directed self-assembly (DSA) | **Demonstrated** (pilot-line devices; re-evaluated as an EUV repair step) | 🔶 analytic [DSA module](../research-modules.md), in Python as `simulate_dsa` |
-| Multi-beam e-beam **mask** writing | **In production** | not modelled (masks enter as ideal thin transmittances, see [masks](../masks.md)) |
-| Massively parallel e-beam writing on **wafers** | **Demonstrated** | not modelled |
+| Multi-beam e-beam writing of masks | **In production** | not modelled (masks enter as ideal thin transmittances, see [masks](../masks.md)) |
+| Massively parallel e-beam writing on wafers | **Demonstrated** | not modelled |
 | Area-selective deposition (ASD) | **Demonstrated** | not modelled |
 | EUV interference lithography (EUV-IL) | **Demonstrated** (research and resist-screening tool) | ✅ [interference](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption); 🔶 two-grating EUV-IL in [Talbot](../processes/talbot.md) |
 | Displacement / achromatic Talbot lithography | **In production** (DTL, for photonics, per the vendor) | 🔶 [Talbot module](../processes/talbot.md) |
@@ -34,23 +26,23 @@ description: "Nanoimprint, directed self-assembly, electron beams, area-selectiv
 | Two-photon polymerization (2PP) | **In production** (commercial micro-3D printers) | ✅ [two-photon kinetics and voxel writer](../processes/interference-volumetric.md) (🔶 two-photon, scalar absorption) |
 | Tomographic and xolographic volumetric printing | **Demonstrated** | not modelled |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means there is no code for it. One electron-beam idea is rated on the [quantum page](quantum-and-exotic.md#readiness-at-a-glance) instead of here: heralded (counted) electron-beam writing, which exists as a model analysis and not as a machine.
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). "Not modelled" means there is no code for it. One electron-beam idea is rated on the [quantum page](quantum-and-exotic.md#readiness-at-a-glance) instead of here: heralded (counted) electron-beam writing, which exists as a model analysis and not as a machine.*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
 
 | Technology | Evidence for the rung |
 |---|---|
-| Nanoimprint for chips | an FPA-1200NZ2C at Toshiba Memory's Yokkaichi plant since July 2017 [47]; the one delivery Canon announced in 2024 is for R&D and prototyping [7]; no public confirmation of volume production found |
-| DSA | device-oriented demonstrations [13]; defect densities still above the < 1/cm² target in 2023 [14]; Intel's DSA-enhanced EUV multi-patterning at 18 nm pitch [14] |
+| Nanoimprint for chips | An FPA-1200NZ2C at Toshiba Memory's Yokkaichi plant since July 2017 [47]; the one delivery Canon announced in 2024 is for R&D and prototyping [7]; no public confirmation of volume production found |
+| DSA | Device-oriented demonstrations [13]; defect densities still above the < 1/cm² target in 2023 [14]; Intel's DSA-enhanced EUV multi-patterning at 18 nm pitch [14] |
 | Multi-beam mask writing | IMS MBMW-101 production tools since 2016, MBMW-201 since 2019 [16, 17] |
 | Parallel e-beam on wafers | MAPPER built a 1,352-beam system at ~1 wafer per hour and went bankrupt in 2018 [8, 21] |
-| Area-selective deposition | reviewed by Parsons and Clark [22]; no verified public figure for volume use |
+| Area-selective deposition | Reviewed by Parsons and Clark [22]; no verified public figure for volume use |
 | EUV-IL | 7, 6 and 5 nm half-pitch at PSI's XIL-II beamline [23, 25, 26] |
 | DTL | Eulitha sells DTL tools for photonics manufacturing [32] |
 | STM lithography | 1 nm lines in 1994 [36], a single-atom transistor [37], a commercial system [38]; no throughput figure |
 | Two-photon polymerization | Nanoscribe printers since 2007 [41] |
-| Volumetric printing | centimetre-scale parts in seconds [42–44]; not a rival for chip lithography |
+| Volumetric printing | Centimetre-scale parts in seconds [42–44]; not a rival for chip lithography |
 
 </details>
 
@@ -58,38 +50,28 @@ Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are t
 
 A decision tree for the question every alternative answers differently: what has to be patterned, and how many of them?
 
-```mermaid
-flowchart TD
-    Q{"What has to be patterned?"} --> PER["Only periodic arrays<br/>(gratings, dot or hole lattices)"]
-    Q --> ARB["Arbitrary 2D layouts<br/>(circuits)"]
-    Q --> T3D["Free-form 3D objects"]
-    Q --> ATOM["Individual atoms or dopants"]
-    PER --> IL["Interference / Talbot / DTL<br/>no projection lens, very large depth of field"]
-    PER --> DSA["DSA on a lithographic guide<br/>density multiplication or line rectification"]
-    ARB --> VOL{"How many wafers?"}
-    VOL -->|"high volume, critical layers"| PROJ["Projection EUV or ArF immersion<br/>(plus multipatterning)"]
-    VOL -->|"memory-like layers, cost-driven"| NIL["Nanoimprint<br/>(1x template, overlay by mechanics)"]
-    VOL -->|"one of a kind: masks, prototypes"| EB["Electron beam<br/>(multi-beam for masks)"]
-    ARB --> ASD["Self-aligned additions:<br/>area-selective deposition"]
-    T3D --> TPP["Two-photon writing<br/>sub-diffraction voxels, slow"]
-    T3D --> VAM["Tomographic or xolographic printing<br/>fast, tens to hundreds of micrometres"]
-    ATOM --> STM["STM hydrogen-depassivation lithography<br/>one lattice site, one tip"]
-```
+<figure markdown="span">
+
+<picture><source media="(max-width: 600px)" srcset="../assets/images/future/choosing-a-method-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/future/choosing-a-method-light.svg#gh-light-mode-only" alt="A decision tree from what has to be patterned to the method. Periodic arrays: interference, Talbot or DTL, or directed self-assembly. Arbitrary layouts: projection, nanoimprint, electron beam, area-selective deposition. 3D objects: two-photon, tomographic or xolographic. Atoms: STM."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/future/choosing-a-method-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/future/choosing-a-method-dark.svg#gh-dark-mode-only" alt="A decision tree from what has to be patterned to the method. Periodic arrays: interference, Talbot or DTL, or directed self-assembly. Arbitrary layouts: projection, nanoimprint, electron beam, area-selective deposition. 3D objects: two-photon, tomographic or xolographic. Atoms: STM."></picture>
+
+<figcaption><strong>The pattern picks the method; for circuits, the number of wafers does.</strong> Projection serves many wafers, nanoimprint the layers where cost decides, electron beams single pieces; area-selective deposition adds to what any of them printed. Periodic arrays, 3D objects and single atoms have methods of their own. <em>Qualitative, from the text of this page; not simulated.</em></figcaption>
+</figure>
 
 ## What each method gives up
 
-Qualitative, as argued on this page; a blank cell means the text makes no claim.
+The table is qualitative and follows the arguments of this page; a dash means that the text makes no claim.
 
 <!-- huv-table: stack -->
 | Method | Arbitrary layouts | Overlay | Throughput | Defectivity | Rung |
 |---|---|---|---|---|---|
-| Projection (EUV, ArF immersion) | yes | nanometre | hundreds of wafers per hour | fab-grade | **In production** |
-| Nanoimprint | yes, from a 1× template | by mechanics, the named obstacle | 80–90 wafers per hour reported (2019) | template and particle defects print | **Announced** |
-| Directed self-assembly | periodic, on a lithographic guide | set by the guide | — | above the < 1/cm² target | **Demonstrated** |
-| Electron beam on wafers | yes | nanometre placement | ~1 wafer per hour (MAPPER) | — | **Demonstrated** |
-| Interference, Talbot, DTL | periodic lattices only | — | — | — | **Demonstrated**; DTL **In production** |
-| STM lithography | yes, one lattice site at a time | atomic | one tip, one pattern | — | **Demonstrated** |
-| Two-photon and volumetric printing | free-form 3D objects | — | seconds to hours per part | — | 2PP **In production** |
+| Projection (EUV, ArF immersion) | Yes | Nanometre | Hundreds of wafers per hour | Fab-grade | **In production** |
+| Nanoimprint | Yes, from a 1× template | By mechanics, the named obstacle | 80–90 wafers per hour reported (2019) | Template and particle defects print | **Announced** |
+| Directed self-assembly | Periodic, on a lithographic guide | Set by the guide | — | Above the < 1/cm² target | **Demonstrated** |
+| Electron beam on wafers | Yes | Nanometre placement | ~1 wafer per hour (MAPPER) | — | **Demonstrated** |
+| Interference, Talbot, DTL | Periodic lattices only | — | — | — | **Demonstrated**; DTL **In production** |
+| STM lithography | Yes, one lattice site at a time | Atomic | One tip, one pattern | — | **Demonstrated** |
+| Two-photon and volumetric printing | Free-form 3D objects | — | Seconds to hours per part | — | 2PP **In production** |
 
 ## Nanoimprint: printing with a stamp
 
@@ -123,14 +105,11 @@ Toshiba Memory's Yokkaichi plant as "significant progress toward semiconductor d
 production" [47]. Toshiba had decided not to move planar NAND from immersion
 multipatterning to NIL and planned to apply it "for 3D NAND at first" [48]. By 2019 the tool
 had shown 14 nm half-pitch patterning, 80–90 wafers per hour and 3.4 nm overlay; the main
-obstacle named was overlay, "especially near the wafer edge" [8]. (That 2019 article also
-says Toshiba "has used Canon's NIL system for the production of planar NAND," which
-contradicts the 2018 report and Canon's own wording; we found no primary confirmation of
-it.)
+obstacle named was overlay, "especially near the wafer edge" [8].
 
 </details>
 
-By September 2026 we had found no public confirmation that NIL is running in volume production of NAND or of leading-edge logic; Canon describes itself as "the first in the world to commercialize" a NIL semiconductor manufacturing system, and the one delivery it has announced is for R&D and prototyping [7]. A 2019 article says Toshiba "has used Canon's NIL system for the production of planar NAND," which contradicts the 2018 report and Canon's own wording; we found no primary confirmation of it [8, 48].
+By September 2026 we had found no public confirmation that NIL is running in volume production of NAND or of leading-edge logic. Canon describes itself as "the first in the world to commercialize" a NIL semiconductor manufacturing system, and the one delivery it announced in 2024 is for R&D and prototyping [7]. A 2019 article says Toshiba "has used Canon's NIL system for the production of planar NAND," which contradicts the 2018 report and Canon's own wording; we found no primary confirmation of it [8, 48].
 
 What limits NIL follows from the missing optics:
 
@@ -144,23 +123,21 @@ What limits NIL follows from the missing optics:
   throughput, matters so much at EUV is the subject of
   [the stochastic frontier](stochastic-frontier.md).
 
-**NIL has no optical limit; the limit moves to a 1× template that must stay defect-free and to overlay set by mechanics.**
+> **Myth: no optics means no resolution limit.** NIL has no *optical* limit. The limit moves
+> to the template, which has to be made at final size, stay defect-free, and survive repeated
+> contact. It also moves to overlay, which is set by mechanics instead of by a stage and a
+> lens. Canon's "5-nm-node" and "2-nm-node" are process-node labels, not feature sizes (see
+> [what a node is](../nodes/index.md)).
 
-!!! warning "Myth: no optics means no resolution limit"
-    NIL has no *optical* limit. The limit moves to the template, which has to be made at
-    final size, stay defect-free, and survive repeated contact. It also moves to
-    overlay, which is set by mechanics instead of by a stage and a lens. Canon's "5-nm-node"
-    and "2-nm-node" are process-node labels, not feature sizes (see
-    [what a node is](../nodes/index.md)).
-
-**highuvlith:** not modeled. The simulator has no imprint mechanics, residual-layer, template
-or contact model. Its masks are projection masks imaged through a pupil.
+**What highuvlith models here.** Nothing: the simulator has no imprint mechanics,
+residual-layer, template or contact model. Its masks are projection masks imaged through a
+pupil.
 
 ## Directed self-assembly: letting polymers draw the lines
 
 A diblock copolymer joins two chemically different chains, for example polystyrene (PS) and
 poly(methyl methacrylate) (PMMA). The blocks cannot separate at large scale, so they
-**micro**phase-separate into lamellae, cylinders or spheres with a natural period $L_0$ set by
+*microphase-separate* into lamellae, cylinders or spheres with a natural period $L_0$ set by
 the molecular weight. A lithographically made guide registers and orients those domains:
 chemical stripes (chemo-epitaxy) or trenches (grapho-epitaxy). A sparse guide can multiply
 pattern density, and the domains can sharpen a rough guide. Kim et al. showed in 2003 that
@@ -172,17 +149,18 @@ Two numbers from polymer physics set the scale. A symmetric diblock orders only 
 segregation strength of about
 
 ```math
-(\chi N)_\mathrm{ODT} \approx 10.5 \qquad \text{(mean-field order–disorder transition [10])},
+(\chi N)_\mathrm{ODT} \approx 10.5 ,
 ```
 
-where $\chi$ is the Flory–Huggins interaction parameter and $N$ the degree of polymerization.
-In the strong-segregation regime the period scales as
+the mean-field order–disorder transition [10]. Here $\chi$ is the Flory–Huggins interaction
+parameter and $N$ the degree of polymerization. In the strong-segregation regime the period
+scales as
 
 ```math
-L_0 \propto a\,N^{2/3}\chi^{1/6}
+L_0 \propto a\,N^{2/3}\chi^{1/6} ,
 ```
 
-(statistical segment length $a$ [11]). A smaller period needs a shorter chain (smaller $N$).
+where $a$ is the statistical segment length [11]. A smaller period needs a shorter chain (smaller $N$).
 To stay ordered, a shorter chain needs a larger $\chi$, which is why sub-10 nm DSA research
 turns to "high-χ" block copolymers. The workhorse PS-*b*-PMMA runs out at about a 22 nm
 pitch. Wan et al. directed PS-*b*-PMMA lamellae at full pitches from 27 nm down to 18.5 nm. Clean
@@ -201,18 +179,21 @@ is the EUV stochastic problem: Chris Mack is quoted there saying stochastic defe
 "more than 50%" of a high-volume EUV patterning error budget. See
 [the stochastic frontier](stochastic-frontier.md) for why.
 
-**highuvlith: 🔶 Simplified** ([research modules](../research-modules.md)). The DSA module
-composes analytic morphologies at $L_0$: tanh-smoothed lamellae, hexagonal cylinders and
-cubic spheres. It registers lamellae in grapho-epitaxial trenches and scores trench
-commensurability with the strong-segregation free-energy penalty
+The simulator's DSA module composes analytic morphologies at $L_0$: tanh-smoothed lamellae,
+hexagonal cylinders and cubic spheres. It registers lamellae in grapho-epitaxial trenches and
+scores trench commensurability with the strong-segregation free-energy penalty
 
 ```math
 \frac{F(L)}{F(L_0)} = \frac{r^2 + 2/r}{3}, \qquad r = \frac{L}{L_0},
 ```
 
 choosing the optimal number of periods for a trench. It also rejects parameters below the
-mean-field ODT ($\chi N < 10.495$). It is **not** a self-consistent-field (SCFT) solver. Its
-defect index is an uncalibrated heuristic, not a defect density. It is exposed to Python as `simulate_dsa` and `dsa_confined_lamellae`
+mean-field ODT ($\chi N < 10.495$).
+
+**What highuvlith models here.** 🔶 Simplified: the analytic DSA module just described
+([research modules](../research-modules.md)). It is not a self-consistent-field (SCFT) solver,
+and its defect index is an uncalibrated heuristic, not a defect density. Python calls it as
+`simulate_dsa` and `dsa_confined_lamellae`
 ([Python API](../python-api.md#optimization-and-patterning)).
 
 ## Electron beams: indispensable for masks, too slow for wafers
@@ -221,11 +202,14 @@ Electrons have wavelengths far below any feature size. At 50 keV the relativisti
 wavelength is
 
 ```math
-\lambda_e = \frac{hc}{\sqrt{E_k^2 + 2E_k m_e c^2}} = \frac{1.23984\ \text{keV·nm}}{231.5\ \text{keV}} \approx 5.4\ \text{pm},
+\begin{aligned}
+\lambda_e &= \frac{hc}{\sqrt{E_k^2 + 2E_k m_e c^2}} \\
+&= \frac{1.23984\ \text{keV·nm}}{231.5\ \text{keV}} \approx 5.4\ \text{pm},
+\end{aligned}
 ```
 
 so diffraction is irrelevant. Electron scattering in the resist and substrate, beam optics,
-and resist chemistry set the resolution instead. The real limit is **speed**, because a beam
+and resist chemistry set the resolution instead. The real limit is speed, because a beam
 of current $I$ must deliver a charge dose $D$ to every point of the area $A$ it writes:
 
 ```math
@@ -254,8 +238,8 @@ Nanofabrication, founded in Vienna in 1985, integrated the MBMW alpha tool in 20
 shipped MBMW-101 production tools since 2016 (for the 7 nm node) and second-generation
 MBMW-201 tools since 2019 [16, 17]. The architecture uses 262,144 programmable beams, "each
 beam … 10nm", at 50 keV [18]. Intel invested in IMS in 2009 and had bought it by 2016
-[16, 18]. In 2023 Intel sold a 20% stake to Bain Capital at a valuation of about $4.3 billion
-and a 10% stake to TSMC [19, 20]. NuFlare shipped its first multi-beam writer by
+[16, 18]. In 2023 Intel sold a 20 % stake to Bain Capital at a valuation of about $4.3 billion
+and a 10 % stake to TSMC [19, 20]. NuFlare shipped its first multi-beam writer by
 2017 [18].
 
 **Wafers: demonstrated, then abandoned.** MAPPER Lithography aimed for a 13,000-beam direct
@@ -263,7 +247,7 @@ writer but built "a system with 1,352 beams for a modest throughput of 1 wafer a
 The company went bankrupt on 28 December 2018 with about 270 staff [21]. ASML acquired its
 assets but said it would not continue the technology [8].
 
-**highuvlith:** not modeled. The simulator's masks are ideal thin transmittances
+**What highuvlith models here.** No writer. The simulator's masks are ideal thin transmittances
 ([masks](../masks.md)). Its OPC and ILT modules
 ([research modules](../research-modules.md)) produce the kind of corrected, increasingly
 curvilinear shapes that pushed the industry to multi-beam writers. How a writer renders those
@@ -272,10 +256,10 @@ shapes is outside the model.
 One electron-beam question is modelled, and it is not about any of these tools. The
 [heralded ghost lithography](../processes/ghost-lithography.md) module (`ghost.rs`, 🧪) asks
 what a writer would deliver if a detected photon announced each electron and a gate admitted
-only the announced ones: a dose that can be counted instead of left to Poisson statistics, at
-less than a hundredth, down to about a hundred-thousandth, of the beam current for its
-assumed design points, and about one part in 38,000 down to about one part in 4.5 million with the
-pair sources as published. That makes the $t = DA/I$ arithmetic above worse, not better. No such writer exists,
+only the announced ones. The dose could then be counted instead of left to Poisson statistics.
+The price is beam current: the writer keeps less than a hundredth of it, down to about a
+hundred-thousandth, for its assumed design points, and about one part in 38,000 down to about
+one part in 4.5 million with the pair sources as published. That makes the $t = DA/I$ arithmetic above worse, not better. No such writer exists,
 and the module models no electron column, no scattering and no proximity effect. The
 experiments it starts from, their sources and the numbers are under
 [Heralded electrons and ghost images](quantum-and-exotic.md#heralded-electrons-and-ghost-images).
@@ -289,17 +273,20 @@ pattern already on the wafer then acts as the mask, and new material lands in se
 positions. That can relieve the overlay budget that makes stacked vias and caps so hard to
 print. In practice selectivity is finite: nuclei eventually form on the non-growth surface,
 so selective films are thin or need corrective steps. Parsons and Clark's review [22] covers
-the fundamentals, applications and outlook. We found no verified public figure for ASD use in volume
-manufacturing, so we rate it "Demonstrated in the lab".
+the fundamentals, applications and outlook. We found no verified public figure for ASD use in
+volume manufacturing, so we rate it **Demonstrated**.
 
-**highuvlith:** not modeled. There is no deposition or surface-chemistry model.
+**What highuvlith models here.** Nothing: there is no deposition or surface-chemistry model.
 
 ## Interference and Talbot lithography: patterns without a projection lens
 
 Two mutually coherent plane waves crossing at half-angle $\theta$ write fringes of period
 
 ```math
-\Lambda = \frac{\lambda}{2\sin\theta}, \qquad \text{half-pitch} = \frac{\lambda}{4\sin\theta} \ge \frac{\lambda}{4}.
+\begin{aligned}
+\Lambda &= \frac{\lambda}{2\sin\theta}, \\
+\text{half-pitch} &= \frac{\lambda}{4\sin\theta} \ge \frac{\lambda}{4}.
+\end{aligned}
 ```
 
 There is no mask image to focus, so the fringes have enormous depth of field, and the
@@ -308,16 +295,17 @@ The price is generality: interference prints only periodic patterns.
 
 **EUV-IL at PSI.** The XIL-II beamline of the Swiss Light Source filters an undulator beam
 through a pinhole to make it spatially coherent. It covers 70–500 eV, with a flux of
-3 × 10¹⁵ photons s⁻¹ cm⁻² per 4% bandwidth per 0.3 A at 92 eV on a 5 × 5 mm² spot [24]. Its
+3 × 10¹⁵ photons s⁻¹ cm⁻² per 4 % bandwidth per 0.3 A at 92 eV on a 5 × 5 mm² spot [24]. Its
 record progression tracks the physics:
 
 - 7 nm half-pitch (14 nm period) in silicon- and hafnium-based resists (2015) [23];
 - 6 nm half-pitch (2016) [25];
 - 5 nm half-pitch in HSQ (2024), with a new *mirror-based* interferometer that sidesteps the
   falling diffraction efficiency of transmission gratings near the diffraction limit [26].
-  By the equation above, 5 nm half-pitch at 13.5 nm needs $\sin\theta = 13.5/(4 \times 5)
-  = 0.675$. That exceeds the 0.55 NA of today's High-NA scanners, though not the 0.75 studied
-  for Hyper-NA (see [High-NA and Hyper-NA](high-na-and-hyper-na.md)).
+
+By the equation above, 5 nm half-pitch at 13.5 nm needs $\sin\theta = 13.5/(4 \times 5) = 0.675$.
+That exceeds the 0.55 NA of today's High-NA scanners, though not the 0.75 studied for Hyper-NA
+(see [High-NA and Hyper-NA](high-na-and-hyper-na.md)).
 
 EUV-IL is also how resists are screened below 13.5 nm. Mojarad et al. compared resists at
 beyond-EUV 6.x nm and 13.5 nm and found that inorganic resists performed much better at
@@ -350,7 +338,7 @@ z_T = \frac{2p^2}{\lambda} \quad \text{(paraxial)}.
 ![Animation: a cursor sweeps the Talbot carpet of a 100 nm grating, 25 percent open, at 13.5 nm, its profile drawn at right, pausing where the period halves, shifts by half and re-images; then a gap scanned from the Talbot length grows and its running average becomes the half-period DTL image.](../assets/images/sim/anim/talbot-flythrough-anim-light.svg#gh-light-mode-only)
 ![Animation: a cursor sweeps the Talbot carpet of a 100 nm grating, 25 percent open, at 13.5 nm, its profile drawn at right, pausing where the period halves, shifts by half and re-images; then a gap scanned from the Talbot length grows and its running average becomes the half-period DTL image.](../assets/images/sim/anim/talbot-flythrough-anim-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Fly through the carpet, then scan the gap: the running average converges to the half-period DTL image.</strong> Intensity behind a 100 nm binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact propagation; each drawn z step averages eight finer samples, display anti-aliasing); the cursor's row, drawn at right, pauses at z<sub>T</sub>/4, z<sub>T</sub>/2 and z<sub>T</sub>, where the paraxial carpet halves its period, shifts by p/2 and re-images (approximately, since at λ/p = 0.135 the high orders are non-paraxial); a 50 % open grating is uniform at z<sub>T</sub>/4 only paraxially with all orders (with these ±10 exact orders its contrast there is about 0.6). A gap scanned from z<sub>T</sub> then grows to one Talbot length while its average converges to the engine's displacement-Talbot image. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients); computed, not measured.</em></figcaption>
+<figcaption><strong>Fly through the carpet, then scan the gap: the running average converges to the half-period image of displacement Talbot lithography (DTL).</strong> The ±10 orders of a binary amplitude grating are propagated exactly. The cursor pauses where the paraxial carpet halves its period, shifts by p/2 and re-images; the exact one does so only approximately, because its high orders are non-paraxial. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients); computed, not measured.</em></figcaption>
 </figure>
 
 <details markdown="1">
@@ -389,35 +377,26 @@ printed arrays of 60 nm features [33]. A high-harmonic source at 29 nm (27th har
 sources are described on [Quantum and exotic](quantum-and-exotic.md) and on the simulator's
 [HHG](../sources/hhg.md) and [soft-X-ray laser](../sources/soft-xray-laser.md) pages.
 
-**Interference and Talbot methods print lattices, not circuits; their industrial niches are periodic structures.**
+> **Myth: interference lithography could replace the scanner.** Interference and Talbot methods
+> print lattices, not circuits. A chip layer needs line ends, cuts, vias and irregular routing.
+> Their industrial niches are periodic structures: gratings, photonics and resist research,
+> where EUV-IL has probed the limits of photon-based resolution years ahead of scanners.
 
-!!! warning "Myth: interference lithography could replace the scanner"
-    Interference and Talbot methods print lattices, not circuits. A chip layer needs line
-    ends, cuts, vias and irregular routing. Their industrial niches are periodic structures:
-    gratings, photonics and resist research, where EUV-IL has probed the limits of
-    photon-based resolution years ahead of scanners.
+**What highuvlith models here.** Two modules, both off the projection pipeline (no pupil, TCC
+or σ).
 
-**highuvlith.** Two modules, both off the projection pipeline (no pupil, TCC or σ):
-
-- [Interference & two-photon](../processes/interference-volumetric.md): implemented for the
-  analytic N-beam field (vector-component sum, so polarization-mismatch contrast loss is
-  captured); simplified for absorption and interfaces (scalar per-beam decay, no Fresnel
-  coefficients or substrate reflection). The matrix row reads ✅ Implemented (🔶 two-photon, scalar absorption). The Python entry point is `simulate_interference`.
-- [Talbot & EUV interference](../processes/talbot.md): **🔶**. It computes the Talbot carpet
-  (exact angular-spectrum or paraxial propagation), DTL and ATL stationary images in closed
-  form, and two-grating EUV-IL fringes that feed the same PAC and development tiers. It
-  assumes a thin, scalar (Kirchhoff) grating whose coefficients do not change across a
-  band, perfectly coherent normal illumination, and no Fresnel coefficients at the resist. It
-  has no mask-3D model, so it cannot capture the falling grating efficiency near the
-  diffraction limit that led PSI to a mirror-based design. The Python entry points are `highuvlith.api.simulate_talbot` and
-  `simulate_euv_il`.
+<!-- huv-table: stack -->
+| Module | What it computes | What it leaves out |
+|---|---|---|
+| [Interference & two-photon](../processes/interference-volumetric.md)<br>✅ Implemented (🔶 two-photon, scalar absorption) | The analytic N-beam field as a vector-component sum, so polarization-mismatch contrast loss is captured. In Python: `simulate_interference`. | Absorption and interfaces are simplified: scalar per-beam decay, no Fresnel coefficients or substrate reflection. |
+| [Talbot & EUV interference](../processes/talbot.md)<br>🔶 Simplified | The Talbot carpet (exact angular-spectrum or paraxial propagation), DTL and ATL stationary images in closed form, and two-grating EUV-IL fringes that feed the same PAC and development tiers. In Python: `highuvlith.api.simulate_talbot` and `simulate_euv_il`. | The grating is thin and scalar (Kirchhoff), with coefficients that do not change across a band; the illumination is perfectly coherent and normal; the resist has no Fresnel coefficients. Without a mask-3D model it cannot capture the falling grating efficiency near the diffraction limit that led PSI to a mirror-based design. |
 
 <figure markdown="span">
 
-![The Talbot carpet behind a 100 nm grating at 13.5 nm from exact propagation and its difference from the paraxial carpet, which is large in the fine structure carried by the higher orders; beside them the DTL image with half the period and the coherent row.](../assets/images/sim/site/site-talbot-exact-vs-paraxial-light.png#gh-light-mode-only)
-![The Talbot carpet behind a 100 nm grating at 13.5 nm from exact propagation and its difference from the paraxial carpet, which is large in the fine structure carried by the higher orders; beside them the DTL image with half the period and the coherent row.](../assets/images/sim/site/site-talbot-exact-vs-paraxial-dark.png#gh-dark-mode-only)
+![The Talbot carpet behind a 100 nm grating at 13.5 nm from exact propagation and its difference from the paraxial carpet, which is large in the fine structure carried by the higher orders; below them the DTL image with half the period and the coherent row.](../assets/images/sim/site/site-talbot-exact-vs-paraxial-light.png#gh-light-mode-only)
+![The Talbot carpet behind a 100 nm grating at 13.5 nm from exact propagation and its difference from the paraxial carpet, which is large in the fine structure carried by the higher orders; below them the DTL image with half the period and the coherent row.](../assets/images/sim/site/site-talbot-exact-vs-paraxial-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Exact against paraxial Talbot carpets.</strong> A 100 nm binary amplitude grating at 13.5 nm, ±10 orders: (a) exact angular-spectrum propagation and (b) its difference from the paraxial carpet, in units of 2p²/λ ≈ 1481 nm (dashed); at p/λ ≈ 7 the higher orders dephase, so the fine structure differs although the self-image moves only to ≈ 1475 nm; (c) the stationary DTL image at half the period. <em>Model: Talbot / DTL 🔶 (scalar thin mask, coherent normal illumination).</em></figcaption>
+<figcaption><strong>Exact propagation changes the carpet's fine structure, but the self-image moves only to ≈ 1475 nm.</strong> A 100 nm binary amplitude grating, 50 % open, at 13.5 nm, ±10 orders. The paraxial self-image lies at 2p²/λ ≈ 1481 nm (dashed); at p/λ ≈ 7 the higher orders dephase. (c) The image at the dashed gap, 1481 nm, and the DTL average, at half the period. <em>Model: Talbot / DTL 🔶 (scalar thin mask, coherent normal illumination).</em></figcaption>
 </figure>
 
 ## Atomic precision with a scanning tunnelling microscope
@@ -439,7 +418,7 @@ one crystal surface, and one pattern at a time. We found no throughput figure on
 pages we checked. HDL's natural domain is atomic-scale quantum and dopant devices, such as
 Fuechsle's transistor, not wafer-scale patterning.
 
-**highuvlith:** not modeled.
+**What highuvlith models here.** Nothing for this method.
 
 ## Light in a volume: two-photon and volumetric printing
 
@@ -451,7 +430,7 @@ method in 1997 with a 790 nm, 200 fs Ti:sapphire laser [39]. Kawata et al. used 
 quadratic response sharpens the voxel. For a Gaussian focus
 
 ```math
-I(r) \propto e^{-2r^2/w^2} \quad\Rightarrow\quad I^2(r) \propto e^{-4r^2/w^2},
+I(r) \propto e^{-2r^2/w^2} \;\Rightarrow\; I^2(r) \propto e^{-4r^2/w^2},
 ```
 
 so the $1/e^2$ radius of the exposure shrinks by $\sqrt{2}$. Thresholding the polymerization
@@ -478,7 +457,7 @@ microfluidics and soft hydrogels. They are not rivals for chip lithography. They
 because their physics (nonlinear or two-colour thresholds, dose accumulated over many exposures,
 depth of focus) is lithography physics in a third dimension.
 
-**highuvlith.** The [interference & two-photon](../processes/interference-volumetric.md)
+**What highuvlith models here.** The [interference & two-photon](../processes/interference-volumetric.md)
 module has a scanned two-photon voxel writer (`GaussianFocus`, `write_voxels`,
 `voxels_to_pac`). It uses a scalar, paraxial Gaussian focus with no high-NA vector
 focusing, no polymerization kinetics or oxygen inhibition, and is Rust only. It also has
@@ -486,21 +465,22 @@ two-photon ($I^2$) kinetics for interference lattices, available in Python as
 `simulate_interference(..., two_photon=True)`: implemented for the field, simplified for
 absorption and kinetics, as the readiness table above records. The [volumetric exposure](../processes/volumetric-exposure.md) path is
 z-resolved *projection* exposure, not tomographic printing. Tomographic and xolographic
-printing are not modeled.
+printing are not modelled.
 
-**The MNSL module explores a moiré-stacked nanosphere variant we could not find a verified publication for; read its outputs as design exploration, not as a demonstrated process.**
-
-!!! note "An exploratory module: MNSL"
-    highuvlith also ships a moiré nanosphere module (MNSL, 🧪 Theoretical in the
-    [capability matrix](../capability-matrix.md)). It computes the emission pattern of
-    stacked, mutually rotated nanosphere arrays: a heuristic Rayleigh-polarizability emission per sphere, moiré
-    interference and single-plane substrate coupling
-    ([research modules](../research-modules.md)). Nanosphere (colloidal) lithography is an
-    established laboratory technique [45]. We did not find a verified publication of the
-    moiré-stacked lithographic variant this module explores. Read its outputs as design
-    exploration, not as a prediction of a demonstrated process.
+> **An exploratory module: moiré nanospheres.** highuvlith also ships a moiré nanosphere module (MNSL, 🧪
+> Theoretical in the [capability matrix](../capability-matrix.md)). It computes the emission
+> pattern of stacked, mutually rotated nanosphere arrays: a heuristic Rayleigh-polarizability
+> emission per sphere, moiré interference and single-plane substrate coupling
+> ([research modules](../research-modules.md)).
+>
+> Nanosphere (colloidal) lithography is an established laboratory technique [45]. We did not
+> find a verified publication of the moiré-stacked lithographic variant this module explores.
+> Read its outputs as design exploration, not as a prediction of a demonstrated process.
 
 ## Try it in highuvlith
+
+Three examples from the interference and Talbot families: fringes set by geometry, images that
+repeat behind a grating, and a period that does not depend on the wavelength.
 
 ### Interference fringes set by geometry alone
 
@@ -562,14 +542,6 @@ for name in ("coherent_image", "stationary_image"):
     stationary_image  dominant period 50 nm
     ```
 
-<figure markdown="span">
-
-![A Talbot carpet: the intensity behind a 100 nm grating, 25 percent open, lit at 13.5 nm repeats itself at the Talbot length and shows shifted and frequency-doubled images in between; below it, the displacement Talbot image averaged over the gap has half the grating period.](../assets/images/sim/talbot-carpet-light.png#gh-light-mode-only)
-![A Talbot carpet: the intensity behind a 100 nm grating, 25 percent open, lit at 13.5 nm repeats itself at the Talbot length and shows shifted and frequency-doubled images in between; below it, the displacement Talbot image averaged over the gap has half the grating period.](../assets/images/sim/talbot-carpet-dark.png#gh-dark-mode-only)
-
-<figcaption><strong>The grating re-images itself at the Talbot length, and averaging over the gap halves the period.</strong> (a) Intensity behind a 100 nm-period binary amplitude grating, 25 % open, at 13.5 nm (±10 orders, exact angular-spectrum propagation): self-images at z<sub>T</sub> (1475 nm for the ±1 orders, 2p²/λ ≈ 1481 nm paraxially), shifted and period-halved images between, and a fine herringbone where the high orders beat; each drawn z step averages eight finer samples (display anti-aliasing); a 50 % open grating is uniform at z<sub>T</sub>/4 only paraxially with all orders (with these ±10 exact orders its contrast there is about 0.6). (b) The image averaged over a scanned gap (displacement Talbot lithography) has half the period. <em>Model: Talbot / DTL / ATL 🔶 (scalar thin mask, coherent normal illumination, wavelength-independent grating coefficients).</em></figcaption>
-</figure>
-
 ### Two-grating EUV-IL is wavelength-independent
 
 The fringe period is $p/(2m)$ at any wavelength; only the diffraction angle and the
@@ -609,7 +581,7 @@ changes with wavelength.
 
 ## Key takeaways
 
-- **The verdict:** several alternatives run in factories, none on the critical layers of logic chips. Projection lithography wins leading-edge chips by combining arbitrary layouts, nanometre
+- Projection lithography wins leading-edge chips by combining arbitrary layouts, nanometre
   overlay, high throughput and low defectivity. Each alternative trades at least one of
   these away.
 - **Nanoimprint** removes the optics and moves the limits to 1× templates, defects and
@@ -630,12 +602,12 @@ changes with wavelength.
   technologies.
 - highuvlith models the interference and Talbot families, two-photon kinetics and an
   analytic DSA, each graded in the table above. Nanoimprint, e-beam writers, ASD, STM lithography and
-  tomographic printing are not modeled. Its one electron-beam model,
+  tomographic printing are not modelled. Its one electron-beam model,
   [heralded ghost lithography](../processes/ghost-lithography.md), is a theoretical projection of
   a photon-gated writer that does not exist; it is rated on the
   [quantum page](quantum-and-exotic.md#heralded-electrons-and-ghost-images).
 
-**Where next:** ← [The stochastic frontier](stochastic-frontier.md) · [Quantum and exotic](quantum-and-exotic.md) → · Related: [interference & two-photon](../processes/interference-volumetric.md) · [Talbot & EUV interference](../processes/talbot.md) · [heralded ghost lithography](../processes/ghost-lithography.md) · [research modules](../research-modules.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [The stochastic frontier](stochastic-frontier.md) · [Quantum and exotic lithography](quantum-and-exotic.md) → · Related: [Interference & two-photon](../processes/interference-volumetric.md) · [Talbot lithography](../processes/talbot.md) · [Optimization & research](../research-modules.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 
@@ -658,7 +630,7 @@ changes with wavelength.
 17. C. Klein, E. Platzgummer, "MBMW-101: world's 1st high-throughput multi-beam mask writer," *Proc. SPIE* **9985**, 998505 (2016), [doi:10.1117/12.2243638](https://doi.org/10.1117/12.2243638).
 18. "Next-gen mask writer race begins," *Semiconductor Engineering*, 19 October 2017, [semiengineering.com](https://semiengineering.com/next-gen-mask-writer-race-begins/).
 19. "Week in review: semiconductor manufacturing, test," *Semiconductor Engineering*, 23 June 2023 (Intel stake sale to Bain Capital), [semiengineering.com](https://semiengineering.com/week-in-review-semiconductor-manufacturing-test-29/).
-20. "Chip industry week in review," *Semiconductor Engineering*, 15 September 2023 (10% stake to TSMC), [semiengineering.com](https://semiengineering.com/chip-industry-week-in-review-2/).
+20. "Chip industry week in review," *Semiconductor Engineering*, 15 September 2023 (10 % stake to TSMC), [semiengineering.com](https://semiengineering.com/chip-industry-week-in-review-2/).
 21. NOS, "Delftse chipmachinemaker Mapper failliet," 28 December 2018, [nos.nl](https://nos.nl/artikel/2265346-delftse-chipmachinemaker-mapper-failliet.html).
 22. G. Parsons, R. Clark, "Area-selective deposition: fundamentals, applications, and future outlook," *Chem. Mater.* **32**, 4920–4953 (2020), [doi:10.1021/acs.chemmater.0c00722](https://doi.org/10.1021/acs.chemmater.0c00722).
 23. N. Mojarad, M. Hojeij, L. Wang, J. Gobrecht, Y. Ekinci, "Single-digit-resolution nanopatterning with extreme ultraviolet light for the 2.5 nm technology node and beyond," *Nanoscale* **7**, 4031–4037 (2015), [doi:10.1039/c4nr07420c](https://doi.org/10.1039/c4nr07420c).

@@ -3,8 +3,8 @@
 //!
 //! Saves exactly what the app renders — a heatmap texture or a window
 //! screenshot read back from the GPU. Flat UI areas and smooth colormaps
-//! compress well; the earlier stored-block writer produced ~4 bytes per
-//! pixel (~20 MB for a 2× full-window capture).
+//! compress well; uncompressed they would take ~4 bytes per pixel (~20 MB
+//! for a 2× full-window capture).
 
 use std::path::Path;
 

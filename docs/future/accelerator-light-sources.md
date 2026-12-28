@@ -4,16 +4,16 @@ description: "Free-electron lasers, energy-recovery linacs, steady-state microbu
 
 # Accelerator light sources
 
-<p class="huv-lead">Every EUV scanner in a fab today gets its light from a tin plasma that turns kilowatts of laser light into a few hundred watts of 13.5 nm emission, limited by its own debris and heat. Particle accelerators make light differently — a relativistic electron beam in an undulator radiates at a wavelength set by its energy and the magnet period, coherently once the electrons are bunched on that scale. This page covers what each accelerator approach is, what it has actually demonstrated and at what power, what is still on paper, and what highuvlith's source models can and cannot say, with the production tin source as the yardstick.</p>
+<p class="huv-lead">Every EUV scanner in a fab today gets its light from a tin plasma that turns kilowatts of laser light into a few hundred watts of 13.5 nm emission, limited by its own debris and heat. Particle accelerators make light differently: a relativistic electron beam in an undulator radiates at a wavelength set by its energy and the magnet period, coherently once the electrons are bunched on that scale. This page covers what each accelerator approach is, what it has actually demonstrated and at what power, what is still on paper, and what highuvlith's source models can and cannot say, with the production tin source as the yardstick.</p>
 
-**Verdict (as of September 2026):** demonstrated accelerator EUV power is still sub-watt (0.35 W average at FLASH) while the tin source it must beat ships at 600 W with 1 kW shown; every kilowatt accelerator figure is a design study or a company claim.
+**Verdict (as of September 2026).** Demonstrated accelerator EUV power is still sub-watt (0.35 W average at FLASH) while the tin source it must beat ships at 600 W with 1 kW shown; every kilowatt accelerator figure is a design study or a company claim.
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the EUV → X-ray span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: EUV to X-rays', the rest is dimmed."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-future-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-future-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: EUV to X-rays', the rest is dimmed."></picture>
 
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
 </figure>
 
 **Five limits:** [k₁ ≥ 0.25](index.md#diffraction-and-the-resolution-floor) · [photons ∝ λ³/NA²](index.md#photons-and-shot-noise) · [Z-factor](index.md#resolution-roughness-and-dose) · [electron blur](index.md#electron-blur) · [throughput](index.md#throughput-and-cost)
@@ -23,13 +23,13 @@ description: "Free-electron lasers, energy-recovery linacs, steady-state microbu
 The tin source against the four accelerator families, demonstrated beside projected; the rest of the page is the evidence for each row.
 
 <!-- huv-table: stack -->
-| Source | Best **demonstrated** at or near EUV | Best **projected** for lithography | Main obstacle |
+| Source | Best demonstrated at or near EUV | Best projected for lithography | Main obstacle |
 |---|---|---|---|
 | Tin LPP | 1 kW (proof of concept) [4] | 1.5–2 kW [5] | Engineering scale-up: droplet rate, drive-laser power, optics heat load |
-| Linac / ERL FEL | 0.35 W at 18.2 nm (FLASH) [8] | 5–22 kW single source [10, 11, 13]; 38 kW at IF for 16 scanners (xLight) [17] | Facility scale and cost, availability, never built at EUV |
-| SSMB ring | microbunching and coherent radiation one turn after a 1064 nm modulation [19, 20] | > 1 kW per tool [21, 23] | Steady-state microbunching at a high laser harmonic (78 in the simulator preset); kW-class phase-locked lasers [21] |
-| ICS | none at EUV | simulator design point: 71 µW | Thomson cross-section; low γ spreads photons out of band |
-| LPA-FEL | ≈150 nJ/shot at 27 nm [25] | simulator upgrade-target preset: 5 mW | Energy spread, repetition rate, stability |
+| Linac / ERL FEL | 0.35 W at 18.2 nm (FLASH) [8] | 1.7–22 kW single source [10, 11, 13]; 38 kW at IF for 16 scanners (xLight) [17] | Facility scale and cost, availability, never built at EUV |
+| SSMB ring | Microbunching and coherent radiation one turn after a 1064 nm modulation [19, 20] | > 1 kW per tool [21, 23] | Steady-state microbunching at a high laser harmonic (78 in the simulator preset); kW-class phase-locked lasers [21] |
+| ICS | None at EUV | Simulator design point: 71 µW | Thomson cross-section; low γ spreads photons out of band |
+| LPA-FEL | ≈150 nJ/shot at 27 nm [25] | Simulator upgrade-target preset: 5 mW | Energy spread, repetition rate, stability |
 
 ## Readiness at a glance
 
@@ -46,7 +46,7 @@ The tin source against the four accelerator families, demonstrated beside projec
 | Laser-plasma-accelerator FEL (LPA-FEL) | **Demonstrated** (27 nm SASE gain; stable 420 nm operation) | 🔶 [`lpa_fel`](../sources/lpa-fel.md): spectrum and jitter live, FEL physics estimated |
 | Laser-wakefield betatron X-rays | **Demonstrated** (keV X-rays for imaging, not lithography) | 🧪 [`betatron`](../sources/betatron.md) |
 
-Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). A ✅ model of a source that does not yet exist is still a model of a source that does not yet exist.
+*Rung words follow the [readiness ladder](index.md#readiness-ladder); chips are the simulator's grades from the [capability matrix](../capability-matrix.md). A ✅ model of a source that does not yet exist is still a model of a source that does not yet exist.*
 
 <details markdown="1">
 <summary>Why these rungs</summary>
@@ -77,7 +77,7 @@ moved:
   [1]. In 2019, ASML authors described the 250 W source as giving a throughput
   capability "exceeding 140 wafers per hour at a dose of 20 mJ/cm²" [2].
 - **500 W** is ASML's stated source for the NXE:3800E, which is rated at 220 wafers per
-  hour at 30 mJ/cm². ASML also reported **740 W** demonstrated, with "measures identified
+  hour at 30 mJ/cm². ASML also reported 740 W demonstrated, with "measures identified
   to reach >1000W" [3].
 - **1,000 W** was demonstrated in April 2025, according to ASML's annual report [4]. When
   ASML made this public in February 2026, it described the source as working "under all
@@ -86,7 +86,7 @@ moved:
   [5, 6]. ASML expects this advance to lift output to about 330 wafers per hour per machine
   by 2030, up from 220 today [5].
 
-So the target an accelerator source must beat is **not** 250 W any more. It is a tin
+So the target an accelerator source must beat is no longer 250 W. It is a tin
 source heading for 1–2 kW per scanner. More power is wanted for dose more than for
 speed. Photon shot noise pushes doses up as features shrink (see the
 [stochastic frontier](stochastic-frontier.md)), and at a fixed dose throughput grows with
@@ -97,7 +97,7 @@ power until stage and wafer-handling overheads take over.
 ![Average power at 13.5 nm by source class from 1 µW to 10 kW: tin laser-produced plasma in production at 250–600 W and demonstrated to 1 kW inside the shaded HVM band, discharge plasma at tens of watts, FEL and SSMB designs of 1 to 38 kW as hollow projections, FLASH at 20 mW and HHG at a microwatt.](../assets/images/future/source-landscape-euv-light.svg#gh-light-mode-only)
 ![Average power at 13.5 nm by source class from 1 µW to 10 kW: tin laser-produced plasma in production at 250–600 W and demonstrated to 1 kW inside the shaded HVM band, discharge plasma at tens of watts, FEL and SSMB designs of 1 to 38 kW as hollow projections, FLASH at 20 mW and HHG at a microwatt.](../assets/images/future/source-landscape-euv-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>At 13.5 nm only tin plasma delivers HVM power; accelerator kilowatts are still designs.</strong> The 13.2–13.8 nm rows of the same dataset by source class, with in production, demonstrated and projected on separate lines; the xLight point is a company design shared by 16 scanners. <em>Data chart from source_power_vs_wavelength.csv; no model badge.</em></figcaption>
+<figcaption><strong>At 13.5 nm only tin plasma delivers HVM power; accelerator kilowatts are still designs.</strong> The 13.2–13.8 nm rows of the same dataset by source class, with in production, demonstrated and projected on separate lines; the xLight point is a company design shared by 16 scanners. <em>Reported values from source_power_vs_wavelength.csv, not simulated.</em></figcaption>
 </figure>
 
 ### Where the watts go
@@ -111,10 +111,9 @@ measured multilayer reflectances. Under them:
 
 ```math
 T_\text{IF→wafer} = 0.70^{10} \times 0.65 \approx 1.8\,\%
-\qquad\Rightarrow\qquad
-250\ \text{W at IF} \;\to\; \approx 4.6\ \text{W on the wafer.}
 ```
 
+Of 250 W at IF, about 4.6 W arrive on the wafer.
 At 30 mJ/cm² a 300 mm wafer with 84 full fields of 26 mm × 33 mm needs about
 $30\ \text{mJ/cm}^2 \times 721\ \text{cm}^2 \approx 22$ J. That is roughly 5 s of
 exposure at 4.6 W. Add the model's default overheads (0.1 s per field and 10 s per wafer)
@@ -124,19 +123,20 @@ productivity, not just more wafers.
 
 <figure markdown="span">
 
-![Log-power waterfall from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, the 1 kW target drawn hollow beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only)
-![Log-power waterfall from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, the 1 kW target drawn hollow beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only)
+![Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-light.png#gh-light-mode-only)
+![Power from 250 W at intermediate focus through ten mirrors at 0.70 and a 0.65 mask to 4.6 W on the wafer, with the 1 kW target beside it, and the time budget per wafer at 30 mJ/cm²: 5.0 s of exposure plus 18.4 s of overheads give 154 wafers per hour, 183 at 1 kW.](../assets/images/sim/site-watts-waterfall-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> 250 W at intermediate focus × 0.70¹⁰ × 0.65 leaves 4.6 W on the wafer, so a 300 mm wafer at 30 mJ/cm² (21.6 J, 84 fields) scans in 5.0 s, and 0.1 s per field plus 10 s per wafer of overheads make it 154 wafers per hour. The stated 1 kW target, drawn hollow, scans in 1.25 s yet buys only 183; every factor is a model assumption. <em>Model: Dose-limited wafer throughput 🔶.</em></figcaption>
+<figcaption><strong>Overheads, not watts, cap the model near 196 wafers per hour.</strong> With 250 W at intermediate focus, exposure takes about a fifth of the time per wafer; stepping between fields and changing wafers take the rest. The stated 1 kW target, four times the light, therefore gives only a fifth more wafers. The mirror, mask and overhead values are model assumptions, not a vendor's. <em>Model: Dose-limited wafer throughput 🔶.</em></figcaption>
 </figure>
 
 ## The landscape by source class
 
-The chart above is the 13.5 nm column of a wider dataset; the all-wavelength landscape, from the DUV lasers to the table-top sources, is drawn on the [quantum and exotic](quantum-and-exotic.md#exotic-compact-sources) page.
+The [chart of power at 13.5 nm](#the-bar-to-clear-power-at-intermediate-focus) shows one column of a wider dataset; the all-wavelength landscape, from the DUV lasers to the table-top sources, is drawn on the [quantum and exotic](quantum-and-exotic.md#exotic-compact-sources) page.
 
 <details markdown="1">
 <summary>Data: the accelerator-relevant points, with sources</summary>
 
+<!-- huv-table: stack -->
 | Source | λ (nm) | Reported average power | Status | Ref. |
 |---|---|---|---|---|
 | ASML tin LPP (NXE:3400B source) | 13.5 | 250 W at IF | Production (from 2017) | [1] |
@@ -168,6 +168,9 @@ sit many orders of magnitude further down.
 
 ## Free-electron lasers: from user facility to fab utility
 
+Free-electron lasers already exist at EUV wavelengths, as user facilities built for peak
+brightness. Lithography asks them for average power.
+
 ### The physics in four equations
 
 An electron with Lorentz factor $\gamma$ crossing a planar undulator of period
@@ -187,9 +190,10 @@ bandwidth are set by the Pierce parameter $\rho$ (typically $10^{-3}$ at these
 wavelengths), which also sets the efficiency [7]:
 
 ```math
-L_g \simeq \frac{\lambda_u}{4\pi\sqrt{3}\,\rho}, \qquad
-\frac{\Delta\lambda}{\lambda} \simeq 2\rho, \qquad
-P_\text{FEL,sat} \simeq \rho\,P_\text{beam}.
+\begin{aligned}
+L_g &\simeq \frac{\lambda_u}{4\pi\sqrt{3}\,\rho}, \qquad \frac{\Delta\lambda}{\lambda} \simeq 2\rho, \\
+P_\text{FEL,sat} &\simeq \rho\,P_\text{beam}.
+\end{aligned}
 ```
 
 The last relation is the one that matters for lithography. An FEL converts about
@@ -238,7 +242,7 @@ Accelerator EUV sources are not new ideas; every entry below is a proposal or a 
   same year DESY proposed a burst-mode, FLASH-technology linac FEL at 1.25 GeV with
   1.7 kW average power [11].
 - **2015.** Hosler and co-authors set out the considerations for an FEL-based EUV
-  lithography program [12], and KEK published its 10 kW-class ERL design [13].
+  lithography programme [12], and KEK published its 10 kW-class ERL design [13].
 - **2021–2023.** KEK built a mid-infrared SASE FEL at its compact ERL (cERL) test
   facility and observed lasing at 20 µm [16]. This is the first step of its EUV-FEL
   proof of concept. KEK's papers argue the case for an EUV-FEL source: no tin debris,
@@ -259,15 +263,10 @@ product. Its stated goal is "the world's most powerful Free Electron Lasers," an
 website claims "4X more EUV power" than today's most advanced source [17]. The dated
 milestones on its news page are:
 
-<details markdown="1">
-<summary>xLight's dated milestones</summary>
-
 - Pat Gelsinger joined as executive chairman (26 March 2025).
 - A $40 million Series B (22 July 2025).
 - A $150 million letter of intent with the US Department of Commerce under the CHIPS
   and Science Act (1 December 2025), finalized as an award on 2 June 2026 [17].
-
-</details>
 
 xLight's public SPIE Advanced Lithography 2026 slides [17] describe a dual-ERL system
 at 800 MeV. The FEL output is 120 kW, and after an assumed 25 % light transmission and
@@ -279,20 +278,18 @@ the NY CREATES Albany NanoTech complex, and xLight aims to use that prototype th
 domain" beats optical splitting, and that an FEL delivers about 35 % more in-band power
 at IF than an LPP for the same projection-optics heat load. All of these are the
 company's own design claims, not measurements. The page records them as
-*announced / in development*.
+**Announced**.
 
-**An FEL removes tin debris and moves power scaling to accelerator engineering; it changes nothing after the intermediate focus and adds availability, shielding, footprint and coherence problems of its own.**
-
-!!! warning "What an FEL does not fix"
-    An FEL removes tin debris and moves power scaling from plasma physics to
-    accelerator engineering. It does **not** remove what happens after IF: the
-    multilayer losses, the mask, the resist chemistry and the photon statistics are
-    the same at 13.5 nm whatever made the photon. It also adds problems a plasma
-    source does not have. Every scanner in the fab becomes dependent on one or two
-    accelerators, which puts a premium on availability; xLight claims 99 % by
-    design [17]. Other new problems are radiation shielding, a large footprint, and
-    managing the FEL's high coherence (speckle) in an illuminator designed for an
-    incoherent plasma.
+> **What an FEL does not fix.** An FEL removes tin debris and moves power scaling from plasma
+> physics to accelerator engineering. It does not remove what happens after IF: the multilayer
+> losses, the mask, the resist chemistry and the photon statistics are the same at 13.5 nm
+> whatever made the photon.
+>
+> It also adds problems a plasma source does not have. Every scanner in the fab becomes
+> dependent on one or two accelerators, which puts a premium on availability; xLight claims
+> 99 % by design [17]. Other new problems are radiation shielding, a large footprint, and
+> managing the FEL's high coherence (speckle) in an illuminator designed for an incoherent
+> plasma.
 
 ## Steady-state microbunching: coherence at storage-ring repetition rates
 
@@ -353,7 +350,7 @@ is 🧪 Theoretical.
 ![Steady-state microbunching: coherent EUV power rising as the square of the bunching factor, reaching 250 W near b = 0.073 and 1 kW near 0.146, and the microbunch length that bunching factor implies, a few nanometres.](../assets/images/sim/site/site-ssmb-bunching-light.png#gh-light-mode-only)
 ![Steady-state microbunching: coherent EUV power rising as the square of the bunching factor, reaching 250 W near b = 0.073 and 1 kW near 0.146, and the microbunch length that bunching factor implies, a few nanometres.](../assets/images/sim/site/site-ssmb-bunching-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>What SSMB's kilowatt assumes.</strong> Coherent power of the <code>ssmb()</code> model against the bunching factor b at 13.5 nm, P ∝ b² for the 1 A, 100-period, K = 1.6 radiator, and the rms microbunch length b implies for a Gaussian bunch, b = exp(−k²σ²/2) — the accelerator page's example. The 1 kW preset needs b ≈ 0.146, nanometre microbunches on every turn, which has not been demonstrated. <em>Model: SSMB 🧪.</em></figcaption>
+<figcaption><strong>What SSMB's kilowatt assumes.</strong> Coherent power of the <code>ssmb()</code> model against the bunching factor b at 13.5 nm, P ∝ b² for the 1 A, 100-period, K = 1.6 radiator, and the rms microbunch length b implies for a Gaussian bunch, b = exp(−k²σ²/2). The 1 kW preset needs b ≈ 0.146, nanometre microbunches on every turn, which has not been demonstrated. <em>Model: SSMB 🧪.</em></figcaption>
 </figure>
 
 ## Inverse Compton scattering: compact, and very dim
@@ -390,7 +387,7 @@ highuvlith's `ics` model makes the arithmetic explicit. Its `ics_compact_euv_13n
 design point collides 100 pC bunches with 10 mJ laser pulses at 100 MHz, which implies
 about 17 kW of electron-beam power and 1 MW of circulating laser power. It collects
 about 2.8 % of the scattered photons inside the 2 % band. The derived result is
-**≈71 µW**, about 3.5 million times short of 250 W. The model is 🧪 because a real
+≈71 µW, about 3.5 million times short of 250 W. The model is 🧪 because a real
 design would need, among other things, cavity-enhanced lasers at that power, and none
 has been built for this purpose.
 
@@ -411,16 +408,13 @@ real, and all of it is at the proof-of-principle level:
   confirmed longitudinal coherence, at a wavelength still far above EUV [27].
 - **2025–2026, LBNL BELLA.** SASE gain above 1000 at 420 nm, with more than 90 % of shots
   showing gain over an hour at 1 Hz [28]. Then over 8 h of continuous FEL operation
-  without operator input, with 100 MeV beams at **1 Hz** [29].
+  without operator input, with 100 MeV beams at 1 Hz [29].
 
-**The 2026 BELLA result ran at 1 Hz, not the "1,000 bunches per second" of the press coverage; the simulator's 1 kHz preset is an upgrade target, not a demonstrated rate.**
-
-!!! warning "Correction: 1 Hz, not 1 kHz"
-    Press coverage of the 2026 BELLA result described "1,000 bunches per second" [34].
-    The paper reports "100 MeV electron beams at 1 Hz" [29], and the companion gain
-    measurement was also taken at 1 Hz [28]. The simulator's
-    `lpa_fel_bella_25nm()` preset assumes a 1 kHz, 500 MeV *upgrade* target. That
-    repetition rate is a projection, not a demonstrated number.
+> **Correction: 1 Hz, not 1 kHz.** Press coverage of the 2026 BELLA result described "1,000
+> bunches per second" [34]. The paper reports "100 MeV electron beams at 1 Hz" [29], and the
+> companion gain measurement was also taken at 1 Hz [28]. The simulator's
+> `lpa_fel_bella_25nm()` preset assumes a 1 kHz, 500 MeV *upgrade* target: that repetition
+> rate is a projection, not a demonstrated number.
 
 The gap to lithography is large on two separate axes. **Power:** nanojoules to
 microjoules per shot at Hz-class rates means nanowatts to microwatts on average, eight
@@ -433,7 +427,7 @@ LPA-class beam, the energy-spread-to-$\rho$ ratio at 25 nm is about 1.9 and the 
 gain-length degradation parameter is about 49, which means no practical gain. That
 result is why the model stays 🔶 and keeps the imaging wavelength a set-point.
 
-**Betatron radiation**, the X-rays emitted by electrons oscillating inside the plasma
+Betatron radiation, the X-rays emitted by electrons oscillating inside the plasma
 wake, is the other laser-plasma light source. It produces broadband keV photons in
 femtosecond flashes [31–33] and is well suited to imaging. It offers nothing for EUV
 projection lithography. The simulator's [betatron model](../sources/betatron.md) (🧪)
@@ -443,24 +437,33 @@ lab-scale alternative to a synchrotron, and reports microwatts of average power.
 <details markdown="1">
 <summary>Accelerator EUV sources and the tin benchmark, dated</summary>
 
-- **1991 · Proposed** — FEL-based projection lithography proposed (Newnam) [9].
-- **2010 · Proposed** — steady-state microbunching proposed (Ratner and Chao) [18].
-- **2011 · Proposed** — multiturn ERL-FEL study, about 5 kW (Socol et al.) [10]; burst-mode SC-linac FEL design, 1.7 kW (DESY) [11].
-- **2015 · Proposed** — KEK 10 kW-class ERL-FEL design [13]; **Demonstrated** — FLASH reports 350 mW average at 18.2 nm [8].
-- **2016 · Proposed** — SLAC SSMB designs above 1 kW per tool [21].
-- **2017 · In production** — tin LPP reaches 250 W [1].
-- **2021 · Demonstrated** — SSMB mechanism shown at 1064 nm, one turn [19]; LPA-FEL gain at 27 nm (SIOM) [25]; cERL IR-FEL lases at 20 µm [16].
-- **2024 · Demonstrated** — 740 W tin LPP [3].
-- **2025 · Demonstrated** — 1 kW tin LPP proof of concept [4]; LPA-FEL gain above 1000 at 420 nm [28]; **Announced** — xLight Series B [17].
-- **2026 · Demonstrated** — LPA-FEL runs over 8 h at 1 Hz [29]; **Announced** — xLight CHIPS award finalized [17]; **In production** — 600 W LPP per ASML [5, 6].
+| Year | Rung | What happened |
+|---|---|---|
+| 1991 | **Proposed** | FEL-based projection lithography (Newnam) [9] |
+| 2010 | **Proposed** | Steady-state microbunching (Ratner and Chao) [18] |
+| 2011 | **Proposed** | Multiturn ERL-FEL study, about 5 kW (Socol et al.) [10]; burst-mode SC-linac FEL design, 1.7 kW (DESY) [11] |
+| 2015 | **Proposed** | KEK 10 kW-class ERL-FEL design [13] |
+| 2015 | **Demonstrated** | FLASH reports 350 mW average at 18.2 nm [8] |
+| 2016 | **Proposed** | SLAC SSMB designs above 1 kW per tool [21] |
+| 2017 | **In production** | Tin LPP reaches 250 W [1] |
+| 2021 | **Demonstrated** | SSMB mechanism shown at 1064 nm, one turn [19]; LPA-FEL gain at 27 nm (SIOM) [25]; cERL IR-FEL lases at 20 µm [16] |
+| 2024 | **Demonstrated** | 740 W tin LPP [3] |
+| 2025 | **Demonstrated** | 1 kW tin LPP proof of concept [4]; LPA-FEL gain above 1000 at 420 nm [28] |
+| 2025 | **Announced** | xLight Series B [17] |
+| 2026 | **Demonstrated** | LPA-FEL runs over 8 h at 1 Hz [29] |
+| 2026 | **Announced** | xLight CHIPS award finalized [17] |
+| 2026 | **In production** | 600 W LPP per ASML [5, 6] |
 
 </details>
 
 ## Try it in highuvlith
 
+Three runs of the source models: what every preset reports, what SSMB's kilowatt rests on, and
+what more power buys in wafers per hour.
+
 ### Every accelerator preset against the 250 W benchmark
 
-The presets are illustrative machines. Several are explicit **projections**, and
+The presets are illustrative machines. Several are explicit projections, and
 their docstrings say so. The benchmark is the production tin source's in-band
 power at IF.
 
@@ -482,7 +485,7 @@ for name, src in presets.items():
     print(f"{name:30s} {src.wavelength_nm:5.1f} nm {p:10.4g} W  {p / 250:9.2g} x 250 W")
 ```
 
-??? success "Output"
+???+ success "Output"
 
     ```text
     Sn LPP (production class)       13.5 nm        250 W          1 x 250 W
@@ -500,10 +503,10 @@ for the LPA-FEL target.
 
 <figure markdown="span">
 
-![Horizontal log-scale bars of the average power reported by each EUV-range source preset, from below a nanowatt to above ten kilowatts, with the 250 W and 1 kW high-volume-manufacturing lines; only the tin plasma presets and the accelerator projections reach the band.](../assets/images/sim/site/site-preset-power-bars-light.png#gh-light-mode-only)
-![Horizontal log-scale bars of the average power reported by each EUV-range source preset, from below a nanowatt to above ten kilowatts, with the 250 W and 1 kW high-volume-manufacturing lines; only the tin plasma presets and the accelerator projections reach the band.](../assets/images/sim/site/site-preset-power-bars-dark.png#gh-dark-mode-only)
+![Dots on a logarithmic scale for the average power of each EUV-range source preset, from below a nanowatt to above ten kilowatts, with the 250 W to 1 kW band of high-volume manufacturing; only the tin plasma presets and the accelerator projections reach the band.](../assets/images/sim/site/site-preset-power-bars-light.png#gh-light-mode-only)
+![Dots on a logarithmic scale for the average power of each EUV-range source preset, from below a nanowatt to above ten kilowatts, with the 250 W to 1 kW band of high-volume manufacturing; only the tin plasma presets and the accelerator projections reach the band.](../assets/images/sim/site/site-preset-power-bars-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Every EUV-range source preset against the 250 W – 1 kW band.</strong> Each preset's <code>average_power_w</code> on a log axis, at the plane its family quotes (IF for the plasma sources; radiated, collected or emitted power for the rest), so compare orders of magnitude. The NXE:3400B chain is calibrated to 250 W at IF; filled bars are anchored to a shipping or demonstrated machine class, hollow dashed bars are projections. <em>Data chart from the presets' <code>average_power_w</code>; each family carries its own grade on its page. No model badge.</em></figcaption>
+<figcaption><strong>Every EUV-range source preset against the 250 W – 1 kW band.</strong> Each preset's <code>average_power_w</code> on a log axis, at the plane its family quotes (IF for the plasma sources; radiated, collected or emitted power for the rest), so compare orders of magnitude. The NXE:3400B chain is calibrated to 250 W at IF; filled dots are anchored to a shipping or demonstrated machine class, open dots are projections or design points. <em>From the presets' <code>average_power_w</code>; each family page grades its model.</em></figcaption>
 </figure>
 
 ### What SSMB's kilowatt assumes
@@ -526,7 +529,7 @@ for b in (0.02, 0.05, 0.0729, 0.1, 0.1458):
     print(f"b = {b:<6}  P = {src.average_power_w:7.1f} W   microbunch {sigma:.1f} nm rms")
 ```
 
-??? success "Output"
+???+ success "Output"
 
     ```text
     photon_energy                     91.84 eV
@@ -576,11 +579,12 @@ for dose in (30.0, 60.0, 100.0):
     for name, src in sources.items():
         t = src.wafer_throughput(dose_mj_cm2=dose)
         share = 16 if "ERL" in name else 1  # one ERL feeding 16 scanners
-        wph = 3600 / (t["total_time_per_wafer_s"] + t["exposure_time_per_wafer_s"] * (share - 1))
+        wait = t["exposure_time_per_wafer_s"] * (share - 1)
+        wph = 3600 / (t["total_time_per_wafer_s"] + wait)
         print(f"{dose:5.0f} mJ/cm²  {name:24s} {wph:6.1f} wph per scanner")
 ```
 
-??? success "Output"
+???+ success "Output"
 
     ```text
        30 mJ/cm²  Sn LPP ~250 W             153.9 wph per scanner
@@ -606,18 +610,18 @@ wafer time.
 ![Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling.](../assets/images/sim/site/site-wph-vs-dose-light.png#gh-light-mode-only)
 ![Wafers per hour versus resist dose for a 250 W tin source, a 1 kW SSMB projection and an ERL free-electron laser shared by 16 scanners; the tin source falls from about 154 to 103 wafers per hour between 30 and 100 mJ/cm2 while the others stay near the overhead-limited ceiling.](../assets/images/sim/site/site-wph-vs-dose-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults (ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose — the accelerator page's example; the ERL curve spreads one source over 16 scanners by multiplying each wafer's exposure time by 16, the page's back-of-envelope sharing, not a feature of the code. SSMB and ERL powers are projections. <em>Model: dose-limited throughput 🔶.</em></figcaption>
+<figcaption><strong>Power becomes throughput.</strong> <code>wafer_throughput()</code> with its defaults (ten mirrors at 0.70, mask 0.65, 84 fields, 0.1 s per field and 10 s per wafer) swept over dose. The ERL curve spreads one source over 16 scanners by multiplying each wafer's exposure time by 16, a back-of-envelope sharing, not a feature of the code. SSMB and ERL powers are projections. <em>Model: dose-limited throughput 🔶.</em></figcaption>
 </figure>
 
 ## Key takeaways
 
-- **The verdict:** demonstrated accelerator EUV power is sub-watt; every kilowatt figure is a design study or a company claim. The target has moved. Tin LPP went from 250 W (2017) to 600 W shipping and a 1 kW
+- The target has moved. Tin LPP went from 250 W (2017) to 600 W shipping and a 1 kW
   proof of concept (April 2025), with 1.5–2 kW on ASML's roadmap. An accelerator source
   must beat *that*, not 250 W.
 - FEL physics caps the efficiency at about $\rho \approx 10^{-3}$ of the beam power, so
   kilowatt EUV needs megawatt beams. Energy recovery (ERL) or a storage ring (SSMB) is
   what makes the average power plausible.
-- **Demonstrated** accelerator EUV power is still sub-watt: 0.35 W average at 18.2 nm at
+- Demonstrated accelerator EUV power is still sub-watt: 0.35 W average at 18.2 nm at
   FLASH. Every kilowatt figure (KEK, DESY, Socol et al., SLAC, Tsinghua, xLight) is a
   design study or a company claim.
 - SSMB's mechanism has been shown at 1064 nm for one turn. The 1 kW EUV case needs
@@ -625,12 +629,12 @@ wafer time.
   of the bunching factor.
 - ICS and laser-plasma FELs are compact but many orders of magnitude too dim for
   exposure. Their near-term value is in science and imaging, not in HVM lithography.
-- In highuvlith the FLASH-like FEL model is implemented; the ERL/CW-SC FEL, SSMB, ICS and
+- In highuvlith the FLASH-like FEL model is implemented; the ERL and CW-SC FELs, SSMB, ICS and
   betatron sources are theoretical projections with derived physics, and the LPA-FEL is
-  simplified — the table above carries the grades. Use `derived_quantities()` to see
+  simplified; the table above carries the grades. Use `derived_quantities()` to see
   exactly which assumption each number rests on.
 
-**Where next:** ← [Beyond EUV](beyond-euv.md) · [The stochastic frontier](stochastic-frontier.md) → · Related: [source families](../sources/index.md) · [LPP](../sources/lpp.md) · [XFEL](../sources/xfel.md) · [SSMB](../sources/ssmb.md) · [inverse Compton](../sources/inverse-compton.md) · [LPA-FEL](../sources/lpa-fel.md) · [betatron](../sources/betatron.md) · [capability matrix](../capability-matrix.md)
+**Where next:** ← [Beyond EUV](beyond-euv.md) · [The stochastic frontier](stochastic-frontier.md) → · Related: [the source families](../sources/index.md), above all [LPP](../sources/lpp.md), [XFEL](../sources/xfel.md), [SSMB](../sources/ssmb.md), [inverse Compton](../sources/inverse-compton.md), [LPA-FEL](../sources/lpa-fel.md) and [betatron](../sources/betatron.md)
 
 ## References and further reading
 

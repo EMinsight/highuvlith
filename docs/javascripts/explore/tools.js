@@ -1,10 +1,10 @@
-/* explore/tools.js — Tool data explorer (owner: e10). A data chart of docs/figures/history/litho_tools.csv, not a
+/* explore/tools.js — Tool data explorer. A data chart of docs/figures/history/litho_tools.csv, not a
  * model: no physics, no engine, no grade. It is not the Rust engine and computes nothing the history pages do not
  * (λ/NA and k₁ = R·NA/λ, the indicator the tool-data page derives and qualifies).
  * Exports: name, physics (the pure data functions, named so by the kit's module convention; no physics inside):
  *   parseCSV(text) -> { header, rows }, toTools(table) -> { tools, columns, missing }, classOf(tool) -> class id,
  *   value(tool, q), quantities(columns), filter(tools, f), sort(tools, key, dir), format(q, v), slug(text),
- *   dataUrl(doc), CLASSES, QUANTITIES, COLUMNS; meta { title, needs, scenarios }; init(root, link, kit).
+ *   CLASSES, QUANTITIES, COLUMNS; meta { title, needs, scenarios }; init(root, link, kit).
  * Data: fetched once per visit from <site root>/assets/data/litho_tools.csv (published by docs/hooks/data_assets.py
  *   from the one source file; no committed copy). The header is read, not assumed: a missing column disables the
  *   quantities that need it, and a missing required column stops the explorer with a message.
@@ -165,30 +165,16 @@
     switch (q) {
       case "lambda": return v === Math.round(v) ? v.toFixed(0) : String(+v.toFixed(1));
       case "na": return String(+v.toPrecision(3));
-      case "res": case "lna": return v.toFixed(0);
+      case "res": case "lna": return Math.round(v).toLocaleString("en-US");
       case "k1": return v.toFixed(2);
       case "year": return String(v);
     }
     return String(v);
   }
 
-  /* The CSV's URL when kit.siteRoot() has none: the directory above javascripts/explore-loader.js, else Material's
-     #__config base (relative to the page). */
-  function dataUrl(doc) {
-    var s = doc && doc.querySelector ? doc.querySelector('script[src*="explore-loader.js"]') : null;
-    var src = s ? s.src || s.getAttribute("src") : "";
-    if (src) return src.replace(/javascripts\/explore-loader\.js(\?.*)?$/, "") + DATA_PATH;
-    var cfg = doc && doc.getElementById ? doc.getElementById("__config") : null;
-    try {
-      var base = cfg ? JSON.parse(cfg.textContent).base : null;
-      if (typeof base === "string") return base.replace(/\/?$/, "/") + DATA_PATH;
-    } catch (e) { /* no config */ }
-    return null;
-  }
-
   var physics = {
     parseCSV: parseCSV, toTools: toTools, classOf: classOf, value: value, quantities: quantities, filter: filter,
-    sort: sort, format: format, slug: slug, dataUrl: dataUrl, CLASSES: CLASSES, QUANTITIES: QUANTITIES, COLUMNS: COLUMNS
+    sort: sort, format: format, slug: slug, CLASSES: CLASSES, QUANTITIES: QUANTITIES, COLUMNS: COLUMNS
   };
 
   /* Scenario notes: every number is read back from the data in tests/explore-tools.test.mjs. */
@@ -241,7 +227,7 @@
     CLASSES.forEach(function (c) { classOn[c.id] = true; });
 
     var yField = kit.selectField({ label: "Plot against year", options: QUANTITIES.map(function (q) { return [q.id, q.label]; }), value: "res", onChange: now });
-    var out = kit.tiles([["count", "Tools shown"], ["span", "Years"], ["extreme", "Extreme shown"]]);
+    var out = kit.tiles([["count", "Tools shown", "tools"], ["span", "Years", "years"], ["extreme", "Extreme shown"]]);
     var msg = kit.message();
     var speak = kit.announcer();
 
@@ -283,7 +269,7 @@
     // The plot reads its panel options at every draw, so the y quantity switches the axis by editing this object.
     var axis = { yLabel: QUANTITIES[0].axis, logY: true };
     var plot = kit.linePlot({
-      root: root, label: "Loading the tool data…", xLabel: "year", panels: [axis],
+      root: root, label: "Loading the tool data…", xLabel: "year", years: true, panels: [axis],
       probeLabel: "Read the tools one by one, in year order",
       readoutPoint: function (pt) { return readout(pt.tool); }
     });
@@ -312,8 +298,8 @@
     // The class toggles are the plot's key (colour and shape), so they sit right above it; y and makers are controls.
     var controls = kit.controls("Tool data inputs", [kit.group("Plot", [yField]), makerGroup]);
     kit.layout(box, {
-      readouts: [out, msg, speak],
-      main: [classGroup, plot, kit.hint("Hover or touch a point to read that tool; with the keyboard, Tab to the plot and use the arrow keys to step through the tools in year order (Escape hides the readout)."), caveat],
+      readouts: [out, speak],
+      main: [msg, classGroup, plot, kit.hint("Point at or touch a tool to read it, or Tab to the plot and step through the tools in year order with the arrow keys; Escape hides the readout."), caveat],
       side: [controls],
       after: [details]
     });
@@ -414,7 +400,7 @@
       var total = data.tools.length;
 
       var years = picked.map(function (t) { return t.year; });
-      out.set.count(picked.length + " of " + total, plotted.length + " plotted (" + (picked.length - plotted.length) + " without " + q.short + ")");
+      out.set.count(picked.length + " of " + total, plotted.length + " plotted (" + (picked.length - plotted.length) + "\u00a0without\u00a0" + q.short + ")");
       out.set.span(years.length ? Math.min.apply(null, years) + "–" + Math.max.apply(null, years) : "—", "first year of each model");
       var best = null;
       plotted.forEach(function (t) {
@@ -422,7 +408,7 @@
         if (!best || (q.best === "min" ? v < best.v : v > best.v)) best = { t: t, v: v };
       });
       var bestN = best ? plotted.filter(function (t) { return format(q.id, value(t, q.id)) === format(q.id, best.v); }).length : 0;
-      out.set.extreme(best ? format(q.id, best.v) + q.unit : "—", best ? q.bestWord + ": " + best.t.model + ", " + best.t.year + (bestN > 1 ? " (first of " + bestN + ")" : "") : "nothing plotted");
+      out.set.extreme(best ? format(q.id, best.v) + q.unit : "—", best ? q.bestWord + ": " + best.t.model + ", " + best.t.year + (bestN > 1 ? " (first\u00a0of\u00a0" + bestN + ")" : "") : "nothing plotted");
       msg.show(picked.length ? null : "No tool matches these filters. Use Show all to bring every tool back.");
 
       var r = yRange(q);
@@ -461,9 +447,8 @@
       plot.label("The tool data could not be loaded.");
     }
 
-    var url = kit.siteRoot && kit.siteRoot() ? kit.siteRoot() + DATA_PATH : dataUrl(doc);
+    var url = kit.siteRoot() + DATA_PATH;
     if (!win || typeof win.fetch !== "function") failed("this browser cannot fetch it");
-    else if (!url) failed("its address is unknown");
     else {
       load(win, url).then(function (text) {
         if (!live) return;

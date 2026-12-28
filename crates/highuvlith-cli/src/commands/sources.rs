@@ -681,7 +681,7 @@ mod tests {
         assert_eq!(names.len(), PRESETS.len(), "duplicate preset names");
     }
 
-    /// Spot checks against the WP-C / WP-D notes.
+    /// Spot checks of preset powers and wavelengths.
     #[test]
     fn test_preset_numbers_match_the_source_models() {
         let power = |f: &str, n: &str| find(f, n).average_power_w().unwrap();

@@ -1,11 +1,18 @@
 {#- Theme overrides for the highuvlith site (theme.custom_dir in mkdocs.yml):
-    * extrahead: og:/twitter link-preview metadata from the page's `description:`;
-    * content: one inert marker naming the page's top-level section, so the stylesheet can
-      bind the section hue (DESIGN §4.2) without a hook and instant navigation stays safe. -#}
+    * extrahead: font preloads, and og:/twitter link-preview metadata from the page's `description:`, with one
+      picture for the whole site (scripts/make_card.mjs draws it from the home page);
+    * content: one inert marker naming the page's top-level section, and whether the page is a section's landing
+      page; the stylesheet uses it to lay out the home, not-found and landing pages, and it stays right under
+      instant navigation. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
   {{ super() }}
+  {#- The two faces every page starts with; the italic and the title cut load when a page uses them. -#}
+  {%- for face in ["huv-serif", "huv-sans"] %}
+  <link rel="preload"{{ {'href': ('assets/fonts/' ~ face ~ '.woff2') | url} | xmlattr }} as="font" type="font/woff2" crossorigin>
+  {%- endfor %}
+  <meta name="color-scheme" content="dark light">
   {#- Link-preview metadata. A page can set `description:` in its front matter. -#}
   {%- if page and page.meta and page.meta.description -%}
     {%- set huv_description = page.meta.description -%}
@@ -24,25 +31,31 @@
   {%- if page and page.canonical_url %}
   <meta property="og:url" content="{{ page.canonical_url }}">
   {%- endif %}
-  <meta name="twitter:card" content="summary">
+  {%- if config.site_url %}
+  <meta property="og:image" content="{{ config.site_url }}assets/brand/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How small can light print? One micrometre of wafer with the lines of seven exposure tools, from 545 nm to 8.6 nm half-pitch.">
+  {%- endif %}
+  <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
 
 {% block content %}
   {#- page.ancestors is nearest-first (mkdocs/structure/__init__.py), so [-1] is the top-level
       section; top-level pages have no ancestors: the home page is "Home", the Playground falls
-      through .get()'s default to "simulator" by design (DESIGN §4.2). -#}
+      through .get()'s default to "simulator" on purpose. -#}
   {%- set huv_root = page.ancestors[-1].title if page.ancestors else ("Home" if page.is_homepage else "") -%}
   {%- set huv_map = {"Home": "home", "History": "history", "Process Nodes": "nodes", "The Future": "future",
                      "Simulator": "simulator", "Reference": "reference", "Develop": "reference", "Playground": "simulator"} -%}
-  <span class="huv-section" data-huv-section="{{ huv_map.get(huv_root, 'simulator') }}" hidden></span>
+  <span class="huv-section" data-huv-section="{{ huv_map.get(huv_root, 'simulator') }}"{% if page.is_index and page.ancestors %} data-huv-landing{% endif %} hidden></span>
   {{ super() }}
 {% endblock %}
 
-{#- Colour-scheme crossfade (polish pass c2). Material switches the palette on the radio's change
+{#- Colour-scheme crossfade. Material switches the palette on the radio's change
     event; this replays that event inside a view transition, so the two schemes crossfade (opacity of
-    two snapshots, never layout; duration in extra.css §10). Skipped under prefers-reduced-motion,
+    two snapshots, never layout; duration in extra.css). Skipped under prefers-reduced-motion,
     while the site's motion toggle is paused, and where the browser has no view transitions: an
-    instant cut, as before. Inline, so it costs no request; it is not in layout.js (size ceiling). -#}
+    instant cut. Inline, so it costs no request; it is not in layout.js (size ceiling). -#}
 {% block scripts %}
   {{ super() }}
   <script>
@@ -53,10 +66,11 @@
         if (replaying || !document.startViewTransition || !input.closest || !input.closest("[data-md-component=palette]")) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-huv-motion") === "paused") return;
         e.stopImmediatePropagation();
-        document.startViewTransition(function () {
+        var fade = document.startViewTransition(function () {
           replaying = true;
           try { input.dispatchEvent(new Event("change", { bubbles: true })); } finally { replaying = false; }
         });
+        fade.ready.catch(function () {});  // a tab in the background switches without the fade
       }, true);
     })();
   </script>

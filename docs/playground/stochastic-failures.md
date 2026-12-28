@@ -8,19 +8,25 @@ description: "A browser explorer for stochastic printing failures: the exact Poi
 
 **Status:** 🔶 Simplified — the exact Poisson probability that one feature absorbs too few photons, under a failure rule that is an assumption you set, computed in your browser; photon shot noise only; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Why can't the dose fall as features shrink? A contact is exposed by a countable number of absorbed photons, and that number scatters from contact to contact by Poisson statistics. With something like 10¹⁰ vias on a chip, the rare one that receives too few decides the yield, so each may fail only about once in 10¹², deep in the tail of the count. Start at the opening state, then shrink the contact. A teaching toy for photon shot noise alone, with a failure rule that is an assumption, not resist physics; the engine has no failure model, as the <a href="../future/stochastic-frontier.md">stochastic frontier</a> page explains.</p>
+<p class="huv-lead">Why can't the dose fall as features shrink? A contact is exposed by a countable number of absorbed photons, and that number scatters from contact to contact by Poisson statistics.</p>
 
 <figure markdown="span">
 
 ![Two charts for round contacts at 13.5 nm. Left: log10 failure probability against dose for 14, 20 and 28 nm, near-straight falling lines, the 20 nm one at 1.9 × 10⁻¹¹ at 30 mJ/cm². Right: the dose for 10⁻¹² against diameter, 33.9 mJ/cm² at 20 nm, rising as one over the area.](../assets/images/playground/playground-stochastics-light.svg#gh-light-mode-only)
 ![Two charts for round contacts at 13.5 nm. Left: log10 failure probability against dose for 14, 20 and 28 nm, near-straight falling lines, the 20 nm one at 1.9 × 10⁻¹¹ at 30 mJ/cm². Right: the dose for 10⁻¹² against diameter, 33.9 mJ/cm² at 20 nm, rising as one over the area.](../assets/images/playground/playground-stochastics-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The explorer's opening state.</strong> Round contacts at 13.5 nm with f<sub>abs</sub> 0.16 and the assumed rule that a contact fails when it absorbs at least 20 % fewer photons than its mean (m 0.2). Left: the exact Poisson failure probability against dose for 14, 20 and 28 nm contacts, the normal approximation Φ(−m√N̄) dashed for 20 nm, the 10⁻¹² target dotted; at 30 mJ/cm² the 20 nm contact absorbs 1025 photons on average and fails with probability 1.9 × 10⁻¹¹. Right: the dose that brings each diameter to the target, 33.9 mJ/cm² at 20 nm, for f<sub>abs</sub> 0.16 and 0.41; it scales as 1/d². Photon shot noise only. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The explorer's opening state.</strong> Round contacts at 13.5 nm that absorb 0.16 of the light and fail, by an assumed rule, with 20 % fewer photons than their mean. Left: the exact Poisson failure probability against dose (dashed: normal approximation; dotted: the 10⁻¹² target); at 30 mJ/cm² the 20 nm contact absorbs 1025 photons and fails with probability 1.9 × 10⁻¹¹. Right: the dose that reaches the target, 33.9 mJ/cm² at 20 nm, scales as 1/d². <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="stochastics">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+With something like 10¹⁰ vias on a chip, the rare one that receives too few decides the yield, so each
+may fail only about once in 10¹², deep in the tail of the count. Start at the opening state, then
+shrink the contact. This is a teaching toy for photon shot noise alone, with a failure rule that is an
+assumption, not resist physics; the engine has no failure model, as the
+[stochastic frontier](../future/stochastic-frontier.md) page explains.
 
 ## What to try
 

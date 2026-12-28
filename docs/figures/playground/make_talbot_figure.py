@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Talbot-carpet explorer's static fallback figure (``playground-talbot``, owner e7).
+"""The Talbot-carpet explorer's static fallback figure (``playground-talbot``).
 
 One scripted SVG pair (svgkit plus the standard library, so platform independent) that stands in
 for ``docs/javascripts/explore/talbot.js`` where JavaScript does not run (github.com, print, no-JS);
@@ -29,14 +29,15 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
 
+import explorer_panel as P  # noqa: E402
 import registry  # noqa: E402
 import svgkit as K  # noqa: E402
 
 OUT = registry.IMAGES / "playground"
 GENERATOR = "docs/figures/playground/make_talbot_figure.py"
-TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em>"
+TRAILER = "<em>Closed-form toy, same formulas as the explorer; not the engine.</em>"
 
 # ---------------------------------------------------------------------------
 # The physics, from the equations
@@ -186,21 +187,6 @@ def opening_state() -> dict:
 # A small PNG writer (palette PNG, stored deflate: byte-identical on every platform and zlib build)
 # ---------------------------------------------------------------------------
 
-#: Viridis stops of the explorer's heat map (explore/kit-plots.js VIRIDIS).
-VIRIDIS = ("#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725")
-
-
-def viridis256() -> list[tuple[int, int, int]]:
-    stops = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in VIRIDIS]
-    out = []
-    for i in range(256):
-        t = i / 255 * (len(stops) - 1)
-        j = min(int(t), len(stops) - 2)
-        f = t - j
-        out.append(tuple(round(stops[j][c] * (1 - f) + stops[j + 1][c] * f) for c in range(3)))
-    return out
-
-
 def stored_zlib(raw: bytes) -> bytes:
     out = bytearray(b"\x78\x01")
     for i in range(0, max(1, len(raw)), 65535):
@@ -263,93 +249,56 @@ def _alt() -> str:
 
 def _caption() -> str:
     o = opening_state()
-    return ("<strong>The Talbot toy's opening state.</strong> A 100 nm binary amplitude grating, 25 % open, lit at 13.5 nm, orders "
-            "up to ±10 with exact angular-spectrum phases: (left) the carpet over two periods and two Talbot lengths "
-            f"z<sub>T</sub> = 2p²/λ = {o['zt']:.0f} nm, each cell the mean over its area, the quarter, half and full Talbot "
-            f"planes marked; (right) the profile at z<sub>T</sub>, bright under the open slits again (contrast "
-            f"{o['plane_contrast']:.3f}), and the exposure averaged over a one-z<sub>T</sub> gap scan from there: period "
-            f"{o['scan_period']:.0f} nm, half the mask period, contrast {o['scan_contrast']:.3f}, with a "
-            f"{100 * o['scan_residue']:.1f} % period-p residue. " + TRAILER)
+    return ("<strong>The Talbot toy's opening state.</strong> A 100 nm amplitude grating, 25 % open, at 13.5 nm, orders up to ±10. "
+            f"Left: the carpet over two periods and two Talbot lengths z<sub>T</sub> = 2p²/λ = {o['zt']:.0f} nm. "
+            f"Right: the profile at z<sub>T</sub>, bright under the slits again (contrast {o['plane_contrast']:.3f}), and the exposure "
+            f"averaged over a gap scan of one z<sub>T</sub>: period {o['scan_period']:.0f} nm, contrast {o['scan_contrast']:.3f}, with a "
+            f"{100 * o['scan_residue']:.1f} % residue of period p. " + TRAILER)
 
 
 def draw(theme: str) -> str:
-    o = opening_state()
+    o, c = opening_state(), P.SERIES[theme]
     zt = o["zt"]
-    s = K.Svg(900, 460, theme, "The Talbot toy's opening state", _alt(), generator=GENERATOR)
+    s = K.Svg(K.PLATE_W, 452, theme, "The Talbot toy's opening state", _alt(), generator=GENERATOR)
+    # the carpet
     rows, top = carpet()
-    lut = viridis256()
     idx = [[min(255, max(0, round(v / top * 255))) for v in row] for row in reversed(rows)]  # first PNG row = top = 2 z_T
-    x0, y0, w, h = 78, 44, 300, 320
-    s.text(x0, y0 - 14, "Carpet: intensity behind the grating", size=K.BASE, anchor="start", color="ink", weight=600)
-    s.add(f'<image x="{x0}" y="{y0}" width="{w}" height="{h}" preserveAspectRatio="none" href="{palette_png(idx, lut)}"/>')
-    s.rect(x0, y0, w, h, fill="none", stroke="axis", sw=1.2)
+    s.heading(0, 1, 430, "The carpet: intensity behind the grating")
+    s.rich(0, 44, "the grating lies along the bottom edge; light travels up")
+    ca = P.Panel(s, 45, 88, 271, 272, (-PITCH, PITCH), (0, 2 * zt))
+    s.rich(0, ca.y - 13, "z (nm)", color="muted")
+    s.add(f'<image x="{ca.x}" y="{ca.y}" width="{ca.w}" height="{ca.h}" preserveAspectRatio="none" href="{palette_png(idx, K.field_ramp())}"/>')
+    ca.yaxis([(0, "0"), (1000, "1,000"), (2000, "2,000")], grid=False)
+    ca.xaxis([(v, P.num(v)) for v in (-100, -50, 0, 50, 100)], label="x (nm)")
+    for frac, label in ((0.25, "z_T/4"), (0.5, "z_T/2"), (1.0, "**z_T**"), (2.0, "2 z_T")):
+        y = ca.py(frac * zt)
+        if frac < 2:  # light over a dark edge, so the line shows on any cell
+            s.line(ca.x, y, ca.x + ca.w, y, "#0b0b0b", 3.0, opacity=0.6)
+            s.line(ca.x, y, ca.x + ca.w, y, "#ffffff", 1.6 if frac == 1 else 1.0, dash=None if frac == 1 else "5 4")
+        s.rich(ca.x + ca.w + 8, y + 4.5, label, color="ink2")
+    bx = ca.x + ca.w + 48  # the one-z_T gap scan from the plane
+    s.path(f"M{K.fmt(bx - 5)},{K.fmt(ca.py(zt))} h5 V{K.fmt(ca.py(2 * zt))} h-5", fill="none", stroke=c[2], sw=2)
+    s.rich(bx + 9, ca.py(1.5 * zt) + 4.5, "gap scan")
+    s.add(f'<image x="{ca.x}" y="420" width="{ca.w}" height="9" preserveAspectRatio="none" href="{palette_png([list(range(256))], K.field_ramp())}"/>')
+    for v, t, anchor in ((0, "0", "start"), (1, f"{top:.2f}", "end")):
+        s.rich(ca.x + v * ca.w, 445, t, anchor=anchor, color="muted")
+    s.rich(ca.x + ca.w / 2, 445, "intensity, mean of each cell", anchor="middle", color="muted")
 
-    def zy(z):
-        return y0 + h - z / (2 * zt) * h
-
-    for v in (-100, -50, 0, 50, 100):
-        xx = x0 + (v + 100) / 200 * w
-        s.line(xx, y0 + h, xx, y0 + h + 5, "axis", 1.0)
-        s.text(xx, y0 + h + 19, f"{v:g}", size=K.SMALL, color="ink2")
-    s.text(x0 + w / 2, y0 + h + 38, "x (nm); the grating lies along the bottom edge", size=K.LABEL, color="ink2")
-    for v in (0, 1000, 2000):
-        s.line(x0 - 5, zy(v), x0, zy(v), "axis", 1.0)
-        s.text(x0 - 8, zy(v) + 4, f"{v:g}", size=K.SMALL, anchor="end", color="ink2")
-    s.text(x0 - 50, y0 + h / 2, "z (nm), light travels up", size=K.LABEL, color="ink2", rotate=-90)
-    for frac, label in ((0.25, "z_T/4"), (0.5, "z_T/2"), (1.0, "z_T (plane)"), (2.0, "2 z_T")):
-        yy = zy(frac * zt)
-        if frac < 2:
-            s.line(x0, yy, x0 + w, yy, "surface", 3.0 if frac == 1 else 2.2, dash=None if frac == 1 else "5 4")
-            s.line(x0, yy, x0 + w, yy, "ink", 1.4 if frac == 1 else 1.0, dash=None if frac == 1 else "5 4")
-        s.text(x0 + w + 8, yy + 4, label, size=K.SMALL, anchor="start", color="ink2")
-    # the one-z_T gap scan from the plane: a bracket right of the carpet
-    bx = x0 + w + 96
-    s.line(bx, zy(zt), bx, zy(2 * zt), "orange", 2.0)
-    s.line(bx - 5, zy(zt), bx, zy(zt), "orange", 2.0)
-    s.line(bx - 5, zy(2 * zt), bx, zy(2 * zt), "orange", 2.0)
-    s.text(bx + 6, zy(1.5 * zt) + 4, "scan", size=K.SMALL, anchor="start", color="ink2")
-    # colour bar (horizontal, under the carpet)
-    cy, cw = 424, 200
-    for i in range(100):
-        r, gg, b = lut[round(i / 99 * 255)]
-        s.rect(x0 + i * cw / 100, cy, cw / 100 + 0.6, 10, fill=f"#{r:02x}{gg:02x}{b:02x}", stroke="none")
-    s.rect(x0, cy, cw, 10, fill="none", stroke="axis", sw=0.8)
-    s.text(x0, cy + 26, "0", size=K.SMALL, color="ink2")
-    s.text(x0 + cw, cy + 26, f"{top:.2f}", size=K.SMALL, color="ink2")
-    s.text(x0 + cw + 12, cy + 10, "intensity (cell mean)", size=K.SMALL, anchor="start", color="ink2")
-
-    # right: the profiles
-    ch_x, ch_y, ch_w, ch_h = 590, 44, 285, 290
-    ymax = 1.0
-    s.text(ch_x, ch_y - 14, "Profiles across two periods", size=K.BASE, anchor="start", color="ink", weight=600)
-
-    def px(v):
-        return ch_x + (v + 100) / 200 * ch_w
-
-    def py(v):
-        return ch_y + ch_h - v / ymax * ch_h
-
-    for v in (0, 0.25, 0.5, 0.75, 1.0):
-        s.line(ch_x, py(v), ch_x + ch_w, py(v), "grid", 1.0)
-        s.text(ch_x - 6, py(v) + 4, f"{v:g}", size=K.SMALL, anchor="end", color="ink2")
-    for v in (-100, -50, 0, 50, 100):
-        s.line(px(v), ch_y, px(v), ch_y + ch_h, "grid", 1.0)
-        s.text(px(v), ch_y + ch_h + 16, f"{v:g}", size=K.SMALL, color="ink2")
-    for centre in (-100.0, 0.0, 100.0):  # the open slits
-        a, b = max(-100.0, centre - OPEN * PITCH / 2), min(100.0, centre + OPEN * PITCH / 2)
-        s.rect(px(a), ch_y, px(b) - px(a), ch_h, fill=s.tint("aqua", 0.25), stroke="none")
-    s.rect(ch_x, ch_y, ch_w, ch_h, fill="none", stroke="axis", sw=1.2)
-    s.text(ch_x + ch_w / 2, ch_y + ch_h + 34, "x (nm)", size=K.LABEL, color="ink2")
-    s.text(ch_x - 40, ch_y + ch_h / 2, "intensity (clear field = 1)", size=K.LABEL, color="ink2", rotate=-90)
+    # the two profiles
+    s.heading(462, 1, 338, "Profiles across two periods")
+    s.rich(462, 44, f"at z_T, contrast **{o['plane_contrast']:.3f}**; averaged over the scan, **{o['scan_contrast']:.3f}**")
+    pr = P.Panel(s, 496, 88, 292, 272, (-PITCH, PITCH), (0, 1.0))
+    slit = OPEN * PITCH / 2
+    pr.strips([(k * PITCH - slit, k * PITCH + slit) for k in (-1, 0, 1)], s.tint(c[3], 0.24))
+    pr.frame([-100, -50, 0, 50, 100], [0, 0.25, 0.5, 0.75, 1.0], "x (nm)", "intensity (clear field = 1)", left=462)
     g = Grating()
     xs = [-100 + 200 * i / 240 for i in range(241)]
-    plane = [g.intensity(x, zt) for x in xs]
-    scan = g.scan_average(xs[::2], zt, zt, n=2000)
-    s.polyline([(px(x), py(v)) for x, v in zip(xs, plane)], "blue", 2.2)
-    s.polyline([(px(x), py(v)) for x, v in zip(xs[::2], scan)], "orange", 2.2, dash="7 4")
-    s.swatch_legend(ch_x - 30, 402, [("blue", f"at the plane z_T (contrast {o['plane_contrast']:.3f})", "line")], size=K.SMALL)
-    s.swatch_legend(ch_x - 30, 424, [("orange", f"averaged over a 1 z_T scan (period {o['scan_period']:.0f} nm)", "dash")], size=K.SMALL)
-    s.swatch_legend(ch_x - 30, 446, [("aqua", "open slits of the mask", "rect")], size=K.SMALL)
+    pr.curve([(x, g.intensity(x, zt)) for x in xs], c[1], 2.2)
+    pr.curve(list(zip(xs[::2], g.scan_average(xs[::2], zt, zt, n=2000))), c[2], 2.2, dash="7 4")
+    s.swatch_legend(462, 425, [(c[1], "at z", "line")], size=K.NOTE)
+    s.rich(462 + 22 + K.text_width("at z", K.NOTE) - 1, 428, "T", size=K.MIN_TEXT)
+    s.swatch_legend(530, 425, [(c[2], "averaged over the scan", "dash"), (c[3], "open slits", "rect")], size=K.NOTE, gap=16)
+    s.rich(462, 445, f"Averaged, the period is **{o['scan_period']:.0f} nm**: half the mask's.")
     return s.render()
 
 

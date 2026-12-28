@@ -6,77 +6,59 @@ description: >-
 
 # History
 
-<p class="huv-lead"><em>Lithography</em> means "writing on stone"; the name comes from a Munich printing process of the 1790s, and the same word now covers the most precise manufacturing step ever put into mass production. This section tells how one became the other in seven chapters, from the first light-hardened coatings to tin-plasma EUV scanners (1796–2025), with the tool data behind every chart. One equation threads the whole story: the smallest half-pitch a projection tool prints is R = k₁·λ/NA, and every generation attacked one of its three factors.</p>
+<p class="huv-lead"><em>Lithography</em> means “writing on stone”; the name comes from a Munich printing process of the 1790s, and the same word now covers the most precise manufacturing step ever put into mass production.</p>
+
+<!-- huv-index: 1960-2025 -->
+1.  **[From stone to silicon](origins.md)** · 1796–1973 · mercury lamp
+
+    Printing lithography, the first photoresists, the planar process, and contact and proximity printing.
+
+2.  **[The projection era](projection-era.md)** · 1973–2001 · 436 and 365 nm
+
+    Scanning projection, the wafer stepper, g-line and i-line lenses, and the move to step-and-scan.
+
+3.  **[Excimer lasers & deep UV](excimer-duv.md)** · 1982–2004 · 248 and 193 nm
+
+    KrF and ArF lasers, chemically amplified resists, and the resolution-enhancement tricks that took k₁ below 0.5.
+
+4.  **[The 157 nm detour](157nm-detour.md)** · 1997–2004 · 157 nm
+
+    The F₂-laser programme this simulator was first built for, and why water immersion ended it.
+
+5.  **[Immersion & multipatterning](immersion-multipatterning.md)** · 2003–2023 · 193 nm in water
+
+    NA above 1, pitch splitting, and computational lithography.
+
+6.  **[The road to EUV](euv.md)** · 1986–2025 · 13.5 nm
+
+    From soft-X-ray projection experiments to tin-plasma sources and High-NA EUV.
+
+7.  **[Parallel paths](parallel-paths.md)** · 1960–2025
+
+    X-ray proximity printing, LIGA, electron and ion beams, nanoimprint and self-assembly: what survived, and where.
+
+Behind the charts of tool models is [the tool data](tool-data.md): 86 exposure-tool models, every value from a cited source. One equation threads the whole story: the smallest half-pitch a projection tool prints is R = k₁·λ/NA, and every generation attacked one of its three factors.
 
 <figure markdown="span">
 
 ![Vendor-stated resolution of 75 tool models on a log axis from 2000 to 8 nm against their year from 1973 to 2027, appearing in order of introduction with a year counter and a ticker naming each tool that set a new minimum, from 1000 nm in 1980 to 8 nm with High-NA EUV in 2023.](../assets/images/history/resolution-story-anim-light.svg#gh-light-mode-only)
 ![Vendor-stated resolution of 75 tool models on a log axis from 2000 to 8 nm against their year from 1973 to 2027, appearing in order of introduction with a year counter and a ticker naming each tool that set a new minimum, from 1000 nm in 1980 to 8 nm with High-NA EUV in 2023.](../assets/images/history/resolution-story-anim-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>75 tool models with a stated resolution, in order of introduction.</strong> Vendor-stated resolution on a log scale; squares immersion, diamonds EUV, circles dry (open from 2007 on); the ticker names each tool that set a new minimum with its λ, NA and k₁ = R·NA/λ, an indicator, not a definition; a sample, not a catalogue (two Micrascan points are lamp-based). Data: the tool data page. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>75 tool models with a stated resolution, in order of introduction.</strong> Vendor-stated resolution on a log scale; squares immersion, diamonds EUV, circles dry (open from 2007 on); the ticker names each tool that set a new minimum with its λ, NA and k₁ = R·NA/λ, an indicator, not a definition; a sample, not a catalogue (two Micrascan points are lamp-based). Data: the tool data page. <em>Reported values from litho_tools.csv, not simulated.</em></figcaption>
 </figure>
-
-Seven chapters tell the story in order, each with its years and the light it printed with:
-
-<div class="grid cards huv-cards" markdown>
-
--   **[From stone to silicon](origins.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--g"></span>1796–1973 · Printing lithography, the first photoresists, the planar process, and contact and proximity printing.
-
--   **[The projection era](projection-era.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--i"></span>1973–2001 · Scanning projection, the wafer stepper, g-line and i-line lenses, and the move to step-and-scan.
-
--   **[Excimer lasers & deep UV](excimer-duv.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--krf"></span>1982–2004 · KrF and ArF lasers, chemically amplified resists, and the resolution-enhancement tricks that took k₁ below 0.5.
-
--   **[The 157 nm detour](157nm-detour.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--f2"></span>1997–2004 · The F₂-laser programme this simulator was first built for, and why water immersion ended it.
-
--   **[Immersion & multipatterning](immersion-multipatterning.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--193i"></span>2003–2023 · NA above 1, pitch splitting, and computational lithography.
-
--   **[The road to EUV](euv.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--euv"></span>1986–2025 · From soft-X-ray projection experiments to tin-plasma sources and High-NA EUV.
-
--   **[Parallel paths](parallel-paths.md)**
-
-    ---
-
-    <span class="huv-swatch huv-swatch--xray"></span>1960–2025 · X-ray proximity printing, LIGA, electron and ion beams, nanoimprint and self-assembly: what survived, and where.
-
-</div>
 
 ## The whole arc on one timeline
 
 Nine exposure technologies have carried the pattern since the 1960s, and most of them are still
-in use. The ribbon places each one by the first and last tool model of its kind in the data
-set, the dated events of the chapters on the rail above, and the seven chapters as shaded
-spans beneath the year axis.
+in use. Each row below is one chapter: its years, its dated events and, under them, the
+technologies it covers, each from the first to the last tool model of its kind in the data set.
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/history/era-ribbon-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/history/era-ribbon-light.svg#gh-light-mode-only" alt="A timeline from 1796 to 2027 with the axis broken at 1960: dated events on a top rail from Senefelder's printing to High-NA EUV, one lane per exposure technology spanning its first to last tool model in the data set, and the seven history chapters as shaded spans beneath the year axis."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/history/era-ribbon-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/history/era-ribbon-dark.svg#gh-dark-mode-only" alt="A timeline from 1796 to 2027 with the axis broken at 1960: dated events on a top rail from Senefelder's printing to High-NA EUV, one lane per exposure technology spanning its first to last tool model in the data set, and the seven history chapters as shaded spans beneath the year axis."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/era-ribbon-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/history/era-ribbon-light.svg#gh-light-mode-only" alt="The seven history chapters as rows on one time axis from 1796 to 2027, broken before 1960: each chapter's years as a line with its dated events named beside it, from Senefelder's printing to High-NA EUV, and under it each exposure technology from its first to its last tool model in the data set."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/era-ribbon-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/history/era-ribbon-dark.svg#gh-dark-mode-only" alt="The seven history chapters as rows on one time axis from 1796 to 2027, broken before 1960: each chapter's years as a line with its dated events named beside it, from Senefelder's printing to High-NA EUV, and under it each exposure technology from its first to its last tool model in the data set."></picture>
 
-<figcaption><strong>Nine exposure technologies, first to last tool model in the data set.</strong> Band ends are sampling artefacts of an 86-tool sample, not retirement dates; the contact/proximity lane and the events on the top rail are dated in the chapters, and the 157 nm lane is dashed because no production tool shipped. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>Nine exposure technologies, first to last tool model in the data set.</strong> Band ends are sampling artefacts of an 86-tool sample, not retirement dates; the hatched contact/proximity band and the events are dated in the chapters, and the 157 nm lane is dashed because no production tool shipped. <em>Reported values from litho_tools.csv, not simulated.</em></figcaption>
 </figure>
 
 Era by era, the same arc as a table. The last column names the simulator preset that stands
@@ -87,27 +69,27 @@ matrix](../capability-matrix.md#light-sources).
 | Era | First tools | λ | NA (tools in the data) | k₁ (derived) | highuvlith preset |
 |---|---|---|---|---|---|
 | [Contact and proximity](origins.md) | 1960s | mercury lamp, broadband | no lens | — | not modelled as such: the engine is a projection imager |
-| [1:1 scanning projection](projection-era.md) | 1973 | mercury lamp | about 0.16 | — | — |
-| [g-line steppers](projection-era.md) | 1978 | 436 nm | 0.28–0.45 | about 0.8 | `SourceConfig.hg_g_line()` ✅ Implemented (🔶 parameters) |
+| [1:1 scanning projection](projection-era.md) | 1973 | mercury lamp | ≈ 0.17 | — | — |
+| [g-line steppers](projection-era.md) | 1978 | 436 nm | 0.28–0.45 | ≈ 0.8 | `SourceConfig.hg_g_line()` ✅ Implemented (🔶 parameters) |
 | [i-line steppers](projection-era.md) | 1984 | 365 nm | 0.40–0.63 | 0.4–0.8 | `SourceConfig.hg_i_line()` ✅ Implemented (🔶 parameters) |
-| [KrF](excimer-duv.md) | 1988 (R&D), 1995 (scanners) | 248 nm | 0.42–0.86 | 0.85 → 0.31 | `SourceConfig.krf_laser()` ✅ Implemented (🔶 parameters) |
-| [ArF dry](excimer-duv.md) | 1998–1999 | 193 nm | 0.60–0.93 | 0.5 → 0.31 | `SourceConfig.arf_laser()` ✅ Implemented (🔶 parameters) |
-| [F₂ (abandoned)](157nm-detour.md) | 2003 (prototype) | 157 nm | 0.75 | about 0.48 | `SourceConfig.f2_laser()` ✅ Implemented (🧪 Ar₂ preset) |
-| [ArF immersion](immersion-multipatterning.md) | 2004 | 193 nm (134 nm in water) | 0.85–1.35 | 0.31 → 0.27 | `OpticsConfig.immersion_193i()` ✅ Implemented |
-| [EUV](euv.md) | 2006 (demo), 2013 (NXE:3300B) | 13.5 nm | 0.25–0.33 | 0.54 → 0.32 | `SourceConfig.lpp_sn_13nm5()` ✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power) |
-| [High-NA EUV](euv.md) | 2023 | 13.5 nm | 0.55 | about 0.33 | `OpticsConfig.euv_high_na()` 🔶 Simplified |
+| [KrF](excimer-duv.md) | 1988 (R&D), 1995 (scanners) | 248 nm | 0.42–0.86 | 0.85&nbsp;→&nbsp;0.31 | `SourceConfig.krf_laser()` ✅ Implemented (🔶 parameters) |
+| [ArF dry](excimer-duv.md) | 1998–1999 | 193 nm | 0.60–0.93 | 0.5&nbsp;→&nbsp;0.31 | `SourceConfig.arf_laser()` ✅ Implemented (🔶 parameters) |
+| [F₂ (abandoned)](157nm-detour.md) | 2003 (prototype) | 157 nm | 0.75 | ≈ 0.48 | `SourceConfig.f2_laser()` ✅ Implemented (🧪 Ar₂ preset) |
+| [ArF immersion](immersion-multipatterning.md) | 2004 | 193 nm (134 nm in water) | 0.85–1.35 | 0.31&nbsp;→&nbsp;0.27 | `OpticsConfig.immersion_193i()` ✅ Implemented |
+| [EUV](euv.md) | 2006 (demo), 2013 (NXE:3300B) | 13.5 nm | 0.25–0.33 | 0.54&nbsp;→&nbsp;0.32 | `SourceConfig.lpp_sn_13nm5()` ✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power) |
+| [High-NA EUV](euv.md) | 2023 | 13.5 nm | 0.55 | ≈ 0.33 | `OpticsConfig.euv_high_na()` 🔶 Simplified |
 
 ## One equation, three levers
 
 The smallest half-pitch a projection system can print in a single exposure is usually
-written as the Rayleigh-style scaling law
+written as the Rayleigh-style scaling law:
 
 ```math
-R = k_1\,\frac{\lambda}{\mathrm{NA}},
-\qquad
-\mathrm{DOF} = k_2\,\frac{\lambda}{\mathrm{NA}^2},
-\qquad
-\mathrm{NA} = n\,\sin\theta .
+\begin{aligned}
+R &= k_1\,\frac{\lambda}{\mathrm{NA}}, \\[4pt]
+\mathrm{DOF} &= k_2\,\frac{\lambda}{\mathrm{NA}^2}, \\[4pt]
+\mathrm{NA} &= n\,\sin\theta .
+\end{aligned}
 ```
 
 - **λ, the exposure wavelength.** Lithography went from the mercury g-line (436 nm) to the
@@ -115,7 +97,7 @@ R = k_1\,\frac{\lambda}{\mathrm{NA}},
   13.5 nm extreme ultraviolet (EUV) light from a tin plasma.
 - **NA, the numerical aperture.** NA measures the widest cone of light the lens accepts: θ is
   the half-angle of that cone at the wafer and *n* the refractive index of the medium the
-  light ends in. Lens NA grew from about 0.16 in 1973 to 0.93 for dry lenses. Filling the gap
+  light ends in. Lens NA grew from about 0.17 in 1973 to 0.93 for dry lenses. Filling the gap
   under the lens with water (*n* ≈ 1.44 at 193 nm) took it to 1.35.
 - **k₁, the process factor.** k₁ lumps together everything else: illumination shape, mask
   type, resist and process control. Rayleigh's classical two-point criterion gives
@@ -141,10 +123,10 @@ histories); [the tool data](tool-data.md) lists them.
 
 <figure markdown="span">
 
-![Four stacked charts sharing a year axis from 1973 to 2027: exposure wavelength falling from 436 to 13.5 nm, numerical aperture rising to 1.35 in water, vendor-stated resolution falling from 1000 to 8 nm on a log scale, and the derived k1 falling from about 0.8 to 0.27 before EUV restarts near 0.5.](../assets/images/history/resolution-story-light.svg#gh-light-mode-only)
-![Four stacked charts sharing a year axis from 1973 to 2027: exposure wavelength falling from 436 to 13.5 nm, numerical aperture rising to 1.35 in water, vendor-stated resolution falling from 1000 to 8 nm on a log scale, and the derived k1 falling from about 0.8 to 0.27 before EUV restarts near 0.5.](../assets/images/history/resolution-story-dark.svg#gh-dark-mode-only)
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/resolution-story-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/history/resolution-story-light.svg#gh-light-mode-only" alt="Four stacked charts sharing a year axis from 1973 to 2027: exposure wavelength falling from 436 to 13.5 nm, numerical aperture rising to 1.35 in water, vendor-stated resolution falling from 1000 to 8 nm on a log scale, and the derived k1 falling from about 0.8 to 0.27 before EUV restarts near 0.5."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/resolution-story-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/history/resolution-story-dark.svg#gh-dark-mode-only" alt="Four stacked charts sharing a year axis from 1973 to 2027: exposure wavelength falling from 436 to 13.5 nm, numerical aperture rising to 1.35 in water, vendor-stated resolution falling from 1000 to 8 nm on a log scale, and the derived k1 falling from about 0.8 to 0.27 before EUV restarts near 0.5."></picture>
 
-<figcaption><strong>Three levers, one dot per tool model.</strong> Squares are 193 nm water-immersion scanners, diamonds EUV systems, circles dry tools (open from 2007 on: newer models of older exposure technologies); the two Micrascan points near 250 nm used a filtered mercury-lamp band and the 157 nm point is the Micrascan VII prototype. k₁ = R·NA/λ from the vendor's stated resolution, which vendors define differently, so read the trend. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>Three levers, one dot per tool model.</strong> Squares are 193 nm water-immersion scanners, diamonds EUV systems, circles dry tools (open from 2007 on: newer models of older exposure technologies); the two Micrascan points near 250 nm used a filtered mercury-lamp band and the 157 nm point is the Micrascan VII prototype. k₁ = R·NA/λ from the vendor's stated resolution, which vendors define differently, so read the trend. <em>Reported values from litho_tools.csv, not simulated.</em></figcaption>
 </figure>
 
 Read top to bottom, the four panels show how the attack moved between the three factors:
@@ -182,38 +164,39 @@ tools; the rest can go to older, cheaper ones that still meet their specificatio
 
 <figure markdown="span">
 
-![Timeline lanes, one per exposure technology, with a dot for each tool model introduced: g-line 1978 to 1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 to 2024, High-NA EUV 2023 and 2025.](../assets/images/history/tool-lanes-light.svg#gh-light-mode-only)
-![Timeline lanes, one per exposure technology, with a dot for each tool model introduced: g-line 1978 to 1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 to 2024, High-NA EUV 2023 and 2025.](../assets/images/history/tool-lanes-dark.svg#gh-dark-mode-only)
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/tool-lanes-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/history/tool-lanes-light.svg#gh-light-mode-only" alt="Seven lanes, one per exposure technology, with a dot for each year a tool model was introduced: g-line 1978 to 1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 to 2024, High-NA EUV 2023 and 2025; dry models from 2007 on are amber."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/history/tool-lanes-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/history/tool-lanes-dark.svg#gh-dark-mode-only" alt="Seven lanes, one per exposure technology, with a dot for each year a tool model was introduced: g-line 1978 to 1990, i-line 1984 to 2025, KrF 1988 to 2021, dry ArF 1998 to 2025, immersion ArF 2004 to 2023, EUV 2006 to 2024, High-NA EUV 2023 and 2025; dry models from 2007 on are amber."></picture>
 
-<figcaption><strong>Old wavelengths never die.</strong> When each exposure technology received new tool models, from the same data set: a sample of Nikon, Canon, ASML, GCA and Perkin-Elmer/SVG models, not a catalogue, so a gap means only that no model from those years was included. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
+<figcaption><strong>Old wavelengths never die.</strong> When each exposure technology received new tool models, from the same data set: a sample of Nikon, Canon, ASML, GCA and Perkin-Elmer/SVG models, not a catalogue, so a gap means only that no model from those years was included. <em>Reported values from litho_tools.csv, not simulated.</em></figcaption>
 </figure>
 
 ## What highuvlith models on this tour
 
-**highuvlith began at the far end of this story, as a vacuum-ultraviolet simulator for the
+highuvlith began at the far end of this story, as a vacuum-ultraviolet simulator for the
 157 nm F₂ laser, and today the same imaging engine takes sources from across the whole arc;
-the [157 nm detour](157nm-detour.md) is its origin story.** The ledger below says what each
+the [157 nm detour](157nm-detour.md) is its origin story. The table says what each
 chapter's physics looks like inside the simulator, with grades copied from the
 [capability matrix](../capability-matrix.md), which is the authority on what runs and how
-faithfully. It does not model mask topography (3-D/EMF effects) or the mechanics of scanners.
+faithfully. The simulator does not model mask topography (3D/EMF effects) or the mechanics of
+scanners.
 
 <!-- huv-table: stack -->
 
-| Issue | In highuvlith | Grade | Link |
+| Issue | In highuvlith | Grade | Page |
 |---|---|---|---|
-| Projection imaging through a lens or mirrors | Hopkins partially coherent imaging, scalar; a separate vector model above NA ≈ 0.8 | ✅ Implemented | [pipeline](../pipeline.md), [vector imaging](../vector-imaging.md) |
-| Off-axis illumination (OAI) | conventional, annular, dipole, quadrupole pupil fills | ✅ Implemented | [pipeline](../pipeline.md) |
+| Projection imaging through a lens or mirrors | Hopkins partially coherent imaging, scalar; a separate vector model above NA ≈ 0.8 | ✅ Implemented | [Simulation pipeline](../pipeline.md), [Vector imaging](../vector-imaging.md) |
+| Off-axis illumination (OAI) | conventional, annular, dipole, quadrupole pupil fills | ✅ Implemented | [Simulation pipeline](../pipeline.md) |
 | Mercury lines and excimer lasers | g/h/i-line, KrF and ArF presets with line shape and photon budget | ✅ Implemented (🔶 parameters) | [DUV/UV heritage](../sources/duv-heritage.md) |
-| The 157 nm F₂ laser, where highuvlith began | F₂ preset with Lorentzian line and bandwidth; the Ar₂ 126 nm preset is hypothetical | ✅ Implemented (🧪 Ar₂ preset) | [the 157 nm detour](157nm-detour.md), [VUV excimer](../sources/vuv-excimer.md) |
-| Water immersion, NA above 1 | `immersion_193i()`: NA 1.35 in water, defocus phase in the medium | ✅ Implemented | [optics](../optics.md) |
-| Multiple patterning | LELE as two thresholded exposures; SADP/SAQP geometric | 🔶 Simplified | [research modules](../research-modules.md) |
-| OPC and inverse lithography | rule and model OPC; ILT with the exact adjoint gradient | ✅ Implemented | [research modules](../research-modules.md) |
-| Tin-plasma EUV source | in-band spectrum and power chain to the intermediate focus | ✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power) | [laser-produced plasma](../sources/lpp.md) |
-| EUV projection optics | isotropic pupil with optional obscuration; no anamorphic magnification, no mask 3-D | 🔶 Simplified | [optics](../optics.md) |
-| Schwarzschild objective | annular scalar pupil | ✅ Implemented | [optics](../optics.md) |
-| Mo/Si multilayer mirrors | Parratt recursion with CXRO/Henke constants | ✅ Implemented | [materials](../materials.md) |
+| The 157 nm F₂ laser, where highuvlith began | F₂ preset with Lorentzian line and bandwidth; the Ar₂ 126 nm preset is hypothetical | ✅ Implemented (🧪 Ar₂ preset) | [The 157 nm detour](157nm-detour.md), [VUV excimer](../sources/vuv-excimer.md) |
+| Water immersion, NA above 1 | `immersion_193i()`: NA 1.35 in water, defocus phase in the medium | ✅ Implemented | [Optical systems](../optics.md) |
+| Multiple patterning | LELE as two thresholded exposures; SADP/SAQP geometric | 🔶 Simplified | [Optimization & research](../research-modules.md) |
+| OPC and inverse lithography | rule and model OPC; ILT with the exact adjoint gradient | ✅ Implemented | [Optimization & research](../research-modules.md) |
+| Tin-plasma EUV source | in-band spectrum and power chain to the intermediate focus | ✅ Implemented (🔶 CE defaults, étendue; 🧪 Gd/Tb power) | [Laser-produced plasma](../sources/lpp.md) |
+| EUV projection optics | isotropic pupil with optional obscuration; no anamorphic magnification, no mask 3D | 🔶 Simplified | [Optical systems](../optics.md) |
+| Schwarzschild objective | annular scalar pupil | ✅ Implemented | [Optical systems](../optics.md) |
+| Mo/Si multilayer mirrors | Parratt recursion with CXRO/Henke constants | ✅ Implemented | [Materials](../materials.md) |
 | LIGA deep X-ray shadow printing | spectral depth dose and exposure time through a white beam | ✅ Implemented | [LIGA deep X-ray](../processes/liga-deep-xray.md) |
-| Chemically amplified resist bake | acid–quencher reaction–diffusion with illustrative constants | 🔶 Simplified | [resist models](../processes/resist-models.md) |
+| Chemically amplified resist bake | acid–quencher reaction–diffusion with illustrative constants | 🔶 Simplified | [Resist models](../processes/resist-models.md) |
 
 ## Try it in highuvlith
 
@@ -239,7 +222,8 @@ for label, source, na in eras:
     optics = huv.OpticsConfig(numerical_aperture=na)
     engine = huv.SimulationEngine(source, optics, mask, grid=grid)
     contrast = engine.compute_aerial_image(focus_nm=0.0).image_contrast()
-    print(f"{label}: k1 = {200.0 * na / source.wavelength_nm:.2f}, contrast = {contrast:.2f}")
+    k1 = 200.0 * na / source.wavelength_nm
+    print(f"{label}: k1 = {k1:.2f}, contrast = {contrast:.2f}")
 ```
 
 ???+ success "Output"
@@ -256,7 +240,7 @@ for label, source, na in eras:
 ![Aerial-image cross-sections of 200 nm lines on a 400 nm pitch for a g-line, an i-line, a KrF and an ArF tool: the modulation deepens with each generation as k1 grows from 0.21 to 0.95.](../assets/images/sim/site/site-eras-400nm-pitch-light.png#gh-light-mode-only)
 ![Aerial-image cross-sections of 200 nm lines on a 400 nm pitch for a g-line, an i-line, a KrF and an ArF tool: the modulation deepens with each generation as k1 grows from 0.21 to 0.95.](../assets/images/sim/site/site-eras-400nm-pitch-dark.png#gh-dark-mode-only)
 
-<figcaption><strong>One pitch through four eras.</strong> 200 nm lines and spaces imaged through a g-line (NA 0.45), i-line (NA 0.63), KrF (NA 0.68) and ArF (NA 0.92) tool with conventional σ 0.5 and the default 2 % flare, two periods of the simulated field — the page's example as images. <em>Model: Hopkins imaging ✅ (thin mask, no resist).</em></figcaption>
+<figcaption><strong>One pitch through four eras.</strong> 200 nm lines and spaces imaged through a g-line (NA 0.45), i-line (NA 0.63), KrF (NA 0.68) and ArF (NA 0.92) tool with conventional σ 0.5 and the default 2 % flare, two periods of the simulated field: the example above as images. <em>Model: Hopkins imaging ✅ (thin mask, no resist).</em></figcaption>
 </figure>
 
 ## Key takeaways
@@ -271,7 +255,7 @@ for label, source, na in eras:
 - Old wavelengths stay in production for the less critical layers; new tool models for
   i-line, KrF and dry ArF were still being introduced in the 2020s.
 
-**Where next:** [From stone to silicon](origins.md) → · Related: [Process nodes](../nodes/index.md) · [The tool data](tool-data.md) · [Capability matrix](../capability-matrix.md)
+**Where next:** [From stone to silicon](origins.md) → · Related: [Process Nodes](../nodes/index.md) · [The tool data](tool-data.md) · [Capability matrix](../capability-matrix.md)
 
 ## References and further reading
 

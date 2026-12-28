@@ -6,27 +6,19 @@ description: >-
 
 # From stone to silicon
 
-<p class="huv-lead">Chapter 1 of 7 — Semiconductor lithography borrowed almost everything from printing: the name, the idea of a light-sensitive coating that survives where it is exposed (or where it is not), and the habit of copying a master pattern many times. This chapter follows that inheritance from a Munich print shop in the 1790s to the contact and proximity aligners of the 1960s and 1970s (1796–1973), by which time the simplest way to print a circuit, a mask pressed against the wafer, had reached its limits.</p>
+<p class="huv-lead">Chapter 1 of 7 — Semiconductor lithography borrowed almost everything from printing: the name, the light-sensitive coating, and the habit of copying a master pattern many times. This chapter follows that inheritance from a Munich print shop in the 1790s to the contact and proximity aligners of the 1960s and 1970s. By then the simplest way to print a circuit, a mask pressed against the wafer, had reached its limits.</p>
 
 <figure markdown="span">
 
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-origins-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-origins-light.svg#gh-light-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the Lamp lines, contact and proximity span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
-<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-origins-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-origins-dark.svg#gh-dark-mode-only" alt="The spectrum strip from 500 to 0.05 nm with the Lamp lines, contact and proximity span highlighted and labelled 'You are here'; the other lines, optics and era pills are faded."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-origins-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-origins-light.svg#gh-light-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: Lamp lines, contact and proximity', the rest is dimmed."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/diagrams/spectrum-strip-ribbon-origins-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/diagrams/spectrum-strip-ribbon-origins-dark.svg#gh-dark-mode-only" alt="The axis of light from 500 to 0.05 nm with its exposure lines; the part this page covers is in full colour under a bracket labelled 'You are here: Lamp lines, contact and proximity', the rest is dimmed."></picture>
 
-<figcaption><strong>You are here on the axis of light.</strong> The chapter's wavelengths and eras at full strength, the rest faded; years are first tool models in litho_tools.csv; the log axis is expanded above 100 nm. <em>Data chart from litho_tools.csv; no model badge.</em></figcaption>
-</figure>
-
-<figure markdown="span">
-
-![Two timeline lanes joined by an arrow: printing and photography from Senefelder's 1796 lithography through Niépce's 1827 bitumen image to Poitevin's 1855 carbon process, and silicon from the 1955 oxide mask through 1957 photoresist patterning to the first planar integrated circuit in 1960.](../assets/images/history/two-lanes-timeline-light.svg#gh-light-mode-only)
-![Two timeline lanes joined by an arrow: printing and photography from Senefelder's 1796 lithography through Niépce's 1827 bitumen image to Poitevin's 1855 carbon process, and silicon from the 1955 oxide mask through 1957 photoresist patterning to the first planar integrated circuit in 1960.](../assets/images/history/two-lanes-timeline-dark.svg#gh-dark-mode-only)
-
-<figcaption><strong>Two lanes to the planar integrated circuit.</strong> Lithography the printing craft and light-hardened coatings on one side; oxide masking, photoresist and the planar process on the other, joined by the loop every chip layer still runs: coat · expose · develop · etch. Dates are as cited on the page, with ranges where sources differ. <em>Data chart from the chapter's references; no model badge.</em></figcaption>
+<figcaption><strong>You are here on the axis of light.</strong> The cut marks a change of scale. <em>Wavelengths only.</em></figcaption>
 </figure>
 
 ## Writing on stone, 1796–1813
 
-Lithographic printing is credited to **Alois Senefelder** of Munich, who is said to have
+Lithographic printing is credited to Alois Senefelder of Munich, who is said to have
 invented it around 1796 [1]. It rests on the fact that grease and water do not mix. A design
 drawn on porous limestone with a greasy substance holds ink, while the wetted bare stone
 repels it, so a flat stone can print an image with no relief at all [2]. German took up the
@@ -38,12 +30,14 @@ early photography.
 
 ## Coatings that light makes insoluble, 1827–1855
 
-**Nicéphore Niépce** coated a polished pewter plate with bitumen dissolved in oil of lavender
+Nicéphore Niépce coated a polished pewter plate with bitumen dissolved in oil of lavender
 and exposed it in a camera. Bitumen hardens and becomes less soluble where light falls on
 it; washing the plate afterwards removed the unexposed coating and left an image of the view
 from his window. The Harry Ransom Center, which has held the plate since buying the Gernsheim
 Collection in 1963, dates it to 1827 and gives the exposure as several days [3]. Older
-accounts give "about 1826" and an eight-hour exposure [4]. Willson, Dammel and Reiser, in their
+accounts give "about 1826" and an eight-hour exposure [4].
+
+Willson, Dammel and Reiser, in their
 history of resist materials, argue that Niépce's other bitumen plates make him the inventor
 of photolithography as well as of photography. He contact-printed a drawing onto a
 bitumen-coated plate, developed it, and etched the bare metal with acid, "a process that is
@@ -60,18 +54,8 @@ Faster light-sensitive coatings followed, all based on dichromate [4]:
   bichromated gelatin [5].
 
 The basic loop has not changed since. Coat the substrate, expose it through a pattern, and
-develop away the soluble parts. Then etch, deposit or implant through the openings, and
-strip the rest.
-
-```mermaid
-flowchart LR
-    A["Coat"] --> B["Expose<br/>through mask"]
-    B --> C["Develop"]
-    C --> D["Etch, implant<br/>or deposit"]
-    D --> E["Strip"]
-    E --> F{"Next<br/>layer?"}
-    F -- "align next mask" --> A
-```
+develop away the soluble parts. Then etch, deposit or implant through the openings, strip the
+rest, align the next mask, and begin again.
 
 ## Photoresist meets the transistor, 1955–1972
 
@@ -79,14 +63,14 @@ When Bell Labs began making silicon devices in the 1950s, the team first used di
 gelatin. It resolved well but did not resist the hydrofluoric acid used to etch silicon
 dioxide. Bell Labs asked Eastman Kodak for help [4]:
 
-- **Louis Minsk** at Kodak developed **poly(vinyl cinnamate)**, a synthetic polymer that
+- **Poly(vinyl cinnamate).** Louis Minsk at Kodak developed this synthetic polymer, which
   crosslinks in light and has none of gelatin's slow "dark reaction". It withstood HF, but
   adhesion to oxidized wafers was poor [4].
-- **Martin Hepher and Hans Wagner** of Kodak Ltd. in England mixed a cyclized synthetic rubber
-  with a light-sensitive bis-azide crosslinker. Kodak sold it as **Kodak Thin Film Resist
-  (KTFR)**, the industry's negative-tone workhorse "from 1957 until about 1972", when
-  features of about 2 µm reached its resolution limit [4].
-- **Positive resists** came from the printing-plate trade. Kalle AG in Wiesbaden had made
+- **Kodak Thin Film Resist (KTFR).** Martin Hepher and Hans Wagner of Kodak Ltd. in England mixed
+  a cyclized synthetic rubber with a light-sensitive bis-azide crosslinker. It was the industry's
+  negative-tone workhorse "from 1957 until about 1972", when features of about 2 µm reached its
+  resolution limit [4].
+- **Positive resists.** These came from the printing-plate trade. Kalle AG in Wiesbaden had made
   diazonaphthoquinone (DNQ) and novolac printing plates since around 1950; their US outlet,
   Azoplate, sold the chemistry to chipmakers as "AZ Photoresists". Once projection printing
   arrived, DNQ/novolac displaced KTFR at the high end, completely by 1972, because it gave
@@ -96,26 +80,36 @@ dioxide. Bell Labs asked Eastman Kodak for help [4]:
 
 At the same time the silicon process took shape around the oxide:
 
-- **1955.** At Bell Labs, **Carl Frosch and Lincoln Derick** found that a grown silicon-dioxide
-  layer masks dopant diffusion [6, 7]. **Jules Andrus and Walter L. Bond** adapted
+- **1955.** At Bell Labs, Carl Frosch and Lincoln Derick found that a grown silicon-dioxide
+  layer masks dopant diffusion [6, 7]. Jules Andrus and Walter L. Bond adapted
   photoengraving from the printing industry to etch diffusion "windows" in that oxide [7].
-- **1957.** **Jay Lathrop and James Nall** at the US Army's Diamond Ordnance Fuze Laboratories
+- **1957.** Jay Lathrop and James Nall at the US Army's Diamond Ordnance Fuze Laboratories
   filed a patent (granted in 1959) on using a "photosensitive resist" to pattern thin-film metal
   strips about 200 µm wide and holes etched in oxide [7, 8]. Their exposure system was a microscope used in reverse, which
   shrank the pattern onto the substrate. Lathrop later recalled that they named the process
   *photolithography* [9]. He moved to Texas Instruments in 1958.
 - **1958–1960.** At Fairchild, Jay Last and Robert Noyce built an early step-and-repeat camera
-  to make masks with many identical transistors [7]. **Jean Hoerni's planar process** (patent
+  to make masks with many identical transistors [7]. Jean Hoerni's planar process (patent
   filed May 1959) kept the oxide on the finished device, and Noyce's integrated-circuit patent
   (filed July 1959) built on it [10]. Last's team produced the first working planar integrated
   circuits on 26 May 1960 [11].
+
+The two inheritances, the printer's coating and the chip maker's oxide, meet in that circuit:
+
+<figure markdown="span">
+
+![Two dated lanes: printing and photography from Senefelder's 1796 lithography through Niépce's 1827 bitumen image to Poitevin's 1855 carbon process, and silicon from the 1955 oxide mask to the first planar integrated circuit in 1960; below, the steps both lead to: coat, expose, develop, etch.](../assets/images/history/two-lanes-timeline-light.svg#gh-light-mode-only)
+![Two dated lanes: printing and photography from Senefelder's 1796 lithography through Niépce's 1827 bitumen image to Poitevin's 1855 carbon process, and silicon from the 1955 oxide mask to the first planar integrated circuit in 1960; below, the steps both lead to: coat, expose, develop, etch.](../assets/images/history/two-lanes-timeline-dark.svg#gh-dark-mode-only)
+
+<figcaption><strong>Two lanes to the planar integrated circuit.</strong> Lithography the printing craft and light-hardened coatings on one side; oxide masking, photoresist and the planar process on the other, joined by the loop every chip layer still runs: coat · expose · develop · etch. Dates are as cited on the page, with ranges where sources differ. <em>Reported values from the chapter's references, not simulated.</em></figcaption>
+</figure>
 
 Planar integrated circuits made lithography the step that set both yield and density. Every
 layer needed a mask, and each mask had to be aligned to the patterns already on the wafer.
 
 ## Contact and proximity printing, 1961–1973
 
-Throughout the 1960s the pattern was transferred by **shadow printing**: a mask the same size
+Throughout the 1960s the pattern was transferred by *shadow printing*: a mask the same size
 as the wafer, held against or just above the resist, lit by a mercury lamp. A lens between
 mask and wafer came later; the three ways of transferring a pattern differ in what touches
 what, and in how sharp the copy is.
@@ -125,8 +119,10 @@ what, and in how sharp the copy is.
 ![Three panels: contact printing with the mask on the resist, proximity printing with a gap g that blurs the edges, and projection printing through a lens onto a reduced image field; under each, the intensity reaching the resist against the mask pattern.](../assets/images/history/printing-modes-light.svg#gh-light-mode-only)
 ![Three panels: contact printing with the mask on the resist, proximity printing with a gap g that blurs the edges, and projection printing through a lens onto a reduced image field; under each, the intensity reaching the resist against the mask pattern.](../assets/images/history/printing-modes-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>Three ways to transfer a mask pattern.</strong> Contact copies sharply but damages mask and wafer; a gap protects the mask and diffraction blurs edges over roughly √(λg); a lens images the mask at R = k₁λ/NA and nothing touches the wafer. The profiles are a 1-D scalar model in arbitrary units (Fresnel propagation averaged over ±20 % of λg; a partially coherent band-limited image). <em>Schematic, not to scale.</em></figcaption>
+<figcaption><strong>Three ways to transfer a mask pattern.</strong> Contact copies sharply but damages mask and wafer; a gap protects the mask and diffraction blurs edges over roughly √(λg); a lens images the mask at R = k₁λ/NA and nothing touches the wafer. The profiles are a 1D scalar model in arbitrary units (Fresnel propagation averaged over ±20 % of λg; a partially coherent band-limited image). <em>Schematic, not to scale.</em></figcaption>
 </figure>
+
+### Making the mask
 
 Making the mask was itself a chain of optical steps, as described in Bruning's history
 [12, 13]:
@@ -137,23 +133,29 @@ Making the mask was itself a chain of optical steps, as described in Bruning's h
    onto a master plate. GCA's David W. Mann division showed the first commercial two-stage
    photorepeater in 1961 [14].
 4. The master was too valuable to touch a wafer. Sub-masters and working copies were contact
-   printed from it, and each working copy was used **1–25 times** depending on how
+   printed from it, and each working copy was used 1–25 times depending on how
    defect-sensitive the circuit was [12].
 
-Soft photographic emulsion masks gave way to **chrome on glass**, which survived cleaning and
-reuse [12]; the simulator's [mask model](../masks.md) is that chrome-on-glass idealization, a
-thin transmittance map. Chipmakers first built their own aligners; Kulicke & Soffa offered the
+Soft photographic emulsion masks gave way to chrome on glass, which survived cleaning and
+reuse [12]. The simulator's [mask model](../masks.md) is that chrome-on-glass idealization, a
+thin transmittance map.
+
+### Contact aligners
+
+Chipmakers first built their own aligners; Kulicke & Soffa offered the
 first commercial contact aligners in 1965, and Kasper Instruments (founded 1968) and Cobilt
 (bought by Computervision in 1972) took over the market [14, 15]. In Japan, Canon's first mask
 aligner, the PPC-1 of 1970, was in fact a 1:1 projection printer (a g-line lens of NA 0.14
 rated for 2–3 µm). Its PLA-300 contact aligner followed in 1973 [12, 14].
 
-**Contact printing** gives the sharpest copy of the three, although even in perfect contact
+Contact printing gives the sharpest copy of the three, although even in perfect contact
 light diffracts slightly just behind each opening [16]. The trouble is physical. Every contact
 moves particles from wafer to mask and back and damages both; defects accumulate on the mask
 with each use and reduce yield [12, 13].
 
-**Proximity printing** leaves a gap *g* between mask and resist to spare the mask. Light
+### Proximity printing
+
+Proximity printing leaves a gap *g* between mask and resist to spare the mask. Light
 leaving an opening then diffracts before it reaches the resist. The blur is about one Fresnel
 zone,
 
@@ -183,23 +185,20 @@ marked X-ray point is one sourced example [17]; where that road led is told unde
 LIGA, has its own example there. Optical lithography went the other way instead and put a
 lens between mask and wafer, which is the subject of [the projection era](projection-era.md).
 
-**What highuvlith models here: the simulator's LIGA module is a shadow printer at hard X-ray
-wavelengths; optical contact and proximity aligners are not modelled as such, because the main
-pipeline is a projection imager.** A synchrotron white beam passes a gold-on-titanium mask and
-a proximity gap before entering hundreds of micrometres of PMMA; for every energy bin the
-transmitted field is propagated across the gap and into the resist with scalar Fresnel
-(angular-spectrum) diffraction, and a Gaussian blur of width σ = ½√(λg), the
-first-Fresnel-zone penumbra, remains as a faster option. Photoelectron transport and beam
-divergence are not modelled.
+**What highuvlith models here.** The simulator's LIGA module is a shadow printer at hard X-ray
+wavelengths: a synchrotron white beam passes a gold-on-titanium mask and a proximity gap before
+entering hundreds of micrometres of PMMA. Photoelectron transport and beam divergence are not
+modelled. Optical contact and proximity aligners are not modelled as such, because the main
+pipeline is a projection imager.
 
 <!-- huv-table: stack -->
 
 | Issue | In highuvlith | Grade | Link |
 |---|---|---|---|
-| Shadow printing across a gap | scalar Fresnel (angular-spectrum) propagation of the white beam per energy bin; Gaussian ½√(λg) blur as an option | ✅ Implemented (🔶 thin-screen absorber) | [LIGA deep X-ray](../processes/liga-deep-xray.md) |
-| Depth dose in thick resist | spectral depth dose, top-to-bottom ratio, damage ceiling and exposure time | ✅ Implemented | [LIGA deep X-ray](../processes/liga-deep-xray.md) |
-| Optical contact and proximity aligners | not modelled: the main pipeline images a mask through a pupil | — | [pipeline](../pipeline.md) |
-| Photoresist chemistry | Dill exposure kinetics and a development rate law, depth-averaged or volumetric | 🔶 Simplified | [resist models](../processes/resist-models.md) |
+| Shadow printing across a gap | Scalar Fresnel (angular-spectrum) propagation of the white beam, per energy bin, across the gap and into the resist; a Gaussian blur of width σ = ½√(λg), the first-Fresnel-zone penumbra, as a faster option | ✅ Implemented (🔶 thin-screen absorber) | [LIGA deep X-ray](../processes/liga-deep-xray.md) |
+| Depth dose in thick resist | Spectral depth dose, top-to-bottom ratio, damage ceiling and exposure time | ✅ Implemented | [LIGA deep X-ray](../processes/liga-deep-xray.md) |
+| Optical contact and proximity aligners | Not modelled: the main pipeline images a mask through a pupil | — | [Simulation pipeline](../pipeline.md) |
+| Photoresist chemistry | Dill exposure kinetics and a development rate law, depth-averaged or volumetric | 🔶 Simplified | [Resist models](../processes/resist-models.md) |
 
 ## Key takeaways
 

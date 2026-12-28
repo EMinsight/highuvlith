@@ -1,16 +1,12 @@
-//! Engine-level vector-imaging tests (WP-A2), written against contract C1.
-//!
-//! POST-MERGE FILE: copy to `crates/highuvlith-core/tests/vector_imaging.rs`
-//! once WP-A1's `ImagingSettings` / `ImagingModel::Vector` API is merged.
+//! Engine-level vector-imaging tests.
 //!
 //! Expected numbers come from an independent numpy vector-Abbe model
 //! (31×31 cell-centred source grid over [−1, 1]² in σ, analytic L/S Fourier
-//! orders, pupil field from explicit (θ, φ) unit vectors). The script is
-//! `a2work/engine_ref.py` in the orchestration scratchpad. Assertions compare
+//! orders, pupil field from explicit (θ, φ) unit vectors). Assertions compare
 //! contrasts, and ratios of intensities from the same engine configuration,
 //! so they hold whether or not the engine renormalizes vector images to the
-//! clear field. The two `clear_field_*` tests are the exception and pin the
-//! C1 invariant.
+//! clear field. The two `clear_field_*` tests are the exception: they pin
+//! that a clear mask images to 1 before flare.
 
 use highuvlith_core::aerial::{AerialImageEngine, ImagingModel, ImagingSettings};
 use highuvlith_core::mask::Mask;
@@ -252,8 +248,8 @@ fn clear_field_is_unity_at_na_0p9_without_obliquity() {
 }
 
 #[test]
-fn clear_field_with_obliquity_obeys_c1_invariant() {
-    // C1: a clear mask images to 1.0 before flare. With obliquity on, the raw
+fn clear_field_with_obliquity_images_to_one() {
+    // A clear mask images to 1.0 before flare. With obliquity on, the raw
     // vector clear field Σ_s w_s A(s)² of this two-pole dipole is 1.311 at
     // this test's Some(31) sampling (1.291 adaptive, 1.287 in the numpy
     // reference); the engine divides every image by it, so the result is 1.
@@ -262,7 +258,7 @@ fn clear_field_with_obliquity_obeys_c1_invariant() {
         assert!(
             (v - 1.0).abs() < 1e-6,
             "clear field {v}: the engine no longer renormalizes vector images to the \
-             clear field (raw Σ w·A² ≈ 1.31 here); see notes/A2.md §3"
+             clear field (raw Σ w·A² ≈ 1.31 here)"
         );
     }
 }

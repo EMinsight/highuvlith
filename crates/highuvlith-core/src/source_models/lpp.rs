@@ -181,10 +181,9 @@ pub struct LppSource {
     /// focus (collector solid angle x collector reflectance x debris /
     /// buffer-gas / spectral-purity losses). The presets use
     /// 250 / (21.5 kW x 0.06) ≈ 0.194, calibrated so the Sn preset
-    /// reproduces the 250 W at IF of the NXE:3400B source. Earlier versions
-    /// documented this field as a
-    /// collector-to-wafer transport (preset 0.05); wafer-side optics losses
-    /// now belong to the throughput model (`source_models::throughput`).
+    /// reproduces the 250 W at IF of the NXE:3400B source. The optics
+    /// between intermediate focus and wafer are not included: their losses
+    /// belong to the throughput model (`source_models::throughput`).
     pub transport_efficiency: f64,
     /// Droplet / pulse repetition rate in Hz (Sn production: ~50 kHz).
     pub rep_rate_hz: f64,
@@ -643,7 +642,7 @@ mod tests {
 
     #[test]
     fn test_legacy_toml_without_new_fields_parses() {
-        // A pre-WP-C serialized LppSource (no drive_laser / geometry).
+        // A serialized LppSource without the optional drive_laser / geometry.
         let toml_str = r#"
             fuel = "sn"
             wavelength_nm = 13.5

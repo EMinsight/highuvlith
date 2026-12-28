@@ -525,7 +525,7 @@ impl XrayTubeSource {
 
     /// Absolute spectral photon flux density at `distance_mm` from the focal
     /// spot: `(E_keV, photons s⁻¹ mm⁻² keV⁻¹)` at the centres of `n_bins`
-    /// equal-width bins over `[1 keV, kVp]` (contract C5). Assumes isotropic
+    /// equal-width bins over `[1 keV, kVp]`. Assumes isotropic
     /// emission (per-sr intensity = 4π total / 4π), a point focus, and a
     /// vacuum (or He) beam path; includes only the tube's own Be window.
     /// Exposed but **not consumed automatically**: the CLI LIGA mode uses the
@@ -547,7 +547,7 @@ impl XrayTubeSource {
             .collect()
     }
 
-    /// Relative spectrum for the LIGA module — contract C5:
+    /// Relative spectrum for the LIGA module:
     /// `XraySpectrum::Tabulated` on `n_bins` equal-width bins over
     /// `[1 keV, kVp]`, `relative_flux` = filtered photons per bin, normalized
     /// to sum to 1 (equivalently ∝ dN/dE on the uniform grid). This is what

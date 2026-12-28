@@ -1,43 +1,40 @@
 #!/bin/bash
 # scripts/docs_gates.sh — every documentation gate, run against one checkout.
 #
-# Usage: scripts/docs_gates.sh <worktree> [--examples] [--qa] [--figures] [--strict]
-#   The orchestrator's tools/docs_gates.sh delegates here with the identical invocation
-#   (`scripts/docs_gates.sh <worktree> [--examples]`), so nothing else in the harness changes.
+# Usage: scripts/docs_gates.sh <checkout> [--examples] [--qa] [--figures] [--strict]
 #
 # Gates (one line each; the last line is "== RESULT: N failed gate(s)"; exit code = N):
 #   1   CI=true mkdocs build --strict            (a missing nav page, <img src> or anchor is fatal)
+#   1b  scripts/check_site_links.py              every address inside the built site exists
 #   2   scripts/check_docs_math.py               over docs/, README.md, CONTRIBUTING.md
-#   2b  scripts/check_docs_badges.py docs/ README.md   (tolerant unless HUV_BADGELINT_STRICT=1;
-#                                                "skip (script absent)" until the lint lands)
-#   2c  the CI Status-line grep                  (every non-index page outside the narrative trees)
-#   3   lychee --offline --include-fragments     README.md CONTRIBUTING.md docs/
+#   2b  scripts/check_docs_badges.py docs/ README.md   (grades against the capability matrix)
+#   2c  the Status line                          (every page outside the narrative sections has one)
+#   3   lychee --offline --include-fragments     README.md CONTRIBUTING.md docs/ (Markdown only, as in CI)
 #   4   pytest docs/hooks · pytest scripts · node --test docs/javascripts/tests · node --test scripts/cdp
 #   4b  docs/figures/tokens.py --css byte-equal to the huv-tokens block of docs/stylesheets/extra.css
-#                                                ("skip (script absent)" until tokens.py lands)
-#   5   docs/figures/sim/make_all.py --check     (both registries, captions, pages; tolerant until INT)
-#   5b  docs/figures/check_figures.py --check    (standalone form; skipped when absent)
-#   6   --examples: pytest tests/docs            (verify-examples + caption/toml/rosetta tests; the
-#                                                compiled extension is copied from the mirror if absent)
+#   5   docs/figures/sim/make_all.py --check     (both registries, captions, pages)
+#   5b  docs/figures/check_figures.py --check    (the same without the simulator's modules)
+#   5c  the images together stay under 28 MiB
+#   6   --examples: pytest tests/docs            (verify-example blocks, captions, TOML keys, the four front ends;
+#                                                needs the compiled extension: maturin develop --release)
 #   7   --qa: scripts/qa_site.mjs --self-test (fixtures prove every assert, the axe pass included, fires), then
-#       serve the built site and run qa_site.mjs --sample --a11y in light/dark/print/print-dark/phone/phone-dark
-#                                                (page-form asserts warn unless HUV_QA_STRICT=1; axe critical/serious
-#                                                findings are errors, moderate/minor advisory warnings in every mode)
-#   8   --figures: LOCAL ONLY — refused when CI is set — regenerate every generator on the figure
-#       machine and `git diff --exit-code docs/assets/images` (reproducibility; DESIGN §9.3-7)
-#   --strict exports HUV_FIGCHECK_STRICT=1 HUV_BADGELINT_STRICT=1 HUV_DOCS_STRICT_TOML=1 HUV_QA_STRICT=1
-#            for this run (INT's final gate).
+#       serve the built site, run qa_site.mjs --sample --a11y in light/dark/print/print-dark/phone/phone-dark and
+#       walk thirteen pages with the keyboard (scripts/keyboard_walk.mjs, at 1280 and at 390 px) and reach
+#       thirteen by a link instead of loading them (scripts/swap_check.mjs, at both widths)
+#   8   --figures: only on the machine that draws the figures, refused when CI is set: regenerate every one and
+#       `git diff --exit-code docs/assets/images`
+#   --strict turns the warnings of the badge, figure, TOML and page checks into errors.
 #
-# Environment overrides (defaults = the scratch toolchain when it exists, else PATH):
-#   DOCSVENV  the docs venv dir (mkdocs 1.6.1, material 9.7.7)   PROJPY  the project python (numpy, matplotlib)
-#   FIGPY     python for --figures (the figure machine's)          LYCHEE  the lychee 0.24.2 binary
-#   HUV_CLI   the CLI binary for test_rosetta.py                   CHROME  the Chrome binary for --qa
-#   PORT      the scripts/serve_site.py port for --qa (default 8793)         NODE    node (>= 22)
-#   SITE_DIR  where to build the site (default: a fresh mktemp dir, printed at the end)
-#   HUV_SCRATCH  the orchestrator's durable work dir (docsvenv/, mirror/, s0tools/ live under it)
+# Environment overrides:
+#   DOCSVENV  a virtual environment with docs/requirements-docs.txt (default: <checkout>/.venv-docs, else PATH)
+#   PROJPY    python with the project's test and figure packages (default: <checkout>/.venv/bin/python, else python3)
+#   FIGPY     python for --figures (default: PROJPY)      LYCHEE  the lychee binary (default: PATH)
+#   HUV_CLI   the CLI binary for the front-end tests      CHROME  the Chrome binary for --qa
+#   PORT      the port for --qa (default 8793)            NODE    node, 22 or newer
+#   SITE_DIR  where to build the site (default: a fresh temporary directory, printed at the end)
 
 WT="$1"; shift || true
-if [ -z "$WT" ] || [ ! -d "$WT" ]; then echo "usage: scripts/docs_gates.sh <worktree> [--examples] [--qa] [--figures] [--strict]"; exit 99; fi
+if [ -z "$WT" ] || [ ! -d "$WT" ]; then echo "usage: scripts/docs_gates.sh <checkout> [--examples] [--qa] [--figures] [--strict]"; exit 99; fi
 RUN_EXAMPLES=0; RUN_QA=0; RUN_FIGURES=0
 for a in "$@"; do
   case "$a" in
@@ -48,21 +45,14 @@ for a in "$@"; do
     *) echo "unknown flag: $a"; exit 99;;
   esac
 done
-cd "$WT" || { echo "no such worktree: $WT"; exit 99; }
+cd "$WT" || { echo "no such checkout: $WT"; exit 99; }
 WT=$(pwd -P)
 
-SP="${HUV_SCRATCH:-/Users/user/.claude/projects/-Users-user-cdev-highuvlith/work}"
-if [ -z "$DOCSVENV" ] && [ -x "$SP/docsvenv/bin/mkdocs" ]; then DOCSVENV="$SP/docsvenv"; fi
+if [ -z "$DOCSVENV" ] && [ -x "$WT/.venv-docs/bin/mkdocs" ]; then DOCSVENV="$WT/.venv-docs"; fi
 if [ -n "$DOCSVENV" ]; then DOCSPY="$DOCSVENV/bin/python"; MKDOCS="$DOCSVENV/bin/mkdocs"; else DOCSPY=python3; MKDOCS=mkdocs; fi
-if [ -z "$PROJPY" ]; then
-  if [ -x /Users/user/cdev/highuvlith/.venv/bin/python ]; then PROJPY=/Users/user/cdev/highuvlith/.venv/bin/python; else PROJPY=python3; fi
-fi
-if [ -z "$FIGPY" ]; then
-  if [ -x /opt/homebrew/bin/python3 ]; then FIGPY=/opt/homebrew/bin/python3; else FIGPY="$PROJPY"; fi
-fi
-if [ -z "$LYCHEE" ]; then
-  if [ -x "$SP/s0tools/lychee-aarch64-apple-darwin/lychee" ]; then LYCHEE="$SP/s0tools/lychee-aarch64-apple-darwin/lychee"; else LYCHEE=lychee; fi
-fi
+if [ -z "$PROJPY" ]; then if [ -x "$WT/.venv/bin/python" ]; then PROJPY="$WT/.venv/bin/python"; else PROJPY=python3; fi; fi
+FIGPY="${FIGPY:-$PROJPY}"
+LYCHEE="${LYCHEE:-lychee}"
 NODE="${NODE:-node}"
 PORT="${PORT:-8793}"
 export PYTHONDONTWRITEBYTECODE=1 HUV_DOCS_STRICT_NAV=1 NO_MKDOCS_2_WARNING=true
@@ -74,6 +64,9 @@ gate_fail() { fails=$((fails+1)); }
 
 echo "== 1 mkdocs build --strict (CI=true)"
 if CI=true "$MKDOCS" build --strict -q -d "$SITE/highuvlith" >"$SITE/mkdocs.log" 2>&1; then echo "   ok"; else echo "   FAIL"; grep -v "^$" "$SITE/mkdocs.log" | grep -E "WARNING|ERROR|Error" | head -40; gate_fail; fi
+
+echo "== 1b links of the built site (scripts/check_site_links.py)"
+if "$DOCSPY" scripts/check_site_links.py "$SITE/highuvlith" >"$SITE/site-links.log" 2>&1; then echo "   ok ($(tail -1 "$SITE/site-links.log"))"; else echo "   FAIL"; head -30 "$SITE/site-links.log"; gate_fail; fi
 
 echo "== 2 math lint (scripts/check_docs_math.py)"
 out=$("$DOCSPY" scripts/check_docs_math.py docs README.md CONTRIBUTING.md 2>&1 | tail -1)
@@ -94,8 +87,8 @@ done
 if [ "$missing" = 0 ]; then echo "   ok"; else echo "   FAIL"; gate_fail; fi
 
 echo "== 3 lychee --offline (README, CONTRIBUTING, docs)"
-ly=$("$LYCHEE" --offline --no-progress --include-fragments README.md CONTRIBUTING.md docs 2>&1)
-if echo "$ly" | grep -qE "0 Errors"; then echo "   ok ($(echo "$ly" | grep -oE '[0-9]+ Total'))"; else echo "   FAIL"; echo "$ly" | grep -E "✗|ERROR|Errors|\[" | head -40; gate_fail; fi
+ly=$("$LYCHEE" --offline --no-progress --include-fragments --extensions md README.md CONTRIBUTING.md docs 2>&1)
+if echo "$ly" | grep -qE "0 Errors"; then echo "   ok ($(echo "$ly" | grep -oE '[0-9]+ Total'))"; else echo "   FAIL"; echo "$ly" | grep -v "WARN" | grep -E "^\[|✗|Errors?" | head -40; gate_fail; fi
 
 echo "== 4 hook, lint and JS tests"
 g4=0
@@ -130,11 +123,13 @@ else
   echo "   skip (script absent)"
 fi
 
+echo "== 5c weight of docs/assets/images (28 MiB at most)"
+bytes=$(find docs/assets/images -type f -exec cat {} + | wc -c)
+if [ "$bytes" -le $((28 * 1024 * 1024)) ]; then echo "   ok ($((bytes / 1048576)) MiB)"; else echo "   FAIL ($((bytes / 1048576)) MiB)"; gate_fail; fi
+
 if [ "$RUN_EXAMPLES" = 1 ]; then
   echo "== 6 docs examples (pytest tests/docs: verify-examples, caption/toml/rosetta tests)"
-  if ! ls python/highuvlith/_native*.so >/dev/null 2>&1; then
-    if cp "$SP"/mirror/python/highuvlith/_native*.so python/highuvlith/ 2>/dev/null; then echo "   (copied the compiled extension from the mirror)"; else echo "   (no compiled extension found: build it with maturin develop --release)"; fi
-  fi
+  if ! ls python/highuvlith/_native*.so >/dev/null 2>&1; then echo "   (no compiled extension found: build it with maturin develop --release)"; fi
   if PYTHONPATH="$WT/python" MPLBACKEND=Agg "$PROJPY" -m pytest -q tests/docs -p no:cacheprovider >"$SITE/ex.log" 2>&1; then echo "   ok ($(tail -1 "$SITE/ex.log"))"; else echo "   FAIL"; grep -E "FAILED|Error|assert|drift|Timeout" "$SITE/ex.log" | head -30; tail -3 "$SITE/ex.log"; gate_fail; fi
 fi
 
@@ -160,13 +155,17 @@ PY
     mkdir -p "$SITE/qa"
     if "$NODE" scripts/qa_site.mjs --site "http://127.0.0.1:$PORT/highuvlith" --modes light,dark,print,print-dark,phone,phone-dark --sample --a11y --out "$SITE/qa" >"$SITE/qa.log" 2>&1; then echo "   ok ($(tail -1 "$SITE/qa.log"))"; else echo "   FAIL ($(tail -1 "$SITE/qa.log"))"; grep -E "^FAIL|^- \*\*" "$SITE/qa/qa-report.md" 2>/dev/null | head -30; tail -5 "$SITE/qa.log"; gate_fail; fi
     echo "   report: $SITE/qa/qa-report.md"
+    for w in "" --phone; do
+      if "$NODE" scripts/keyboard_walk.mjs --site "http://127.0.0.1:$PORT/highuvlith" $w >"$SITE/keys$w.log" 2>&1; then echo "   keyboard${w:+ on a phone} ok"; else echo "   keyboard${w:+ on a phone} FAIL"; sed -n '/problem(s)/,$p' "$SITE/keys$w.log" | head -20; gate_fail; fi
+      if "$NODE" scripts/swap_check.mjs --site "http://127.0.0.1:$PORT/highuvlith" $w >"$SITE/swap$w.log" 2>&1; then echo "   pages reached by a link${w:+, on a phone} ok"; else echo "   pages reached by a link${w:+, on a phone} FAIL"; head -20 "$SITE/swap$w.log"; gate_fail; fi
+    done
     kill $HTTP_PID 2>/dev/null; trap - EXIT
   fi
 fi
 
 if [ "$RUN_FIGURES" = 1 ]; then
-  echo "== 8 figure reproducibility (--figures: regenerate on the figure machine, LOCAL ONLY)"
-  if [ -n "$CI" ]; then echo "   FAIL: --figures is local-only (DESIGN §9.3-7, harness fact 5); refused because CI is set"; gate_fail
+  echo "== 8 figure reproducibility (--figures)"
+  if [ -n "$CI" ]; then echo "   FAIL: --figures runs only on the machine that draws the figures; refused because CI is set"; gate_fail
   else
     g8=0
     echo "   python: $FIGPY ($("$FIGPY" --version 2>&1))"

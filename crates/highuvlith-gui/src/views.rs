@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use eframe::egui::{self, RichText};
-use egui_plot::{HLine, Legend, Line, LineStyle, Plot, PlotPoints, Points, Polygon, VLine};
+use egui_plot::{HLine, Legend, Line, LineStyle, PlotPoints, Points, Polygon, VLine};
 use highuvlith_core::metrics;
 use highuvlith_core::source::LithographySource;
 use ndarray::Array2;
@@ -15,12 +15,12 @@ use crate::sources::Route;
 use crate::ui_state::{dataset_available, Tab};
 use crate::volume::{DatasetKind, RangeMode, VolumeData};
 use crate::widgets::{
-    self, badge_chip, colorbar, colorize, fmt_num, heatmap, key_of, kv_table, muted, ordinal,
-    series, warning_line, Heatmap,
+    self, badge_chip, colorbar, colorize, dim, fmt_num, heatmap, key_of, kv_table, muted, ordinal,
+    plot, series, warning_line, Heatmap,
 };
 
 fn note(ui: &mut egui::Ui, text: &str) {
-    ui.label(RichText::new(text).small().weak());
+    ui.label(dim(ui, text).small());
 }
 
 /// "computed in … ms" plus a stale marker while newer inputs compute.
@@ -98,6 +98,27 @@ fn finite_segments(points: impl IntoIterator<Item = (f64, f64)>) -> Vec<Vec<[f64
     out
 }
 
+/// The region between two curves on the same abscissas, cut into one convex
+/// strip per interval: egui_plot fills every polygon as if it were convex.
+fn strips(lo: &[[f64; 2]], hi: &[[f64; 2]]) -> Vec<Vec<[f64; 2]>> {
+    lo.windows(2)
+        .zip(hi.windows(2))
+        .map(|(l, h)| vec![l[0], l[1], h[1], h[0]])
+        .collect()
+}
+
+/// End of an axis over `values` that leaves `share` of its length free behind
+/// the data, where the legend then covers no curve.
+fn legend_room(values: impl IntoIterator<Item = f64>, share: f64) -> Option<f64> {
+    let (lo, hi) = values
+        .into_iter()
+        .filter(|v| v.is_finite())
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+            (lo.min(v), hi.max(v))
+        });
+    (hi > lo).then(|| hi + (hi - lo) * share / (1.0 - share))
+}
+
 /// Closed outline of a process rectangle (focus × dose).
 fn rect_outline(r: &highuvlith_core::process::ProcessRectangle) -> Vec<[f64; 2]> {
     vec![
@@ -150,12 +171,8 @@ impl LithApp {
                 .button("Save PNG")
                 .on_hover_text("The image at its native resolution, with the colours shown")
                 .clicked();
-            ui.label(
-                RichText::new("saved to the working directory")
-                    .weak()
-                    .small(),
-            )
-            .on_hover_text(&self.export_dir);
+            ui.label(dim(ui, "saved to the working directory").small())
+                .on_hover_text(&self.export_dir);
         });
         let cmap = self.aerial_colormap;
         let range = (r.i_min, r.i_max);
@@ -327,7 +344,7 @@ impl LithApp {
             .map(|(&x, &i)| [x, i])
             .collect();
         let half = r.half_field_nm;
-        Plot::new("cross_section")
+        plot("cross_section")
             .height((ui.available_height() - 160.0).max(260.0))
             .x_axis_label("x (nm), y = 0")
             .y_axis_label(if r.normalized {
@@ -343,7 +360,7 @@ impl LithApp {
                 plot_ui.line(
                     Line::new(PlotPoints::from(points))
                         .color(series(0, dark))
-                        .width(2.0)
+                        .width(2.0_f32)
                         .name("aerial intensity"),
                 );
                 plot_ui.hline(
@@ -357,7 +374,7 @@ impl LithApp {
                         // Wrap edges back into the field for display.
                         let w = 2.0 * half;
                         let xd = (x + half).rem_euclid(w) - half;
-                        plot_ui.vline(VLine::new(xd).color(series(1, dark)).width(1.0));
+                        plot_ui.vline(VLine::new(xd).color(series(1, dark)).width(1.0_f32));
                     }
                 }
             });
@@ -516,89 +533,104 @@ impl LithApp {
         ui.columns(2, |cols| {
             // Bossung curves.
             cols[0].label(RichText::new("Bossung curves: printed CD vs focus").strong());
-            Plot::new("bossung")
+            let mut bossung = plot("bossung")
                 .height(plot_h)
                 .x_axis_label("focus (nm)")
                 .y_axis_label("CD (nm)")
-                .legend(Legend::default())
-                .show(&mut cols[0], |plot_ui| {
-                    for (i, curve) in w.bossung_curves().iter().enumerate() {
-                        let color = ordinal(i, n_doses, dark);
-                        let name = format!("{} mJ/cm\u{b2}", fmt_num(curve[0].dose_mj_cm2));
-                        for seg in finite_segments(curve.iter().map(|p| (p.focus_nm, p.cd_nm))) {
-                            plot_ui.line(
-                                Line::new(PlotPoints::from(seg))
-                                    .color(color)
-                                    .width(2.0)
-                                    .name(&name),
-                            );
-                        }
-                    }
-                    plot_ui.hline(
-                        HLine::new(w.cd_target_nm)
-                            .color(muted(dark))
-                            .name("target CD"),
-                    );
-                    for y in [spec_lo, spec_hi] {
-                        plot_ui.hline(
-                            HLine::new(y)
-                                .color(muted(dark))
-                                .style(LineStyle::Dashed { length: 8.0 })
-                                .name("CD spec"),
+                .legend(Legend::default());
+            if let Some(x) = legend_room(w.focuses.iter().copied(), 0.29) {
+                bossung = bossung.include_x(x);
+            }
+            bossung.show(&mut cols[0], |plot_ui| {
+                for (i, curve) in w.bossung_curves().iter().enumerate() {
+                    let color = ordinal(i, n_doses, dark);
+                    let name = format!("{} mJ/cm\u{b2}", fmt_num(curve[0].dose_mj_cm2));
+                    for seg in finite_segments(curve.iter().map(|p| (p.focus_nm, p.cd_nm))) {
+                        plot_ui.line(
+                            Line::new(PlotPoints::from(seg))
+                                .color(color)
+                                .width(2.0_f32)
+                                .name(&name),
                         );
                     }
-                });
+                }
+                plot_ui.hline(
+                    HLine::new(w.cd_target_nm)
+                        .color(muted(dark))
+                        .name("target CD"),
+                );
+                for y in [spec_lo, spec_hi] {
+                    plot_ui.hline(
+                        HLine::new(y)
+                            .color(muted(dark))
+                            .style(LineStyle::Dashed { length: 8.0 })
+                            .name("CD spec"),
+                    );
+                }
+            });
             // Exposure–defocus window.
             cols[1].label(RichText::new("Exposure\u{2013}defocus window: in-spec doses").strong());
-            Plot::new("ed_window")
+            let mut ed_window = plot("ed_window")
                 .height(plot_h)
                 .x_axis_label("focus (nm)")
                 .y_axis_label("dose (mJ/cm\u{b2})")
-                .legend(Legend::default())
-                .show(&mut cols[1], |plot_ui| {
-                    let mut order: Vec<usize> = (0..w.focuses.len()).collect();
-                    order.sort_by(|&a, &b| w.focuses[a].total_cmp(&w.focuses[b]));
-                    let lo = finite_segments(
-                        order
-                            .iter()
-                            .map(|&j| (w.focuses[j], w.dose_limits[j].map_or(f64::NAN, |d| d.0))),
-                    );
-                    let hi = finite_segments(
-                        order
-                            .iter()
-                            .map(|&j| (w.focuses[j], w.dose_limits[j].map_or(f64::NAN, |d| d.1))),
-                    );
-                    let fill = series(0, dark).gamma_multiply(0.35);
-                    for (a, b) in lo.iter().zip(&hi) {
-                        let mut poly = a.clone();
-                        poly.extend(b.iter().rev());
+                .legend(Legend::default());
+            let limits = w.dose_limits.iter().flatten().flat_map(|d| [d.0, d.1]);
+            if let Some(y) = legend_room(limits, 0.25) {
+                ed_window = ed_window.include_y(y);
+            }
+            ed_window.show(&mut cols[1], |plot_ui| {
+                let mut order: Vec<usize> = (0..w.focuses.len()).collect();
+                order.sort_by(|&a, &b| w.focuses[a].total_cmp(&w.focuses[b]));
+                let lo = finite_segments(
+                    order
+                        .iter()
+                        .map(|&j| (w.focuses[j], w.dose_limits[j].map_or(f64::NAN, |d| d.0))),
+                );
+                let hi = finite_segments(
+                    order
+                        .iter()
+                        .map(|&j| (w.focuses[j], w.dose_limits[j].map_or(f64::NAN, |d| d.1))),
+                );
+                let fill = series(0, dark).gamma_multiply(0.35);
+                for (a, b) in lo.iter().zip(&hi) {
+                    for strip in strips(a, b) {
                         plot_ui.polygon(
-                            Polygon::new(PlotPoints::from(poly))
+                            Polygon::new(PlotPoints::from(strip))
                                 .fill_color(fill)
-                                .stroke(egui::Stroke::new(1.5, series(0, dark)))
-                                .name("in-spec region"),
+                                .stroke(egui::Stroke::NONE),
                         );
                     }
-                    if let Some(rect) = &r.max_area {
-                        plot_ui.line(
-                            Line::new(PlotPoints::from(rect_outline(rect)))
-                                .color(series(1, dark))
-                                .width(2.0)
-                                .name("max DOF\u{d7}EL rectangle"),
-                        );
-                    }
-                    if let Some(rect) = &r.dof_at_5pct {
-                        plot_ui.line(
-                            Line::new(PlotPoints::from(rect_outline(rect)))
-                                .color(series(2, dark))
-                                .width(2.0)
-                                .name("DOF at 5 % EL"),
-                        );
-                    }
-                });
+                    let mut outline = a.clone();
+                    outline.extend(b.iter().rev());
+                    outline.push(a[0]);
+                    plot_ui.line(
+                        Line::new(PlotPoints::from(outline))
+                            .color(series(0, dark))
+                            .width(1.5_f32)
+                            .name("in-spec region"),
+                    );
+                }
+                if let Some(rect) = &r.max_area {
+                    plot_ui.line(
+                        Line::new(PlotPoints::from(rect_outline(rect)))
+                            .color(series(1, dark))
+                            .width(2.0_f32)
+                            .name("max DOF\u{d7}EL rectangle"),
+                    );
+                }
+                if let Some(rect) = &r.dof_at_5pct {
+                    plot_ui.line(
+                        Line::new(PlotPoints::from(rect_outline(rect)))
+                            .color(series(2, dark))
+                            .width(2.0_f32)
+                            .name("DOF at 5 % EL"),
+                    );
+                }
+            });
         });
         ui.label(RichText::new("Exposure latitude vs depth of focus").strong());
-        Plot::new("el_dof")
+        plot("el_dof")
             .height(200.0)
             .x_axis_label("DOF (nm)")
             .y_axis_label("EL (%)")
@@ -608,7 +640,7 @@ impl LithApp {
                 plot_ui.line(
                     Line::new(PlotPoints::from(pts))
                         .color(series(0, dark))
-                        .width(2.0),
+                        .width(2.0_f32),
                 );
             });
         egui::CollapsingHeader::new("CD matrix (nm; blank = does not print)")
@@ -846,6 +878,9 @@ impl LithApp {
             ui.radio_value(&mut t.phase_grating, false, "amplitude grating");
             ui.radio_value(&mut t.phase_grating, true, "\u{3c0} phase grating");
             ui.add(egui::Slider::new(&mut t.max_order, 1..=40).text("orders \u{b1}"));
+        });
+        // A slider does not wrap as a whole, so the row is broken here.
+        ui.horizontal_wrapped(|ui| {
             ui.add(
                 egui::Slider::new(&mut t.z_max_talbot, 0.25..=6.0).text("z range (Talbot lengths)"),
             );
@@ -924,7 +959,7 @@ impl LithApp {
                     let pts: Vec<[f64; 2]> = (0..xy.ncols())
                         .map(|j| [v.x_at(j) / scale, xy[[0, j]]])
                         .collect();
-                    Plot::new("volume_profile")
+                    plot("volume_profile")
                         .height(pane)
                         .x_axis_label(format!("x ({unit})"))
                         .y_axis_label(label.clone())
@@ -933,7 +968,7 @@ impl LithApp {
                             plot_ui.line(
                                 Line::new(PlotPoints::from(pts))
                                     .color(series(0, dark))
-                                    .width(2.0),
+                                    .width(2.0_f32),
                             );
                         });
                 } else {
@@ -1096,7 +1131,7 @@ impl LithApp {
             .zip(&r.dose_kj_cm3)
             .map(|(&z, &d)| [z, d])
             .collect();
-        Plot::new("liga_depth")
+        plot("liga_depth")
             .height(300.0)
             .x_axis_label("depth below the PMMA top (\u{b5}m)")
             .y_axis_label("dose (kJ/cm\u{b3})")
@@ -1106,7 +1141,7 @@ impl LithApp {
                 plot_ui.line(
                     Line::new(PlotPoints::from(pts))
                         .color(series(0, dark))
-                        .width(2.0)
+                        .width(2.0_f32)
                         .name("absorbed dose"),
                 );
                 plot_ui.hline(
@@ -1193,7 +1228,7 @@ impl LithApp {
         if let Some((pts, label)) = xray_source_spectrum(&src) {
             ui.label(RichText::new("X-ray photon spectrum").strong());
             let line: Vec<[f64; 2]> = pts.iter().map(|&(e, v)| [e, v]).collect();
-            Plot::new("xray_spectrum")
+            plot("xray_spectrum")
                 .height(260.0)
                 .x_axis_label("photon energy (keV)")
                 .y_axis_label(label)
@@ -1202,7 +1237,7 @@ impl LithApp {
                     plot_ui.line(
                         Line::new(PlotPoints::from(line))
                             .color(series(0, dark))
-                            .width(1.5),
+                            .width(1.5_f32),
                     );
                 });
             return;
@@ -1212,7 +1247,7 @@ impl LithApp {
         let aerial = self.aerial.result();
         ui.columns(2, |cols| {
             cols[0].label(RichText::new("Spectral samples").strong());
-            Plot::new("spectral_samples")
+            plot("spectral_samples")
                 .height(plot_h)
                 .x_axis_label("wavelength (nm)")
                 .y_axis_label("weight")
@@ -1221,15 +1256,15 @@ impl LithApp {
                     let pts: Vec<[f64; 2]> = weights.iter().map(|&(l, w)| [l, w]).collect();
                     plot_ui.points(
                         Points::new(PlotPoints::from(pts))
-                            .stems(0.0)
-                            .radius(4.0)
+                            .stems(0.0_f32)
+                            .radius(4.0_f32)
                             .color(series(0, dark)),
                     );
                 });
             cols[1].label(RichText::new("Pupil fill (sampled source points)").strong());
             match aerial {
                 Some(r) => {
-                    Plot::new("pupil_fill")
+                    plot("pupil_fill")
                         .height(plot_h)
                         .data_aspect(1.0)
                         .x_axis_label("\u{3c3}x")
@@ -1269,7 +1304,7 @@ impl LithApp {
                                 .collect();
                             plot_ui.points(
                                 Points::new(PlotPoints::from(pts))
-                                    .radius(1.5)
+                                    .radius(1.5_f32)
                                     .color(series(0, dark)),
                             );
                         });
@@ -1303,6 +1338,28 @@ mod tests {
         ]);
         assert_eq!(segs, vec![vec![[0.0, 1.0]], vec![[2.0, 2.0], [3.0, 3.0]]]);
         assert!(finite_segments(vec![(0.0, f64::NAN)]).is_empty());
+    }
+
+    #[test]
+    fn a_region_is_cut_into_one_convex_strip_per_interval() {
+        let lo = vec![[0.0, 1.0], [1.0, 0.5], [2.0, 1.0]];
+        let hi = vec![[0.0, 1.2], [1.0, 3.0], [2.0, 1.2]];
+        assert_eq!(
+            strips(&lo, &hi),
+            vec![
+                vec![[0.0, 1.0], [1.0, 0.5], [1.0, 3.0], [0.0, 1.2]],
+                vec![[1.0, 0.5], [2.0, 1.0], [2.0, 1.2], [1.0, 3.0]],
+            ]
+        );
+        assert!(strips(&lo[..1], &hi[..1]).is_empty());
+    }
+
+    #[test]
+    fn the_legend_gets_its_share_of_the_axis() {
+        let end = legend_room([0.0, f64::NAN, 6.0], 0.25).unwrap();
+        assert!((end - 8.0).abs() < 1e-12);
+        assert_eq!(legend_room([3.0], 0.25), None);
+        assert_eq!(legend_room([], 0.25), None);
     }
 
     #[test]

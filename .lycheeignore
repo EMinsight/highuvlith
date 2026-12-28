@@ -1,0 +1,8 @@
+# URL patterns lychee skips (read automatically from the working directory).
+# These hosts refuse automated fetches (403/429 or bot challenges) although the pages
+# exist; the History section's citations to them were verified by hand.
+# CI runs lychee --offline today, so this only matters for online runs.
+^https?://([a-z0-9-]+\.)*sec\.gov/
+^https?://([a-z0-9-]+\.)*phys\.org/
+^https?://([a-z0-9-]+\.)*eetimes\.com/
+^https?://([a-z0-9-]+\.)*intel\.com/

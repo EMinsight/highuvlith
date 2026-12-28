@@ -6,21 +6,27 @@ description: "A browser explorer for the Talbot carpet: the field behind a grati
 
 # Talbot carpet
 
-**Status:** 🔶 Simplified — the scalar field behind a thin 1-D amplitude grating under a coherent plane wave, computed in your browser from its diffraction orders; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
+**Status:** 🔶 Simplified — the scalar field behind a thin 1D amplitude grating under a coherent plane wave, computed in your browser from its diffraction orders; a teaching toy, not the Rust engine · [matrix](../capability-matrix.md#frontends-and-infrastructure)
 
-<p class="huv-lead">Light a grating with a plane wave and, with no lens anywhere, a sharp copy of it appears a fixed distance behind it, then again at twice that distance. In between, the copy shifts by half a period and breaks into finer patterns, and averaging the exposure over that distance prints lines at half the mask period. Move the plane through the carpet and watch the profile, then switch on a gap scan. A teaching toy: the <a href="../processes/talbot.md">engine's Talbot model</a> uses the same equations and adds 2-D gratings, phase gratings, a source bandwidth and the resist.</p>
+<p class="huv-lead">Light a grating with a plane wave and, with no lens anywhere, a sharp copy of it appears a fixed distance behind it, then again at twice that distance.</p>
 
 <figure markdown="span">
 
 ![The Talbot toy's opening state: the intensity behind a 100 nm grating, 25 % open, at 13.5 nm over two periods and two Talbot lengths, self-imaging at z_T = 1481 nm; right, the profile at z_T (contrast 0.979) and the average over a one-z_T gap scan, period 50 nm.](../assets/images/playground/playground-talbot-light.svg#gh-light-mode-only)
 ![The Talbot toy's opening state: the intensity behind a 100 nm grating, 25 % open, at 13.5 nm over two periods and two Talbot lengths, self-imaging at z_T = 1481 nm; right, the profile at z_T (contrast 0.979) and the average over a one-z_T gap scan, period 50 nm.](../assets/images/playground/playground-talbot-dark.svg#gh-dark-mode-only)
 
-<figcaption><strong>The Talbot toy's opening state.</strong> A 100 nm binary amplitude grating, 25 % open, lit at 13.5 nm, orders up to ±10 with exact angular-spectrum phases: (left) the carpet over two periods and two Talbot lengths z<sub>T</sub> = 2p²/λ = 1481 nm, each cell the mean over its area, the quarter, half and full Talbot planes marked; (right) the profile at z<sub>T</sub>, bright under the open slits again (contrast 0.979), and the exposure averaged over a one-z<sub>T</sub> gap scan from there: period 50 nm, half the mask period, contrast 0.414, with a 2.3 % period-p residue. <em>Closed-form toy, same formulas as the explorer; not the engine. No model badge.</em></figcaption>
+<figcaption><strong>The Talbot toy's opening state.</strong> A 100 nm amplitude grating, 25 % open, at 13.5 nm, orders up to ±10. Left: the carpet over two periods and two Talbot lengths z<sub>T</sub> = 2p²/λ = 1481 nm. Right: the profile at z<sub>T</sub>, bright under the slits again (contrast 0.979), and the exposure averaged over a gap scan of one z<sub>T</sub>: period 50 nm, contrast 0.414, with a 2.3 % residue of period p. <em>Closed-form toy, same formulas as the explorer; not the engine.</em></figcaption>
 </figure>
 
 <div class="huv-calc" data-huv-calc="talbot">
 <noscript>This explorer needs JavaScript. The figure above shows its opening state and the formulas below describe what it computes.</noscript>
 </div>
+
+In between, the copy shifts by half a period and breaks into finer patterns, and averaging the exposure
+over that distance prints lines at half the mask period. Move the plane through the carpet and watch
+the profile, then switch on a gap scan. This is a teaching toy: the
+[engine's Talbot model](../processes/talbot.md) uses the same equations and adds 2D gratings, phase
+gratings, a source bandwidth and the resist.
 
 ## What to try
 
@@ -43,9 +49,9 @@ description: "A browser explorer for the Talbot carpet: the field behind a grati
    not every 2p²/λ: compare the plane at 0.869 with the plane at 1.
 5. **Scan the gap.** Choose *Endless scan*: the dashed curve is the exposure averaged over every gap from
    the plane onward. Only pairs of orders +m and −m survive the average, so its period is p/2 with no
-   period-p residue, wherever the plane is. Then set the scan to 1 z<sub>T</sub>: with exact phases a
-   residue of 2.3 % remains, and longer scans reduce it, to 0.7 % at 20 z<sub>T</sub>; tick *Paraxial
-   phases* and one z<sub>T</sub> is already enough.
+   period-p residue, wherever the plane is. Then set the scan to 1 Talbot length: with exact phases a
+   residue of 2.3 % remains, and longer scans reduce it, to 0.7 % at 20 lengths; tick *Paraxial
+   phases* and one length is already enough.
 
 ## The model
 
@@ -55,8 +61,10 @@ plane wave of transverse frequency m/p; behind the mask it advances with its own
 and dropping the common carrier e<sup>ikz</sup> the field and the intensity are
 
 ```math
-c_0 = f, \qquad c_m = f\,\mathrm{sinc}(m f) = \frac{\sin \pi m f}{\pi m}, \qquad
-U(x, z) = \sum_{m=-M}^{M} c_m\, e^{2\pi i m x/p}\, e^{i\gamma_m z}, \qquad I = |U|^2,
+\begin{aligned}
+c_0 &= f, \qquad c_m = f\,\mathrm{sinc}(m f) = \frac{\sin \pi m f}{\pi m}, \\
+U(x, z) &= \sum_{m=-M}^{M} c_m\, e^{2\pi i m x/p}\, e^{i\gamma_m z}, \qquad I = |U|^2,
+\end{aligned}
 ```
 
 ```math
@@ -86,8 +94,10 @@ its beat; the toy does it in closed form, and an endless scan keeps only pairs w
 m and −m:
 
 ```math
-\bar I(x) = \sum_{m,n} c_m c_n\, \big\langle e^{i(\gamma_m - \gamma_n^*) z'} \big\rangle_{z' \in [z,\, z+L]}\, e^{2\pi i (m-n) x/p}
-\;\xrightarrow{\ L\to\infty\ }\; \sum_{m} |c_m|^2 + 2 \sum_{m>0} c_m c_{-m} \cos\frac{4\pi m x}{p},
+\begin{aligned}
+\bar I(x) &= \sum_{m,n} c_m c_n\, \big\langle e^{i(\gamma_m - \gamma_n^*) z'} \big\rangle_{z' \in [z,\, z+L]}\, e^{2\pi i (m-n) x/p} \\
+&\xrightarrow{\ L\to\infty\ }\; \sum_{m} |c_m|^2 + 2 \sum_{m>0} c_m c_{-m} \cos\frac{4\pi m x}{p},
+\end{aligned}
 ```
 
 with the sums over the propagating orders in the limit. Only even harmonics are left, so the period is
@@ -111,7 +121,7 @@ are in units of the incident plane wave.
 <!-- huv-table: stack -->
 | Setting | The calculator shows | By hand, or from the engine |
 |---|---|---|
-| Opening state (p 100 nm, λ 13.5 nm) | z<sub>T</sub> 1,481 nm, exact 1,475 nm | 2p²/λ = 20 000/13.5 = 1481.5 nm; (p²/λ)(1 + √(1 − 0.135²)) = 740.74 × 1.9908 = 1474.7 nm; the engine prints 1481.48 and 1474.70 below |
+| Opening state (p 100 nm, λ 13.5 nm) | z<sub>T</sub> 1,481 nm, exact 1,475 nm | 2p²/λ = 20,000/13.5 = 1481.5 nm; (p²/λ)(1 + √(1 − 0.135²)) = 740.74 × 1.9908 = 1474.7 nm; the engine prints 1481.48 and 1474.70 below |
 | *Three beams* (p 20 nm) | the exact length is 0.869 z<sub>T</sub>; the profile at 0.869 repeats at 1.738 | (1 + √(1 − 0.675²))/2 = (1 + 0.7378)/2 = 0.869 |
 | Paraxial phases, plane 0.5 | the plane-0 profile shifted by p/2 | e<sup>−iπm²</sup> = (−1)<sup>m</sup> shifts every order by half a period |
 | Paraxial phases, plane 0.25, open fraction 0.5 | a ripple from 0.25 to 0.60 | U = t<sub>even</sub> − i·t<sub>odd</sub> gives I = 1/4 + (t<sub>M</sub>(x) − 1/2)², flat only as M → ∞ |
@@ -120,7 +130,7 @@ are in units of the incident plane wave.
 
 ## In the engine
 
-The engine's [`simulate_talbot`](../processes/talbot.md#python) computes the same field for the toy's
+The engine's [`simulate_talbot`](../processes/talbot.md#use-it-in-python) computes the same field for the toy's
 opening state: a 100 nm grating, 25 % open, at 13.5 nm, orders up to ±10, exact propagation, with the gap
 and the scan length both defaulting to z<sub>T</sub>.
 
@@ -154,17 +164,17 @@ for name, img in (("coherent at z_T", r.coherent_image), ("DTL, 1 z_T scan", r.d
 
 The two agree to the seven printed digits because they are the same model: thin Kirchhoff orders,
 exact angular-spectrum phases, the same ±10 orders. The engine goes further, with phase gratings,
-2-D hole arrays, achromatic (broadband) exposure and the resist volume.
+2D hole arrays, achromatic (broadband) exposure and the resist volume.
 
 ## What the toy leaves out
 
 The toy is monochromatic and one-dimensional, and its mask is an ideal thin screen: a real grating has
-thickness and its own diffraction (mask 3-D effects), and a real source is neither perfectly coherent nor
+thickness and its own diffraction (mask 3D effects), and a real source is neither perfectly coherent nor
 monochromatic. It has no resist, and its gap is vacuum (a medium of index n would replace λ by λ/n).
 
 | What the toy leaves out | In the engine | Grade |
 |---|---|---|
-| Phase gratings, 2-D hole arrays | `grating="phase"`, `"holes_square"`, `"holes_hex"` | 🔶 Simplified |
+| Phase gratings, 2D hole arrays | `grating="phase"`, `"holes_square"`, `"holes_hex"` | 🔶 Simplified |
 | A source bandwidth (achromatic Talbot) | the ATL spectral average beyond z<sub>A</sub> = 2p²/Δλ | 🔶 Simplified |
 | The resist | the Talbot resist volume (in-resist k<sub>z</sub>, absorption), which feeds the volumetric development tiers | 🔶 Simplified |
 | Two-grating EUV interference | `simulate_euv_il`, fringes of period p/(2m) | 🔶 Simplified |

@@ -1,0 +1,20 @@
+# Read by `cargo audit`, on your machine and in the security job of .github/workflows/ci.yml.
+#
+# First try `cargo update -p <crate>`. An advisory belongs here only when no compatible update of Cargo.lock removes it,
+# with the reason why it can wait. Take an entry out together with the upgrade that fixes it.
+[advisories]
+ignore = [
+    # pyo3 0.25, the Python bindings. Fixed in 0.29, which renames calls that the bindings use throughout.
+    "RUSTSEC-2026-0176", # nth(n) on a list or tuple iterator overflows for a huge n; the bindings only use skip(1)
+    "RUSTSEC-2026-0177", # PyCFunction::new_closure accepts closures that are not Sync; the bindings never call it
+
+    # quick-xml 0.30, from the accessibility support of eframe 0.30 on Linux (the desktop app). It reads only the
+    # interface files inside those crates, while they are compiled. Fixed by a newer eframe.
+    "RUSTSEC-2026-0194", # a crafted start tag takes quadratic time
+    "RUSTSEC-2026-0195", # a crafted start tag takes unbounded memory
+
+    # zbus 4.4, from the same accessibility support. This one can happen: another program on the desktop can cut the
+    # app's screen-reader support off until the app restarts. The simulator does not use D-Bus. Fixed in zbus 6.9, but
+    # eframe 0.38.1, the newest in December 2026, still depends on zbus 5.
+    "RUSTSEC-2026-0724",
+]

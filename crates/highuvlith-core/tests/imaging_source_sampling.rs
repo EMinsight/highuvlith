@@ -9,13 +9,13 @@
 //! (two periods, 64 px per period, numpy FFT of the pixel mask), uniform
 //! circular pupil in focus, zeroth-order flare, contrast over the pixels;
 //! the source integral is a 2001 × 2001 midpoint grid over the source's
-//! bounding square (a 1201² grid agrees to ≤ 3e-4). Script:
-//! `notes/A3.md` (WP-A3, `a3_reference.py`), independent of the engine.
+//! bounding square (a 1201² grid agrees to ≤ 3e-4). They are independent of
+//! the engine.
 //!
-//! Before WP-A3 the default sampling (an axis-aligned grid, one point per
-//! cell centre) gave a spurious +0.013 contrast blip at σ = 0.74 in the KrF
-//! sweep (reference 0.0035, then 0 at σ = 0.75–0.76) and errors up to 0.14
-//! with flat stair steps in the near-coherent pitch sweep.
+//! For comparison, an axis-aligned grid with one point per cell centre gives
+//! a spurious +0.013 contrast blip at σ = 0.74 in the KrF sweep (reference
+//! 0.0035, then 0 at σ = 0.75–0.76) and errors up to 0.14 with flat stair
+//! steps in the near-coherent pitch sweep.
 
 use highuvlith_core::aerial::{AerialImageEngine, ImagingSettings};
 use highuvlith_core::mask::Mask;

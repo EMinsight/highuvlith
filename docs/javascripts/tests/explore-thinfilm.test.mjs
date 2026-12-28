@@ -1,5 +1,5 @@
 // Tests for explore/thinfilm.js (standing waves and swing curves). Every expected value below comes from somewhere
-// other than the function under test: the engine (FilmStackConfig, run in this session and recorded on the pages),
+// other than the function under test: the engine (FilmStackConfig, as recorded on the pages),
 // Fresnel and the quarter-wave condition by hand, the Airy formula re-derived here, conservation of energy, or the
 // independent Python implementation in docs/figures/playground/make_thinfilm_figure.py (which asserts the same pins).
 import { test } from "node:test";
@@ -25,7 +25,7 @@ const fresnel = (n1, n2) => cdiv(csub(n1, n2), cadd(n1, n2));
 
 test("engine pins: the default stack and the ARC stack of docs/processes/thin-film.md", () => {
   // FilmStackConfig() (150 nm, 1.65 + 0.015i on Si 0.88 + 2.10i): 0.258433 at 157 nm (test_default_stack_reflectance_regression),
-  // 0.274712 at 157.63 nm (FilmStackConfig().reflectance(157.63), run 2026-12-25); + 60 nm ARC 1.8 + 0.3i: 0.0423 (the page's example).
+  // 0.274712 at 157.63 nm (FilmStackConfig().reflectance(157.63)); + 60 nm ARC 1.8 + 0.3i: 0.0423 (the page's example).
   close(P.solve(stack(157, [[150, 1.65, 0.015]], [0.88, 2.1])).R, 0.258433, 5e-7, "default at 157");
   close(P.solve(stack(157.63, [[150, 1.65, 0.015]], [0.88, 2.1])).R, 0.274712, 5e-7, "default at 157.63");
   assert.equal(P.solve(stack(157.63, [[150, 1.65, 0.015], [60, 1.8, 0.3]], [0.88, 2.1])).R.toFixed(4), "0.0423");
@@ -246,7 +246,7 @@ test("the page's Verify table: what the widget shows for each setting", () => {
   assert.equal(o.t["Absorbed in the resist"], "24.4 %");
 });
 
-test("toy vs engine (the page's verify block, run with FilmStackConfig on 2026-12-25)", () => {
+test("toy vs engine (the FilmStackConfig values of the page's verify block)", () => {
   const e2 = (p, zs) => zs.map((z) => (Math.hypot(...P.field(P.stackOf(p), z).U) ** 2).toFixed(4)).join(" / ");
   assert.equal(P.reflectance(F2).toFixed(4), "0.2748");
   assert.equal(e2(F2, [0, 75, 150]), "1.2333 / 0.7518 / 0.5437");
@@ -258,10 +258,10 @@ test("toy vs engine (the page's verify block, run with FilmStackConfig on 2026-1
   assert.equal(rb(b), "2.28e-4"); // the toy keeps the resist's k = 0.015 in the incidence medium
 });
 
-// Review r2 (2026-12-25). Expected values from a route the builder did not use: FilmStackConfig run with the presets'
+// Expected values from a route the toy does not take: FilmStackConfig run with the presets'
 // own constants at 248 and 193 nm, its intensity_profile integrated over depth (trapezoid, 4001 points) for the dose
 // swing, and the Airy reflection into the resist on a 0.005 nm BARC grid.
-test("review r2: illustrative presets against the engine, and the ArF BARC null is a coincidence", () => {
+test("illustrative presets against the engine, and the ArF BARC null is a coincidence", () => {
   const krf = withP(P.PRESETS[1]), arf = withP(P.PRESETS[2]);
   close(P.reflectance(krf), 0.5272, 5e-5, "KrF R, engine 0.5272");
   close(P.reflectance(arf), 0.4866, 5e-5, "ArF R, engine 0.4866");
@@ -284,7 +284,7 @@ test("review r2: illustrative presets against the engine, and the ArF BARC null 
   assert.doesNotMatch(k.root.querySelector(".huv-calc__message").textContent, /coincidence/);
 });
 
-test("review r2: the dose swing S is also the swing of a dose to clear inversely proportional to g", () => {
+test("the dose swing S is also the swing of a dose to clear inversely proportional to g", () => {
   // Dose needed ∝ 1/g: (1/g_min − 1/g_max) / ((1/g_min + 1/g_max)/2) = 2(g_max − g_min)/(g_max + g_min) = S.
   for (const p of [F2, withP({ rk: 0.1 }), withP(P.PRESETS[1]), withP({ barc: 37 })]) {
     const sw = P.swing(p), dose = (1 / sw.gMin - 1 / sw.gMax) / ((1 / sw.gMin + 1 / sw.gMax) / 2);

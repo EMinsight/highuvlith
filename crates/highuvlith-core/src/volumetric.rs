@@ -441,7 +441,7 @@ pub fn peb_diffuse_3d_anisotropic(
 /// `lateral_nm = vertical_nm = diffusion_nm`, reflecting (zero-flux)
 /// lateral edges, and the explicit pixel sizes given here. The kernels are
 /// exact Gaussians in each axis (the transfer function
-/// `exp(−2π²σ²f²)`), replacing the earlier sampled kernel truncated at 3σ
+/// `exp(−2π²σ²f²)`), not sampled ones truncated at 3σ
 /// with clamped edges. `diffusion_nm ≤ 0` or non-positive pixel sizes
 /// leave the volume unchanged.
 pub fn peb_diffuse_3d(

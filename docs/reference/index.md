@@ -4,103 +4,69 @@ description: "The reference section: reading order, the evidence behind every gr
 
 # Reference
 
-<p class="huv-lead">The reference section is the part of this site that is checked rather than read: the capability matrix grades every model, the four front ends are documented against the code, and one canonical run threads them so their numbers can be compared. Start with the matrix, then the front end you use; nothing here claims more than a matrix row, and the matrix is parsed by the build, not retyped.</p>
+<p class="huv-lead">The part of this site that is checked rather than read: the capability matrix grades every model, the four front ends are documented against the code, and one canonical run threads them so their numbers can be compared.</p>
 
-<figure markdown="span">
+## Look it up
 
-![Tile map of the capability matrix: one tile per row in eleven domain bands, coloured by headline grade (green implemented, amber simplified, purple theoretical, blue planned), split grades two-tone.](../assets/images/reference/matrix-map-light.svg#gh-light-mode-only)
-![Tile map of the capability matrix: one tile per row in eleven domain bands, coloured by headline grade (green implemented, amber simplified, purple theoretical, blue planned), split grades two-tone.](../assets/images/reference/matrix-map-dark.svg#gh-dark-mode-only)
-
-<figcaption><strong>One tile per matrix row; the row text is authoritative.</strong> Two-tone tiles are split grades (first colour = headline grade). <em>Drawn from the matrix itself.</em></figcaption>
-</figure>
-
-Every capability is graded in the [capability matrix](../capability-matrix.md#status-taxonomy) as ✅ Implemented, 🔶 Simplified, 🧪 Theoretical or 🗺️ Planned; the chips on the cards below are copied from its rows.
-
-## Reading order
-
-<div class="grid cards huv-cards" markdown>
-
--   **Capability matrix**
-
-    ---
+<!-- huv-index -->
+-   **[Capability matrix](../capability-matrix.md)** · every grade on this site
 
     The single source of truth: one graded row per capability with its stated approximations and the code that implements it.
 
-    [Check what is real →](../capability-matrix.md)
+-   **[Glossary](glossary.md)** · 150 terms in plain words
 
--   **Glossary**
+    k₁, NILS, SOCS, swing curve, étendue: each linked to where it is explained, graded and explored. Filter as you type.
 
-    ---
+## Run it
 
-    150 terms in plain words — k₁, NILS, SOCS, swing curve, étendue — each linked to where it is explained, graded and explored; filter as you type.
+<!-- huv-index -->
+-   **[TOML configuration](../configuration.md)** · ✅ Implemented
 
-    [Look a term up →](glossary.md)
+    Every table and key the CLI reads, its default, its validation and the Python name beside it.
 
--   **TOML configuration**
+-   **[CLI](../cli.md)** · ✅ Implemented
 
-    ---
+    Seven subcommands with real transcripts and the files each one writes.
 
-    ✅ Implemented · every table and key the CLI reads, its default, its validation and the Python name beside it.
+-   **[GUI](../gui.md)** · ✅ Implemented
 
-    [Every key →](../configuration.md)
+    The desktop app, panel by panel, on genuine captures.
 
--   **CLI**
+-   **[Python API](../python-api.md)** · ✅ Implemented
 
-    ---
+    The package, class by class, with every example executed in CI.
 
-    ✅ Implemented · seven subcommands with real transcripts and the files each one writes.
-
-    [Command line →](../cli.md)
-
--   **GUI**
-
-    ---
-
-    ✅ Implemented · the desktop app, panel by panel, on genuine captures.
-
-    [Desktop app →](../gui.md)
-
--   **Python API**
-
-    ---
-
-    ✅ Implemented · the package, class by class, with every example executed in CI.
-
-    [Python →](../python-api.md)
-
--   **Python API modules**
-
-    ---
+-   **[Python API modules](../python-api-modules.md)** · ✅ Implemented
 
     The entry points by physics area, once the image exists: sources and throughput, LIGA and materials, the volumetric chain, Talbot, stochastics, the research models and plotting.
 
-    [Modules →](../python-api-modules.md)
+## Build on it
 
--   **Optimization & research**
-
-    ---
-
-    Optimization, patterning, stochastics and research models, each graded row by row; none of them is the whole engine.
-
-    [Optimization & research →](../research-modules.md)
-
--   **Extending highuvlith**
-
-    ---
+<!-- huv-index -->
+-   **[Extending highuvlith](../extending.md)** · recipes and conventions
 
     Where a new source family, process or optic touches the code, with the same-PR rule.
 
-    [Extend it →](../extending.md)
+-   **[Roadmap](../roadmap.md)** · 🗺️ Planned
 
--   **Roadmap**
+    What is missing, what it would unblock, and what bounds it today.
 
-    ---
+## About this site
 
-    🗺️ Planned · what is missing, what it would unblock, and what bounds it today.
+<!-- huv-index -->
+-   **[Accessibility](accessibility.md)** · WCAG 2.2 AA is the target
 
-    [Roadmap →](../roadmap.md)
+    What was tested and how, keyboard use, the known limitations and how to report a problem.
 
-</div>
+Start with the matrix, then the front end you use; nothing here claims more than a matrix row, and the matrix is parsed by the build, not retyped. Every capability is graded in it as ✅ Implemented, 🔶 Simplified, 🧪 Theoretical or 🗺️ Planned ([what the grades mean](../capability-matrix.md#status-taxonomy)), and the grades above are copied from its rows.
+
+<figure markdown="span">
+
+<picture><source media="(max-width: 600px)" srcset="../assets/images/reference/matrix-map-narrow-light.svg"><img class="huv-no-zoom" src="../assets/images/reference/matrix-map-light.svg#gh-light-mode-only" alt="Map of the capability matrix: one entry per row in eleven domain bands, each led by the mark of its headline grade (green check implemented, orange half-filled diamond simplified, purple flask theoretical, blue dashed ring planned); split grades carry a second or third mark."></picture>
+<picture><source media="(max-width: 600px)" srcset="../assets/images/reference/matrix-map-narrow-dark.svg"><img class="huv-no-zoom" src="../assets/images/reference/matrix-map-dark.svg#gh-dark-mode-only" alt="Map of the capability matrix: one entry per row in eleven domain bands, each led by the mark of its headline grade (green check implemented, orange half-filled diamond simplified, purple flask theoretical, blue dashed ring planned); split grades carry a second or third mark."></picture>
+
+<figcaption><strong>One entry per matrix row; the row text is authoritative.</strong> More than one mark is a split grade (first mark = headline grade). <em>Drawn from the matrix itself.</em></figcaption>
+</figure>
 
 ## How we know
 
@@ -135,10 +101,10 @@ The Python wrapper and the CLI both snap the 1 nm pixel to 0.703125 nm so the 18
 
 ## Defaults by front end
 
-The volumetric chain (z-resolved exposure, bake, development) is the one place where the front ends start from different defaults. This table is the single statement of them; [configuration](../configuration.md#mode-volumetric), the [CLI](../cli.md), the [GUI](../gui.md) and the [Python API](../python-api.md) link it rather than restate it. Values are read from `python/highuvlith/api.py` (`simulate_volumetric`), `crates/highuvlith-cli/src/commands/deep.rs` and `crates/highuvlith-gui/src/compute.rs` (`VolumetricParams`).
+The volumetric chain (z-resolved exposure, bake, development) is the one place where the front ends start from different defaults. This table is the single statement of them; [configuration](../configuration.md#mode-volumetric), the [CLI](../cli.md), the [GUI](../gui.md) and the [Python API](../python-api.md) link it rather than restate it.
 
 <!-- huv-table: stack -->
-| Setting | Python `simulate_volumetric` | CLI `[deep] mode = "volumetric"` | GUI Volume tab |
+| Setting | Python | CLI | GUI |
 |---|---|---|---|
 | Dose | 30 mJ/cm² | `[process] dose_mj_cm2`, else 30 mJ/cm² | 15 mJ/cm² |
 | Resist thickness | the `FilmStackConfig` you pass (default stack: 150 nm resist on Si) | 150 nm (`resist_thickness_nm`) | 150 nm |
@@ -148,21 +114,20 @@ The volumetric chain (z-resolved exposure, bake, development) is the one place w
 | Development time | 60 s | 60 s (`dev_time_s`, read by `fmm` / `level_set`) | 30 s |
 | Surface inhibition | ratio 1.0, depth 0 nm (off) | off unless `surface_rate_ratio` / `inhibition_depth_nm` are set | off |
 
+*Values read from `python/highuvlith/api.py` (`simulate_volumetric`), `crates/highuvlith-cli/src/commands/deep.rs` (`[deep] mode = "volumetric"`) and `crates/highuvlith-gui/src/compute.rs` (`VolumetricParams`, the Volume tab).*
+
 The three sets differ on purpose: the GUI's tuned set exists because the core's default resist is illustrative and low-contrast, so the default 30 mJ/cm² over-develops the default stack within 60 s — see [choosing the dose](../configuration.md#mode-volumetric) for the measured window. Before 2026-10-01 the CLI defaulted to no bake and 300 nm of resist; the [audit log](../capability-matrix.md#audit-log) records the change.
 
 ## How a capability changes grade
 
-A grade is copied, never typed: a capability moves between the four grades only when the code, its tests, the module header, the matrix row, the page's Status line and the roadmap change together in one pull request. The same loop is drawn on [Extending highuvlith](../extending.md) and in [CONTRIBUTING.md](https://github.com/sonoransun/highuvlith/blob/main/CONTRIBUTING.md); the [roadmap](../roadmap.md) links it.
+A grade is copied, never typed. A capability moves between the four grades only when all of this changes together, in one pull request:
 
-```mermaid
-flowchart LR
-    code["Code + tests"] --> header["Module header"]
-    header --> row["Matrix row"]
-    row --> status["Page Status line"]
-    status --> roadmap["Roadmap item deleted"]
-    roadmap -. "one pull request" .-> code
-```
+1. the code and its tests;
+2. the module's `# Model status` header;
+3. the row in the [capability matrix](../capability-matrix.md);
+4. the `**Status:**` line of the page;
+5. the [roadmap](../roadmap.md), where the item is deleted.
 
-Four places must agree before a grade changes: the module's `# Model status` header, the matrix row, the page's `**Status:**` line and the roadmap. CI checks the mechanical half of this — every page outside the index and narrative trees carries a Status line, every Python example on the site runs and its printed output is compared, the figure captions' `Model:` clauses are resolved against matrix rows, and the legend counts are regenerated from the matrix.
+[Extending highuvlith](../extending.md#how-a-capability-changes-grade) has the steps for a contributor. CI checks the mechanical half of this — every page outside the index and narrative trees carries a Status line, every Python example on the site runs and its printed output is compared, the figure captions' `Model:` clauses are resolved against matrix rows, and the legend counts are regenerated from the matrix.
 
 **Where next:** [Capability matrix](../capability-matrix.md) · [TOML configuration](../configuration.md) · [Python API](../python-api.md) · [Simulator](../simulator/index.md)

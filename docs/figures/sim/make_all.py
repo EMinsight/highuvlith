@@ -12,17 +12,17 @@ Usage (from the repository root, with the extension built; see docs/figures/READ
     python docs/figures/sim/make_all.py --require cli   # a missing capability is an error, not a skip
     python docs/figures/sim/make_all.py --verify        # run every compute() and its asserts; draw nothing, write nothing (what CI runs)
     python docs/figures/sim/make_all.py --list          # name, group, pages, status
-    python docs/figures/sim/make_all.py --catalog [--pages <paths>]     # Markdown embed snippets (page groups paste these)
+    python docs/figures/sim/make_all.py --catalog [--pages <paths>]     # Markdown embed snippets, to paste into the pages
     python docs/figures/sim/make_all.py --check [--strict|--tolerant] [--pages <paths>]   # both registries, sizes, pages, captions, legend, matrix map, readiness
-    python docs/figures/sim/make_all.py --sync-embeds --pages <your pages>   # rewrite existing embeds on YOUR pages only
-    python docs/figures/sim/make_all.py --sync-embeds --site-wide            # INT only, once
-    python docs/figures/sim/make_all.py --tables [--only NAME] [--write]     # marker tables declared by extra["table"] (print; --write = INT / nightly)
+    python docs/figures/sim/make_all.py --sync-embeds --pages <your pages>   # rewrite existing embeds, on these pages only
+    python docs/figures/sim/make_all.py --sync-embeds --site-wide            # the same on every page
+    python docs/figures/sim/make_all.py --tables [--only NAME] [--write]     # marker tables declared by extra["table"] (print; --write replaces them in the pages)
     python docs/figures/sim/make_all.py --export-registry [path]            # diagnostic JSON (gitignored, nothing reads it)
 
 Every figure is computed by the simulator (``highuvlith._native``) or read from a
 cited dataset; nothing is hand-drawn. Physical asserts live in ``compute()`` so
-``--verify`` exercises them without rendering (DESIGN §8.3; CI never renders a
-platform-dependent figure).
+``--verify`` exercises them without rendering (CI never renders a platform-dependent
+figure).
 """
 
 from __future__ import annotations
@@ -42,12 +42,10 @@ import common  # noqa: E402
 import registry  # noqa: E402
 import style  # noqa: E402
 
-#: (module, group that lands it) — a module whose file is absent is skipped with a printed note
+#: The modules that register FigureSpecs, in this order; one whose file is absent is skipped with a printed note
 FIGURE_MODULES = (
-    ("fig_imaging", "baseline"), ("fig_masks", "baseline"), ("fig_sources", "baseline"), ("fig_deep", "baseline"),
-    ("fig_optim", "baseline"), ("fig_site", "baseline"),
-    ("fig_home", "V1a"), ("fig_anim", "V1c"), ("fig_materials", "V2b"), ("fig_frontends", "V5"),
-    ("fig_deep_b", "V2b"), ("fig_sources_b", "V3b"), ("fig_process_anim", "ANIM"), ("fig_ghost", "GHOST"),
+    "fig_imaging", "fig_masks", "fig_sources", "fig_deep", "fig_optim", "fig_site", "fig_home", "fig_anim", "fig_materials",
+    "fig_frontends", "fig_deep_b", "fig_sources_b", "fig_process_anim", "fig_ghost",
 )
 GROUPS = ("imaging", "masks", "sources", "deep", "optim", "site", "home", "anim", "materials", "frontends", "deep_b", "sources_b", "ghost")
 
@@ -61,11 +59,11 @@ def load_registry(verbose: bool = True) -> list[common.FigureSpec]:
 
     if not _loaded:
         _loaded = True
-        for mod, group in FIGURE_MODULES:
+        for mod in FIGURE_MODULES:
             if (HERE / f"{mod}.py").exists():
                 importlib.import_module(mod)
             elif verbose:
-                print(f"  note  {mod}.py not present (lands with {group})")
+                print(f"  note  {mod}.py not present")
     return common.REGISTRY
 
 
@@ -216,9 +214,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--tolerant", action="store_true")
     ap.add_argument("--sync-embeds", action="store_true", help="rewrite existing page embeds from the current captions")
-    ap.add_argument("--site-wide", action="store_true", help="INT only: sync every page")
+    ap.add_argument("--site-wide", action="store_true", help="sync every page instead of those named with --pages")
     ap.add_argument("--tables", action="store_true", help="print the marker tables specs declare")
-    ap.add_argument("--write", action="store_true", help="with --tables: replace the tables in place (INT / nightly)")
+    ap.add_argument("--write", action="store_true", help="with --tables: replace the tables in place")
     ap.add_argument("--export-registry", nargs="?", const="-", metavar="PATH", help="diagnostic JSON export")
     args = ap.parse_args(argv)
 

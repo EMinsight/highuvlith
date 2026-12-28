@@ -2,7 +2,7 @@
 // Headless QA of the built documentation site, plus a github.com preview of Markdown files.
 //
 //   node scripts/qa_site.mjs --site http://127.0.0.1:8793/highuvlith --modes light,dark,print,phone --sample --out <dir>
-//   node scripts/qa_site.mjs --site <url> --all --github-preview --out <dir>        # nightly / INT
+//   node scripts/qa_site.mjs --site <url> --all --github-preview --out <dir>        # nightly
 //   node scripts/qa_site.mjs --github-preview README.md CONTRIBUTING.md docs/future/index.md   # no server
 //   node scripts/qa_site.mjs --self-test                                            # fixtures prove the asserts fire
 // Modes: light, dark, print, phone, phone-dark, print-dark (slate + print emulation: the CSS fallback alone). The
@@ -11,26 +11,28 @@
 //                 moderate/minor = advisory warning (--strict never promotes it); raw results in <out>/a11y-raw.json
 //   --a11y-only   run only the axe pass (no structural or page-form probe): the full-site accessibility scan
 //
-// Two classes of assert (DESIGN §10.4, m2):
-//   STRUCTURAL — errors in every mode: html.scrollWidth <= clientWidth; mjx-merror = 0; no broken image;
+// Two classes of assert:
+//   STRUCTURAL — errors in every mode: html.scrollWidth <= clientWidth; mjx-merror = 0; no broken image, and
+//     none that is taller or lower than the place the page keeps for it;
 //     exactly one visible <img> per #gh-*/#only-* pair (normal, reduced-motion, motion-toggle-on and print
 //     emulation) and the hidden variant in another lightbox gallery; no visible a.glightbox without a data-gallery
 //     or sharing its gallery with a hidden anchor (the gallery a reader opens holds only what they can see); no
 //     rendered focusable element in <article> with a 0x0 box; no clipped div.arithmatex / .huv-diagram /
 //     .md-typeset__scrollwrap / pre > code (cut-off content is always an error; a scrollable block without the
 //     data-huv-overflow cue is an error once layout.js is loaded); every python fence has its marker comment;
-//     [data-huv-mounted] = [data-huv-calc]; no details element whose text (outside pre/code) holds |---, ]( or ![.
+//     [data-huv-mounted] = [data-huv-calc]; no details element whose text (outside pre/code) holds |---, ]( or ![;
+//     no request to another host (fonts, MathJax and Mermaid are served by the site).
 //   PAGE-FORM — warnings unless HUV_QA_STRICT=1 or --strict (--tolerant forces warnings): a chip in every
 //     p.huv-status; the hero figure within 900 px at 1280 px / two screens at 390 px; loading="lazy" after the
-//     first figure; data-huv-section per path; image bytes and animated weight within §10.2; <= 1 autoplaying
+//     first figure; data-huv-section per path; image bytes and animated weight within BUDGETS (qa_lib.mjs); <= 1 autoplaying
 //     raster; every -anim- image has a resolvable data-huv-still and shows its still under reduced motion; every
 //     figure image is in the lightbox (a.glightbox, .huv-no-zoom opts out); no reveal effect leaves a figure at
-//     opacity 0 on the first screen, under reduced motion or in print. DARK PASS — errors: printing from the dark
-//     scheme shows exactly one variant per pair and it is the light one, and --huv-implemented prints #1b7f3b
+//     opacity 0 on the first screen, under reduced motion or in print. DARK SCHEME — errors: printing from the dark
+//     scheme shows exactly one variant per pair and it is the light one, and --huv-implemented prints #17703a
 //     (print-dark); the open lightbox shows the figure on a transparent background (lightbox-bg). Pairs inside figure[data-huv-fallback]
 //     (calculator fallbacks hidden on mount) and closed <details> are skipped.
-// The github.com preview (markdown-it 14.1.0 GFM, vendored under scripts/cdp/vendor/) checks the §10.1-8 leak
-// heuristic, the collapsed-block form, <picture> structure and the verify-example output rule; see qa_lib.mjs.
+// The github.com preview (markdown-it 14.1.0 GFM, vendored under scripts/cdp/vendor/) checks that no rule
+// paragraph leaks site-only Markdown, the collapsed-block form, <picture> structure and the verify-example output rule; see qa_lib.mjs.
 // Output: a Markdown report (<out>/qa-report.md, plus qa-report.json) listing errors and warnings separately,
 // full-page screenshots per page x mode (--all/--shots always, --sample on failure). Exit 1 on any error,
 // 2 on a usage or driver problem.
@@ -44,7 +46,7 @@ import { launch } from "./cdp/driver.mjs";
 import {
   A11Y_ALLOW, A11Y_SCOPED, AXE_TAGS, BUDGETS, connectionFailure, needsRetry, GITHUB_PREVIEW_SAMPLE, MODES, axeExpression, axeFindings, SAMPLE_PAGES, findingsFromProbe, githubPreview, lightboxBgFindings, lightboxFindings,
   lightboxOpenExpression, lightboxStateExpression, pageSlug, pairFindings, pairsExpression, printDarkFindings, probeExpression,
-  sitemapPaths, wrapPreviewHtml,
+  sitemapPaths, thirdPartyFindings, wrapPreviewHtml,
 } from "./cdp/qa_lib.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -124,7 +126,7 @@ async function runSite(o, report) {
           for (let attempt = 0; attempt < 2; attempt++) {
             page.resetLog();
             await page.navigate(url);
-            await page.settle({ extra: o.settle });
+            await page.settle({ extra: o.settle, folds: true });
             // The site is dark by default and its palette ignores the OS preference, so the
             // emulated prefers-color-scheme no longer picks the scheme: set Material's scheme
             // attribute for the mode explicitly (light/print/phone = default, dark = slate).
@@ -147,10 +149,10 @@ async function runSite(o, report) {
           row.errors.push({ rule: "driver", msg: `probe failed: ${e.message.slice(0, 200)}` });
         }
         for (const line of page.log) {
-          if (/api\.github\.com/.test(line)) continue;
           if (/^EXCEPTION/.test(line)) row.warnings.push({ rule: "console", msg: line.slice(0, 200) });
           else if (/^log\.error/.test(line)) row.warnings.push({ rule: "console", msg: line.slice(0, 200) });
         }
+        row.errors.push(...thirdPartyFindings(page.requests, o.site));
         promote(o, row);
         if (o.shots || (!o.a11yOnly && (o.all || row.errors.length))) {
           const file = join(o.out, `${pageSlug(path)}-${mode}.png`);
@@ -382,6 +384,8 @@ async function selfTest(o) {
 <div class="language-python highlight"><pre><code>print(4)</code></pre></div></div>
 <details><summary>Validation</summary><table><tr><th>Claim</th></tr><tr><td><a href="x">link</a></td></tr></table></details>
 <div class="huv-calc" data-huv-calc="rayleigh" data-huv-mounted="true"></div>
+<style>.labelled::before{content:"Default";position:absolute;left:0}</style><p class="labelled" style="position:relative;padding-left:5em">required</p>
+<h2 style="font-size:40px;line-height:1">Two lines<br>set tight</h2><p style="position:relative">shown<span style="position:absolute;left:0;opacity:0">not shown</span><span style="position:absolute;left:0;clip-path:inset(50%)">for screen readers</span></p>
 ` + tail);
   writeFileSync(join(dir, "bad", "index.html"), head(`img[src$="#gh-dark-mode-only"]{display:inline}`) + `
 <script src="../javascripts/layout.js"></script>
@@ -391,6 +395,7 @@ async function selfTest(o) {
 <figure><a class="glightbox" href="../n.png"><img src="../n.png" alt="neutral"></a><a class="glightbox" data-gallery="dark" href="../y-dark.png" style="display:block;width:fit-content"><img src="../y-dark.png#gh-dark-mode-only" alt="hidden" style="display:none"></a></figure>
 <p><a href="#zero" style="display:block;width:0;height:0"></a></p>
 <img src="../missing.png" alt="missing">
+<img src="../n.png" alt="a square in the place of a strip" width="100" height="20" style="height:auto">
 <figure style="opacity:0"><img src="../y-light.png#gh-light-mode-only" alt="y"><img src="../y-dark.png#gh-dark-mode-only" alt="y"></figure>
 <div class="arithmatex" style="overflow:hidden;width:200px"><mjx-container><span style="display:inline-block;width:900px">wide math</span></mjx-container></div>
 <div class="arithmatex" style="overflow:auto;width:200px"><mjx-container><span style="display:inline-block;width:900px">wide math</span></mjx-container></div>
@@ -402,6 +407,9 @@ async function selfTest(o) {
 | a | [t](x) | 1e-9 |
 </details>
 <div class="huv-calc" data-huv-calc="rayleigh"></div>
+<p style="position:relative">under<span style="position:absolute;left:0">over</span></p>
+<div style="font:12px/20px Arial"><details><summary>Show one table</summary></details><details style="margin-top:-14px"><summary>Show another table</summary></details></div>
+<style>.labelled::before{content:"Default";position:absolute;left:0}</style><p class="labelled" style="position:relative">required</p>
 ` + tail);
   writeFileSync(join(dir, "sitemap.xml"), `<urlset><url><loc>http://x/</loc></url><url><loc>http://x/good/</loc></url><url><loc>http://x/bad/</loc></url></urlset>`);
   // the connection-flake fixture: /flaky.js drops its socket while `dropping` is set (Chrome retries a reset once on
@@ -429,9 +437,10 @@ async function selfTest(o) {
         expect(probe.fences.length === 3 && probe.fences.every((x) => x.ok), `good fixture: 3 python fences all carry a marker (${probe.fences.map((x) => x.marker).join(" | ")})`);
         expect(f.warnings.length === 0, `good fixture: 0 page-form warnings (${f.warnings.map((w) => w.rule).join(",") || "none"})`);
       } else {
-        for (const rule of ["overflow-x", "pair-visible", "lightbox-gallery", "focus-zero", "broken-image", "overflow-clipped", "overflow-cue", "mathjax-error", "fence-marker", "details-leak", "calc-mounted"]) {
+        for (const rule of ["overflow-x", "pair-visible", "lightbox-gallery", "focus-zero", "broken-image", "image-jump", "overflow-clipped", "overflow-cue", "text-overlap", "mathjax-error", "fence-marker", "details-leak", "calc-mounted"]) {
           expect(rules.has(rule), `bad fixture: ${rule} fires`);
         }
+        expect(f.errors.filter((e) => e.rule === "text-overlap").length === 3, `bad fixture: text over text, two rows a few pixels apart, and a ::before label over its value (${f.errors.filter((e) => e.rule === "text-overlap").map((e) => e.msg).join("; ")})`);
         expect(f.warnings.some((w) => w.rule === "status-chip"), "bad fixture: status-chip is a page-form warning");
         expect(f.warnings.some((w) => w.rule === "lightbox"), "bad fixture: a figure image outside a.glightbox is a page-form warning (lightbox)");
         expect(f.warnings.some((w) => w.rule === "effect-hidden"), "bad fixture: a first-screen figure at opacity 0 is a page-form warning (effect-hidden)");
@@ -457,7 +466,7 @@ async function selfTest(o) {
     for (const which of ["a11y-good", "a11y-bad"]) {
       await page.navigate(`http://127.0.0.1:${port}/${which}/`);
       await page.settle({ extra: 50 });
-      const r = await page.evaluate(axeExpression(AXE, { scoped: [{ selector: ".huv-calc" }] }));  // proves the scoping mechanism (A11Y_SCOPED is empty today)
+      const r = await page.evaluate(axeExpression(AXE, { scoped: [{ selector: ".huv-calc" }] }));  // proves the scoping mechanism (A11Y_SCOPED itself is empty)
       const f = axeFindings(r, { mode: "light" });
       if (which === "a11y-good") {
         expect(f.errors.length === 0 && f.warnings.length === 0, `a11y-good: axe ${r.axe} finds nothing (${[...f.errors, ...f.warnings].map((x) => x.rule).join(",") || "none"})`);

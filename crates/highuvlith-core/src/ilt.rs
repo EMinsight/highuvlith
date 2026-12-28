@@ -1055,7 +1055,7 @@ mod tests {
     #[test]
     fn test_forward_model_matches_engine() {
         // The ILT forward model (kernels + flare) must reproduce the engine
-        // image exactly, in focus and defocused (contract C1 invariant).
+        // image exactly, in focus and defocused (the `KernelSet` invariant).
         let engine = test_engine();
         let grid = engine.grid().clone();
         let config = ILTConfig {

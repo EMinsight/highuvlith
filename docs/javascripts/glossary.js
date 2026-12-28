@@ -1,10 +1,11 @@
-/* glossary.js (owner g1). Type-to-filter for docs/reference/glossary.md; runs only where the page's
+/* glossary.js: type-to-filter for docs/reference/glossary.md; runs only where the page's
  * marker div[data-huv-glossary-filter] exists, and again after each Material instant navigation.
  * Builds, in the marker: label + input[type=search] + Clear button + p[role=status] (polite, debounced)
  * + an empty-state paragraph. Each glossary row (tr holding a[id] in its first cell) is matched on its
  * term, expansion and definition (the first two cells; the links cell is ignored); non-matching rows
- * get [hidden]; a letter's h2, its table wrapper and its link in nav.huv-gloss-index are hidden when it
- * has no visible row (the index's " · " separators are removed, so no orphan dot remains). ?term= is read on load and written with replaceState (not ?q=: Material's search
+ * get [hidden]; a letter with no visible row is hidden with its h2, its table, its link in
+ * nav.huv-gloss-index (whose " · " separators are removed, so no orphan dot remains) and its line in the
+ * table of contents. ?term= is read on load and written with replaceState (not ?q=: Material's search
  * opens its dialog for any ?q= in the URL and then deletes it). No key shortcuts are bound.
  * Without JavaScript the page is the full list.
  * Exports: PARAM, normalize(text), terms(query), matches(text, query), parseQuery(search), samePageFragment,
@@ -33,6 +34,7 @@
       var i = SUB.indexOf(c);
       return String(i >= 0 ? i : SUP.indexOf(c));
     });
+    s = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');  /* the pages set typographic quotes, readers type straight ones */
     return s.replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s+/g, " ").trim();
   }
 
@@ -99,8 +101,10 @@
         else n = n.nextElementSibling;
       }
       /* Material's instant navigation rewrites hrefs to absolute URLs: match on the fragment. */
-      var link = h2.id ? page.querySelector('.huv-gloss-index a[href$="#' + h2.id + '"]') : null;
-      return wrap ? { h2: h2, wrap: wrap, rows: rows.filter(function (r) { return wrap.contains(r); }), link: link } : null;
+      var at = 'a[href$="#' + h2.id + '"]';
+      var links = !h2.id ? [] : list(page.querySelectorAll(".huv-gloss-index " + at)).concat(
+        list(doc.querySelectorAll(".md-nav--secondary " + at)).map(function (a) { return a.closest("li"); }));
+      return wrap ? { rows: rows.filter(function (r) { return wrap.contains(r); }), parts: [h2, wrap].concat(links) } : null;
     }).filter(Boolean);
 
     function make(parent, tag, attrs, text) {
@@ -115,7 +119,7 @@
     var input = make(line, "input", { id: "huv-gloss-q", type: "search", autocomplete: "off", spellcheck: "false",
       "aria-describedby": "huv-gloss-n", placeholder: "for example NILS, coherence or k1" });
     var clear = make(line, "button", { type: "button", "class": "huv-gloss__clear" }, "Clear");
-    var status = make(box, "p", { id: "huv-gloss-n", "class": "huv-gloss__status", role: "status", "aria-live": "polite" });
+    var status = make(line, "p", { id: "huv-gloss-n", "class": "huv-gloss__status", role: "status", "aria-live": "polite" });
     var empty = make(box, "p", { "class": "huv-gloss__empty" });
     empty.hidden = true;
     var timer = null;
@@ -129,7 +133,7 @@
       rows.forEach(function (r, i) { r.hidden = !matches(texts[i], q); });
       groups.forEach(function (g) {
         var none = g.rows.every(function (r) { return r.hidden; });
-        [g.h2, g.wrap, g.link].forEach(function (n) { if (n) n.hidden = none; });
+        g.parts.forEach(function (n) { if (n) n.hidden = none; });
       });
       var shown = rows.some(function (r) { return !r.hidden; });
       empty.hidden = shown;

@@ -1,4 +1,4 @@
-/* explore/psm.js — Phase-shift masks (owner: e2). A closed-form teaching toy, not the Rust engine: the 1-D scalar,
+/* explore/psm.js — Phase-shift masks. A closed-form teaching toy, not the Rust engine: the 1-D scalar,
  * thin-mask Abbe image of a line/space grating for three masks (binary, attenuated PSM, alternating PSM).
  * Exports: name, physics { MASKS, coefficient(mask, n, q), sourcePoints(σ, J), imageModel(p), metrics(model, p),
  *   orders(p), contrastCurve(p, k1s), limit(mask, σ) }, meta { title, scenarios }, init(root, link, kit).
@@ -13,6 +13,7 @@
  *   Image (Abbe, 41 midpoint source points over |s| ≤ σ, clear field = 1), written as an intensity Fourier series:
  *   φ_nj = 2πz(n/λ − √((n/λ)² − f²)) (the engine's Φ_z sign, as in the core toy; only a complex mask can tell the
  *   sign apart), a_nj = c_n·e^{iφ_nj} for |n/P + s_j·NA/λ| ≤ NA/λ, B_q = mean_j Σ a_nj·conj(a_{n−q,j}), I(x) = Re Σ_q B_q e^{2πiqx/P}.
+ *   The curves against k₁ weight each product by the part of the point's stretch of the source from which both orders pass.
  *
  * Pinned sample points (tests/explore-psm.test.mjs; make_psm_figure.py re-derives them by a direct field sum):
  *   binary equals HUVPhysics.aerialModel to 1e-12 (in focus, defocused, immersion)
@@ -68,7 +69,9 @@
     return pts;
   }
 
-  /* p = { mask, wavelength, na, n, pitch, duty, sigma, defocus, transmittance, phase, sourceCount } */
+  /* p = { mask, wavelength, na, n, pitch, duty, sigma, defocus, transmittance, phase, continuous }. With `continuous`
+     each source point stands for its stretch of the source, and a pair of orders counts for the part of the stretch
+     from which both pass: exact in focus, and a sweep over the pitch runs without a step for every point. */
   function imageModel(p) {
     var lambda = p.wavelength;
     var kMedium = (p.n === undefined ? 1 : p.n) / lambda;
@@ -76,7 +79,8 @@
     var P = (p.mask === "alt" ? 2 : 1) * p.pitch;
     var z = p.defocus || 0;
     var sigma = Math.max(0, p.sigma || 0);
-    var sources = sourcePoints(sigma, p.sourceCount || 41);
+    var sources = sourcePoints(sigma, 41);
+    var half = p.continuous ? (sigma * fc) / sources.length : 0; // half a stretch, as a spatial frequency
     var nMax = Math.floor((1 + sigma) * fc * P) + 1;
     var tol = 1e-12 * fc;
     var q = { duty: p.duty, transmittance: p.transmittance, phase: p.phase };
@@ -85,24 +89,27 @@
     var Q = 2 * nMax;
     var bre = new Float64Array(Q + 1);
     var bim = new Float64Array(Q + 1);
-    var om = [], ar = [], ai = [];
+    var om = [], ar = [], ai = [], lo = [], hi = [];
     for (var j = 0; j < sources.length; j++) {
       var shift = sources[j] * fc;
-      om.length = ar.length = ai.length = 0;
+      om.length = ar.length = ai.length = lo.length = hi.length = 0;
       for (m = -nMax; m <= nMax; m++) {
         var c = coef[m + nMax];
         if (c.re === 0 && c.im === 0) continue;
-        var f = m / P + shift;
-        if (Math.abs(f) > fc + tol) continue;
+        var u = m / P + shift;
+        if (Math.abs(u) > fc + half + tol) continue;
+        var f = Math.min(fc, Math.abs(u)); // even in f; a stretch cut by the pupil's edge takes the phase at the edge
         var ph = z === 0 ? 0 : 2 * Math.PI * z * (kMedium - Math.sqrt(kMedium * kMedium - f * f)); // the engine's sign (pipeline.md Φ_z)
         var cs = Math.cos(ph), sn = Math.sin(ph);
         om.push(m); ar.push(c.re * cs - c.im * sn); ai.push(c.re * sn + c.im * cs);
+        lo.push(Math.max(-half, -fc - u)); hi.push(Math.min(half, fc - u)); // the part of the stretch it passes from
       }
       for (var a = 0; a < om.length; a++) {
         for (var b = 0; b <= a; b++) { // B_q += a_a · conj(a_b), q = m_a − m_b ≥ 0
           var d = om[a] - om[b];
-          bre[d] += ar[a] * ar[b] + ai[a] * ai[b];
-          bim[d] += ai[a] * ar[b] - ar[a] * ai[b];
+          var w = half ? Math.max(0, Math.min(hi[a], hi[b]) - Math.max(lo[a], lo[b])) / (2 * half) : 1;
+          bre[d] += w * (ar[a] * ar[b] + ai[a] * ai[b]);
+          bim[d] += w * (ai[a] * ar[b] - ar[a] * ai[b]);
         }
       }
     }
@@ -176,10 +183,10 @@
     return out;
   }
 
-  /* Contrast against k₁ (pitch = 2k₁λ/NA) for one mask at fixed everything else. */
+  /* Contrast against k₁ (pitch = 2k₁λ/NA) for one mask at fixed everything else, from a continuous source. */
   function contrastCurve(p, k1s) {
     return k1s.map(function (k1) {
-      var pp = Object.assign({}, p, { pitch: (2 * k1 * p.wavelength) / p.na });
+      var pp = Object.assign({}, p, { pitch: (2 * k1 * p.wavelength) / p.na, continuous: true });
       return metrics(imageModel(pp), pp, 201, true).contrast;
     });
   }
@@ -236,8 +243,8 @@
       hint: "0 = coherent; a line of 41 source points over |s| ≤ σ" });
     var focus = kit.rangeField({ label: "Defocus z", unit: "nm", min: -1000, max: 1000, step: 1, value: 0, onInput: run.touch });
 
-    var out = kit.tiles([["k1", "k₁ and pitch"], ["contrast", "Image contrast"], ["nils", "NILS at the line edge"],
-      ["imin", "Minimum intensity"], ["c0", "Zeroth-order amplitude"], ["limit", "Resolution limit"]]);
+    var out = kit.tiles([["k1", "k₁ and pitch"], ["contrast", "Image contrast", "contrast"], ["nils", "NILS at the line edge", "NILS"],
+      ["imin", "Minimum intensity", "minimum"], ["c0", "Zeroth-order amplitude"], ["limit", "Resolution limit"]]);
     var note = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -250,7 +257,7 @@
       root: root, label: "Aerial images of the three masks", xLabel: "x (nm)", xExtra: 16, probeLabel: "Read the images along x",
       panels: [{ yLabel: "intensity (clear field = 1)" }], legend: legendItems,
       extras: function (ctx, g, pal, d) { strip(ctx, g, pal, d); },
-      readout: function (i) { return { title: "x = " + kit.minus(fx(state.x[i], 1)) + " nm", rows: rowsFor(state.y, i, true) }; }
+      readout: function (i) { return { title: "x = " + fx(state.x[i], 1) + " nm", rows: rowsFor(state.y, i, true) }; }
     });
     var pupil = kit.linePlot({
       root: root, label: "Diffraction orders in the pupil", xLabel: "position in the pupil (NA/λ = 1)", height: "22rem",
@@ -264,12 +271,12 @@
       },
       panels: MASKS.map(function (m) { return { yLabel: "|c| " + (m === "binary" ? "binary" : m === "att" ? "att." : "alt.") }; }),
       readoutPoint: function (pt, g) {
-        return { title: TITLES[pt.mask] + ", order " + signed(pt.n) + " at " + kit.minus(fx(pt.x, 2)) + " NA/λ (phase " + phaseText(pt.phase) +
+        return { title: TITLES[pt.mask] + ", order " + signed(pt.n) + " at " + fx(pt.x, 2) + " NA/λ (phase " + phaseText(pt.phase) +
           ", passes for " + REACH[pt.reach] + ")", rows: [[g.color, false, fx(pt.y, 3), "amplitude |c|"]] };
       }
     });
     var curve = kit.linePlot({
-      root: root, label: "Contrast against k₁", xLabel: "k₁ of the half-pitch", panels: [{ yLabel: "image contrast" }], legend: legendItems,
+      root: root, label: "Contrast against k₁", xLabel: "k₁ of the half-pitch", panels: [{ yLabel: "contrast" }], legend: legendItems,
       probeLabel: "Read the contrast along k₁",
       readout: function (i) { return { title: "k₁ " + fx(state.k1s[i], 2), rows: rowsFor(state.curves, i, true) }; }
     });
@@ -278,10 +285,10 @@
     var curveTable = kit.dataTable("Image contrast against k₁", ["k₁", "Binary", "Attenuated PSM", "Alternating PSM"], "Show the contrast curves as a table");
 
     kit.layout(box, {
-      readouts: [out, speak, note],
-      main: [image, kit.hint("The strip under the image is the selected mask: solid blocks are opaque lines, half-tone blocks the attenuating absorber, hatched gaps the spaces shifted by π."),
+      readouts: [out, speak],
+      main: [note, image, kit.hint("The strip under the image is the selected mask: solid blocks are opaque lines, half-tone blocks the attenuating absorber, hatched gaps the spaces shifted by π."),
         pupil, kit.hint("Each stem is one diffraction order on the pupil axis, its height the amplitude |c|; the bar across its top is where the σ source carries it. The shaded band is the pupil (NA/λ); the dashed lines are the (1 + σ)·NA/λ reach."),
-        curve, kit.hint("H" + kit.HINT.slice(1))],
+        curve, kit.hint("The curves against k₁ treat the source as continuous; the images and the readouts add up 41 points of it and can lie a few hundredths off them. " + kit.HINT)],
       side: [kit.controls("Phase-shift mask inputs", [kit.group("Mask", [mask, duty, trans, phase]), kit.group("Optics and illumination", [optics, k1, sigma, focus])])],
       after: [imageTable, orderTable, curveTable]
     });
@@ -451,7 +458,7 @@
       pupil.label("Diffraction orders on the pupil axis for k₁ " + fx(k1.get(), 2) + " and σ " + fx(s, 2) + ", one panel per mask, height = amplitude |c|. Orders reaching the pupil for some source point: " +
         passText + ". The alternating mask has no zeroth order and its orders sit at half the binary spacing.");
       orderTable.rows(ords.map(function (o) {
-        return { cells: [TITLES[o.mask], signed(o.n), kit.minus(fx(o.u, 3)), fx(o.amp, 4), phaseText(o.phase), REACH[o.reach]] };
+        return { cells: [TITLES[o.mask], signed(o.n), fx(o.u, 3), fx(o.amp, 4), phaseText(o.phase), REACH[o.reach]] };
       }));
 
       // contrast against k₁

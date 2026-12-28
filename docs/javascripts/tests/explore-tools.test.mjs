@@ -79,6 +79,7 @@ test("data: the CSV header is read, every row parses, three spot rows", () => {
   const g = find("NSR-1505G");
   assert.deepEqual([g.year, g.vendor, g.wavelength_nm, g.na, g.resolution_nm, g.optics], [1981, "Nikon", 436, 0.3, 1200, "dry"]);
   assert.equal(physics.format("k1", physics.value(g, "k1")), "0.83");
+  assert.deepEqual([physics.format("lna", 436 / 0.35), physics.format("res", g.resolution_nm), physics.format("year", g.year)], ["1,246", "1,200", "1981"]);
   const di = find("TWINSCAN NXT:1980Di");
   assert.deepEqual([di.year, di.wavelength_nm, di.na, di.resolution_nm, di.cls], [2015, 193, 1.35, 38, "arfi"]);
   assert.equal(physics.format("k1", physics.value(di, "k1")), "0.27");
@@ -139,15 +140,6 @@ test("data: classes, quantities, filters and sorting", () => {
   assert.deepEqual(physics.sort(tools, "year", "asc").map((t) => t.model), tools.map((t) => t.model));
 });
 
-test("data URL: the site root above javascripts/, else Material's config base", () => {
-  const { doc } = freshKit();
-  assert.equal(physics.dataUrl(doc), null);
-  doc.body.appendChild(h(doc, "script", { id: "__config", type: "application/json" }, ['{"base": "../.."}']));
-  assert.equal(physics.dataUrl(doc), "../../assets/data/litho_tools.csv");
-  doc.head.appendChild(h(doc, "script", { src: "https://x.test/highuvlith/javascripts/explore-loader.js" }));
-  assert.equal(physics.dataUrl(doc), "https://x.test/highuvlith/assets/data/litho_tools.csv");
-});
-
 test("mounts: fetches the published CSV once, plots, counts, tabulates", async () => {
   const env = await mount();
   const { root, win } = env;
@@ -161,8 +153,12 @@ test("mounts: fetches the published CSV once, plots, counts, tabulates", async (
   assert.equal(notes[0], `${tools.filter((x) => x.resolution_nm !== null).length} plotted (${tools.filter((x) => x.resolution_nm === null).length} without R)`);
   assert.equal(notes[2], "finest stated R: TWINSCAN EXE:5000, 2023 (first of 2)");
   const canvas = root.querySelector(".huv-plot canvas");
-  assert.match(canvas.getAttribute("aria-label"), /^Vendor-stated resolution R against year for 75 of 86 tools, from 1200 nm \(NSR-1505G, 1981\) to 8 nm \(TWINSCAN EXE:5000, 2023\)\. Colour and marker shape/);
+  assert.match(canvas.getAttribute("aria-label"), /^Vendor-stated resolution R against year for 75 of 86 tools, from 1,200 nm \(NSR-1505G, 1981\) to 8 nm \(TWINSCAN EXE:5000, 2023\)\. Colour and marker shape/);
   assert.equal(tools.filter((x) => x.resolution_nm !== null).length, 75); // Python csv count of the CSV
+  // the axes: thousands of nanometres take a comma, years do not
+  const drawn = canvas.getContext("2d").calls.filter((c) => c[0] === "fillText").map((c) => c[1]);
+  for (const text of ["1980", "2000", "2020", "1,000"]) assert.ok(drawn.includes(text), text + " among " + drawn.join(" | "));
+  assert.equal(drawn.filter((text) => /^(1,9|2,0)\d\d$/.test(text)).length, 0, "no comma in a year");
   const rows = tableRows(root);
   assert.equal(rows.length, 86);
   assert.deepEqual(rows[0], ["Micralign", "1973", "–", "0.167", "–", "–", "–", "Perkin-Elmer"]);
@@ -185,7 +181,7 @@ test("keyboard and pointer readout of a tool", async () => {
   assert.equal(probe.getAttribute("aria-label"), "Read the tools one by one, in year order");
   assert.equal(probe.getAttribute("max"), "74"); // 75 plotted points, walked in year order
   input({ win }, probe, "0");
-  assert.equal(probe.getAttribute("aria-valuetext"), "NSR-1010G, Nikon, 1980 — introduced: class g-line 436 nm, R 1000 nm, λ 436 nm");
+  assert.equal(probe.getAttribute("aria-valuetext"), "NSR-1010G, Nikon, 1980 — introduced: class g-line 436 nm, R 1,000 nm, λ 436 nm");
   input({ win }, probe, "74"); // the last point: 2025, the largest R that year
   assert.equal(probe.getAttribute("aria-valuetext"), "TWINSCAN XT:260, ASML, 2025 — first shipped (packaging tool; 2:1 reduction): class i-line 365 nm, R 400 nm, NA 0.35, λ 365 nm, k₁ 0.38");
   key({ win }, probe, "Escape");
@@ -355,7 +351,7 @@ test("scenarios: each applies and its note is true of the data", async () => {
   }
 });
 
-test("review r3: a mistyped class or maker list in a link shows every tool, 'none' still shows none, a partly known list keeps its known ids", async () => {
+test("a mistyped class or maker list in a link shows every tool, 'none' still shows none, a partly known list keeps its known ids", async () => {
   const bad = await mount({ search: "?calc=tools&wl=bar&maker=foo" });
   assert.equal(tiles(bad.root)["Tools shown"], "86 of 86");
   const none = await mount({ search: "?calc=tools&wl=none" });

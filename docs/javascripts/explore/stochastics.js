@@ -1,4 +1,4 @@
-/* explore/stochastics.js — Stochastic failures (owner: e6). Teaching toy, not the Rust engine.
+/* explore/stochastics.js — Stochastic failures. Teaching toy, not the Rust engine.
  *
  * How the Poisson tail of the photon count becomes a failure probability for one small feature, and
  * why billions of features per chip keep the dose from falling as features shrink. Photon shot noise
@@ -227,8 +227,8 @@
     var target = kit.selectField({ label: "Target failure probability per feature", options: TARGETS, value: "-12", onChange: touch });
     var features = kit.selectField({ label: "Features of this kind per chip", options: FEATURES, value: "10", onChange: touch });
 
-    var out = kit.tiles([["mean", "Mean absorbed photons"], ["margin", "Margin in σ"], ["pfail", "Failure probability"],
-      ["chip", "Expected failures per chip"], ["dose", "Dose for the target"]]);
+    var out = kit.tiles([["mean", "Mean absorbed photons", "photons"], ["margin", "Margin in σ"], ["pfail", "Failure probability", "fails"],
+      ["chip", "Expected failures per chip"], ["dose", "Dose for the target", "for the target"]]);
     var warn = kit.message();
     var speak = kit.announcer();
     var state = null;
@@ -260,8 +260,8 @@
     var mapTable = kit.dataTable("Failure probability over feature size and dose, sampled", ["dose \\ size"], "Show the map as a table");
 
     kit.layout(box, {
-      readouts: [out, warn, speak],
-      main: [key, plot, kit.hint("H" + kit.HINT.slice(1)), heat,
+      readouts: [out, speak],
+      main: [warn, key, plot, kit.hint(kit.HINT), heat,
         kit.hint("The map's contour is the target: below and left of it features fail more often than the target allows.")],
       side: [kit.controls("Stochastic-failure inputs", [kit.group("Exposure", [lambda, dose]), kit.group("Feature and resist", [shape, size, fabs]),
         kit.group("Failure rule (an assumption)", [margin, target, features])])],

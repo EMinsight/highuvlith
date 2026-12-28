@@ -303,7 +303,7 @@ fn expose_volumetric(
 /// The development rate model comes from `resist`, optionally multiplied by
 /// the surface-inhibition factor `1 − (1 − surface_rate_ratio)·exp(−d /
 /// inhibition_depth_nm)` (d = depth below the original top). `lateral` is
-/// `"reflecting"` (mirror edges, the historical behaviour) or `"periodic"`.
+/// `"reflecting"` (mirror edges, the default) or `"periodic"`.
 /// The rate field is static; use [`develop_level_set`] for developer
 /// ageing / loading.
 #[pyfunction]

@@ -1,4 +1,4 @@
-/* explore/throughput.js — Dose, power and throughput (owner: e5). Teaching toy, not the Rust engine: the engine's
+/* explore/throughput.js — Dose, power and throughput. Teaching toy, not the Rust engine: the engine's
  * lumped dose-limited scanner model (crates/highuvlith-core/src/source_models/throughput.rs, reached from Python as
  * SourceConfig.wafer_throughput) re-implemented in the browser, formula for formula, with its preset numbers.
  *
@@ -152,6 +152,7 @@
     var run = kit.updater(function () { update(); });
     var state = null;
     var C = { a: 1, b: 2, c: 3, d: 4 };
+    var SCALED = [[0.5, C.b, [7, 5]], [1, C.a, null], [2, C.c, [2, 4]], [4, C.d, [10, 4, 2, 4]]]; // the dose plot: times the power, colour, dash
 
     function owned(fn) { return function () { edited(); fn(); }; }
     var preset = kit.selectField({
@@ -186,9 +187,9 @@
     var vmax = kit.rangeField({ label: "Stage speed limit (illustrative)", unit: "mm/s", min: 50, max: 5000, step: 10, value: SCANNER.vmax, onInput: run.touch });
 
     var out = kit.tiles([
-      ["wafer", "Power at the wafer"], ["speed", "Scan speed"], ["field", "Exposure time per field"],
-      ["exposure", "Exposure time per wafer"], ["wph", "Wafers per hour"], ["day", "Wafers per day"],
-      ["pulses", "Pulses per exposure point"], ["photons", "Photons in a 20 nm square"], ["need", "Source power for the target"]
+      ["wafer", "Power at the wafer", "at the wafer"], ["speed", "Scan speed"], ["field", "Exposure time per field"],
+      ["exposure", "Exposure time per wafer"], ["wph", "Wafers per hour", "wafers/h"], ["day", "Wafers per day"],
+      ["pulses", "Pulses per exposure point"], ["photons", "Photons in a 20 nm square"], ["need", "Source power for the target", "for the target"]
     ]);
     var shotLink = kit.el("a", { href: "../shot-noise/" }, ["the shot-noise explorer"]);
     var shotLine = kit.el("p", { className: "huv-field__hint" }, ["Dose sets the photon statistics: open this dose and wavelength in ", shotLink, "."]);
@@ -218,8 +219,13 @@
     });
 
     kit.layout(box, {
-      readouts: [out, shotLine, msg, speak],
-      main: [dosePlot, powerPlot, kit.legend([[C.a, "power plot: model"], [C.b, "power plot: scan time only (no overheads)", "dashed"]]), kit.hint("The dashed vertical line marks the current dose (top) and power (bottom). " + "H" + kit.HINT.slice(1))],
+      readouts: [out, shotLine, speak],
+      main: [
+        msg,
+        kit.legend(SCALED.map(function (c) { return [c[1], c[0] === 1 ? "this power" : c[0] + " × power", c[2]]; })), dosePlot,
+        powerPlot, kit.legend([[C.a, "power plot: model"], [C.b, "power plot: scan time only (no overheads)", "dashed"]]),
+        kit.hint("The dashed vertical line marks the current dose (top) and power (bottom). " + kit.HINT)
+      ],
       side: [kit.controls("Throughput inputs", [
         kit.group("Source and dose", [preset, power, dose, rep, lambda, target]),
         kit.group("Optics", [optics, mirrors, refl, trans, mask]),
@@ -303,12 +309,14 @@
       var lam = parseFloat(lambda.get());
       var shot = P ? P.shotNoise({ wavelength: lam, dose: p.dose, area: 400 }) : null;
       var at = function (extra) { return throughput(Object.assign({}, p, { fields: r.fields }, extra)); };
+      // With a stage cap the rate levels off at the capped scan, below the overhead ceiling; with no overheads it never does.
+      var capped = isFinite(r.stagePower), plateau = capped ? at({ power: Infinity }).wph : r.ceiling;
 
       out.set.wafer(kit.sig(r.powerAtWafer, 3) + " W", "T × mask = " + kit.percent(r.tColumn) + " of " + watts(p.power));
       out.set.speed(kit.sig(r.v, 3) + " mm/s", r.stageLimited ? "capped by the stage; the dose allows " + kit.sig(r.vDose, 3) : "set by the dose: P_w / (D · W)");
       out.set.field(secs(r.perField), "(H + h) / v = " + kit.sig(p.fh + p.slit, 3) + " mm / v");
       out.set.exposure(secs(r.exposure), r.fields + " fields; + " + secs(r.overheads) + " overheads = " + secs(r.total));
-      out.set.wph(kit.sig(r.wph, 3), "ceiling " + kit.sig(r.ceiling, 3) + " at unlimited power");
+      out.set.wph(kit.sig(r.wph, 3), "ceiling " + kit.sig(plateau, 3) + " at unlimited power");
       out.set.day(kit.sig(r.perDay, 3), "24 h, no downtime modelled");
       out.set.pulses(r.pulses === null ? "—" : kit.sig(r.pulses, 3), r.pulses === null ? "continuous source" : "f · h / v; jitter averages as 1/√N");
       out.set.photons(shot ? kit.sig(shot.count, 3) : "—", shot ? "1σ " + kit.percent(shot.relSigma) + " at " + lambda.get() + " nm" : "");
@@ -326,18 +334,18 @@
       // Plot 1: wafers per hour against dose for four source powers.
       var doses = [];
       for (var d = 1; d <= 150.0001; d += 0.5) doses.push(d);
-      var curves = [[0.5, C.b, [7, 5]], [1, C.a, null], [2, C.c, [2, 4]], [4, C.d, [10, 4, 2, 4]]].map(function (c) {
+      var curves = SCALED.map(function (c) {
         var pw = p.power * c[0];
         return { name: watts(pw), color: c[1], dash: c[2], power: pw, y: doses.map(function (dd) { return at({ power: pw, dose: dd }).wph; }) };
       });
-      var top = Math.max(r.ceiling, curves[3].y[0]);
+      var top = Math.max(plateau, curves[3].y[0]);
       state = { doses: doses, curves: curves };
       dosePlot.set({ x: doses, xmin: 0, xmax: 150, marks: [p.dose], panels: [{ min: 0, max: (isFinite(top) ? top : 200) * 1.08,
         series: curves.map(function (c) { return { y: c.y, color: c.color, dash: c.dash, width: c.power === p.power ? 2.5 : 1.6, label: c.name }; }),
-        refs: isFinite(r.ceiling) ? [{ y: r.ceiling, label: "overhead ceiling " + kit.sig(r.ceiling, 3) + " wph" }] : [] }] });
+        refs: isFinite(plateau) ? [{ y: plateau, label: (capped ? "stage" : "overhead") + " ceiling " + kit.sig(plateau, 3) + " wph" }] : [] }] });
       dosePlot.label("Wafers per hour against dose from 1 to 150 mJ/cm² at " + curves.map(function (c) { return c.name; }).join(", ") +
         "; at " + kit.sig(p.dose, 3) + " mJ/cm² and " + watts(p.power) + " the model gives " + kit.sig(r.wph, 3) +
-        " wafers per hour" + (isFinite(r.ceiling) ? ", below an overhead ceiling of " + kit.sig(r.ceiling, 3) : "") + ".");
+        " wafers per hour" + (isFinite(plateau) ? r.stageLimited ? ", the most this stage allows" : ", below a ceiling of " + kit.sig(plateau, 3) : "") + ".");
       doseTable.headers(["Dose (mJ/cm²)"].concat(curves.map(function (c) { return c.name + " (wph)"; })));
       doseTable.rows(DOSE_ROWS.map(function (dd) {
         return { current: dd === p.dose, cells: [String(dd)].concat(curves.map(function (c) { return kit.sig(at({ power: c.power, dose: dd }).wph, 3); })) };
@@ -351,7 +359,7 @@
         var q = at({ power: pw });
         powers.push(pw);
         model.push(q.wph);
-        scanOnly.push(q.exposure > 0 ? 3600 / q.exposure : Infinity); // drawn only up to 2.5 × the ceiling (see below)
+        scanOnly.push(q.exposure > 0 ? 3600 / q.exposure : Infinity); // drawn only up to 2.5 × the overhead ceiling (see below)
         lo = Math.min(lo, q.wph);
       }
       state.powers = powers;
@@ -360,19 +368,17 @@
       var ymin = Math.pow(10, Math.floor(Math.log10(Math.max(lo, 1e-6))));
       var ymax = Math.pow(10, Math.ceil(Math.log10((isFinite(r.ceiling) ? r.ceiling : Math.max.apply(null, model)) * 1.2)));
       var refs = [];
-      if (isFinite(r.ceiling)) refs.push({ y: r.ceiling, label: "ceiling " + kit.sig(r.ceiling, 3) + " wph" });
+      if (isFinite(plateau)) refs.push({ y: plateau, label: "ceiling " + kit.sig(plateau, 3) + " wph" });
       if (isFinite(r.knee) && r.knee > 0) refs.push({ x: r.knee, label: "knee " + watts(r.knee) });
       if (isFinite(r.stagePower)) refs.push({ x: r.stagePower, label: "stage cap", color: C.c });
       powerPlot.set({ x: powers, xmin: 1, xmax: 1e5, marks: [p.power], panels: [{ min: ymin, max: ymax, refs: refs, series: [
         { y: model, color: C.a, width: 2.5 },
         { y: scanOnly.map(function (v) { return v <= 2.5 * r.ceiling ? v : NaN; }), color: C.b, dashed: true, width: 1.6 }
       ] }] });
-      // With a stage cap the curve levels off at the capped rate, not at the overhead ceiling; with no overheads it never does.
-      var plateau = isFinite(r.stagePower) ? at({ power: Infinity }).wph : r.ceiling;
       powerPlot.label("Wafers per hour against source power from 1 W to 100 kW at " + kit.sig(p.dose, 3) + " mJ/cm²: " +
         (isFinite(r.knee) ? "nearly proportional to power well below the knee at " + watts(r.knee) +
           ", where scanning takes as long as the overheads, and " : "proportional to power, since there are no overheads, ") +
-        (isFinite(r.stagePower) ? "level at " + kit.sig(plateau, 3) + " above " + watts(r.stagePower) + ", where the stage cap binds" :
+        (capped ? "level at " + kit.sig(plateau, 3) + " above " + watts(r.stagePower) + ", where the stage cap binds" :
           isFinite(plateau) ? "flattening towards " + kit.sig(plateau, 3) + " above it" : "without a ceiling") + "; " + kit.sig(r.wph, 3) + " at " + watts(p.power) + ".");
       var rows = POWER_ROWS.slice();
       if (rows.indexOf(p.power) < 0) rows.push(p.power);
